@@ -2,6 +2,19 @@
 
 An English learning workspace for Python foundations, algorithm practice and typing exercises, with account progress stored in PostgreSQL.
 
+## Deployed application
+
+Production: [worldofcodes.vercel.app](https://worldofcodes.vercel.app)
+
+The Vercel deployment serves the Vite frontend, Express REST API and FastAPI
+authentication service from one deployment. `/api/auth/*` is routed to
+FastAPI; the remaining `/api/*` routes are handled by Express. Both services
+use the same Prisma PostgreSQL database and JWT/AuthSession contract.
+
+The production database is configured through Vercel environment variables
+(`DATABASE_URL`, `DATABASE_URL_POOLED`, `POSTGRES_URL`, and `JWT_SECRET`).
+Secrets are not committed to this repository.
+
 ## Run the integrated application
 
 For the Python REST API assignment, run these commands from the repository root:
