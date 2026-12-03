@@ -7,7 +7,7 @@ const ISSUER = 'worldofcodes-auth';
 const AUDIENCE = 'worldofcodes-api';
 const REQUIRED = ['sub', 'iat', 'exp', 'jti', 'iss', 'aud'];
 
-function jwtSecret() {
+export function jwtSecret() {
   const secret = process.env.JWT_SECRET;
   if (typeof secret !== 'string' || Buffer.byteLength(secret, 'utf8') < 32) {
     throw new AppError(503, 'JWT_NOT_CONFIGURED', 'JWT authentication is not configured.');
