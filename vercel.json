@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --include=dev",
   "services": {
     "web": {
       "root": "frontend",
@@ -14,6 +13,7 @@
     "api": {
       "root": ".",
       "entrypoint": "server/vercel.js",
+      "installCommand": "npm install --include=dev",
       "bindings": [
         {
           "type": "service",
