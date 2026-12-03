@@ -6,6 +6,7 @@ from canonical_api import router as canonical_router
 from comment_api import router as comments_router
 from profile_activity import router as profile_router
 from site_auth import SiteSession
+from jwt_readiness import router as jwt_readiness_router
 
 app=FastAPI(title='WorldOfCodes Shared Learning API',version='3.0.0',description='''
 Uses the site's canonical Prisma PostgreSQL accounts, string IDs and AuthSession.
@@ -34,3 +35,5 @@ def health(session:SiteSession):
 app.include_router(canonical_router)
 app.include_router(profile_router)
 app.include_router(comments_router)
+
+app.include_router(jwt_readiness_router)

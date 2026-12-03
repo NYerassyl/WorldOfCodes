@@ -85,6 +85,16 @@ jobs:
             sleep 1
           done
           grep -q '"status":"ok"' /tmp/woc-site-express-health.json
+      - name: Live cross-runtime JWT key agreement (no credential or database write)
+        run: |
+          code=$(curl -sS --max-time 10 -D /tmp/woc-jwt-ready-headers -o /tmp/woc-jwt-ready.json -w '%{http_code}' http://127.0.0.1:4001/api/readiness/jwt)
+          test "$code" = "200"
+          grep -qi '^cache-control: no-store' /tmp/woc-jwt-ready-headers
+          python - <<'PY'
+          import json
+          assert json.load(open('/tmp/woc-jwt-ready.json')) == {"status":"ready","checks":{"jwtSharedSecret":True}}
+          print("PASS: Express and FastAPI share the configured JWT key")
+          PY
       - name: Actual two-account JWT, REST, FastAPI, friendly Socket.IO, recovery and logout
         run: node scripts/verify-jwt-site.mjs
       - name: FastAPI outage must give explicit 503 without opaque fallback
@@ -105,6 +115,31 @@ jobs:
           assert result["error"]["code"]=="CANONICAL_AUTH_UNAVAILABLE"
           print("PASS: FastAPI outage -> Express 503 CANONICAL_AUTH_UNAVAILABLE")
           PY
+      - name: JWT readiness must fail closed with offline or differently keyed FastAPI
+        run: |
+          check_not_ready() {
+            code=$(curl -sS --max-time 10 -o /tmp/woc-jwt-not-ready.json -w '%{http_code}' http://127.0.0.1:4001/api/readiness/jwt)
+            test "$code" = "503"
+            python - <<'PY'
+          import json
+          assert json.load(open('/tmp/woc-jwt-not-ready.json')) == {"status":"not_ready","checks":{"jwtSharedSecret":False}}
+          PY
+          }
+          check_not_ready
+          echo "PASS: FastAPI unavailable -> 503"
+          OTHER_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          echo "::add-mask::$OTHER_SECRET"
+          JWT_SECRET="$OTHER_SECRET" python -m uvicorn main:app --app-dir services/fastapi-backend --host 127.0.0.1 --port 8000 > /tmp/woc-site-jwt-fastapi-mismatch.log 2>&1 &
+          mismatch_pid=$!
+          trap 'kill "$mismatch_pid" 2>/dev/null || true' EXIT
+          started=0
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8000/ -o /dev/null; then started=1; break; fi
+            sleep 1
+          done
+          test "$started" = "1"
+          check_not_ready
+          echo "PASS: mismatched FastAPI runtime JWT key -> 503"
       - name: Upload sanitized server logs when verification fails
         if: failure()
         uses: actions/upload-artifact@v4

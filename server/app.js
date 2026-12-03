@@ -25,6 +25,7 @@ import {
 import { createTraceRouter } from "../services/learning-backend/src/trace/router.js";
 import { readConfig } from "./config.js";
 import { createJudgeQueue } from "./judge-queue.js";
+import { checkSharedJwtSecret } from "./jwt-readiness.js";
 
 export function parseOrigins(value = "") {
   return String(value)
@@ -123,6 +124,13 @@ export function createApp({
       maxQueued: config.judgeQueueLimit,
     });
   api.get("/health", (_req, res) => res.json({ status: "ok" }));
+  api.get("/readiness/jwt", limiter(30, 60000, "READINESS_RATE_LIMITED"), async (_req, res) => {
+    const ready = await checkSharedJwtSecret(config);
+    res.status(ready ? 200 : 503).json({
+      status: ready ? "ready" : "not_ready",
+      checks: { jwtSharedSecret: ready },
+    });
+  });
   api.use(createAuthRouter(prisma, { fastapiOrigin: config.fastapiInternalUrl, authTimeoutMs: config.authProxyTimeoutMs }));
   api.use(createLearningRouter(prisma, auth, { runExample: queuedJudge }));
   api.use(createProblemsRouter(prisma, auth, { judge: queuedJudge }));
