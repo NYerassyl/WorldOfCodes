@@ -28,7 +28,6 @@
     }
   },
   "rewrites": [
-    { "source": "/api/auth/(.*)", "destination": { "service": "auth" } },
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/(.*)", "destination": { "service": "web" } }
   ],
