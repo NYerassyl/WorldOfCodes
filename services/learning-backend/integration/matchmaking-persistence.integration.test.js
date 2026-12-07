@@ -220,7 +220,22 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
 
     await t.test('stale expiry and leave operations cannot delete a replacement ticket', async () => {
       const queue = new MatchmakingQueue(prisma);
-      const old = await queue.join(frank.user.id, queueContext(frank,'stale-old-'+suffix,{region:'stale-isolated'}));
+      // Frank intentionally remains queued from the previous fallback test.
+      // A live ticket must not silently switch to a different region/ping pool.
+      const old = await queue.getStatus(frank.user.id);
+      assert.equal(old.status, 'QUEUED');
+      assert.equal(old.region, 'fallback-isolated');
+      await assert.rejects(queue.join(frank.user.id, queueContext(frank,'wrong-region-'+suffix,{region:'stale-isolated'})),
+        error => error.code === 'QUEUE_TRANSPORT_MISMATCH');
+      await assert.rejects(queue.heartbeat(frank.user.id, {
+        ticketId: old.ticketId, sessionId: frank.session.id, connectionId: connection(frank,'fallback-b-'+suffix),
+        region: 'fallback-isolated', pingMs: null,
+      }), error => error.code === 'QUEUE_TRANSPORT_MISMATCH');
+      const updated = await queue.heartbeat(frank.user.id, {
+        ticketId: old.ticketId, sessionId: frank.session.id, connectionId: connection(frank,'fallback-b-'+suffix),
+        region: 'fallback-isolated', pingMs: 70,
+      });
+      assert.equal(updated.pingMs, 70);
       await prisma.matchQueueTicket.update({ where: { id: old.ticketId }, data: {
         expiresAt: new Date(Date.now()-2_000), presenceUntil: new Date(Date.now()-1_000),
       }});
