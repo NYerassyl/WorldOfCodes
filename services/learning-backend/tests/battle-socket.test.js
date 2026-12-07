@@ -226,3 +226,25 @@ test('the sweep timer announces a match without any new ranked:join', async () =
     ['user:player-2', 'battle:matched', 'ranked-sweep']
   ]);
 });
+
+test('ranked:leave requires explicit ticket ID and never substitutes the latest ticket', async () => {
+  const calls = [];
+  const queue = {
+    join: async () => ({ status: 'QUEUED', ticketId: 'current' }),
+    leave: async (userId, context) => {
+      calls.push({ userId, ...context });
+      return { status: 'LEFT_QUEUE', removed: context.ticketId === 'current' };
+    }
+  };
+  await attachBattleSocket({}, { authSession: { findUnique: async () => session } }, { ServerClass: FakeSocketServer, queue, sweepIntervalMs: 0 });
+  const socket = await FakeSocketServer.instance.connect(validToken);
+  const event = async (name, payload) => { let result; await socket.trigger(name, payload, ack => { result = ack; }); return result; };
+  assert.equal((await event('ranked:join', {})).ticketId, 'current');
+  assert.equal((await event('ranked:leave', {})).code, 'TICKET_ID_REQUIRED');
+  assert.equal(calls.length, 0);
+  assert.equal((await event('ranked:leave', { ticketId: 'old' })).removed, false);
+  assert.deepEqual(calls[0], { userId: 'player-1', sessionId: 'session-1', ticketId: 'old' });
+  assert.equal((await event('ranked:leave', { ticketId: 'current' })).removed, true);
+  assert.equal(calls[1].ticketId, 'current');
+  await socket.trigger('disconnect');
+});
