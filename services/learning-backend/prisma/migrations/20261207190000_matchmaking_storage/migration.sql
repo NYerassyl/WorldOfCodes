@@ -65,3 +65,19 @@ JOIN "Match" m ON m."id" = mp."matchId"
 LEFT JOIN "FriendBattle" fb ON fb."matchId" = m."id"
 WHERE m."status" IN ('ACTIVE','PENDING')
 ON CONFLICT ("userId") DO NOTHING;
+
+-- Track each live socket/tab separately so one tab disconnecting cannot
+-- evict another active tab for the same authenticated session.
+CREATE TABLE "MatchQueuePresence" (
+  "connectionId" TEXT NOT NULL,
+  "ticketId" TEXT NOT NULL,
+  "sessionId" TEXT NOT NULL,
+  "expiresAt" TIMESTAMP(3) NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "MatchQueuePresence_pkey" PRIMARY KEY ("connectionId"),
+  CONSTRAINT "MatchQueuePresence_ticketId_fkey" FOREIGN KEY ("ticketId")
+    REFERENCES "MatchQueueTicket"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE INDEX "MatchQueuePresence_ticketId_expiresAt_idx" ON "MatchQueuePresence"("ticketId","expiresAt");
+CREATE INDEX "MatchQueuePresence_sessionId_expiresAt_idx" ON "MatchQueuePresence"("sessionId","expiresAt");
+
