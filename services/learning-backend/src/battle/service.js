@@ -117,11 +117,18 @@ export async function createFriendlyInvite(prisma, userId) {
   try {
     const result = await prisma.$transaction(async tx => {
       await lockBattleUsers(tx, [userId]);
+      const now = new Date();
+      const live = await tx.matchReservation.findFirst({ where: { userId,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
+      const legacy = await tx.matchPlayer.findFirst({ where: { userId,
+        match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
+      if (live || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
       const created = await tx.match.create({ data: {
         type: 'FRIENDLY', status: 'PENDING', problemId, startedAt: null,
         players: { create: [{ userId, seat: 0 }] }
       }, select: { id: true } });
-      const expiresAt = new Date(Date.now() + 30 * 60_000);
+      const expiresAt = new Date(now.getTime() + 30 * 60_000);
       await tx.matchReservation.create({ data: { userId, matchId: created.id, kind: 'FRIENDLY', expiresAt } });
       await tx.friendBattle.create({ data: { matchId: created.id, inviteCode, createdById: userId, expiresAt } });
       return created;
