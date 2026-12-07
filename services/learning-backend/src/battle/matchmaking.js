@@ -177,6 +177,23 @@ export class MatchmakingQueue {
 
   async sweep(now = dateNow()) {
     const at = now instanceof Date ? now : new Date(now);
+    await this.prisma.matchQueuePresence.deleteMany({ where: { expiresAt: { lte: at } } });
+    const tickets = await this.prisma.matchQueueTicket.findMany({
+      where: { expiresAt: { gt: at }, presenceUntil: { gt: at },
+        presences: { some: { expiresAt: { gt: at } } } },
+      orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }]
+    });
+    // Reconcile leases with surviving connections before matching. Queue timeout
+    // remains absolute: heartbeat never extends expiresAt.
+    for (const ticket of tickets) {
+      const latest = await this.prisma.matchQueuePresence.aggregate({
+        where: { ticketId: ticket.id, expiresAt: { gt: at } }, _max: { expiresAt: true }
+      });
+      if (latest._max.expiresAt && latest._max.expiresAt > ticket.presenceUntil) {
+        await this.prisma.matchQueueTicket.updateMany({ where: { id: ticket.id, expiresAt: { gt: at } },
+          data: { presenceUntil: latest._max.expiresAt, disconnectAt: null } });
+      }
+    }
     const expiredTickets = await this.prisma.matchQueueTicket.deleteMany({ where: {
       OR: [{ expiresAt: { lte: at } }, { presenceUntil: { lte: at } }]
     } });
@@ -184,26 +201,26 @@ export class MatchmakingQueue {
       const rows = await tx.friendBattle.findMany({ where: { expiresAt: { lte: at }, match: { status: 'PENDING' } },
         select: { id: true, matchId: true } });
       for (const invite of rows) {
-        await tx.match.updateMany({ where: { id: invite.matchId, status: 'PENDING' }, data: { status: 'EXPIRED', completedAt: at } });
+        await tx.match.updateMany({ where: { id: invite.matchId, status: 'PENDING' },
+          data: { status: 'EXPIRED', completedAt: at } });
         await tx.friendBattle.deleteMany({ where: { id: invite.id } });
         await tx.matchReservation.deleteMany({ where: { matchId: invite.matchId } });
       }
       return rows.length;
     }, { isolationLevel: 'Serializable' });
-    const tickets = await this.prisma.matchQueueTicket.findMany({ where: { expiresAt: { gt: at }, presenceUntil: { gt: at } },
-      orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }] });
     const matches = [];
     for (const first of tickets) {
-      const liveFirst = await this.prisma.matchQueueTicket.findUnique({ where: { id: first.id } });
-      if (!liveFirst) continue;
+      const currentFirst = await this.prisma.matchQueueTicket.findUnique({ where: { id: first.id } });
+      if (!currentFirst || currentFirst.expiresAt <= at || currentFirst.presenceUntil <= at) continue;
       const pool = await this.prisma.matchQueueTicket.findMany({ where: {
-        id: { not: first.id }, expiresAt: { gt: at }, presenceUntil: { gt: at }
+        id: { not: currentFirst.id }, expiresAt: { gt: at }, presenceUntil: { gt: at },
+        presences: { some: { expiresAt: { gt: at } } }
       }, orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }] });
-      const chosen = orderedOpponents(pool.map(toPolicy), toPolicy(liveFirst), at.getTime())[0];
+      const chosen = orderedOpponents(pool.map(toPolicy), toPolicy(currentFirst), at.getTime())[0];
       const second = chosen && pool.find(row => row.id === chosen.ticketId);
       if (!second) continue;
       try {
-        const match = await this.createPair(liveFirst, second, at);
+        const match = await this.createPair(currentFirst, second, at);
         if (match) matches.push(match);
       } catch (error) {
         if (!serialization(error) && !duplicate(error) && !(error instanceof AppError && error.status === 409)) throw error;
