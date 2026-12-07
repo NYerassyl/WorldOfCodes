@@ -211,7 +211,7 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
       await queue.join(erin.user.id, queueContext(erin,'fallback-a-'+suffix,{region:'fallback-isolated',preferences:flexible}));
       await queue.join(frank.user.id, queueContext(frank,'fallback-b-'+suffix,{region:'fallback-isolated',preferences:missing}));
       await queue.join(grace.user.id, queueContext(grace,'fallback-c-'+suffix,{region:'fallback-isolated',preferences:available}));
-      const matches = await queue.sweep();
+      const { matches } = await queue.sweep();
       assert.equal(matches.length, 1);
       const participants = matches[0].players.map(player=>player.userId).sort();
       assert.deepEqual(participants,[erin.user.id,grace.user.id].sort());

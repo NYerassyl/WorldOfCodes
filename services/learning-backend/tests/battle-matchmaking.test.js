@@ -301,3 +301,14 @@ test('expired queue tickets are removed by the sweeper', async () => {
   await queue.sweep();
   assert.equal(getState().tickets.size,0);
 });
+
+test('queue sweep reports timed-out tickets so the socket can notify them', async () => {
+  const {prisma,getState}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  const ticket=await queue.join('alice',context('alice','tab-a'));
+  getState().tickets.get(ticket.ticketId).expiresAt=new Date(Date.now()-1);
+  const { matches, timedOut }=await queue.sweep();
+  assert.deepEqual(matches,[]);
+  assert.deepEqual(timedOut,['alice']);
+  assert.equal(getState().tickets.size,0);
+});

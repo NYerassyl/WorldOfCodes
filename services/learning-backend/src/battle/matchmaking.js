@@ -386,6 +386,12 @@ export class MatchmakingQueue {
       }
     }
 
+    // Capture whom to notify before dropping tickets that waited past expiresAt:
+    // these players timed out without a match (revoked-session drops above are not
+    // timeouts and keep expiresAt in the future, so they are excluded here).
+    const timedOutRows = await this.prisma.matchQueueTicket.findMany({
+      where: { expiresAt: { lte: at } }, select: { userId: true }
+    });
     await this.prisma.matchQueueTicket.deleteMany({ where: { expiresAt: { lte: at } } });
     await this.prisma.$transaction(async tx => {
       const rows = await tx.friendBattle.findMany({
@@ -427,7 +433,7 @@ export class MatchmakingQueue {
         }
       }
     }
-    return matches;
+    return { matches, timedOut: [...new Set(timedOutRows.map(row => row.userId))] };
   }
 
   async createPair(firstTicket, secondTicket, now = dateNow()) {

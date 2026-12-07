@@ -84,6 +84,8 @@ export async function attachBattleSocket(server, prisma, {
       });
     } else if (event.type === 'battle:completed') {
       io.to(MATCH_ROOM(event.matchId)).emit('battle:completed', { matchId: event.matchId, winnerId: event.winnerId || null });
+    } else if (event.type === 'ranked:timeout') {
+      io.to(USER_ROOM(event.userId)).emit('ranked:timeout', { reason: 'QUEUE_TIMEOUT' });
     }
   });
 
@@ -277,13 +279,25 @@ export async function attachBattleSocket(server, prisma, {
       else for (const player of payload.players) io.to(USER_ROOM(player.userId)).emit('battle:matched', payload);
     }
   };
+  // Tell players whose queue ticket expired without a match that they timed out.
+  const announceTimeouts = userIds => {
+    for (const userId of userIds || []) {
+      if (notifier) notifier.publish({ type: 'ranked:timeout', userId });
+      else io.to(USER_ROOM(userId)).emit('ranked:timeout', { reason: 'QUEUE_TIMEOUT' });
+    }
+  };
   let sweepTimer = null;
   if (sweepIntervalMs > 0 && typeof queue.sweep === 'function') {
     let sweeping = false;
     sweepTimer = setInterval(async () => {
       if (sweeping) return;
       sweeping = true;
-      try { announceMatches(await queue.sweep()); }
+      try {
+        const swept = await queue.sweep();
+        const matches = Array.isArray(swept) ? swept : swept.matches;
+        announceMatches(matches);
+        if (!Array.isArray(swept)) announceTimeouts(swept.timedOut);
+      }
       catch (error) { console.error('Battle sweep failed', error?.code || 'INTERNAL_ERROR'); }
       finally { sweeping = false; }
     }, sweepIntervalMs);
