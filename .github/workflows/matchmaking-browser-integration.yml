@@ -1,0 +1,69 @@
+name: Matchmaking real browser integration
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'server/**'
+      - 'services/learning-backend/src/battle/**'
+      - 'services/learning-backend/prisma/**'
+      - 'scripts/verify_browser_matchmaking.py'
+      - '.github/workflows/matchmaking-browser-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-matchmaking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: browser_ci
+          POSTGRES_PASSWORD: browser_ci_only
+          POSTGRES_DB: worldofcodes_browser_matchmaking_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U browser_ci -d worldofcodes_browser_matchmaking_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://browser_ci:browser_ci_only@127.0.0.1:5432/worldofcodes_browser_matchmaking_test?schema=public
+      FASTAPI_DATABASE_URL: postgresql://browser_ci:browser_ci_only@127.0.0.1:5432/worldofcodes_browser_matchmaking_test
+      JWT_SECRET: isolated-browser-ci-only-not-production-secret
+      FASTAPI_INTERNAL_URL: http://127.0.0.1:8000
+      EXPRESS_INTERNAL_URL: http://127.0.0.1:4001
+      BATTLE_REGION: browser-ci
+      CORS_ORIGINS: http://127.0.0.1:4001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and build
+        run: |
+          npm ci --include=dev
+          npm test
+          npm run build
+          python -m pip install -r services/fastapi-backend/requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Migrate and seed the disposable database
+        run: |
+          npm run db:migrate
+          npm run db:seed
+          (cd services/fastapi-backend && python -m alembic upgrade head)
+      - name: Two-account browser matchmaking
+        run: |
+          python -m uvicorn main:app --app-dir services/fastapi-backend --host 127.0.0.1 --port 8000 > /tmp/woc-mm-fastapi.log 2>&1 &
+          fast_pid=$!
+          node server/index.js > /tmp/woc-mm-express.log 2>&1 &
+          express_pid=$!
+          trap 'kill "$express_pid" "$fast_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4001/api/readiness/jwt >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4001/api/readiness/jwt
+          python scripts/verify_browser_matchmaking.py
