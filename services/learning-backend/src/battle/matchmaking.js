@@ -155,7 +155,7 @@ export class MatchmakingQueue {
     const now = dateNow();
     const expiresAt = new Date(now.getTime() + this.presenceLeaseMs);
     const ticket = await this.prisma.matchQueueTicket.findFirst({ where: {
-      id: context.ticketId, userId, sessionId: context.sessionId, expiresAt: { gt: now }
+      id: context.ticketId, userId, sessionId: context.sessionId, expiresAt: { gt: now }, presenceUntil: { gt: now }
     }, select: { id: true } });
     if (!ticket) throw new AppError(409, 'QUEUE_TICKET_STALE', 'Queue ticket is missing or expired');
     await this.prisma.matchQueuePresence.upsert({
@@ -263,7 +263,7 @@ export class MatchmakingQueue {
       await this.prisma.matchQueueTicket.deleteMany({ where: { id: { in: stale } } });
       return null;
     }
-    const where = { isPublished: true, language: 'python',
+    const where = { isPublished: true, language: 'python', testCases: { some: {} },
       OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] };
     if (left.topicSlug && right.topicSlug) where.topicSlug = left.topicSlug;
     else if (left.topicSlug || right.topicSlug) where.topicSlug = left.topicSlug || right.topicSlug;
@@ -286,6 +286,13 @@ export class MatchmakingQueue {
           revokedAt: null, expiresAt: { gt: now }
         }, select: { id: true }});
         if (sessions.length !== 2) return null;
+        const presences = await tx.matchQueuePresence.findMany({ where: {
+          OR: [
+            { ticketId: left.id, sessionId: left.sessionId, expiresAt: { gt: now } },
+            { ticketId: right.id, sessionId: right.sessionId, expiresAt: { gt: now } }
+          ]
+        }, select: { ticketId: true }, distinct: ['ticketId'] });
+        if (presences.length !== 2) return null;
         for (const userId of userIds) if (await this.hasLiveReservation(tx, userId, now)) {
           throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'A participant already has an active or pending match');
         }
