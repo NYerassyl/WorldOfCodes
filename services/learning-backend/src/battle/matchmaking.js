@@ -12,8 +12,6 @@ const SELECT_MATCH = {
 };
 
 function dateNow() { return new Date(); }
-const liveConnections = new Map();
-function connectionKey(userId, sessionId) { return userId + ':' + sessionId; }
 function normalizePreferences(value = {}) {
   const language = typeof value.language === 'string' ? value.language.trim().toLowerCase() : DEFAULT_LANGUAGE;
   if (language !== DEFAULT_LANGUAGE) throw new AppError(400, 'UNSUPPORTED_LANGUAGE', 'Only Python is supported by the current judge');
@@ -102,9 +100,6 @@ export class MatchmakingQueue {
         }});
         return publicTicket(ticket);
       }, { isolationLevel: 'Serializable' });
-      const key = connectionKey(userId, context.sessionId);
-      if (!liveConnections.has(key)) liveConnections.set(key, new Set());
-      liveConnections.get(key).add(context.connectionId);
       return queued;
     } catch (error) { throw mapConflict(error); }
   }
@@ -136,9 +131,6 @@ export class MatchmakingQueue {
   async heartbeat(userId, context = {}) {
     if (!context.ticketId || !context.sessionId || !context.connectionId) throw new AppError(400, 'TICKET_ID_REQUIRED', 'Ticket, session and connection identities are required');
     if (!(await this.validateSession(userId, context.sessionId))) throw new AppError(401, 'SESSION_INVALID', 'The exact authenticated session is not active');
-    const key = connectionKey(userId, context.sessionId);
-    if (!liveConnections.has(key)) liveConnections.set(key, new Set());
-    liveConnections.get(key).add(context.connectionId);
     const now = dateNow();
     const updated = await this.prisma.matchQueueTicket.updateMany({ where: {
       id: context.ticketId, userId, sessionId: context.sessionId, expiresAt: { gt: now }
@@ -149,43 +141,20 @@ export class MatchmakingQueue {
 
   async disconnect(userId, context = {}) {
     if (!context.ticketId || !context.sessionId || !context.connectionId) return { status: 'UNCHANGED' };
-    const key = connectionKey(userId, context.sessionId);
-    const connections = liveConnections.get(key);
-    if (connections) {
-      connections.delete(context.connectionId);
-      if (connections.size) return { status: 'OTHER_TAB_CONNECTED' };
-      liveConnections.delete(key);
-    }
     const now = dateNow();
     const grace = new Date(now.getTime() + this.disconnectGraceMs);
-    const result = await this.prisma.matchQueueTicket.updateMany({ where: {
-      id: context.ticketId, userId, sessionId: context.sessionId
-    }, data: { disconnectAt: grace, presenceUntil: grace } });
-    return { status: result.count ? 'DISCONNECT_GRACE' : 'UNCHANGED', graceUntil: result.count ? grace.toISOString() : null };
+    const update = await this.prisma.matchQueueTicket.updateMany({
+      where: { id: context.ticketId, userId, sessionId: context.sessionId },
+      data: { disconnectAt: grace, presenceUntil: grace }
+    });
+    return { status: update.count ? 'DISCONNECT_GRACE' : 'UNCHANGED', graceUntil: update.count ? grace.toISOString() : null };
   }
 
   async sweep(now = dateNow()) {
     const at = now instanceof Date ? now : new Date(now);
-    const expiredCandidates = await this.prisma.matchQueueTicket.findMany({
-      where: { OR: [{ expiresAt: { lte: at } }, { presenceUntil: { lte: at } }] },
-      select: { id: true, userId: true, sessionId: true }
-    });
-    const staleIds = [];
-    for (const ticket of expiredCandidates) {
-      const connections = liveConnections.get(connectionKey(ticket.userId, ticket.sessionId));
-      if (connections?.size) {
-        const sessionIsValid = await this.validateSession(ticket.userId, ticket.sessionId).catch(() => false);
-        if (sessionIsValid) {
-          await this.prisma.matchQueueTicket.updateMany({ where: { id: ticket.id, sessionId: ticket.sessionId },
-            data: { expiresAt: new Date(at.getTime() + this.maxWaitMs), presenceUntil: new Date(at.getTime() + this.presenceLeaseMs) } });
-          continue;
-        }
-      }
-      staleIds.push(ticket.id);
-    }
-    const expiredTickets = staleIds.length
-      ? await this.prisma.matchQueueTicket.deleteMany({ where: { id: { in: staleIds } } })
-      : { count: 0 };
+    const expiredTickets = await this.prisma.matchQueueTicket.deleteMany({ where: {
+      OR: [{ expiresAt: { lte: at } }, { presenceUntil: { lte: at } }]
+    } });
     const expiredInvites = await this.prisma.$transaction(async tx => {
       const rows = await tx.friendBattle.findMany({ where: { expiresAt: { lte: at }, match: { status: 'PENDING' } },
         select: { id: true, matchId: true } });
