@@ -141,6 +141,7 @@ export function createApp({
       queue: battleQueue,
       judge: queuedJudge,
       notifier: battleNotifier,
+      region: config.battleRegion,
     }),
   );
   api.use((_req, _res, next) =>
@@ -204,6 +205,7 @@ export async function startServer({
     queue: battleQueue,
     judge: judgeQueue,
     notifier: battleNotifier,
+    region: config.battleRegion,
     cors: socketCors(config.origins),
     allowedOrigins: (origin) => !origin || config.origins.includes(origin),
   });
