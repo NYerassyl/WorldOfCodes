@@ -8,7 +8,7 @@ function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false,
     matchStatus: alreadyCompleted ? 'COMPLETED' : 'ACTIVE',
     winnerId: alreadyCompleted ? 'player-b' : null,
     ratings: { ...ratings },
-    ratingUpdates: [], playerUpdates: [], matchUpdates: 0, transactions: 0
+    ratingUpdates: [], playerUpdates: [], matchUpdates: 0, transactions: 0, reservationReleases: 0
   };
   const players = [
     { userId: 'player-a', seat: 0, submittedAt: null, ratingBefore: ratingBefore['player-a'] ?? null },
@@ -30,6 +30,8 @@ function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false,
     $transaction: async callback => {
       state.transactions++;
       return callback({
+        $executeRaw: async () => 0,
+        matchReservation: { deleteMany: async () => { state.reservationReleases++; return { count: 2 }; } },
         match: {
           findUnique: async () => matchSnapshot(),
           updateMany: async ({ where, data }) => {
@@ -76,6 +78,7 @@ test('ranked accepted solution completes match and applies rank points exactly o
   assert.equal(prisma.state.ratingUpdates[0].wins, 1);
   assert.equal(prisma.state.ratingUpdates[1].losses, 1);
   assert.equal(prisma.state.transactions, 1);
+  assert.equal(prisma.state.reservationReleases, 1);
 });
 
 test('a Novice loser keeps every point while the winner still gains', async () => {
@@ -112,6 +115,7 @@ test('friendly accepted solution completes match without touching Elo ratings', 
   assert.equal(result.winnerId, 'player-b');
   assert.deepEqual(prisma.state.ratingUpdates, []);
   assert.equal(prisma.state.matchStatus, 'COMPLETED');
+  assert.equal(prisma.state.reservationReleases, 1);
 });
 
 test('judge infrastructure failure does not create a winner or start settlement', async () => {
