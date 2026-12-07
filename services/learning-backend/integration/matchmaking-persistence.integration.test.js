@@ -70,7 +70,7 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
 
     await t.test('queue survives MatchmakingQueue instance restart', async () => {
       const first = new MatchmakingQueue(prisma);
-      const ticket = await first.join(alice.user.id, queueContext(alice,'tab-a-'+suffix));
+      const ticket = await first.join(alice.user.id, queueContext(alice,'tab-a-'+suffix,{region:'alice-isolated'}));
       const recovered = new MatchmakingQueue(prisma);
       const status = await recovered.getStatus(alice.user.id);
       assert.equal(status.status, 'QUEUED');
@@ -81,8 +81,8 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
     await t.test('concurrent joins for separate tabs preserve exactly one ticket and two presences', async () => {
       const queue = new MatchmakingQueue(prisma);
       const [first,second] = await Promise.all([
-        queue.join(bob.user.id, queueContext(bob,'tab-a-'+suffix)),
-        queue.join(bob.user.id, queueContext(bob,'tab-b-'+suffix)),
+        queue.join(bob.user.id, queueContext(bob,'tab-a-'+suffix,{region:'bob-isolated'})),
+        queue.join(bob.user.id, queueContext(bob,'tab-b-'+suffix,{region:'bob-isolated'})),
       ]);
       assert.equal(first.ticketId, second.ticketId);
       assert.equal(await prisma.matchQueueTicket.count({ where: { userId: bob.user.id } }), 1);
@@ -115,14 +115,14 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
 
     await t.test('heartbeat, disconnect and sweep serialize without reviving a disconnected socket', async () => {
       const queue = new MatchmakingQueue(prisma);
-      const ticket = await queue.join(dave.user.id, queueContext(dave,connection(dave,'race-socket-'+suffix),{region:'race-isolated'}));
+      const ticket = await queue.join(dave.user.id, queueContext(dave,'race-socket-'+suffix,{region:'race-isolated'}));
       const outcomes = await Promise.allSettled([
-        queue.heartbeat(dave.user.id, { ticketId: ticket.ticketId, sessionId: dave.session.id, connectionId: connection(dave,connection(dave,'race-socket-'+suffix)) }),
-        queue.disconnect(dave.user.id, { ticketId: ticket.ticketId, sessionId: dave.session.id, connectionId: connection(dave,connection(dave,'race-socket-'+suffix)) }),
+        queue.heartbeat(dave.user.id, { ticketId: ticket.ticketId, sessionId: dave.session.id, connectionId: connection(dave,'race-socket-'+suffix) }),
+        queue.disconnect(dave.user.id, { ticketId: ticket.ticketId, sessionId: dave.session.id, connectionId: connection(dave,'race-socket-'+suffix) }),
         queue.sweep(),
       ]);
       const persisted = await prisma.matchQueueTicket.findUnique({ where: { id: ticket.ticketId } });
-      const tombstone = await prisma.matchQueuePresence.findUnique({ where: { connectionId: connection(dave,connection(dave,'race-socket-'+suffix)) } });
+      const tombstone = await prisma.matchQueuePresence.findUnique({ where: { connectionId: connection(dave,'race-socket-'+suffix) } });
       assert.ok(persisted, 'disconnect grace must keep the same queue ticket temporarily');
       assert.ok(tombstone?.disconnectedAt, 'disconnect must leave a tombstone against delayed heartbeat resurrection');
       assert.ok(persisted.disconnectAt, 'the ticket must be in disconnect grace');
