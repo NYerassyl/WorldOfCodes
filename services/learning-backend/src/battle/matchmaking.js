@@ -82,12 +82,9 @@ export class MatchmakingQueue {
     const context = normalizeContext(rawContext);
     if (!(await this.validateSession(userId, context.sessionId))) throw new AppError(401, 'SESSION_INVALID', 'The exact authenticated session is not active');
     const now = dateNow();
-    const key = connectionKey(userId, context.sessionId);
-    if (!liveConnections.has(key)) liveConnections.set(key, new Set());
-    liveConnections.get(key).add(context.connectionId);
     const rating = await this.ratingOf(userId);
     try {
-      return await this.prisma.$transaction(async tx => {
+      const queued = await this.prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
         await tx.matchReservation.deleteMany({ where: { userId, expiresAt: { lte: now }, match: { status: 'PENDING' } } });
         if (await this.hasLiveReservation(tx, userId, now)) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
@@ -105,9 +102,12 @@ export class MatchmakingQueue {
         }});
         return publicTicket(ticket);
       }, { isolationLevel: 'Serializable' });
+      const key = connectionKey(userId, context.sessionId);
+      if (!liveConnections.has(key)) liveConnections.set(key, new Set());
+      liveConnections.get(key).add(context.connectionId);
+      return queued;
     } catch (error) { throw mapConflict(error); }
   }
-
   async leave(userId, context = {}) {
     const where = { userId };
     if (context.ticketId) where.id = context.ticketId;
