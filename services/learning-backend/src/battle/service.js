@@ -17,22 +17,42 @@ function assertCode(code) {
   }
 }
 
-async function pickProblem(prisma) {
+/** Published, judgable battle problems narrowed to the agreed constraints. */
+function battleProblemWhere({ language = 'python', difficulty = null, topicSlug = null } = {}) {
+  const where = { isPublished: true, language,
+    OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] };
+  if (difficulty) where.difficulty = difficulty;
+  if (topicSlug) where.topicSlug = topicSlug;
+  return where;
+}
+
+export async function countBattleProblems(prisma, constraints = {}) {
+  return prisma.problem.count({ where: battleProblemWhere(constraints) });
+}
+
+async function pickProblem(prisma, constraints = {}) {
   const choices = await prisma.problem.findMany({
-    where: { isPublished: true, language: 'python', OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] },
-    select: { id: true }, orderBy: { id: 'asc' }, take: 100
+    where: battleProblemWhere(constraints), select: { id: true }, orderBy: { id: 'asc' }, take: 100
   });
-  if (!choices.length) throw new AppError(503, 'NO_BATTLE_PROBLEMS', 'No published Python problems are available');
+  if (!choices.length) throw new AppError(503, 'NO_BATTLE_PROBLEMS', 'No published problems match the requested battle');
   return choices[Math.floor(Math.random() * choices.length)].id;
 }
 
-export async function getBattleProblem(prisma, problemId) {
-  const selectedProblemId = problemId || await pickProblem(prisma);
+export async function getBattleProblem(prisma, { problemId, constraints } = {}) {
+  const selectedProblemId = problemId || await pickProblem(prisma, constraints);
   const problem = await getJudgableProblem(prisma, selectedProblemId);
   if (problem.language !== 'python' || !Array.isArray(problem.testCases) || !problem.testCases.length) {
     throw new AppError(503, 'BATTLE_PROBLEM_UNAVAILABLE', 'Selected problem cannot be judged');
   }
   return selectedProblemId;
+}
+
+/** True when the user is already a player in a live (ACTIVE) match. */
+export async function hasActiveMatch(prisma, userId) {
+  const match = await prisma.match.findFirst({
+    where: { status: 'ACTIVE', players: { some: { userId } } }, select: { id: true }
+  });
+  return Boolean(match);
 }
 
 export async function ensureRating(tx, userId) {
@@ -64,13 +84,13 @@ export async function createMatchTx(tx, { userIds, type = 'RANKED', problemId })
 
 export async function createMatch(prisma, { userIds, type = 'RANKED', problemId }) {
   assertMatchRequest({ userIds, type });
-  const selectedProblemId = await getBattleProblem(prisma, problemId);
+  const selectedProblemId = await getBattleProblem(prisma, { problemId });
   return prisma.$transaction(tx => createMatchTx(tx, { userIds, type, problemId: selectedProblemId }),
     { isolationLevel: 'Serializable' });
 }
 
 export async function createFriendlyInvite(prisma, userId) {
-  const problemId = await getBattleProblem(prisma);
+  const problemId = await getBattleProblem(prisma, {});
   const inviteCode = randomBytes(6).toString('base64url').toUpperCase();
   const match = await prisma.$transaction(async tx => {
     const created = await tx.match.create({ data: { type: 'FRIENDLY', status: 'PENDING', problemId, startedAt: null,

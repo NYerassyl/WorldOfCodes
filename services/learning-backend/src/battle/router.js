@@ -8,8 +8,9 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
   router.get('/battle/leaderboard', asyncRoute(async (req, res) => res.json({ items: await getLeaderboard(prisma, req.query.limit) })));
   router.get('/battle/rating/me', auth, asyncRoute(async (req, res) => res.json(await getMyRating(prisma, req.auth.userId))));
   router.post('/battle/ranked/queue', auth, asyncRoute(async (req, res) => {
-    ensureKeys(req.body || {}, []);
-    const result = await queue.join(req.auth.userId);
+    const body = req.body || {};
+    ensureKeys(body, ['language', 'difficulty', 'topicSlug']);
+    const result = await queue.join(req.auth.userId, body);
     res.status(result.status === 'MATCHED' ? 201 : 202).json(result);
   }));
   router.delete('/battle/ranked/queue', auth, asyncRoute(async (req, res) => res.json(await queue.leave(req.auth.userId))));

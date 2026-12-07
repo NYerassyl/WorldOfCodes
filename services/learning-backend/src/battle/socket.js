@@ -53,9 +53,10 @@ export async function attachBattleSocket(server, prisma, {
     const lastSubmissionAt = new Map();
     socket.join(USER_ROOM(userId));
 
-    socket.on('ranked:join', async (_payload, ack) => {
+    socket.on('ranked:join', async (payload = {}, ack) => {
       try {
-        const result = await queue.join(userId);
+        const { language, difficulty, topicSlug } = payload && typeof payload === 'object' ? payload : {};
+        const result = await queue.join(userId, { language, difficulty, topicSlug });
         if (result.status === 'MATCHED') {
           const players = result.match.players || [];
           for (const player of players) {

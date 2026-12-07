@@ -274,14 +274,18 @@ model Rating {
 /// waiting user; `rating` is the Elo snapshot taken at join time so pairing never
 /// re-reads Rating while scanning the pool.
 model QueueTicket {
-  id       String   @id @default(uuid())
-  userId   String   @unique
-  rating   Int
-  joinedAt DateTime @default(now())
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String      @id @default(uuid())
+  userId     String      @unique
+  rating     Int
+  language   String      @default("python")
+  difficulty Difficulty?
+  topicSlug  String?
+  joinedAt   DateTime    @default(now())
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([rating])
   @@index([joinedAt])
+  @@index([language, difficulty, topicSlug])
 }
 
 model FriendBattle {
