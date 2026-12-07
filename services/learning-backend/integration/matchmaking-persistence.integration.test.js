@@ -144,34 +144,53 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
       }
     });
 
-    await t.test('transaction rollback leaves no match or reservation for duplicate live membership', async () => {
-      // A pre-existing reservation is a deterministic conflict before a second match is written.
-      const reservation = await prisma.matchReservation.findUnique({ where: { userId: carol.user.id } });
-      assert.ok(reservation);
-      const before = await prisma.match.count();
-      await assert.rejects(
-        createMatch(prisma, { userIds: [carol.user.id, dave.user.id], problemId: problem.id }),
-        error => error.status === 409 || error.code === 'ACTIVE_MATCH_EXISTS'
-      );
-      assert.equal(await prisma.match.count(), before);
-      assert.equal((await prisma.matchReservation.findUnique({ where: { userId: carol.user.id } })).matchId, reservation.matchId);
+    await t.test('reservation insert failure rolls back the newly-created match', async () => {
+      const trigger = 'woc_fail_mm_' + suffix;
+      const fn = trigger + '_fn';
+      const before = await prisma.match.count({ where: { problemId: problem.id } });
+      await prisma.$executeRawUnsafe(`CREATE FUNCTION "${fn}"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced matchmaking reservation failure'; END; $$`);
+      await prisma.$executeRawUnsafe(`CREATE TRIGGER "${trigger}" BEFORE INSERT ON "MatchReservation" FOR EACH ROW EXECUTE FUNCTION "${fn}"()`);
+      try {
+        await assert.rejects(
+          createMatch(prisma, { userIds: [alice.user.id, bob.user.id], problemId: problem.id }),
+          /forced matchmaking reservation failure|reservation|transaction/i
+        );
+        assert.equal(await prisma.match.count({ where: { problemId: problem.id } }), before);
+        assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [alice.user.id,bob.user.id] } } }), 0);
+      } finally {
+        await prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS "${trigger}" ON "MatchReservation"`);
+        await prisma.$executeRawUnsafe(`DROP FUNCTION IF EXISTS "${fn}"()`);
+      }
     });
 
-    await t.test('terminal Ranked match releases both user reservations without changing rating policy', async () => {
-      const reservation = await prisma.matchReservation.findUnique({ where: { userId: carol.user.id } });
-      if (reservation?.kind !== 'RANKED') return;
-      const beforeWinner = await prisma.rating.findUnique({ where: { userId: carol.user.id } });
-      const beforeLoser = await prisma.rating.findUnique({ where: { userId: dave.user.id } });
+    await t.test('terminal Ranked match releases reservations and keeps existing rating deltas', async () => {
+      const match = await createMatch(prisma, { userIds: [alice.user.id,bob.user.id], problemId: problem.id });
+      const beforeWinner = await prisma.rating.findUnique({ where: { userId: alice.user.id } });
+      const beforeLoser = await prisma.rating.findUnique({ where: { userId: bob.user.id } });
       const result = await submitBattleSolution(prisma, {
-        matchId: reservation.matchId, userId: carol.user.id, sourceCode: 'def solve(): return 1',
+        matchId: match.id, userId: alice.user.id, sourceCode: 'def solve(): return 1',
         judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }),
       });
       assert.equal(result.matchCompleted, true);
-      assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [carol.user.id,dave.user.id] } } }), 0);
-      const afterWinner = await prisma.rating.findUnique({ where: { userId: carol.user.id } });
-      const afterLoser = await prisma.rating.findUnique({ where: { userId: dave.user.id } });
+      assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [alice.user.id,bob.user.id] } } }), 0);
+      const afterWinner = await prisma.rating.findUnique({ where: { userId: alice.user.id } });
+      const afterLoser = await prisma.rating.findUnique({ where: { userId: bob.user.id } });
       assert.equal(afterWinner.points, beforeWinner.points + 24);
       assert.equal(afterLoser.points, beforeLoser.points);
+    });
+
+    await t.test('Friendly invite, join and completion reserve and release both players', async () => {
+      const invite = await createFriendlyInvite(prisma, alice.user.id);
+      const joined = await joinFriendlyInvite(prisma, bob.user.id, invite.inviteCode);
+      assert.equal(joined.id, invite.matchId);
+      assert.equal(joined.status, 'ACTIVE');
+      assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [alice.user.id,bob.user.id] } } }), 2);
+      const result = await submitBattleSolution(prisma, {
+        matchId: invite.matchId, userId: bob.user.id, sourceCode: 'def solve(): return 1',
+        judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }),
+      });
+      assert.equal(result.matchCompleted, true);
+      assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [alice.user.id,bob.user.id] } } }), 0);
     });
   } finally {
     if (problem) {
