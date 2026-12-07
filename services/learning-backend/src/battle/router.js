@@ -44,8 +44,12 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
     ensureKeys(req.body, ['connectionId', 'ticketId']);
     res.json(await queue.disconnect(req.auth.userId, { ...context(req, req.body.connectionId), ticketId: req.body.ticketId }));
   }));
-  router.delete('/battle/ranked/queue', auth, asyncRoute(async (req, res) =>
-    res.json(await queue.leave(req.auth.userId, { sessionId: req.auth.sessionId, ticketId: typeof req.query.ticketId === 'string' ? req.query.ticketId : undefined }))));
+  router.delete('/battle/ranked/queue', auth, asyncRoute(async (req, res) => {
+    const { ticketId } = req.query;
+    if (typeof ticketId !== 'string' || !ticketId.trim() || ticketId.length > 128)
+      throw new AppError(400, 'TICKET_ID_REQUIRED', 'The exact queue ticket identity is required to leave the queue safely');
+    res.json(await queue.leave(req.auth.userId, { sessionId: req.auth.sessionId, ticketId }));
+  }));
 
   router.post('/battle/friendly', auth, asyncRoute(async (req, res) => {
     ensureKeys(req.body || {}, []);
