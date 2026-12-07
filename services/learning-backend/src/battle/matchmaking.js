@@ -213,7 +213,7 @@ export class MatchmakingQueue {
       const latest = await this.prisma.matchQueuePresence.aggregate({
         where: { ticketId: ticket.id, expiresAt: { gt: at } }, _max: { expiresAt: true }
       });
-      if (latest._max.expiresAt && latest._max.expiresAt > ticket.presenceUntil) {
+      if (latest._max.expiresAt) {
         await this.prisma.matchQueueTicket.updateMany({ where: { id: ticket.id, expiresAt: { gt: at } },
           data: { presenceUntil: latest._max.expiresAt, disconnectAt: null } });
       }
