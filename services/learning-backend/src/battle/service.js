@@ -197,6 +197,7 @@ async function settleRankedMatch(tx, matchId, winnerId) {
   const { winnerDelta, loserDelta } = rankedDeltas({ winnerPoints: winnerBefore, loserPoints: loserBefore });
   const claimed = await tx.match.updateMany({ where: { id: matchId, type: 'RANKED', status: 'ACTIVE' }, data: { status: 'COMPLETED', winnerId, completedAt: new Date() } });
   if (claimed.count !== 1) return false;
+  await releaseReservations(tx, matchId);
   await tx.rating.update({ where: { userId: winner.userId }, data: { points: { increment: winnerDelta }, wins: { increment: 1 } } });
   await tx.rating.update({ where: { userId: loser.userId }, data: { points: { increment: loserDelta }, losses: { increment: 1 } } });
   await tx.matchPlayer.update({ where: { matchId_userId: { matchId, userId: winner.userId } }, data: { ratingBefore: winnerBefore, ratingDelta: winnerDelta } });
@@ -250,6 +251,7 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
         data: { status: 'COMPLETED', winnerId: userId, completedAt: new Date() }
       });
       settled = ended.count === 1;
+      if (settled) await releaseReservations(tx, matchId);
     }
 
     // The ACCEPTED claim above must never commit unless match settlement commits too.
