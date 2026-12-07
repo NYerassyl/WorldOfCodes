@@ -46,7 +46,7 @@ test('six lessons contain theory, editable examples, practice and acyclic prereq
 test('the default bank includes judged coding languages while SQL stays opt-in',async()=>{
   const requests=[];const prisma={problem:{findMany:async query=>{requests.push(query);return [];}}};
   await getPublicProblemBank(prisma);
-  assert.deepEqual(requests[0].where.language,{in:['python','javascript']});
+  assert.deepEqual(requests[0].where.language,{in:['python','javascript','java']});
   await getPublicProblemBank(prisma,{includeSql:true});
   assert.equal(requests[1].where.language,undefined);
 });

@@ -9,7 +9,7 @@ export const publicProblemSelect = {
 };
 export async function getPublicProblemBank(prisma,{topic,difficulty,includeSql=false}={}) {
   return prisma.problem.findMany({
-    where:{isPublished:true,...(!includeSql?{language:{in:['python','javascript']}}:{}),OR:[{lessonId:null},{lesson:{topic:{course:{isPublished:true}}}}],
+    where:{isPublished:true,...(!includeSql?{language:{in:['python','javascript','java']}}:{}),OR:[{lessonId:null},{lesson:{topic:{course:{isPublished:true}}}}],
       ...(topic?{topicSlug:topic}:{}),...(difficulty?{difficulty}:{})},
     orderBy:[{difficulty:'asc'},{id:'asc'}],select:publicProblemSelect
   });
@@ -27,7 +27,7 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=ju
   const problem=await prisma.problem.findFirst({where:{id:problemId,isPublished:true},
     include:{testCases:{orderBy:{position:'asc'}},lesson:{include:{topic:{include:{course:true}}}}}});
   if(!problem || (problem.lesson && !problem.lesson.topic.course.isPublished))throw notFound();
-  if(!['python','sql','javascript'].includes(problem.language))throw new AppError(503,'JUDGE_UNAVAILABLE','No judge for language');
+  if(!['python','sql','javascript','java'].includes(problem.language))throw new AppError(503,'JUDGE_UNAVAILABLE','No judge for language');
   await ensurePrerequisite(prisma,userId,problem.lesson);
   const verdict=await judge({language:problem.language,sourceCode,functionName:problem.functionName,cases:problem.testCases});
   if(!['ACCEPTED','WRONG_ANSWER','RUNTIME_ERROR','TIME_LIMIT'].includes(verdict?.status))

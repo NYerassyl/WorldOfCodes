@@ -9,7 +9,8 @@ function fixture(){
  let state={users:{u1:{id:'u1',xp:0,coins:0},u2:{id:'u2',xp:0,coins:0}},
  problems:{p1:{id:'p1',lessonId:'lesson',isPublished:true,language:'python',functionName:'solve',rewardXp:20,rewardCoins:5,testCases:[{argsJson:'[2]',expectedJson:'4'}],lesson:{topic:{course:{isPublished:true}}}},
  p2:{id:'p2',lessonId:'lesson',isPublished:true,language:'python',functionName:'solve',rewardXp:35,rewardCoins:9,testCases:[{argsJson:'[3]',expectedJson:'6'}],lesson:{topic:{course:{isPublished:true}}}},
- p3:{id:'p3',lessonId:'js-lesson',isPublished:true,language:'javascript',functionName:'sumArray',rewardXp:20,rewardCoins:5,testCases:[{argsJson:'[[1,2,3]]',expectedJson:'6'}],lesson:{topic:{course:{isPublished:true}}}}},
+ p3:{id:'p3',lessonId:'js-lesson',isPublished:true,language:'javascript',functionName:'sumArray',rewardXp:20,rewardCoins:5,testCases:[{argsJson:'[[1,2,3]]',expectedJson:'6'}],lesson:{topic:{course:{isPublished:true}}}},
+ p4:{id:'p4',lessonId:'java-lesson',isPublished:true,language:'java',functionName:'sumArray',rewardXp:20,rewardCoins:5,testCases:[{argsJson:'[[1,2,3]]',expectedJson:'6'}],lesson:{topic:{course:{isPublished:true}}}}},
  submissions:[],completions:[],progress:[],rewards:[],copyAttempts:[],copyCompletions:[]};
  const txFor=d=>({
  submission:{create:async({data})=>{const row={...data,id:'s'+(d.submissions.length+1)};d.submissions.push(row);return row;}},
@@ -40,6 +41,12 @@ test('javascript problems pass the judge allowlist and reward like any judged la
  assert.equal(r.status,'ACCEPTED');
  assert.equal(r.rewarded,true);
  assert.equal(f.state.users.u1.xp,20);
+});
+test('java problems pass the judge allowlist',async()=>{
+ const f=fixture();
+ const r=await submitProblem(f.prisma,{userId:'u1',problemId:'p4',sourceCode:'class Solution{int sumArray(int[] n){int s=0;for(int x:n)s+=x;return s;}}',judge:accepted});
+ assert.equal(r.status,'ACCEPTED');
+ assert.equal(r.rewarded,true);
 });
 test('unsupported languages are still rejected before judging',async()=>{
  const f=fixture();
