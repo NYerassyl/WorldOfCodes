@@ -1,3 +1,4 @@
+import { performance } from 'node:perf_hooks';
 import { resolveAuthSession } from '../auth/session.js';
 import { MatchmakingQueue } from './matchmaking.js';
 import { getMatchForUser, submitBattleSolution } from './service.js';
@@ -31,7 +32,7 @@ function publicMatch(match) {
 export async function attachBattleSocket(server, prisma, {
   queue = new MatchmakingQueue(prisma), cors = {},
   allowedOrigins = Array.isArray(cors.origin) ? cors.origin : [],
-  ServerClass, submissionCooldownMs = 1500, judge, notifier, sweepIntervalMs = 1000
+  ServerClass, submissionCooldownMs = 1500, judge, notifier, sweepIntervalMs = 1000, region = 'primary'
 } = {}) {
   const SocketServer = ServerClass || (await import('socket.io')).Server;
   const io = new SocketServer(server, {
@@ -61,6 +62,7 @@ export async function attachBattleSocket(server, prisma, {
       const session = await readSession(socket.handshake.auth?.token);
       if (!session) return next(new Error('UNAUTHORIZED'));
       socket.data.userId = session.userId;
+      socket.data.sessionId = session.sessionId;
       socket.data.sessionToken = socket.handshake.auth.token;
       return next();
     } catch { return next(new Error('UNAUTHORIZED')); }
@@ -89,12 +91,22 @@ export async function attachBattleSocket(server, prisma, {
     socket.join(USER_ROOM(userId));
     register(userId, socket);
 
-    const disconnectInvalidSession = () => {
-      socket.disconnect(true);
-      if (unregister(userId, socket) === 0) {
-        try { queue.leave(userId); } catch { /* Pairing owns its in-flight lock. */ }
+    const sessionId = socket.data.sessionId;
+    const connectionId = 'socket:' + socket.id;
+    let ticketId = null;
+    let pingMs = null;
+    let pingStarted = null;
+    const onPing = packet => { if (packet.type === 'ping') pingStarted = performance.now(); };
+    const onPong = packet => {
+      if (packet.type === 'pong' && pingStarted !== null) {
+        pingMs = Math.max(0, Math.round(performance.now() - pingStarted));
+        pingStarted = null;
       }
     };
+    socket.conn?.on('packetCreate', onPing);
+    socket.conn?.on('packet', onPong);
+    const context = () => ({ sessionId, connectionId, ticketId, region, pingMs });
+    const disconnectInvalidSession = () => socket.disconnect(true);
 
     const guard = handler => async (...args) => {
       const ack = args[args.length - 1];
@@ -106,7 +118,7 @@ export async function attachBattleSocket(server, prisma, {
         disconnectInvalidSession();
         return;
       }
-      if (!session || session.userId !== userId) {
+      if (!session || session.userId !== userId || session.sessionId !== sessionId) {
         safeAck(ack, { ok: false, code: 'SESSION_INVALID', message: 'Session expired or revoked' });
         disconnectInvalidSession();
         return;
@@ -118,8 +130,19 @@ export async function attachBattleSocket(server, prisma, {
       }
     };
 
-    socket.on('ranked:join', guard(async (_payload, ack) => {
-      const result = await queue.join(userId);
+    socket.on('ranked:join', guard(async (payload = {}, ack) => {
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+          Object.keys(payload).some(key => !['language','topicSlug','difficulty'].includes(key))) {
+        return safeAck(ack, { ok: false, code: 'INVALID_INPUT' });
+      }
+      // Obtain a server-timed application RTT when a client implements the probe.
+      // Existing clients may use the explicit unmeasured pool until Engine.IO pong.
+      if (pingMs === null && typeof socket.timeout === 'function') {
+        const start = performance.now();
+        try { await socket.timeout(1500).emitWithAck('ranked:probe'); pingMs = Math.round(performance.now() - start); } catch { /* no measurement */ }
+      }
+      const result = await queue.join(userId, { ...context(), preferences: payload });
+      ticketId = result.status === 'QUEUED' ? result.ticketId : null;
       if (result.status === 'MATCHED') {
         const match = publicMatch(result.match);
         if (notifier) notifier.publish({ type: 'battle:matched', match });
@@ -127,8 +150,32 @@ export async function attachBattleSocket(server, prisma, {
       }
       safeAck(ack, { ok: true, ...result });
     }));
-    socket.on('ranked:leave', guard(async (_payload, ack) =>
-      safeAck(ack, { ok: true, ...queue.leave(userId) })));
+    socket.on('ranked:leave', guard(async (payload = {}, ack) => {
+      const id = payload?.ticketId || ticketId;
+      const result = await queue.leave(userId, { sessionId, ticketId: id || undefined });
+      if (id === ticketId || !id) ticketId = null;
+      safeAck(ack, { ok: true, ...result });
+    }));
+    socket.on('ranked:resume', guard(async (payload = {}, ack) => {
+      const result = await queue.heartbeat(userId, { ...context(), ticketId: payload.ticketId });
+      ticketId = result.status === 'QUEUED' ? result.ticketId : null;
+      safeAck(ack, { ok: true, ...result });
+    }));
+    let refreshing = false;
+    const heartbeat = setInterval(async () => {
+      if (!ticketId || refreshing) return;
+      refreshing = true;
+      const id = ticketId;
+      try {
+        const session = await readSession(token);
+        if (!session || session.sessionId !== sessionId || session.userId !== userId) { disconnectInvalidSession(); return; }
+        const result = await queue.heartbeat(userId, { ...context(), ticketId: id });
+        if (ticketId === id && result.status !== 'QUEUED') ticketId = null;
+      } catch (error) {
+        if (ticketId === id && ['QUEUE_TICKET_STALE','SESSION_INVALID'].includes(error?.code)) ticketId = null;
+      } finally { refreshing = false; }
+    }, 10_000);
+    heartbeat.unref?.();
 
     socket.on('match:watch', guard(async (payload = {}, ack) => {
       const matchId = payload?.matchId;
@@ -176,9 +223,11 @@ export async function attachBattleSocket(server, prisma, {
     }));
 
     socket.on('disconnect', () => {
-      if (unregister(userId, socket) === 0) {
-        try { queue.leave(userId); } catch { /* Do not interfere with in-flight pairing. */ }
-      }
+      clearInterval(heartbeat);
+      socket.conn?.off('packetCreate', onPing);
+      socket.conn?.off('packet', onPong);
+      unregister(userId, socket);
+      if (ticketId) Promise.resolve(queue.disconnect(userId, context())).catch(() => {});
     });
   });
 
@@ -192,8 +241,13 @@ export async function attachBattleSocket(server, prisma, {
   };
   let sweepTimer = null;
   if (sweepIntervalMs > 0 && typeof queue.sweep === 'function') {
-    sweepTimer = setInterval(() => {
-      queue.sweep().then(announceMatches, () => {});
+    let sweeping = false;
+    sweepTimer = setInterval(async () => {
+      if (sweeping) return;
+      sweeping = true;
+      try { announceMatches(await queue.sweep()); }
+      catch (error) { console.error('Battle sweep failed', error?.code || 'INTERNAL_ERROR'); }
+      finally { sweeping = false; }
     }, sweepIntervalMs);
     if (typeof sweepTimer.unref === 'function') sweepTimer.unref();
   }
