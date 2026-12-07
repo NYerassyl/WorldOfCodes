@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ratingWindow, commonPreferences, orderedOpponents } from '../src/battle/matchmaking-policy.js';
+const now = 1_000_000;
+const ticket = (id, extra = {}) => ({ userId:id, ticketId:id, rating:1000, joinedAt:now-10_000, language:'python', topicSlug:null, difficulty:null, region:'primary', pingMs:50, ...extra });
+test('rating window boundaries', () => assert.deepEqual([0,14999,15000,29999,30000,59999,60000].map(ratingWindow), [100,100,200,200,400,400,Infinity]));
+test('both rating windows apply', () => { const a=ticket('a',{joinedAt:now-60_000}); const b=ticket('b',{rating:1400}); assert.equal(commonPreferences(a,b,now),null); assert.ok(commonPreferences(a,{...b,joinedAt:now-30_000},now)); });
+test('language, topic, difficulty and region are strict except explicit wildcards', () => { const a=ticket('a',{topicSlug:'sorting',difficulty:'EASY'}); assert.deepEqual(commonPreferences(a,ticket('b'),now),{language:'python',topicSlug:'sorting',difficulty:'EASY',region:'primary'}); for (const extra of [{language:'java'},{topicSlug:'graphs'},{difficulty:'HARD'},{region:'other'}]) assert.equal(commonPreferences(a,ticket('b',extra),now),null); });
+test('ping limit, gap and unknown pool', () => { const a=ticket('a'); assert.ok(commonPreferences(a,ticket('b',{pingMs:125}),now)); for (const pingMs of [126,251,-1,null,NaN]) assert.equal(commonPreferences(a,ticket('b',{pingMs}),now),null); assert.ok(commonPreferences({...a,pingMs:null},ticket('b',{pingMs:null}),now)); });
+test('reject own account and expired ticket', () => { const a=ticket('a'); assert.equal(commonPreferences(a,a,now),null); assert.equal(commonPreferences(a,ticket('b',{joinedAt:now-600_000}),now),null); });
+test('nearest rating, then latency, then wait time and ticket id', () => { const a=ticket('a'); const list=[ticket('d',{rating:1020}),ticket('c',{pingMs:60}),ticket('b',{joinedAt:now-11_000}),ticket('e',{region:'other'}),ticket('f',{joinedAt:now-11_000})]; assert.deepEqual(orderedOpponents(list,a,now).map(t=>t.userId),['b','f','c','d']); });
