@@ -15,10 +15,12 @@ const prisma = new PrismaClient();
 async function createAccount(label) {
   const id = randomUUID();
   const suffix = id.replaceAll('-', '').slice(0, 12);
+  const usernameSuffix = suffix.replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
+  const nickname = label + usernameSuffix;
   const user = await prisma.user.create({ data: {
     id, email: label + '-' + suffix + '@example.test',
     passwordHash: 'integration-only-password-hash',
-    nickname: label + suffix, normalizedNickname: label + suffix,
+    nickname, normalizedNickname: nickname,
   }});
   const token = randomUUID() + randomUUID();
   const session = await prisma.authSession.create({ data: {
