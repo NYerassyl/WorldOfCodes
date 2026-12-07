@@ -119,25 +119,27 @@ export function createBattleInvite(signal?: AbortSignal) {
 export function joinBattleInvite(code: string, signal?: AbortSignal) {
   return request<BattleMatch>(`/battle/friendly/${encodeURIComponent(code)}/join`, { method: "POST", signal });
 }
+// Every page runtime has its own presence identity. Do not reuse a
+// sessionStorage label after a reload or a duplicated tab: the old connection
+// may have been tombstoned by the durable queue.
+let pageConnectionId: string | undefined;
 const queueConnectionId = () => {
-  const key = "woc-battle-connection-v2";
-  try {
-    const old = sessionStorage.getItem(key);
-    if (old) return old;
-    const value = crypto.randomUUID();
-    sessionStorage.setItem(key, value);
-    return value;
-  } catch { return fallbackConnectionId; }
+  if (!pageConnectionId) {
+    pageConnectionId = globalThis.crypto.randomUUID?.() ??
+      Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return pageConnectionId;
 };
-const fallbackConnectionId = globalThis.crypto?.randomUUID?.() ?? "legacy";
 export function joinRankedQueue(signal?: AbortSignal, preferences: MatchmakingPreferences = {}) {
   return request<RankedQueueResult>("/battle/ranked/queue", { method: "POST", signal, body: { ...preferences, connectionId: queueConnectionId() } });
 }
 export function heartbeatRankedQueue(ticketId: string, signal?: AbortSignal) {
   return request<QueueState>("/battle/ranked/heartbeat", { method: "POST", signal, body: { ticketId, connectionId: queueConnectionId() } });
 }
-export function leaveRankedQueue(signal?: AbortSignal, ticketId?: string) {
-  return request<{ status: "LEFT_QUEUE" }>("/battle/ranked/queue" + (ticketId ? "?ticketId=" + encodeURIComponent(ticketId) : ""), { method: "DELETE", signal });
+export async function leaveRankedQueue(signal: AbortSignal | undefined, ticketId: string) {
+  if (typeof ticketId !== "string" || !ticketId.trim() || ticketId.length > 128)
+    throw new ApiError(400, "TICKET_ID_REQUIRED", "The current queue ticket is required.");
+  return request<{ status: "LEFT_QUEUE"; removed: boolean }>("/battle/ranked/queue?ticketId=" + encodeURIComponent(ticketId), { method: "DELETE", signal });
 }
 export function submitBattleCode(id: string, code: string, signal?: AbortSignal) {
   return request<Verdict>(`/battle/matches/${encodeURIComponent(id)}/submit`, {
