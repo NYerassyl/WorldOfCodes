@@ -127,12 +127,12 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
 });
 
 
-test('protected socket events revalidate revoked sessions and remove the last tab from queue', async () => {
+test('protected socket events reject revoked sessions without disconnecting a ticket that was never joined', async () => {
   const mutableSession = { ...session, revokedAt: null };
-  let leaveCalls = 0;
+  let disconnectCalls = 0;
   const queue = {
     join: async () => ({ status: 'QUEUED', ticketId: 'ticket-1' }),
-    leave: () => { leaveCalls += 1; return { status: 'LEFT_QUEUE' }; }
+    disconnect: () => { disconnectCalls += 1; return { status: 'UNCHANGED' }; }
   };
   const prisma = { authSession: { findUnique: async () => mutableSession } };
   await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, queue });
@@ -146,7 +146,7 @@ test('protected socket events revalidate revoked sessions and remove the last ta
   assert.equal(ack.ok, false);
   assert.equal(ack.code, 'SESSION_INVALID');
   assert.equal(socket.disconnected, true);
-  assert.equal(leaveCalls, 1);
+  assert.equal(disconnectCalls, 0);
 });
 
 
