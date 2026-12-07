@@ -30,7 +30,7 @@ function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false,
     $transaction: async callback => {
       state.transactions++;
       return callback({
-        $executeRaw: async () => 0,
+        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
         matchReservation: { deleteMany: async () => { state.reservationReleases++; return { count: 2 }; } },
         match: {
           findUnique: async () => matchSnapshot(),
