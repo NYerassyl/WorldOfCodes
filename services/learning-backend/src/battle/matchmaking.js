@@ -84,7 +84,21 @@ export class MatchmakingQueue {
     try {
       return await this.prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
-        await tx.matchReservation.deleteMany({ where: { userId, expiresAt: { lte: now }, match: { status: 'PENDING' } } });
+        const expiredPending = await tx.matchReservation.findMany({
+          where: { userId, expiresAt: { lte: now }, match: { status: 'PENDING' } },
+          select: { matchId: true }
+        });
+        for (const row of expiredPending) {
+          await tx.match.updateMany({ where: { id: row.matchId, status: 'PENDING' },
+            data: { status: 'EXPIRED', completedAt: now } });
+          await tx.friendBattle.deleteMany({ where: { matchId: row.matchId } });
+          await tx.matchReservation.deleteMany({ where: { userId, matchId: row.matchId } });
+        }
+        const exactSession = await tx.authSession.findFirst({
+          where: { id: context.sessionId, userId, revokedAt: null, expiresAt: { gt: now } },
+          select: { id: true }
+        });
+        if (!exactSession) throw new AppError(401, 'SESSION_INVALID', 'The exact authenticated session is no longer active');
         if (await this.hasLiveReservation(tx, userId, now)) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
         const old = await tx.matchQueueTicket.findUnique({ where: { userId } });
         if (old && old.expiresAt > now && old.presenceUntil > now && await this.validateSession(userId, old.sessionId)) {
@@ -120,6 +134,10 @@ export class MatchmakingQueue {
       match: { status: { in: ACTIVE } } }, select: { matchId: true, kind: true } });
     if (reservation) return { status: 'MATCHED', matchId: reservation.matchId, matchType: reservation.kind };
     const ticket = await this.prisma.matchQueueTicket.findUnique({ where: { userId } });
+    if (ticket && !(await this.validateSession(userId, ticket.sessionId))) {
+      await this.prisma.matchQueueTicket.deleteMany({ where: { id: ticket.id } });
+      return { status: 'NOT_QUEUED' };
+    }
     if (!ticket || ticket.expiresAt <= now || ticket.presenceUntil <= now) {
       if (ticket) await this.prisma.matchQueueTicket.deleteMany({ where: { id: ticket.id } });
       return { status: 'NOT_QUEUED' };
@@ -178,11 +196,17 @@ export class MatchmakingQueue {
   async sweep(now = dateNow()) {
     const at = now instanceof Date ? now : new Date(now);
     await this.prisma.matchQueuePresence.deleteMany({ where: { expiresAt: { lte: at } } });
-    const tickets = await this.prisma.matchQueueTicket.findMany({
+    const candidates = await this.prisma.matchQueueTicket.findMany({
       where: { expiresAt: { gt: at }, presenceUntil: { gt: at },
         presences: { some: { expiresAt: { gt: at } } } },
       orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }]
     });
+    const validTickets = [];
+    for (const ticket of candidates) {
+      if (await this.validateSession(ticket.userId, ticket.sessionId).catch(() => false)) validTickets.push(ticket);
+      else await this.prisma.matchQueueTicket.deleteMany({ where: { id: ticket.id, sessionId: ticket.sessionId } });
+    }
+    const tickets = validTickets;
     // Reconcile leases with surviving connections before matching. Queue timeout
     // remains absolute: heartbeat never extends expiresAt.
     for (const ticket of tickets) {
@@ -253,7 +277,8 @@ export class MatchmakingQueue {
       return await this.prisma.$transaction(async tx => {
         for (const id of userIds) await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
         const tickets = await tx.matchQueueTicket.findMany({ where: {
-          id: { in: [left.id, right.id] }, expiresAt: { gt: now }, presenceUntil: { gt: now }
+          id: { in: [left.id, right.id] }, expiresAt: { gt: now }, presenceUntil: { gt: now },
+          presences: { some: { expiresAt: { gt: now } } }
         }});
         if (tickets.length !== 2) return null;
         const sessions = await tx.authSession.findMany({ where: {
