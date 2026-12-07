@@ -121,6 +121,7 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
       assert.ok(tombstone?.disconnectedAt, 'disconnect must leave a tombstone against delayed heartbeat resurrection');
       assert.ok(persisted.disconnectAt, 'the ticket must be in disconnect grace');
       assert.ok(outcomes.some(row => row.status === 'fulfilled'));
+      await queue.leave(dave.user.id,{sessionId:dave.session.id,ticketId:ticket.ticketId});
     });
 
     await t.test('queue timeout and revoked AuthSession clean up tickets', async () => {
