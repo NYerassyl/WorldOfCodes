@@ -101,8 +101,23 @@ export class MatchmakingQueue {
         if (!exactSession) throw new AppError(401, 'SESSION_INVALID', 'The exact authenticated session is no longer active');
         if (await this.hasLiveReservation(tx, userId, now)) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
         const old = await tx.matchQueueTicket.findUnique({ where: { userId } });
-        if (old && old.expiresAt > now && old.presenceUntil > now && await this.validateSession(userId, old.sessionId)) {
-          throw new AppError(409, 'ALREADY_QUEUED', 'You are already waiting for an opponent');
+        if (old && old.expiresAt > now && old.presenceUntil > now &&
+            await this.validateSession(userId, old.sessionId)) {
+          if (old.sessionId !== context.sessionId) {
+            throw new AppError(409, 'ALREADY_QUEUED', 'This account already has a queue ticket in another active session');
+          }
+          // A second browser tab attaches its own presence to the same durable ticket.
+          const presenceExpiresAt = new Date(now.getTime() + this.presenceLeaseMs);
+          await tx.matchQueuePresence.upsert({
+            where: { connectionId: context.connectionId },
+            create: { connectionId: context.connectionId, ticketId: old.id,
+              sessionId: context.sessionId, expiresAt: presenceExpiresAt },
+            update: { ticketId: old.id, sessionId: context.sessionId, expiresAt: presenceExpiresAt }
+          });
+          await tx.matchQueueTicket.update({ where: { id: old.id }, data: {
+            presenceUntil: presenceExpiresAt, disconnectAt: null
+          }});
+          return publicTicket({ ...old, presenceUntil: presenceExpiresAt });
         }
         if (old) await tx.matchQueueTicket.delete({ where: { userId } });
         const ticket = await tx.matchQueueTicket.create({ data: {
@@ -121,9 +136,9 @@ export class MatchmakingQueue {
     } catch (error) { throw mapConflict(error); }
   }
   async leave(userId, context = {}) {
-    const where = { userId };
+    if (!context.sessionId) throw new AppError(400, 'SESSION_ID_REQUIRED', 'Exact authenticated session identity is required to leave the queue');
+    const where = { userId, sessionId: context.sessionId };
     if (context.ticketId) where.id = context.ticketId;
-    if (context.sessionId) where.sessionId = context.sessionId;
     const result = await this.prisma.matchQueueTicket.deleteMany({ where });
     return { status: 'LEFT_QUEUE', removed: result.count === 1 };
   }
