@@ -1,5 +1,6 @@
 import { ApiError } from "./api";
 import * as api from "./battle-api";
+import type { RankedSocketTransport } from "./battle-socket";
 import type {
   BattleMatch,
   BattleStateSnapshot,
@@ -34,6 +35,7 @@ type Options = {
   api?: BattleApi;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
   pollMs?: number;
+  rankedSocket?: RankedSocketTransport;
 };
 
 const terminal = (match: BattleMatch | null) =>
@@ -94,9 +96,21 @@ export class BattleSession {
   private refreshing = false;
   private queueTicket: string | undefined;
   private lastHeartbeat = 0;
+  private resumedTicket: string | undefined;
   private async maintainQueue(snapshot: BattleStateSnapshot) {
-    if (snapshot.queue.status !== "QUEUED") { this.queueTicket = undefined; return; }
+    if (snapshot.queue.status !== "QUEUED") { this.queueTicket = undefined; this.resumedTicket = undefined; return; }
     this.queueTicket = snapshot.queue.ticketId;
+    if (this.options.rankedSocket && snapshot.queue.pingMs != null) {
+      const socket = this.options.rankedSocket;
+      if (this.resumedTicket === this.queueTicket && socket.connected()) return;
+      try {
+        const result = await socket.resume(this.queueTicket, this.abort.signal);
+        if (result.status === "QUEUED") this.resumedTicket = result.ticketId;
+      } catch (error) {
+        if (!(error instanceof ApiError && ["QUEUE_TICKET_STALE", "QUEUE_CONNECTION_CLOSED", "PING_TOO_HIGH", "PING_UNAVAILABLE"].includes(error.code))) throw error;
+      }
+      return;
+    }
     if (Date.now() - this.lastHeartbeat < 10_000) return;
     this.lastHeartbeat = Date.now();
     try { await this.api.heartbeatRankedQueue(this.queueTicket, this.abort.signal); }
@@ -131,6 +145,10 @@ export class BattleSession {
     if (this.active) return;
     this.active = true;
     this.abort = new AbortController();
+    this.options.rankedSocket?.onChange(() => {
+      this.resumedTicket = undefined;
+      if (this.active && !this.state.busy) void this.refresh();
+    });
     void this.restore();
     this.timer = setInterval(() => void this.refresh(), this.options.pollMs ?? 2500);
   }
@@ -139,6 +157,7 @@ export class BattleSession {
     this.active = false;
     this.abort.abort();
     clearInterval(this.timer);
+    this.options.rankedSocket?.close();
   }
 
   private readHint(): { matchId: string; invite?: Invite } | null {
@@ -277,7 +296,7 @@ export class BattleSession {
   }
 
   refresh = async () => {
-    if (!this.active || this.refreshing || this.abort.signal.aborted) return;
+    if (!this.active || this.refreshing || this.abort.signal.aborted || ["queue", "leave"].includes(this.state.busy ?? "")) return;
     this.refreshing = true;
     const signal = this.abort.signal;
     try {
@@ -333,7 +352,9 @@ export class BattleSession {
         throw new Error("Finish your current match or cancel the queue first.");
       let result;
       try {
-        result = await this.api.joinRankedQueue(this.abort.signal, preferences);
+        result = this.options.rankedSocket
+          ? await this.options.rankedSocket.join(preferences, this.abort.signal)
+          : await this.api.joinRankedQueue(this.abort.signal, preferences);
       } catch (error) {
         if (error instanceof ApiError && error.status === 0) {
           this.update({
@@ -349,6 +370,7 @@ export class BattleSession {
         await this.loadMatch(result.match.id, result.match);
       } else {
         this.queueTicket = result.ticketId;
+        this.resumedTicket = this.options.rankedSocket ? result.ticketId : undefined;
         this.lastHeartbeat = Date.now();
         this.update({
           queue: "queued",
@@ -374,11 +396,16 @@ export class BattleSession {
         id = snapshot.queue.ticketId;
         this.queueTicket = id;
       }
-      const result = await this.api.leaveRankedQueue(this.abort.signal, id);
+      // If the socket is unavailable, exact-ticket REST cancellation is safe;
+      // never retry a lost socket acknowledgement automatically.
+      const result = this.options.rankedSocket?.connected()
+        ? await this.options.rankedSocket.leave(id, this.abort.signal)
+        : await this.api.leaveRankedQueue(this.abort.signal, id);
       if (!this.active) return;
       if (result.removed) {
         if (this.queueTicket === id) {
           this.queueTicket = undefined;
+          this.resumedTicket = undefined;
           this.update({ queue: "idle", notice: "You have left the ranked queue." });
         }
         return;
