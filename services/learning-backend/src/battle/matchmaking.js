@@ -81,8 +81,9 @@ export class MatchmakingQueue {
     if (!(await this.validateSession(userId, context.sessionId))) throw new AppError(401, 'SESSION_INVALID', 'The exact authenticated session is not active');
     const now = dateNow();
     const rating = await this.ratingOf(userId);
-    try {
-      return await this.prisma.$transaction(async tx => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await this.prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
         const expiredPending = await tx.matchReservation.findMany({
           where: { userId, expiresAt: { lte: now }, match: { status: 'PENDING' } },
@@ -132,8 +133,13 @@ export class MatchmakingQueue {
           sessionId: context.sessionId, expiresAt: new Date(now.getTime() + this.presenceLeaseMs)
         }});
         return publicTicket(ticket);
-      }, { isolationLevel: 'Serializable' });
-    } catch (error) { throw mapConflict(error); }
+        }, { isolationLevel: 'Serializable' });
+      } catch (error) {
+        if (serialization(error) && attempt < 2) continue;
+        throw mapConflict(error);
+      }
+    }
+    throw new AppError(409, 'MATCHMAKING_CONFLICT', 'Could not join the queue after concurrent updates');
   }
   async leave(userId, context = {}) {
     if (!context.sessionId) throw new AppError(400, 'SESSION_ID_REQUIRED', 'Exact authenticated session identity is required to leave the queue');
