@@ -97,6 +97,7 @@ export class BattleSession {
   private queueTicket: string | undefined;
   private lastHeartbeat = 0;
   private resumedTicket: string | undefined;
+  private queueRevision = 0;
   private async maintainQueue(snapshot: BattleStateSnapshot) {
     if (snapshot.queue.status !== "QUEUED") { this.queueTicket = undefined; this.resumedTicket = undefined; return; }
     this.queueTicket = snapshot.queue.ticketId;
@@ -107,7 +108,7 @@ export class BattleSession {
         const result = await socket.resume(this.queueTicket, this.abort.signal);
         if (result.status === "QUEUED") this.resumedTicket = result.ticketId;
       } catch (error) {
-        if (!(error instanceof ApiError && ["QUEUE_TICKET_STALE", "QUEUE_CONNECTION_CLOSED", "PING_TOO_HIGH", "PING_UNAVAILABLE"].includes(error.code))) throw error;
+        if (!(error instanceof ApiError && ["QUEUE_TICKET_STALE", "QUEUE_CONNECTION_CLOSED"].includes(error.code))) throw error;
       }
       return;
     }
@@ -149,7 +150,8 @@ export class BattleSession {
       this.resumedTicket = undefined;
       if (this.active && !this.state.busy) void this.refresh();
     });
-    void this.restore();
+    this.refreshing = true;
+    void this.restore().finally(() => { this.refreshing = false; });
     this.timer = setInterval(() => void this.refresh(), this.options.pollMs ?? 2500);
   }
 
@@ -299,9 +301,10 @@ export class BattleSession {
     if (!this.active || this.refreshing || this.abort.signal.aborted || ["queue", "leave"].includes(this.state.busy ?? "")) return;
     this.refreshing = true;
     const signal = this.abort.signal;
+    const revision = this.queueRevision;
     try {
       const snapshot = await this.api.getBattleState(signal);
-      if (!this.active) return;
+      if (!this.active || revision !== this.queueRevision) return;
       this.applyQueue(snapshot);
       await this.maintainQueue(snapshot);
       const activeId = snapshot.match?.id ?? null;
@@ -336,6 +339,7 @@ export class BattleSession {
 
   private async action(name: string, run: () => Promise<void>) {
     if (!this.active || this.state.busy || this.abort.signal.aborted) return;
+    if (name === "queue" || name === "leave") this.queueRevision++;
     this.update({ busy: name, error: null, notice: null });
     try {
       await run();
