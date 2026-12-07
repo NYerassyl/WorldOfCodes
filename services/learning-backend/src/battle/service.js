@@ -202,6 +202,7 @@ async function ratedPointsAtStart(tx, player) {
 async function settleRankedMatch(tx, matchId, winnerId) {
   const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
   if (!match || match.status !== 'ACTIVE' || match.type !== 'RANKED' || match.players.length !== 2) return false;
+  await tx.$executeRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
   const winner = match.players.find(p => p.userId === winnerId);
   const loser = match.players.find(p => p.userId !== winnerId);
   if (!winner || !loser) return false;
