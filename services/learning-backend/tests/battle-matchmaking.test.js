@@ -177,7 +177,7 @@ function createDatabase() {
         findUnique: async ({where}) => snapshot.matches.get(where.id)||null,
         updateMany: async ({where,data}) => {const row=snapshot.matches.get(where.id);if(row&&matcher(where,row)){Object.assign(row,clone(data));return {count:1};}return {count:0};}
       },
-      $executeRaw: async () => 0
+      $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }]
     };
     client.$transaction=async callback=>{
       const working=clone(snapshot);
