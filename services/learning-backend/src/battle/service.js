@@ -85,6 +85,10 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
     return await prisma.$transaction(async tx => {
       await lockBattleUsers(tx, userIds);
       const sortedIds = [...userIds].sort();
+      for (const userId of sortedIds) {
+        const queued = await tx.matchQueueTicket.findUnique({ where: { userId }, select: { userId: true } });
+        if (queued) throw new AppError(409, 'ALREADY_QUEUED', 'A player is already waiting in matchmaking');
+      }
       const now = new Date();
       for (const userId of sortedIds) {
         const live = await tx.matchReservation.findFirst({ where: { userId, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }], match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
@@ -117,6 +121,8 @@ export async function createFriendlyInvite(prisma, userId) {
   try {
     const result = await prisma.$transaction(async tx => {
       await lockBattleUsers(tx, [userId]);
+      const queued = await tx.matchQueueTicket.findUnique({ where: { userId }, select: { userId: true } });
+      if (queued) throw new AppError(409, 'ALREADY_QUEUED', 'Leave ranked matchmaking before creating a friendly invite');
       const now = new Date();
       const live = await tx.matchReservation.findFirst({ where: { userId,
         OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
@@ -165,6 +171,8 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
         throw new AppError(409, 'MATCH_FULL', 'This battle already has two players');
       }
       await lockBattleUsers(tx, [invite.createdById, userId]);
+      const queued = await tx.matchQueueTicket.findUnique({ where: { userId }, select: { userId: true } });
+      if (queued) throw new AppError(409, 'ALREADY_QUEUED', 'Leave ranked matchmaking before joining a friendly battle');
       const existing = await tx.matchReservation.findUnique({ where: { userId }, select: { userId: true } });
       const legacy = await tx.matchPlayer.findFirst({ where: { userId, match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
       if (existing || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
@@ -173,6 +181,7 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
       const activated = await tx.match.updateMany({ where: { id: invite.matchId, type: 'FRIENDLY', status: 'PENDING' },
         data: { status: 'ACTIVE', startedAt: new Date() } });
       if (activated.count !== 1) throw new AppError(409, 'INVITE_ALREADY_USED', 'This invite is no longer available');
+      await tx.matchReservation.updateMany({ where: { matchId: invite.matchId }, data: { expiresAt: null } });
       await tx.friendBattle.delete({ where: { id: invite.id } });
       return { match: await tx.match.findUnique({ where: { id: invite.matchId }, select: publicMatchSelect }) };
     }, { isolationLevel: 'Serializable' });
