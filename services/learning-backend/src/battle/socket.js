@@ -1,6 +1,8 @@
 import { performance } from 'node:perf_hooks';
 import { resolveAuthSession } from '../auth/session.js';
 import { MatchmakingQueue } from './matchmaking.js';
+import { MATCHMAKING_POLICY } from './matchmaking-policy.js';
+import { AppError } from '../lib/errors.js';
 import { getMatchForUser, submitBattleSolution } from './service.js';
 
 const USER_ROOM = userId => 'user:' + userId;
@@ -36,7 +38,7 @@ export async function attachBattleSocket(server, prisma, {
 } = {}) {
   const SocketServer = ServerClass || (await import('socket.io')).Server;
   const io = new SocketServer(server, {
-    cors, serveClient: false, maxHttpBufferSize: 32 * 1024,
+    cors, serveClient: true, maxHttpBufferSize: 32 * 1024,
     allowRequest: (request, callback) => callback(null, originAllowed(request.headers?.origin, allowedOrigins))
   });
 
@@ -94,6 +96,8 @@ export async function attachBattleSocket(server, prisma, {
     const sessionId = socket.data.sessionId;
     const connectionId = 'socket:' + socket.id;
     let ticketId = null;
+    let measured = false;
+    let closed = false;
     let pingMs = null;
     let pingStarted = null;
     const onPing = packet => { if (packet.type === 'ping') pingStarted = performance.now(); };
@@ -105,7 +109,24 @@ export async function attachBattleSocket(server, prisma, {
     };
     socket.conn?.on('packetCreate', onPing);
     socket.conn?.on('packet', onPong);
-    const context = () => ({ sessionId, connectionId, ticketId, region, pingMs });
+    const context = () => ({ sessionId, connectionId, ticketId, region, pingMs: measured ? pingMs : null });
+    const probe = async () => {
+      const start = performance.now();
+      try { await socket.timeout(1500).emitWithAck('ranked:probe'); }
+      catch { throw new AppError(503, 'PING_UNAVAILABLE', 'Unable to measure connection latency'); }
+      if (closed) throw new AppError(409, 'QUEUE_CONNECTION_CLOSED', 'Socket disconnected');
+      pingMs = Math.round(performance.now() - start);
+      if (pingMs > MATCHMAKING_POLICY.maxPingMs)
+        throw new AppError(409, 'PING_TOO_HIGH', 'Connection latency is above the matchmaking limit');
+    };
+    const attachTicket = async result => {
+      ticketId = result.status === 'QUEUED' ? result.ticketId : null;
+      if (closed && ticketId) {
+        await queue.disconnect(userId, context());
+        ticketId = null;
+        throw new AppError(409, 'QUEUE_CONNECTION_CLOSED', 'Socket disconnected');
+      }
+    };
     const disconnectInvalidSession = () => socket.disconnect(true);
 
     const guard = handler => async (...args) => {
@@ -132,17 +153,16 @@ export async function attachBattleSocket(server, prisma, {
 
     socket.on('ranked:join', guard(async (payload = {}, ack) => {
       if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
-          Object.keys(payload).some(key => !['language','topicSlug','difficulty'].includes(key))) {
+          Object.keys(payload).some(key => !['language','topicSlug','difficulty','measured'].includes(key))) {
         return safeAck(ack, { ok: false, code: 'INVALID_INPUT' });
       }
-      // Obtain a server-timed application RTT when a client implements the probe.
-      // Existing clients may use the explicit unmeasured pool until Engine.IO pong.
-      if (pingMs === null && typeof socket.timeout === 'function') {
-        const start = performance.now();
-        try { await socket.timeout(1500).emitWithAck('ranked:probe'); pingMs = Math.round(performance.now() - start); } catch { /* no measurement */ }
-      }
-      const result = await queue.join(userId, { ...context(), preferences: payload });
-      ticketId = result.status === 'QUEUED' ? result.ticketId : null;
+      const { measured: requested = false, ...preferences } = payload;
+      if (typeof requested !== 'boolean') return safeAck(ack, { ok: false, code: 'INVALID_INPUT' });
+      measured = requested;
+      if (measured) await probe();
+      if (closed) throw new AppError(409, 'QUEUE_CONNECTION_CLOSED', 'Socket disconnected');
+      const result = await queue.join(userId, { ...context(), preferences });
+      await attachTicket(result);
       if (result.status === 'MATCHED') {
         const match = publicMatch(result.match);
         if (notifier) notifier.publish({ type: 'battle:matched', match });
@@ -160,8 +180,13 @@ export async function attachBattleSocket(server, prisma, {
       safeAck(ack, { ok: true, ...result });
     }));
     socket.on('ranked:resume', guard(async (payload = {}, ack) => {
+      if (typeof payload?.ticketId !== 'string' || !payload.ticketId || payload.ticketId.length > 128 ||
+          (payload.measured !== undefined && typeof payload.measured !== 'boolean'))
+        return safeAck(ack, { ok: false, code: 'INVALID_INPUT' });
+      measured = payload.measured === true;
+      if (measured) await probe();
       const result = await queue.heartbeat(userId, { ...context(), ticketId: payload.ticketId });
-      ticketId = result.status === 'QUEUED' ? result.ticketId : null;
+      await attachTicket(result);
       safeAck(ack, { ok: true, ...result });
     }));
     let refreshing = false;
@@ -172,10 +197,19 @@ export async function attachBattleSocket(server, prisma, {
       try {
         const session = await readSession(token);
         if (!session || session.sessionId !== sessionId || session.userId !== userId) { disconnectInvalidSession(); return; }
+        if (measured) await probe();
+        if (closed || ticketId !== id) return;
         const result = await queue.heartbeat(userId, { ...context(), ticketId: id });
         if (ticketId === id && result.status !== 'QUEUED') ticketId = null;
+        if (closed && result.status === 'QUEUED') await queue.disconnect(userId, { ...context(), ticketId: id });
       } catch (error) {
-        if (ticketId === id && ['QUEUE_TICKET_STALE','SESSION_INVALID'].includes(error?.code)) ticketId = null;
+        if (ticketId === id && ['QUEUE_TICKET_STALE','SESSION_INVALID','QUEUE_CONNECTION_CLOSED'].includes(error?.code)) ticketId = null;
+        if (ticketId === id && ['PING_UNAVAILABLE','PING_TOO_HIGH'].includes(error?.code)) {
+          // Remove just this presence, not another tab or an active match.
+          await queue.disconnect(userId, { ...context(), ticketId: id }).catch(() => {});
+          ticketId = null;
+          socket.emit('ranked:connection-lost', { code: error.code, ticketId: id });
+        }
       } finally { refreshing = false; }
     }, 10_000);
     heartbeat.unref?.();
@@ -226,6 +260,7 @@ export async function attachBattleSocket(server, prisma, {
     }));
 
     socket.on('disconnect', () => {
+      closed = true;
       clearInterval(heartbeat);
       socket.conn?.off('packetCreate', onPing);
       socket.conn?.off('packet', onPong);
