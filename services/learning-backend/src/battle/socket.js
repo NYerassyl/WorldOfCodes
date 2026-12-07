@@ -151,9 +151,12 @@ export async function attachBattleSocket(server, prisma, {
       safeAck(ack, { ok: true, ...result });
     }));
     socket.on('ranked:leave', guard(async (payload = {}, ack) => {
-      const id = payload?.ticketId || ticketId;
-      const result = await queue.leave(userId, { sessionId, ticketId: id || undefined });
-      if (id === ticketId || !id) ticketId = null;
+      const id = payload?.ticketId;
+      // A delayed or missing payload must never fall back to a newer ticket.
+      if (typeof id !== 'string' || !id.trim() || id.length > 128)
+        return safeAck(ack, { ok: false, code: 'TICKET_ID_REQUIRED', message: 'The exact queue ticket identity is required' });
+      const result = await queue.leave(userId, { sessionId, ticketId: id });
+      if (id === ticketId) ticketId = null;
       safeAck(ack, { ok: true, ...result });
     }));
     socket.on('ranked:resume', guard(async (payload = {}, ack) => {
