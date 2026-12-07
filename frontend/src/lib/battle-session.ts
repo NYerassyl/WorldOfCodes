@@ -190,7 +190,7 @@ export class BattleSession {
   }
 
   private applyQueue(snapshot: BattleStateSnapshot) {
-    if (this.state.queue === "uncertain" || this.matchId) return;
+    if (this.matchId) return;
     if (snapshot.queue?.status === "QUEUED") this.update({ queue: "queued" });
     else if (snapshot.queue?.status === "NOT_QUEUED") this.update({ queue: "idle" });
   }
@@ -359,9 +359,38 @@ export class BattleSession {
 
   leaveRanked = () =>
     this.action("leave", async () => {
-      await this.api.leaveRankedQueue(this.abort.signal, this.queueTicket);
+      let id = this.queueTicket;
+      // A lost join response cannot authorize a blind DELETE. Recover the
+      // authoritative ticket (or match) first; do not cancel any other ticket.
+      if (!id) {
+        const snapshot = await this.api.getBattleState(this.abort.signal);
+        if (!this.active) return;
+        if (snapshot.match) { await this.loadMatch(snapshot.match.id, snapshot.match); return; }
+        if (snapshot.queue.status !== "QUEUED") {
+          this.applyQueue(snapshot);
+          this.update({ queue: "idle", notice: "No waiting ticket was found." });
+          return;
+        }
+        id = snapshot.queue.ticketId;
+        this.queueTicket = id;
+      }
+      const result = await this.api.leaveRankedQueue(this.abort.signal, id);
       if (!this.active) return;
-      this.update({ queue: "idle", notice: "You have left the ranked queue." });
+      if (result.removed) {
+        if (this.queueTicket === id) {
+          this.queueTicket = undefined;
+          this.update({ queue: "idle", notice: "You have left the ranked queue." });
+        }
+        return;
+      }
+      // A stale DELETE may return 200/removed=false. Never retry against a
+      // replacement ticket or claim it was removed.
+      const snapshot = await this.api.getBattleState(this.abort.signal);
+      if (!this.active) return;
+      this.queueTicket = snapshot.queue.status === "QUEUED" ? snapshot.queue.ticketId : undefined;
+      this.applyQueue(snapshot);
+      if (snapshot.match) await this.loadMatch(snapshot.match.id, snapshot.match);
+      this.update({ notice: "The requested ticket was not removed. Server state has been refreshed." });
     });
 
   createInvite = () =>
