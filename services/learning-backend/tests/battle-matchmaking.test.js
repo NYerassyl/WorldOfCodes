@@ -46,9 +46,9 @@ function createDatabase() {
     problems: [{ id:'problem-python', language:'python', isPublished:true, topicSlug:'arrays', difficulty:'EASY', lessonId:null }]
   };
 
-  function delegate(list, key) {
+  function delegate(list, key, snapshotState) {
     const rowsWithRelations = () => [...list.values ? list.values() : list].map(row => {
-      if (key === 'tickets') return { ...row, presences: [...state.presences.values()].filter(p => p.ticketId === row.id) };
+      if (key === 'tickets') return { ...row, presences: [...snapshotState.presences.values()].filter(p => p.ticketId === row.id) };
       if (key === 'reservations') return { ...row, match: state.matches.get(row.matchId) };
       return row;
     });
@@ -92,7 +92,7 @@ function createDatabase() {
           const nested=row.players?.create || [];
           delete row.players;
           list.set(row.id,row);
-          for (const player of nested) state.matchPlayers.push({matchId:row.id,...clone(player)});
+          for (const player of nested) snapshotState.matchPlayers.push({matchId:row.id,...clone(player)});
           return {...clone(row), players:nested.map(clone)};
         } else if (key === 'invites') list.push(row);
         else list.push(row);
@@ -111,7 +111,7 @@ function createDatabase() {
       delete: async ({where}) => {
         const row=[...list.values ? list.values() : list].find(x=>matcher(where,x));
         if(!row){const e=new Error('missing');e.code='P2025';throw e;}
-        if(key==='tickets'){list.delete(row.id);for(const [id,p] of state.presences)if(p.ticketId===row.id)state.presences.delete(id);}
+        if(key==='tickets'){list.delete(row.id);for(const [id,p] of snapshotState.presences)if(p.ticketId===row.id)snapshotState.presences.delete(id);}
         else if(key==='presences')list.delete(row.connectionId);
         else if(key==='reservations')list.delete(row.userId);
         else if(key==='matches')list.delete(row.id);
@@ -158,13 +158,13 @@ function createDatabase() {
         upsert: async ({where,create}) => { if(!snapshot.ratings.has(where.userId))snapshot.ratings.set(where.userId,create.points??1000); return {userId:where.userId,points:snapshot.ratings.get(where.userId)}; }
       },
       problem: { findMany: async ({where}) => snapshot.problems.filter(p=>p.isPublished && p.language===where.language && p.testCases?.length!==0 && (!where.topicSlug||p.topicSlug===where.topicSlug) && (!where.difficulty||p.difficulty===where.difficulty)).map(p=>({id:p.id})) },
-      matchQueueTicket: delegate(snapshot.tickets,'tickets'),
-      matchQueuePresence: delegate(snapshot.presences,'presences'),
-      matchReservation: delegate(snapshot.reservations,'reservations'),
+      matchQueueTicket: delegate(snapshot.tickets,'tickets',snapshot),
+      matchQueuePresence: delegate(snapshot.presences,'presences',snapshot),
+      matchReservation: delegate(snapshot.reservations,'reservations',snapshot),
       matchPlayer: {
         findFirst: async ({where}) => snapshot.matchPlayers.find(p=>matcher(where,{...p,match:snapshot.matches.get(p.matchId)})) || null
       },
-      friendBattle: delegate(snapshot.invites,'invites'),
+      friendBattle: delegate(snapshot.invites,'invites',snapshot),
       match: {
         create: async ({data,select}) => {
           const row={id:'match-'+(snapshot.matches.size+1),...clone(data)};
