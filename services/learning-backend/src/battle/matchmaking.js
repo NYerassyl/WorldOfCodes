@@ -166,10 +166,26 @@ export class MatchmakingQueue {
 
   async sweep(now = dateNow()) {
     const at = now instanceof Date ? now : new Date(now);
-    const expiredTickets = await this.prisma.matchQueueTicket.deleteMany({ where: {
-      OR: [{ expiresAt: { lte: at } }, { presenceUntil: { lte: at } }],
-      NOT: { sessionId: { in: [...liveConnections.keys()].map(key => key.split(':').slice(1).join(':')) } }
-    } });
+    const expiredCandidates = await this.prisma.matchQueueTicket.findMany({
+      where: { OR: [{ expiresAt: { lte: at } }, { presenceUntil: { lte: at } }] },
+      select: { id: true, userId: true, sessionId: true }
+    });
+    const staleIds = [];
+    for (const ticket of expiredCandidates) {
+      const connections = liveConnections.get(connectionKey(ticket.userId, ticket.sessionId));
+      if (connections?.size) {
+        const sessionIsValid = await this.validateSession(ticket.userId, ticket.sessionId).catch(() => false);
+        if (sessionIsValid) {
+          await this.prisma.matchQueueTicket.updateMany({ where: { id: ticket.id, sessionId: ticket.sessionId },
+            data: { expiresAt: new Date(at.getTime() + this.maxWaitMs), presenceUntil: new Date(at.getTime() + this.presenceLeaseMs) } });
+          continue;
+        }
+      }
+      staleIds.push(ticket.id);
+    }
+    const expiredTickets = staleIds.length
+      ? await this.prisma.matchQueueTicket.deleteMany({ where: { id: { in: staleIds } } })
+      : { count: 0 };
     const expiredInvites = await this.prisma.$transaction(async tx => {
       const rows = await tx.friendBattle.findMany({ where: { expiresAt: { lte: at }, match: { status: 'PENDING' } },
         select: { id: true, matchId: true } });
