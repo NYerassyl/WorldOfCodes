@@ -43,7 +43,7 @@ async function lockBattleUsers(tx, userIds) {
   const sorted = [...new Set(userIds)].sort();
   if (sorted.length !== userIds.length) throw new AppError(400, 'INVALID_PLAYERS', 'Players must be distinct');
   for (const userId of sorted) {
-    await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
   }
 }
 async function expirePendingInvitesForUser(tx, userId, now = new Date()) {
@@ -201,7 +201,7 @@ async function ratedPointsAtStart(tx, player) {
 async function settleRankedMatch(tx, matchId, winnerId) {
   const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
   if (!match || match.status !== 'ACTIVE' || match.type !== 'RANKED' || match.players.length !== 2) return false;
-  await tx.$executeRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
+  await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
   const winner = match.players.find(p => p.userId === winnerId);
   const loser = match.players.find(p => p.userId !== winnerId);
   if (!winner || !loser) return false;
