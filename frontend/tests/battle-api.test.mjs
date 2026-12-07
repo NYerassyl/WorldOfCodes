@@ -84,10 +84,10 @@ test("queue handles queued, matched and leave contracts", async () => {
   payload = { status: "MATCHED", match };
   assert.deepEqual(await api.joinRankedQueue(), payload);
   status = 200;
-  payload = { status: "LEFT_QUEUE" };
-  assert.deepEqual(await api.leaveRankedQueue(), payload);
+  payload = { status: "LEFT_QUEUE", removed: true };
+  assert.deepEqual(await api.leaveRankedQueue(undefined, "ticket/1"), payload);
   assert.deepEqual(requests.map(r => [r.url, r.method]), [
-    ["/api/battle/ranked/queue", "POST"], ["/api/battle/ranked/queue", "POST"], ["/api/battle/ranked/queue", "DELETE"],
+    ["/api/battle/ranked/queue", "POST"], ["/api/battle/ranked/queue", "POST"], ["/api/battle/ranked/queue?ticketId=ticket%2F1", "DELETE"],
   ]);
 });
 test("submit sends code only to battle endpoint and returns raw verdict with 60s timeout", async () => {
@@ -159,7 +159,7 @@ test("every endpoint accepts caller cancellation", async () => {
     () => api.getBattleMatch("m1", signal), () => api.getBattleProblem("p1", signal),
     () => api.getBattleRating(signal), () => api.createBattleInvite(signal),
     () => api.joinBattleInvite("ABC", signal), () => api.joinRankedQueue(signal),
-    () => api.leaveRankedQueue(signal), () => api.submitBattleCode("m1", "pass", signal),
+    () => api.leaveRankedQueue(signal, "ticket-1"), () => api.submitBattleCode("m1", "pass", signal),
   ];
   for (const call of calls) await assert.rejects(call(), e => e.code === "REQUEST_CANCELLED");
 });
@@ -168,4 +168,17 @@ test("anonymous reads do not invent credentials", async () => {
   payload = { problem: { id: "p1" } };
   await api.getBattleProblem("p1");
   assert.equal(requests[0].headers.has("Authorization"), false);
+});
+
+test("leave without ticket rejects locally; heartbeat keeps the same page identity", async () => {
+  await assert.rejects(api.leaveRankedQueue(undefined, ""), error => error.code === "TICKET_ID_REQUIRED");
+  assert.equal(requests.length, 0);
+  payload = { status: "QUEUED", ticketId: "ticket-1" };
+  await api.joinRankedQueue();
+  await api.heartbeatRankedQueue("ticket-1");
+  const first = JSON.parse(requests[0].body);
+  const second = JSON.parse(requests[1].body);
+  assert.ok(first.connectionId);
+  assert.equal(first.connectionId, second.connectionId);
+  assert.equal(second.ticketId, "ticket-1");
 });
