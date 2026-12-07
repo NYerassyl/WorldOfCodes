@@ -85,7 +85,12 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
     return await prisma.$transaction(async tx => {
       await lockBattleUsers(tx, userIds);
       const sortedIds = [...userIds].sort();
-      await reserveUsers(tx, sortedIds, 'pending-match-placeholder', 'RANKED');
+      const now = new Date();
+      for (const userId of sortedIds) {
+        const live = await tx.matchReservation.findFirst({ where: { userId, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }], match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
+        const legacy = await tx.matchPlayer.findFirst({ where: { userId, match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
+        if (live || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'A player already has an active or pending match');
+      }
       const ratings = await Promise.all(userIds.map(id => ensureRating(tx, id)));
       const pointsAtStart = new Map(ratings.map(rating => [rating.userId, rating.points]));
       // Create the Match first, then replace the temporary reservations inside
@@ -94,8 +99,7 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
         type: 'RANKED', status: 'ACTIVE', problemId: selectedProblemId, startedAt: new Date(),
         players: { create: userIds.map((userId, seat) => ({ userId, seat, ratingBefore: pointsAtStart.get(userId) })) }
       }, select: publicMatchSelect });
-      await tx.matchReservation.updateMany({ where: { userId: { in: sortedIds }, matchId: 'pending-match-placeholder' },
-        data: { matchId: match.id } });
+      await tx.matchReservation.createMany({ data: sortedIds.map(userId => ({ userId, matchId: match.id, kind: 'RANKED' })) });
       return match;
     }, { isolationLevel: 'Serializable' });
   } catch (error) {
