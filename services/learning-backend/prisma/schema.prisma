@@ -430,6 +430,7 @@ model MatchQueuePresence {
   ticketId     String
   sessionId    String
   expiresAt    DateTime
+  disconnectedAt DateTime?
   createdAt    DateTime @default(now())
   ticket       MatchQueueTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   session      AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
