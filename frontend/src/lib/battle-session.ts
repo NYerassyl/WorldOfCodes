@@ -92,6 +92,18 @@ export class BattleSession {
   private abort = new AbortController();
   private timer?: ReturnType<typeof setInterval>;
   private refreshing = false;
+  private queueTicket: string | undefined;
+  private lastHeartbeat = 0;
+  private async maintainQueue(snapshot: BattleStateSnapshot) {
+    if (snapshot.queue.status !== "QUEUED") { this.queueTicket = undefined; return; }
+    this.queueTicket = snapshot.queue.ticketId;
+    if (Date.now() - this.lastHeartbeat < 10_000) return;
+    this.lastHeartbeat = Date.now();
+    try { await this.api.heartbeatRankedQueue(this.queueTicket, this.abort.signal); }
+    catch (error) {
+      if (!(error instanceof ApiError && error.code === "QUEUE_TICKET_STALE")) throw error;
+    }
+  }
   private problemId: string | null = null;
   private matchId: string | null = null;
   private key: string;
@@ -229,6 +241,7 @@ export class BattleSession {
       const snapshot = await this.api.getBattleState(this.abort.signal);
       if (!this.active) return;
       this.applyQueue(snapshot);
+      await this.maintainQueue(snapshot);
       if (snapshot.match) await this.loadMatch(snapshot.match.id, snapshot.match);
       else await this.restoreInviteHint();
       const rating = await this.api.getBattleRating(this.abort.signal);
@@ -271,6 +284,7 @@ export class BattleSession {
       const snapshot = await this.api.getBattleState(signal);
       if (!this.active) return;
       this.applyQueue(snapshot);
+      await this.maintainQueue(snapshot);
       const activeId = snapshot.match?.id ?? null;
       if (activeId && activeId !== this.matchId) {
         await this.loadMatch(activeId, snapshot.match ?? undefined);
@@ -313,13 +327,13 @@ export class BattleSession {
     }
   }
 
-  joinRanked = () =>
+  joinRanked = (preferences: api.MatchmakingPreferences = {}) =>
     this.action("queue", async () => {
       if (this.matchId || this.state.queue !== "idle")
         throw new Error("Finish your current match or cancel the queue first.");
       let result;
       try {
-        result = await this.api.joinRankedQueue(this.abort.signal);
+        result = await this.api.joinRankedQueue(this.abort.signal, preferences);
       } catch (error) {
         if (error instanceof ApiError && error.status === 0) {
           this.update({
@@ -334,16 +348,18 @@ export class BattleSession {
       if (result.status === "MATCHED") {
         await this.loadMatch(result.match.id, result.match);
       } else {
+        this.queueTicket = result.ticketId;
+        this.lastHeartbeat = Date.now();
         this.update({
           queue: "queued",
-          notice: "Waiting for an opponent. Queue tickets expire after about a minute.",
+          notice: "Waiting for an opponent. Queue tickets expire after ten minutes.",
         });
       }
     });
 
   leaveRanked = () =>
     this.action("leave", async () => {
-      await this.api.leaveRankedQueue(this.abort.signal);
+      await this.api.leaveRankedQueue(this.abort.signal, this.queueTicket);
       if (!this.active) return;
       this.update({ queue: "idle", notice: "You have left the ranked queue." });
     });
