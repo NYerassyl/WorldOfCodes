@@ -153,6 +153,34 @@ test("Socket.IO shares the same matchmaking queue and authenticates the session"
   assert.deepEqual(calls, [["leave", "user-1"]]);
 });
 
+test("ranked queue timeout sweep notifies each dropped player once", async () => {
+  const emitted = [];
+  class CapturingSocketServer {
+    constructor(_server, options) {
+      this.options = options;
+    }
+    use() {}
+    on() {}
+    to(room) {
+      return { emit: (event, payload) => emitted.push({ room, event, payload }) };
+    }
+  }
+  const queue = { join: async () => ({}), leave: async () => ({}),
+    sweepExpired: async () => ["user-1", "user-2"] };
+  const io = await attachBattleSocket({}, fakePrisma(), {
+    queue,
+    ServerClass: CapturingSocketServer,
+    timeoutSweepMs: 1_000_000, // The interval must not fire during the test; we call sweep directly.
+  });
+
+  await io.sweepRankedTimeouts();
+
+  assert.deepEqual(emitted, [
+    { room: "user:user-1", event: "ranked:timeout", payload: { reason: "QUEUE_TIMEOUT" } },
+    { room: "user:user-2", event: "ranked:timeout", payload: { reason: "QUEUE_TIMEOUT" } },
+  ]);
+});
+
 test("CORS headers are only sent for configured origins", async () => {
   const { app } = buildApp({
     prisma: fakePrisma(),

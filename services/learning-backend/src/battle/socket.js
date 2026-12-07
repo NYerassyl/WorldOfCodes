@@ -19,6 +19,7 @@ export async function attachBattleSocket(server, prisma, {
   cors = {},
   ServerClass,
   submissionCooldownMs = 1500,
+  timeoutSweepMs = 5000,
   judge
 } = {}) {
   const SocketServer = ServerClass || (await import('socket.io')).Server;
@@ -27,6 +28,23 @@ export async function attachBattleSocket(server, prisma, {
     serveClient: false,
     maxHttpBufferSize: 16 *  1024
   });
+
+  // Drop tickets that have waited past the queue timeout and tell those players.
+  async function sweepRankedTimeouts() {
+    let expiredUserIds = [];
+    try {
+      expiredUserIds = await queue.sweepExpired();
+    } catch {
+      return; // Best effort: the next tick retries.
+    }
+    for (const expiredUserId of expiredUserIds) {
+      io.to(USER_ROOM(expiredUserId)).emit('ranked:timeout', { reason: 'QUEUE_TIMEOUT' });
+    }
+  }
+  const sweepTimer = setInterval(() => { void sweepRankedTimeouts(); }, timeoutSweepMs);
+  if (typeof sweepTimer.unref === 'function') sweepTimer.unref();
+  if (server && typeof server.on === 'function') server.on('close', () => clearInterval(sweepTimer));
+  io.sweepRankedTimeouts = sweepRankedTimeouts;
 
   io.use(async (socket, next) => {
     try {

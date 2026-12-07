@@ -115,8 +115,8 @@ export class MatchmakingQueue {
     const preferences = normalizePreferences(preferencesInput);
     try {
       return await this.prisma.$transaction(async tx => {
-        await this.#pruneExpired(tx);
-
+        // Expired tickets are not pruned here: a still-connected waiter is better
+        // matched than dropped, and the background sweeper handles real timeouts.
         if (await hasActiveMatch(tx, userId)) {
           throw new AppError(409, 'ALREADY_IN_MATCH', 'Finish your current battle before queuing again');
         }
@@ -160,16 +160,22 @@ export class MatchmakingQueue {
     return { status: 'LEFT_QUEUE' };
   }
 
-  /** Remove tickets that have waited past `maxWaitMs`. Safe to call repeatedly. */
-  async prune() {
+  /**
+   * Remove tickets that have waited past `maxWaitMs` and return the userIds that
+   * were dropped, so the caller can notify those players that their queue timed
+   * out. A periodic caller (the Socket.IO layer) drives this.
+   */
+  async sweepExpired() {
     const cutoff = new Date(Date.now() - this.config.maxWaitMs);
-    const { count } = await this.prisma.queueTicket.deleteMany({ where: { joinedAt: { lt: cutoff } } });
-    return count;
-  }
-
-  async #pruneExpired(tx) {
-    const cutoff = new Date(Date.now() - this.config.maxWaitMs);
-    await tx.queueTicket.deleteMany({ where: { joinedAt: { lt: cutoff } } });
+    return this.prisma.$transaction(async tx => {
+      const expired = await tx.queueTicket.findMany({
+        where: { joinedAt: { lt: cutoff } }, select: { id: true, userId: true },
+      });
+      if (expired.length) {
+        await tx.queueTicket.deleteMany({ where: { id: { in: expired.map(t => t.id) } } });
+      }
+      return expired.map(t => t.userId);
+    });
   }
 
   /**

@@ -19,6 +19,12 @@ function fakePrisma({ ratings = {}, activeMatchUsers = [], problemCount = 5 } = 
       async findUnique({ where: { userId } }) {
         return tickets.find(t => t.userId === userId) || null;
       },
+      async findMany({ where = {} }) {
+        const lt = where.joinedAt?.lt;
+        return tickets
+          .filter(t => (lt === undefined ? true : t.joinedAt < lt))
+          .map(t => ({ id: t.id, userId: t.userId }));
+      },
       async create({ data }) {
         const ticket = { id: randomUUID(), userId: data.userId, rating: data.rating,
           language: data.language ?? 'python', difficulty: data.difficulty ?? null,
@@ -32,12 +38,14 @@ function fakePrisma({ ratings = {}, activeMatchUsers = [], problemCount = 5 } = 
         return {};
       },
       async deleteMany({ where = {} }) {
+        const ids = where.id?.in;
         let count = 0;
         for (let i = tickets.length - 1; i >= 0; i--) {
           const t = tickets[i];
           const byUser = where.userId !== undefined && t.userId === where.userId;
           const byAge = where.joinedAt?.lt !== undefined && t.joinedAt < where.joinedAt.lt;
-          if (byUser || byAge) { tickets.splice(i, 1); count++; }
+          const byId = Array.isArray(ids) && ids.includes(t.id);
+          if (byUser || byAge || byId) { tickets.splice(i, 1); count++; }
         }
         return { count };
       },
@@ -125,17 +133,20 @@ test('ranked queue keeps far-apart players waiting instead of pairing them', asy
   assert.equal(prisma.tickets.length, 2);
 });
 
-test('ranked queue drops tickets that waited past the timeout before pairing', async () => {
-  const prisma = fakePrisma({ ratings: { 'player-1': 1000, 'player-2': 1010 } });
-  const queue = new MatchmakingQueue(prisma, { maxWaitMs: 1 });
+test('sweepExpired removes timed-out tickets and reports whom to notify', async () => {
+  // Far-apart ratings keep both players waiting instead of pairing.
+  const prisma = fakePrisma({ ratings: { stale: 1000, fresh: 2500 } });
+  const queue = new MatchmakingQueue(prisma, { maxWaitMs: 1000 });
 
-  await queue.join('player-1');
-  prisma.tickets[0].joinedAt = new Date(Date.now() - 1000);
+  await queue.join('stale');
+  await queue.join('fresh');
+  assert.equal(prisma.tickets.length, 2);
+  // Age only the first ticket past the timeout.
+  prisma.tickets.find(t => t.userId === 'stale').joinedAt = new Date(Date.now() - 5000);
 
-  const second = await queue.join('player-2');
-  assert.equal(second.status, 'QUEUED');
-  assert.equal(prisma.tickets.length, 1);
-  assert.equal(prisma.tickets[0].userId, 'player-2');
+  const timedOut = await queue.sweepExpired();
+  assert.deepEqual(timedOut, ['stale']);
+  assert.deepEqual(prisma.tickets.map(t => t.userId), ['fresh']);
 });
 
 test('ranked queue refuses to enqueue a player already in a live match', async () => {
