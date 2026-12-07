@@ -34,7 +34,7 @@ async function createJudgeableProblem() {
     id, title: 'Matchmaking integration problem', statement: 'Return 1.',
     language: 'python', topicSlug: 'arrays', difficulty: 'EASY',
     functionName: 'solve', isPublished: true,
-    testCases: { create: [{ position: 0, argsJson: '[]', expectedJson: '1', isSample: true }] },
+    testCases: { create: [{ id: 'tc-' + randomUUID(), position: 0, argsJson: '[]', expectedJson: '1', isSample: true }] },
   }});
 }
 
