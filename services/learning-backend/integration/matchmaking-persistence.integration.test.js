@@ -1,0 +1,184 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID, createHash } from 'node:crypto';
+import { PrismaClient } from '@prisma/client';
+import { MatchmakingQueue } from '../src/battle/matchmaking.js';
+import { createMatch, createFriendlyInvite, joinFriendlyInvite, submitBattleSolution } from '../src/battle/service.js';
+
+const database = new URL(process.env.DATABASE_URL || 'http://missing');
+if (!['localhost','127.0.0.1'].includes(database.hostname)
+  || database.pathname !== '/worldofcodes_integration_test') {
+  throw new Error('Refusing to run matchmaking integration tests outside the isolated local worldofcodes_integration_test database');
+}
+const prisma = new PrismaClient();
+
+async function createAccount(label) {
+  const id = randomUUID();
+  const suffix = id.replaceAll('-', '').slice(0, 12);
+  const user = await prisma.user.create({ data: {
+    id, email: label + '-' + suffix + '@example.test',
+    passwordHash: 'integration-only-password-hash',
+    nickname: label + suffix, normalizedNickname: label + suffix,
+  }});
+  const token = randomUUID() + randomUUID();
+  const session = await prisma.authSession.create({ data: {
+    userId: id, tokenHash: createHash('sha256').update(token).digest('hex'),
+    expiresAt: new Date(Date.now() + 60 * 60_000),
+  }});
+  return { user, session, token };
+}
+
+async function createJudgeableProblem() {
+  const id = 'mm-' + randomUUID();
+  return prisma.problem.create({ data: {
+    id, title: 'Matchmaking integration problem', statement: 'Return 1.',
+    language: 'python', topicSlug: 'arrays', difficulty: 'EASY',
+    functionName: 'solve', isPublished: true,
+    testCases: { create: [{ position: 0, argsJson: '[]', expectedJson: '1', isSample: true }] },
+  }});
+}
+
+function queueContext(account, connectionId) {
+  return {
+    sessionId: account.session.id,
+    connectionId,
+    region: 'integration-local',
+    pingMs: 24,
+    preferences: { language: 'python', topicSlug: 'arrays', difficulty: 'EASY' },
+  };
+}
+
+test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and reservations', { timeout: 120_000 }, async t => {
+  const suffix = randomUUID().replaceAll('-', '').slice(0, 10);
+  let users = [];
+  let problem;
+  try {
+    await prisma.$connect();
+    const [alice,bob,carol,dave] = await Promise.all([
+      createAccount('alice'+suffix), createAccount('bob'+suffix),
+      createAccount('carol'+suffix), createAccount('dave'+suffix),
+    ]);
+    users = [alice,bob,carol,dave];
+    problem = await createJudgeableProblem();
+
+    await t.test('queue survives MatchmakingQueue instance restart', async () => {
+      const first = new MatchmakingQueue(prisma);
+      const ticket = await first.join(alice.user.id, queueContext(alice,'tab-a-'+suffix));
+      const recovered = new MatchmakingQueue(prisma);
+      const status = await recovered.getStatus(alice.user.id);
+      assert.equal(status.status, 'QUEUED');
+      assert.equal(status.ticketId, ticket.ticketId);
+      assert.equal(await prisma.matchQueueTicket.count({ where: { userId: alice.user.id } }), 1);
+    });
+
+    await t.test('concurrent joins for separate tabs preserve exactly one ticket and two presences', async () => {
+      const queue = new MatchmakingQueue(prisma);
+      const [first,second] = await Promise.all([
+        queue.join(bob.user.id, queueContext(bob,'tab-a-'+suffix)),
+        queue.join(bob.user.id, queueContext(bob,'tab-b-'+suffix)),
+      ]);
+      assert.equal(first.ticketId, second.ticketId);
+      assert.equal(await prisma.matchQueueTicket.count({ where: { userId: bob.user.id } }), 1);
+      assert.equal(await prisma.matchQueuePresence.count({ where: { ticketId: first.ticketId } }), 2);
+    });
+
+    await t.test('heartbeat and disconnect use exact session and connection identities', async () => {
+      const queue = new MatchmakingQueue(prisma);
+      const ticket = await prisma.matchQueueTicket.findUnique({ where: { userId: bob.user.id } });
+      await assert.rejects(queue.heartbeat(bob.user.id, {
+        ticketId: ticket.id, sessionId: alice.session.id, connectionId: 'tab-a-'+suffix,
+      }), error => error.code === 'SESSION_INVALID');
+      const heartbeat = await queue.heartbeat(bob.user.id, {
+        ticketId: ticket.id, sessionId: bob.session.id, connectionId: 'tab-a-'+suffix,
+      });
+      assert.equal(heartbeat.status, 'QUEUED');
+      const oneDisconnect = await queue.disconnect(bob.user.id, {
+        ticketId: ticket.id, sessionId: bob.session.id, connectionId: 'tab-a-'+suffix,
+      });
+      assert.equal(oneDisconnect.status, 'OTHER_TAB_CONNECTED');
+      const lastDisconnect = await queue.disconnect(bob.user.id, {
+        ticketId: ticket.id, sessionId: bob.session.id, connectionId: 'tab-b-'+suffix,
+      });
+      assert.equal(lastDisconnect.status, 'DISCONNECT_GRACE');
+      const reconnected = await queue.heartbeat(bob.user.id, {
+        ticketId: ticket.id, sessionId: bob.session.id, connectionId: 'tab-c-'+suffix,
+      });
+      assert.equal(reconnected.status, 'QUEUED');
+    });
+
+    await t.test('queue timeout and revoked AuthSession clean up tickets', async () => {
+      const queue = new MatchmakingQueue(prisma);
+      const aliceTicket = await prisma.matchQueueTicket.findUnique({ where: { userId: alice.user.id } });
+      await prisma.matchQueueTicket.update({ where: { id: aliceTicket.id }, data: {
+        expiresAt: new Date(Date.now()-1000),
+      }});
+      await queue.sweep();
+      assert.equal(await prisma.matchQueueTicket.count({ where: { userId: alice.user.id } }), 0);
+
+      const bobTicket = await prisma.matchQueueTicket.findUnique({ where: { userId: bob.user.id } });
+      await prisma.authSession.update({ where: { id: bob.session.id }, data: { revokedAt: new Date() } });
+      await queue.sweep();
+      assert.equal(await prisma.matchQueueTicket.count({ where: { userId: bob.user.id } }), 0);
+      await prisma.authSession.update({ where: { id: bob.session.id }, data: {
+        revokedAt: null, expiresAt: new Date(Date.now()+60*60_000),
+      }});
+    });
+
+    await t.test('Ranked and Friendly reservation races cannot put one user in two matches', async () => {
+      const queue = new MatchmakingQueue(prisma);
+      // Clean queue state from the preceding lifecycle tests.
+      await queue.leave(carol.user.id, { sessionId: carol.session.id });
+      const results = await Promise.allSettled([
+        createMatch(prisma, { userIds: [carol.user.id, dave.user.id], problemId: problem.id }),
+        createFriendlyInvite(prisma, carol.user.id),
+      ]);
+      const fulfilled = results.filter(row => row.status === 'fulfilled');
+      assert.equal(fulfilled.length, 1);
+      assert.equal(await prisma.matchReservation.count({ where: { userId: carol.user.id } }), 1);
+      const reservation = await prisma.matchReservation.findUnique({ where: { userId: carol.user.id } });
+      assert.ok(reservation);
+      if (reservation.kind === 'RANKED') {
+        assert.equal(await prisma.matchPlayer.count({ where: { userId: carol.user.id, match: { status: 'ACTIVE' } } }), 1);
+      } else {
+        assert.equal(await prisma.friendBattle.count({ where: { matchId: reservation.matchId } }), 1);
+      }
+    });
+
+    await t.test('transaction rollback leaves no match or reservation for duplicate live membership', async () => {
+      // A pre-existing reservation is a deterministic conflict before a second match is written.
+      const reservation = await prisma.matchReservation.findUnique({ where: { userId: carol.user.id } });
+      assert.ok(reservation);
+      const before = await prisma.match.count();
+      await assert.rejects(
+        createMatch(prisma, { userIds: [carol.user.id, dave.user.id], problemId: problem.id }),
+        error => error.status === 409 || error.code === 'ACTIVE_MATCH_EXISTS'
+      );
+      assert.equal(await prisma.match.count(), before);
+      assert.equal((await prisma.matchReservation.findUnique({ where: { userId: carol.user.id } })).matchId, reservation.matchId);
+    });
+
+    await t.test('terminal Ranked match releases both user reservations without changing rating policy', async () => {
+      const reservation = await prisma.matchReservation.findUnique({ where: { userId: carol.user.id } });
+      if (reservation?.kind !== 'RANKED') return;
+      const beforeWinner = await prisma.rating.findUnique({ where: { userId: carol.user.id } });
+      const beforeLoser = await prisma.rating.findUnique({ where: { userId: dave.user.id } });
+      const result = await submitBattleSolution(prisma, {
+        matchId: reservation.matchId, userId: carol.user.id, sourceCode: 'def solve(): return 1',
+        judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }),
+      });
+      assert.equal(result.matchCompleted, true);
+      assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [carol.user.id,dave.user.id] } } }), 0);
+      const afterWinner = await prisma.rating.findUnique({ where: { userId: carol.user.id } });
+      const afterLoser = await prisma.rating.findUnique({ where: { userId: dave.user.id } });
+      assert.equal(afterWinner.points, beforeWinner.points + 24);
+      assert.equal(afterLoser.points, beforeLoser.points);
+    });
+  } finally {
+    if (problem) {
+      await prisma.match.deleteMany({ where: { problemId: problem.id } });
+      await prisma.problem.deleteMany({ where: { id: problem.id } });
+    }
+    if (users.length) await prisma.user.deleteMany({ where: { id: { in: users.map(row=>row.user.id) } } });
+    await prisma.$disconnect();
+  }
+});
