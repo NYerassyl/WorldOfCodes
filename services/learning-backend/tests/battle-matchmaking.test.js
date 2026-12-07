@@ -261,7 +261,8 @@ test('leave requires session identity and cannot remove another session ticket',
   const queue=new MatchmakingQueue(prisma);
   const ticket=await queue.join('alice',context('alice','tab-a'));
   await assert.rejects(queue.leave('alice'),e=>e.code==='SESSION_ID_REQUIRED');
-  const stale=await queue.leave('alice',{sessionId:'session-bob'});
+  await assert.rejects(queue.leave('alice',{sessionId:'session-bob'}),e=>e.code==='TICKET_ID_REQUIRED');
+  const stale=await queue.leave('alice',{sessionId:'session-bob',ticketId:ticket.ticketId});
   assert.equal(stale.removed,false);
   assert.equal(getState().tickets.size,1);
   const removed=await queue.leave('alice',{sessionId:'session-alice',ticketId:ticket.ticketId});
