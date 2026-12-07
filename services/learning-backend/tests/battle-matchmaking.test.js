@@ -4,7 +4,8 @@ import { MatchmakingQueue } from '../src/battle/matchmaking.js';
 import { commonPreferences, orderedOpponents } from '../src/battle/matchmaking-policy.js';
 
 function matcher(expected, actual) {
-  if (!expected) return true;
+  if (expected === undefined) return true;
+  if (expected === null) return actual === null;
   if (expected instanceof Date) return actual instanceof Date && actual.getTime() === expected.getTime();
   if (Array.isArray(expected)) return expected.includes(actual);
   if (typeof expected !== 'object' || expected === null) return expected === actual;
