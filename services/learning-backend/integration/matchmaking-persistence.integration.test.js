@@ -38,13 +38,13 @@ async function createJudgeableProblem() {
   }});
 }
 
-function queueContext(account, connectionId) {
+function queueContext(account, connectionId, options = {}) {
   return {
     sessionId: account.session.id,
     connectionId,
-    region: 'integration-local',
-    pingMs: 24,
-    preferences: { language: 'python', topicSlug: 'arrays', difficulty: 'EASY' },
+    region: options.region || 'integration-local',
+    pingMs: options.pingMs === undefined ? 24 : options.pingMs,
+    preferences: options.preferences || { language: 'python', topicSlug: 'arrays', difficulty: 'EASY' },
   };
 }
 
@@ -54,11 +54,12 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
   let problem;
   try {
     await prisma.$connect();
-    const [alice,bob,carol,dave] = await Promise.all([
+    const [alice,bob,carol,dave,erin,frank,grace] = await Promise.all([
       createAccount('alice'+suffix), createAccount('bob'+suffix),
       createAccount('carol'+suffix), createAccount('dave'+suffix),
+      createAccount('erin'+suffix), createAccount('frank'+suffix), createAccount('grace'+suffix),
     ]);
-    users = [alice,bob,carol,dave];
+    users = [alice,bob,carol,dave,erin,frank,grace];
     problem = await createJudgeableProblem();
 
     await t.test('queue survives MatchmakingQueue instance restart', async () => {
@@ -104,6 +105,22 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
         ticketId: ticket.id, sessionId: bob.session.id, connectionId: 'tab-c-'+suffix,
       });
       assert.equal(reconnected.status, 'QUEUED');
+    });
+
+    await t.test('heartbeat, disconnect and sweep serialize without reviving a disconnected socket', async () => {
+      const queue = new MatchmakingQueue(prisma);
+      const ticket = await queue.join(dave.user.id, queueContext(dave,'race-socket-'+suffix,{region:'race-isolated'}));
+      const outcomes = await Promise.allSettled([
+        queue.heartbeat(dave.user.id, { ticketId: ticket.ticketId, sessionId: dave.session.id, connectionId: 'race-socket-'+suffix }),
+        queue.disconnect(dave.user.id, { ticketId: ticket.ticketId, sessionId: dave.session.id, connectionId: 'race-socket-'+suffix }),
+        queue.sweep(),
+      ]);
+      const persisted = await prisma.matchQueueTicket.findUnique({ where: { id: ticket.ticketId } });
+      const tombstone = await prisma.matchQueuePresence.findUnique({ where: { connectionId: 'race-socket-'+suffix } });
+      assert.ok(persisted, 'disconnect grace must keep the same queue ticket temporarily');
+      assert.ok(tombstone?.disconnectedAt, 'disconnect must leave a tombstone against delayed heartbeat resurrection');
+      assert.ok(persisted.disconnectAt, 'the ticket must be in disconnect grace');
+      assert.ok(outcomes.some(row => row.status === 'fulfilled'));
     });
 
     await t.test('queue timeout and revoked AuthSession clean up tickets', async () => {
@@ -179,6 +196,41 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
       assert.equal(afterLoser.points, beforeLoser.points);
     });
 
+    await t.test('sweep tries the next policy-compatible opponent when the closest has no judgeable problem', async () => {
+      const queue = new MatchmakingQueue(prisma);
+      await prisma.rating.upsert({ where: { userId: grace.user.id },
+        create: { userId: grace.user.id, points: 1050 }, update: { points: 1050 } });
+      const flexible = { language: 'python', topicSlug: null, difficulty: null };
+      const missing = { language: 'python', topicSlug: 'no-such-judgeable-topic', difficulty: 'EASY' };
+      const available = { language: 'python', topicSlug: 'arrays', difficulty: 'EASY' };
+      await queue.join(erin.user.id, queueContext(erin,'fallback-a-'+suffix,{region:'fallback-isolated',preferences:flexible}));
+      await queue.join(frank.user.id, queueContext(frank,'fallback-b-'+suffix,{region:'fallback-isolated',preferences:missing}));
+      await queue.join(grace.user.id, queueContext(grace,'fallback-c-'+suffix,{region:'fallback-isolated',preferences:available}));
+      const matches = await queue.sweep();
+      assert.equal(matches.length, 1);
+      const participants = matches[0].players.map(player=>player.userId).sort();
+      assert.deepEqual(participants,[erin.user.id,grace.user.id].sort());
+      assert.equal((await queue.getStatus(frank.user.id)).status,'QUEUED');
+    });
+
+    await t.test('stale expiry and leave operations cannot delete a replacement ticket', async () => {
+      const queue = new MatchmakingQueue(prisma);
+      const old = await queue.join(frank.user.id, queueContext(frank,'stale-old-'+suffix,{region:'stale-isolated'}));
+      await prisma.matchQueueTicket.update({ where: { id: old.ticketId }, data: {
+        expiresAt: new Date(Date.now()-2_000), presenceUntil: new Date(Date.now()-1_000),
+      }});
+      const [joined] = await Promise.all([
+        queue.join(frank.user.id, queueContext(frank,'stale-new-'+suffix,{region:'stale-isolated'})),
+        queue.sweep(),
+      ]);
+      const current = await prisma.matchQueueTicket.findUnique({ where: { userId: frank.user.id } });
+      assert.equal(current.id, joined.ticketId);
+      assert.notEqual(current.id, old.ticketId);
+      const staleLeave = await queue.leave(frank.user.id,{sessionId:frank.session.id,ticketId:old.ticketId});
+      assert.equal(staleLeave.removed,false);
+      assert.equal((await prisma.matchQueueTicket.findUnique({where:{userId:frank.user.id}})).id,joined.ticketId);
+    });
+
     await t.test('Friendly invite, join and completion reserve and release both players', async () => {
       const invite = await createFriendlyInvite(prisma, alice.user.id);
       const joined = await joinFriendlyInvite(prisma, bob.user.id, invite.inviteCode);
@@ -193,11 +245,23 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
       assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [alice.user.id,bob.user.id] } } }), 0);
     });
   } finally {
-    if (problem) {
-      await prisma.match.deleteMany({ where: { problemId: problem.id } });
-      await prisma.problem.deleteMany({ where: { id: problem.id } });
+    if (users.length) {
+      const userIds = users.map(row => row.user.id);
+      const relatedMatches = await prisma.match.findMany({
+        where: { players: { some: { userId: { in: userIds } } } }, select: { id: true }
+      });
+      const matchIds = relatedMatches.map(row => row.id);
+      if (matchIds.length) {
+        await prisma.friendBattle.deleteMany({ where: { matchId: { in: matchIds } } });
+        await prisma.matchReservation.deleteMany({ where: { matchId: { in: matchIds } } });
+        await prisma.matchPlayer.deleteMany({ where: { matchId: { in: matchIds } } });
+        await prisma.match.deleteMany({ where: { id: { in: matchIds } } });
+      }
+      await prisma.matchQueueTicket.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.authSession.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     }
-    if (users.length) await prisma.user.deleteMany({ where: { id: { in: users.map(row=>row.user.id) } } });
+    if (problem) await prisma.problem.deleteMany({ where: { id: problem.id } });
     await prisma.$disconnect();
   }
 });
