@@ -218,19 +218,15 @@ export class MatchmakingQueue {
     const at = now instanceof Date ? now : new Date(now);
     await this.prisma.matchQueuePresence.deleteMany({ where: { expiresAt: { lte: at } } });
     const candidates = await this.prisma.matchQueueTicket.findMany({
-      where: { expiresAt: { gt: at }, presenceUntil: { gt: at },
-        presences: { some: { expiresAt: { gt: at } } } },
+      where: { expiresAt: { gt: at }, presences: { some: { expiresAt: { gt: at } } } },
       orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }]
     });
-    const validTickets = [];
+    // Reconcile the durable ticket lease from all live tabs before expiring stale rows.
     for (const ticket of candidates) {
-      if (await this.validateSession(ticket.userId, ticket.sessionId).catch(() => false)) validTickets.push(ticket);
-      else await this.prisma.matchQueueTicket.deleteMany({ where: { id: ticket.id, sessionId: ticket.sessionId } });
-    }
-    const tickets = validTickets;
-    // Reconcile leases with surviving connections before matching. Queue timeout
-    // remains absolute: heartbeat never extends expiresAt.
-    for (const ticket of tickets) {
+      if (!(await this.validateSession(ticket.userId, ticket.sessionId).catch(() => false))) {
+        await this.prisma.matchQueueTicket.deleteMany({ where: { id: ticket.id, sessionId: ticket.sessionId } });
+        continue;
+      }
       const latest = await this.prisma.matchQueuePresence.aggregate({
         where: { ticketId: ticket.id, expiresAt: { gt: at } }, _max: { expiresAt: true }
       });
@@ -239,10 +235,10 @@ export class MatchmakingQueue {
           data: { presenceUntil: latest._max.expiresAt, disconnectAt: null } });
       }
     }
-    const expiredTickets = await this.prisma.matchQueueTicket.deleteMany({ where: {
+    await this.prisma.matchQueueTicket.deleteMany({ where: {
       OR: [{ expiresAt: { lte: at } }, { presenceUntil: { lte: at } }]
     } });
-    const expiredInvites = await this.prisma.$transaction(async tx => {
+    await this.prisma.$transaction(async tx => {
       const rows = await tx.friendBattle.findMany({ where: { expiresAt: { lte: at }, match: { status: 'PENDING' } },
         select: { id: true, matchId: true } });
       for (const invite of rows) {
@@ -253,6 +249,9 @@ export class MatchmakingQueue {
       }
       return rows.length;
     }, { isolationLevel: 'Serializable' });
+    const tickets = await this.prisma.matchQueueTicket.findMany({ where: {
+      expiresAt: { gt: at }, presenceUntil: { gt: at }, presences: { some: { expiresAt: { gt: at } } }
+    }, orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }] });
     const matches = [];
     for (const first of tickets) {
       const currentFirst = await this.prisma.matchQueueTicket.findUnique({ where: { id: first.id } });
