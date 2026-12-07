@@ -38,9 +38,9 @@ const validSession = {
   revokedAt: null
 };
 
-test('socket fails closed when session storage fails after handshake', async () => {
+test('socket fails closed on session storage outage without removing a ticket that was never joined', async () => {
   let lookups = 0;
-  let queueLeaves = 0;
+  let queueDisconnects = 0;
   const prisma = {
     authSession: {
       findUnique: async () => {
@@ -51,11 +51,7 @@ test('socket fails closed when session storage fails after handshake', async () 
     }
   };
   const queue = {
-    leave(userId) {
-      assert.equal(userId, validSession.userId);
-      queueLeaves += 1;
-      return { status: 'LEFT_QUEUE' };
-    }
+    disconnect() { queueDisconnects += 1; return { status: 'UNCHANGED' }; }
   };
 
   await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, queue });
@@ -66,7 +62,7 @@ test('socket fails closed when session storage fails after handshake', async () 
   assert.equal(acknowledgement.ok, false);
   assert.equal(acknowledgement.code, 'SESSION_UNAVAILABLE');
   assert.equal(socket.disconnected, true);
-  assert.equal(queueLeaves, 1);
+  assert.equal(queueDisconnects, 0);
 });
 
 test('socket reconnect authenticates again and rejects a revoked session', async () => {
