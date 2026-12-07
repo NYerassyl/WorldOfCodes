@@ -204,8 +204,8 @@ export class MatchmakingQueue {
 
   async leave(userId, context = {}) {
     if (!context.sessionId) throw new AppError(400, 'SESSION_ID_REQUIRED', 'Exact authenticated session identity is required to leave the queue');
-    const where = { userId, sessionId: context.sessionId };
-    if (context.ticketId) where.id = context.ticketId;
+    if (!context.ticketId) throw new AppError(400, 'TICKET_ID_REQUIRED', 'The exact queue ticket identity is required to leave the queue safely');
+    const where = { id: context.ticketId, userId, sessionId: context.sessionId };
     const result = await this.prisma.matchQueueTicket.deleteMany({ where });
     return { status: 'LEFT_QUEUE', removed: result.count === 1 };
   }
