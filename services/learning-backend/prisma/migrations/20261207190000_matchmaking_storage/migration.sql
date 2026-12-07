@@ -81,3 +81,7 @@ CREATE TABLE "MatchQueuePresence" (
 CREATE INDEX "MatchQueuePresence_ticketId_expiresAt_idx" ON "MatchQueuePresence"("ticketId","expiresAt");
 CREATE INDEX "MatchQueuePresence_sessionId_expiresAt_idx" ON "MatchQueuePresence"("sessionId","expiresAt");
 
+
+ALTER TABLE "MatchQueuePresence"
+  ADD CONSTRAINT "MatchQueuePresence_sessionId_fkey"
+  FOREIGN KEY ("sessionId") REFERENCES "AuthSession"("id") ON DELETE CASCADE ON UPDATE CASCADE;
