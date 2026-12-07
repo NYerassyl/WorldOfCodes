@@ -49,7 +49,7 @@ function createDatabase() {
   function delegate(list, key, snapshotState) {
     const rowsWithRelations = () => [...list.values ? list.values() : list].map(row => {
       if (key === 'tickets') return { ...row, presences: [...snapshotState.presences.values()].filter(p => p.ticketId === row.id) };
-      if (key === 'reservations') return { ...row, match: state.matches.get(row.matchId) };
+      if (key === 'reservations') return { ...row, match: snapshotState.matches.get(row.matchId) };
       return row;
     });
     const api = {
@@ -121,7 +121,7 @@ function createDatabase() {
       deleteMany: async ({where} = {}) => {
         let count=0;
         for(const row of [...list.values ? list.values() : list]) if(matcher(where,row)){
-          if(key==='tickets'){list.delete(row.id);for(const [id,p] of state.presences)if(p.ticketId===row.id)state.presences.delete(id);}
+          if(key==='tickets'){list.delete(row.id);for(const [id,p] of snapshotState.presences)if(p.ticketId===row.id)snapshotState.presences.delete(id);}
           else if(key==='presences')list.delete(row.connectionId);
           else if(key==='reservations')list.delete(row.userId);
           else {const i=list.indexOf(row);if(i>=0)list.splice(i,1);}
