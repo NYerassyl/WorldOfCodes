@@ -1,6 +1,41 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
-import { MATCHMAKING_POLICY, orderedOpponents } from './matchmaking-policy.js';
+import { MATCHMAKING_POLICY, commonPreferences, orderedOpponents, ratingWindow } from './matchmaking-policy.js';
+
+export const SEARCH_WINDOWS = Object.freeze([
+  Object.freeze({ belowMs: 15_000, range: 100 }),
+  Object.freeze({ belowMs: 30_000, range: 200 }),
+  Object.freeze({ belowMs: 60_000, range: 400 }),
+]);
+
+// Backwards-compatible policy exports used by battle/index.js. All matching
+// decisions are delegated to the single GPT1 policy module.
+export function searchWindow(waitedMs) {
+  return ratingWindow(Number.isFinite(waitedMs) && waitedMs > 0 ? waitedMs : 0);
+}
+export function pairWindow(left, right, now = Date.now()) {
+  return Math.min(searchWindow(now - left.joinedAt), searchWindow(now - right.joinedAt));
+}
+function policyTicket(ticket) {
+  return {
+    ...ticket,
+    joinedAt: ticket.joinedAt instanceof Date ? ticket.joinedAt.getTime() : Number(ticket.joinedAt),
+    language: ticket.language ?? DEFAULT_LANGUAGE,
+    topicSlug: ticket.topicSlug ?? null,
+    difficulty: ticket.difficulty ?? null,
+    region: ticket.region ?? 'legacy',
+    pingMs: ticket.pingMs ?? null,
+  };
+}
+export function canPair(left, right, now = Date.now()) {
+  return commonPreferences(policyTicket(left), policyTicket(right), now) !== null;
+}
+export function bestOpponent(tickets, candidate, now = Date.now()) {
+  const candidateTicket = policyTicket(candidate);
+  const normalized = tickets.map(policyTicket);
+  const best = orderedOpponents(normalized, candidateTicket, now)[0];
+  return best ? tickets.find(ticket => ticket.ticketId === best.ticketId) || null : null;
+}
 
 const ACTIVE = ['ACTIVE', 'PENDING'];
 const DEFAULT_LANGUAGE = 'python';
