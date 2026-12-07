@@ -82,7 +82,7 @@ export class MatchmakingQueue {
     const now = dateNow();
     const rating = await this.ratingOf(userId);
     try {
-      const queued = await this.prisma.$transaction(async tx => {
+      return await this.prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
         await tx.matchReservation.deleteMany({ where: { userId, expiresAt: { lte: now }, match: { status: 'PENDING' } } });
         if (await this.hasLiveReservation(tx, userId, now)) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
@@ -98,9 +98,12 @@ export class MatchmakingQueue {
           joinedAt: now, expiresAt: new Date(now.getTime() + this.maxWaitMs),
           presenceUntil: new Date(now.getTime() + this.presenceLeaseMs)
         }});
+        await tx.matchQueuePresence.create({ data: {
+          connectionId: context.connectionId, ticketId: ticket.id,
+          sessionId: context.sessionId, expiresAt: new Date(now.getTime() + this.presenceLeaseMs)
+        }});
         return publicTicket(ticket);
       }, { isolationLevel: 'Serializable' });
-      return queued;
     } catch (error) { throw mapConflict(error); }
   }
   async leave(userId, context = {}) {
@@ -132,22 +135,44 @@ export class MatchmakingQueue {
     if (!context.ticketId || !context.sessionId || !context.connectionId) throw new AppError(400, 'TICKET_ID_REQUIRED', 'Ticket, session and connection identities are required');
     if (!(await this.validateSession(userId, context.sessionId))) throw new AppError(401, 'SESSION_INVALID', 'The exact authenticated session is not active');
     const now = dateNow();
-    const updated = await this.prisma.matchQueueTicket.updateMany({ where: {
+    const expiresAt = new Date(now.getTime() + this.presenceLeaseMs);
+    const ticket = await this.prisma.matchQueueTicket.findFirst({ where: {
       id: context.ticketId, userId, sessionId: context.sessionId, expiresAt: { gt: now }
-    }, data: { presenceUntil: new Date(now.getTime() + this.presenceLeaseMs), disconnectAt: null } });
-    if (updated.count !== 1) throw new AppError(409, 'QUEUE_TICKET_STALE', 'Queue ticket is missing or expired');
+    }, select: { id: true } });
+    if (!ticket) throw new AppError(409, 'QUEUE_TICKET_STALE', 'Queue ticket is missing or expired');
+    await this.prisma.matchQueuePresence.upsert({
+      where: { connectionId: context.connectionId },
+      create: { connectionId: context.connectionId, ticketId: ticket.id, sessionId: context.sessionId, expiresAt },
+      update: { ticketId: ticket.id, sessionId: context.sessionId, expiresAt }
+    });
+    const latest = await this.prisma.matchQueuePresence.aggregate({
+      where: { ticketId: ticket.id, expiresAt: { gt: now } }, _max: { expiresAt: true }
+    });
+    await this.prisma.matchQueueTicket.updateMany({
+      where: { id: ticket.id, userId, sessionId: context.sessionId, expiresAt: { gt: now } },
+      data: { presenceUntil: latest._max.expiresAt || expiresAt, disconnectAt: null }
+    });
     return this.getStatus(userId);
   }
-
   async disconnect(userId, context = {}) {
     if (!context.ticketId || !context.sessionId || !context.connectionId) return { status: 'UNCHANGED' };
     const now = dateNow();
-    const grace = new Date(now.getTime() + this.disconnectGraceMs);
-    const update = await this.prisma.matchQueueTicket.updateMany({
-      where: { id: context.ticketId, userId, sessionId: context.sessionId },
-      data: { disconnectAt: grace, presenceUntil: grace }
+    await this.prisma.matchQueuePresence.deleteMany({
+      where: { connectionId: context.connectionId, ticketId: context.ticketId, sessionId: context.sessionId }
     });
-    return { status: update.count ? 'DISCONNECT_GRACE' : 'UNCHANGED', graceUntil: update.count ? grace.toISOString() : null };
+    const latest = await this.prisma.matchQueuePresence.aggregate({
+      where: { ticketId: context.ticketId, expiresAt: { gt: now } }, _max: { expiresAt: true }
+    });
+    const grace = new Date(now.getTime() + this.disconnectGraceMs);
+    const until = latest._max.expiresAt || grace;
+    const result = await this.prisma.matchQueueTicket.updateMany({
+      where: { id: context.ticketId, userId, sessionId: context.sessionId },
+      data: { disconnectAt: latest._max.expiresAt ? null : grace, presenceUntil: until }
+    });
+    return {
+      status: result.count ? (latest._max.expiresAt ? 'OTHER_TAB_CONNECTED' : 'DISCONNECT_GRACE') : 'UNCHANGED',
+      graceUntil: result.count && !latest._max.expiresAt ? grace.toISOString() : null
+    };
   }
 
   async sweep(now = dateNow()) {
