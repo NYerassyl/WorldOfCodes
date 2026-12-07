@@ -241,7 +241,7 @@ export class MatchmakingQueue {
     const userIds = [left.userId, right.userId];
     try {
       return await this.prisma.$transaction(async tx => {
-        await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" IN (${userIds[0]}, ${userIds[1]}) ORDER BY "id" FOR UPDATE`;
+        for (const id of userIds) await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
         const tickets = await tx.matchQueueTicket.findMany({ where: {
           id: { in: [left.id, right.id] }, expiresAt: { gt: now }, presenceUntil: { gt: now }
         }});
