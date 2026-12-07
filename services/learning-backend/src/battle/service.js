@@ -46,30 +46,17 @@ async function lockBattleUsers(tx, userIds) {
     await tx.$executeRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
   }
 }
-async function reserveUsers(tx, userIds, matchId, kind, expiresAt = null) {
-  const now = new Date();
-  for (const userId of userIds) {
-    const expiredPending = await tx.matchReservation.findMany({
-      where: { userId, expiresAt: { lte: now }, match: { status: 'PENDING' } },
-      select: { matchId: true }
-    });
-    for (const row of expiredPending) {
-      await tx.match.updateMany({ where: { id: row.matchId, status: 'PENDING' },
-        data: { status: 'EXPIRED', completedAt: now } });
-    }
-    await tx.matchReservation.deleteMany({ where: { userId, expiresAt: { lte: now }, match: { status: 'PENDING' } } });
-    const live = await tx.matchReservation.findFirst({ where: { userId,
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      match: { status: { in: ['PENDING', 'ACTIVE'] } }
-    }, select: { userId: true } });
-    if (live) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'A player already has an active or pending match');
-    const legacy = await tx.matchPlayer.findFirst({
-      where: { userId, match: { status: { in: ['PENDING', 'ACTIVE'] } } },
-      select: { userId: true }
-    });
-    if (legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'A player already has an active or pending match');
+async function expirePendingInvitesForUser(tx, userId, now = new Date()) {
+  const rows = await tx.matchReservation.findMany({
+    where: { userId, kind: 'FRIENDLY', expiresAt: { lte: now }, match: { status: 'PENDING' } },
+    select: { matchId: true }
+  });
+  for (const row of rows) {
+    await tx.match.updateMany({ where: { id: row.matchId, type: 'FRIENDLY', status: 'PENDING' },
+      data: { status: 'EXPIRED', completedAt: now } });
+    await tx.friendBattle.deleteMany({ where: { matchId: row.matchId } });
+    await tx.matchReservation.deleteMany({ where: { userId, matchId: row.matchId } });
   }
-  await tx.matchReservation.createMany({ data: userIds.map(userId => ({ userId, matchId, kind, expiresAt })) });
 }
 async function releaseReservations(tx, matchId) {
   await tx.matchReservation.deleteMany({ where: { matchId } });
@@ -90,6 +77,7 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
         if (queued) throw new AppError(409, 'ALREADY_QUEUED', 'A player is already waiting in matchmaking');
       }
       const now = new Date();
+      for (const userId of sortedIds) await expirePendingInvitesForUser(tx, userId, now);
       for (const userId of sortedIds) {
         const live = await tx.matchReservation.findFirst({ where: { userId, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }], match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
         const legacy = await tx.matchPlayer.findFirst({ where: { userId, match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
@@ -97,8 +85,8 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
       }
       const ratings = await Promise.all(userIds.map(id => ensureRating(tx, id)));
       const pointsAtStart = new Map(ratings.map(rating => [rating.userId, rating.points]));
-      // Create the Match first, then replace the temporary reservations inside
-      // the same transaction. The DB unique userId key is the concurrency gate.
+      // The database primary key on MatchReservation.userId is the cross-mode
+      // concurrency gate; the user-row locks serialize all battle creation paths.
       const match = await tx.match.create({ data: {
         type: 'RANKED', status: 'ACTIVE', problemId: selectedProblemId, startedAt: new Date(),
         players: { create: userIds.map((userId, seat) => ({ userId, seat, ratingBefore: pointsAtStart.get(userId) })) }
@@ -124,6 +112,7 @@ export async function createFriendlyInvite(prisma, userId) {
       const queued = await tx.matchQueueTicket.findUnique({ where: { userId }, select: { userId: true } });
       if (queued) throw new AppError(409, 'ALREADY_QUEUED', 'Leave ranked matchmaking before creating a friendly invite');
       const now = new Date();
+      await expirePendingInvitesForUser(tx, userId, now);
       const live = await tx.matchReservation.findFirst({ where: { userId,
         OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
         match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
@@ -173,6 +162,7 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
       await lockBattleUsers(tx, [invite.createdById, userId]);
       const queued = await tx.matchQueueTicket.findUnique({ where: { userId }, select: { userId: true } });
       if (queued) throw new AppError(409, 'ALREADY_QUEUED', 'Leave ranked matchmaking before joining a friendly battle');
+      await expirePendingInvitesForUser(tx, userId, new Date());
       const existing = await tx.matchReservation.findUnique({ where: { userId }, select: { userId: true } });
       const legacy = await tx.matchPlayer.findFirst({ where: { userId, match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
       if (existing || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
