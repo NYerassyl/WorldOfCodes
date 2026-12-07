@@ -47,12 +47,17 @@ function createDatabase() {
   };
 
   function delegate(list, key) {
-    return {
-      findUnique: async ({where}) => [...list.values ? list.values() : list].find(row =>
+    const rowsWithRelations = () => [...list.values ? list.values() : list].map(row => {
+      if (key === 'tickets') return { ...row, presences: [...state.presences.values()].filter(p => p.ticketId === row.id) };
+      if (key === 'reservations') return { ...row, match: state.matches.get(row.matchId) };
+      return row;
+    });
+    const api = {
+      findUnique: async ({where}) => rowsWithRelations().find(row =>
         Object.entries(where).every(([k,v]) => row[k] === v)) || null,
-      findFirst: async ({where}) => [...list.values ? list.values() : list].find(row => matcher(where,row)) || null,
+      findFirst: async ({where}) => rowsWithRelations().find(row => matcher(where,row)) || null,
       findMany: async ({where, orderBy, distinct} = {}) => {
-        let rows = [...list.values ? list.values() : list].filter(row => matcher(where,row));
+        let rows = rowsWithRelations().filter(row => matcher(where,row));
         if (orderBy) {
           const terms = Array.isArray(orderBy) ? orderBy : [orderBy];
           rows.sort((a,b) => {
@@ -125,9 +130,12 @@ function createDatabase() {
         return {count};
       },
       upsert: async ({where,create,update}) => {
-        let row=[...list.values ? list.values() : list].find(x=>matcher(where,x));
-        if(row){Object.assign(row,clone(update));return clone(row);}
-        return methods.create({data:create});
+        let row=rowsWithRelations().find(x=>matcher(where,x));
+        if(row){
+          const stored=[...list.values ? list.values() : list].find(x=>matcher(where,x));
+          Object.assign(stored,clone(update)); return clone(stored);
+        }
+        return api.create({data:create});
       },
       aggregate: async ({where}) => {
         const rows=[...list.values ? list.values() : list].filter(row=>matcher(where,row));
@@ -135,6 +143,7 @@ function createDatabase() {
         return {_max:{expiresAt:dates.length?new Date(Math.max(...dates.map(d=>d.getTime()))):null}};
       }
     };
+    return api;
   }
 
   function buildClient(snapshot) {
@@ -153,7 +162,7 @@ function createDatabase() {
       matchQueuePresence: delegate(snapshot.presences,'presences'),
       matchReservation: delegate(snapshot.reservations,'reservations'),
       matchPlayer: {
-        findFirst: async ({where}) => snapshot.matchPlayers.find(p=>matcher({...where,match:snapshot.matches.get(p.matchId)},p)) || null
+        findFirst: async ({where}) => snapshot.matchPlayers.find(p=>matcher(where,{...p,match:snapshot.matches.get(p.matchId)})) || null
       },
       friendBattle: delegate(snapshot.invites,'invites'),
       match: {
@@ -183,7 +192,11 @@ function createDatabase() {
       working.invites=snapshot.invites.map(clone);
       const tx=buildClient(working);
       const value=await callback(tx);
-      Object.assign(snapshot,working);
+      snapshot.users.clear(); for (const value of working.users) snapshot.users.add(value);
+      for (const key of ['ratings','tickets','presences','reservations','matches']) {
+        snapshot[key].clear(); for (const [id,value] of working[key]) snapshot[key].set(id,value);
+      }
+      for (const key of ['sessions','matchPlayers','invites']) snapshot[key].splice(0,snapshot[key].length,...working[key]);
       return value;
     };
     return client;
