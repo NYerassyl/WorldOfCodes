@@ -30,8 +30,23 @@ FASTAPI_DIR = ROOT / "services/fastapi-backend"
 # The actual revision inside migrations/versions/001_activity.py. Its filename
 # is 001_activity.py, but Alembic CURRENT reports this identifier, not "001_activity".
 ALEMBIC_REVISION = "001_profile_activity"
-MIGRATION_COUNT = 11
-LAST_PRISMA_MIGRATION = "20261117160000_content_authors"
+# Explicit allowlist: reviewed additive migrations; still detect missing or
+# unexpected historical directories rather than weakening the schema check.
+EXPECTED_PRISMA_MIGRATIONS = [
+    "20261103000000_init",
+    "20261103170000_add_battle_models",
+    "20261103220000_match_status_type_index",
+    "20261103230000_problem_starter_code",
+    "20261110200000_trace_attempts",
+    "20261111010000_player_social",
+    "20261117010000_username_policy",
+    "20261117020000_problem_comments",
+    "20261117030000_learning_pack",
+    "20261117130000_chat_notifications",
+    "20261117160000_content_authors",
+    "20261207190000_matchmaking_storage",
+    "20261207200000_presence_disconnect_tombstone",
+]
 
 
 def abort(message):
@@ -83,8 +98,8 @@ def migration_names():
         p.name for p in MIGRATIONS.iterdir()
         if p.is_dir() and (p / "migration.sql").is_file()
     )
-    if len(names) != MIGRATION_COUNT or names[-1] != LAST_PRISMA_MIGRATION:
-        abort("Expected 11 canonical Prisma migration directories ending in content_authors.")
+    if names != EXPECTED_PRISMA_MIGRATIONS:
+        abort("Canonical Prisma migration directories differ from the reviewed list.")
     return names
 
 
@@ -112,7 +127,7 @@ def preflight():
             abort("The view already exists; an empty test database is required.")
     engine.dispose()
     note("PASS: connected to an EMPTY, local PostgreSQL *_test database; no existing public tables or profile view")
-    note("PASS: 11 migration files present; final migration is 20261117160000_content_authors")
+    note(f"PASS: {len(names)} migration files present; final migration is {names[-1]}")
     return names
 
 
@@ -126,7 +141,7 @@ def prisma_check():
             ORDER BY migration_name
         """)).scalars().all()
         if names != expected:
-            abort("Prisma did not apply the expected 11 unmodified migration files.")
+            abort("Prisma did not apply the expected canonical migration files.")
         counts = {
             table: conn.scalar(text('SELECT count(*) FROM "' + table + '"'))
             for table in ("Course", "Topic", "Lesson", "Problem")
@@ -134,13 +149,15 @@ def prisma_check():
         if any(value < 1 for value in counts.values()):
             abort("Prisma seed did not populate all required learning resources.")
         tables = public_tables(conn)
+        if not {"MatchQueueTicket", "MatchQueuePresence", "MatchReservation"}.issubset(tables):
+            abort("Required durable matchmaking tables are missing.")
         if "woc_fastapi_revision" in tables:
             abort("Alembic version table appeared before the Alembic step.")
         if conn.scalar(text("SELECT to_regclass('public.woc_profile_activity')")) is not None:
             abort("Profile view appeared before Alembic step.")
     engine.dispose()
     SNAPSHOT.write_text(json.dumps(tables, indent=2), encoding="utf-8")
-    note("PASS: prisma migrate deploy applied exactly 11 finished migrations, including content_authors")
+    note(f"PASS: prisma migrate deploy applied exactly {len(expected)} finished migrations, including durable matchmaking")
     note("PASS: Prisma seed populated Course/Topic/Lesson/Problem and Alembic view did not yet exist")
 
 
@@ -178,7 +195,7 @@ def check_alembic():
         abort("The alembic current command did not report 001_profile_activity.")
     note("PASS: alembic current = 001_profile_activity (revision defined in 001_activity.py)")
     note("PASS: woc_profile_activity is a read-only SQL VIEW")
-    note("PASS: Alembic created only its woc_fastapi_revision tracking table; Prisma's 11 migrations remain unchanged")
+    note(f"PASS: Alembic created only its woc_fastapi_revision tracking table; Prisma's {len(EXPECTED_PRISMA_MIGRATIONS)} migrations remain unchanged")
 
 
 def fixture_account(conn):
