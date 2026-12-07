@@ -158,7 +158,14 @@ export class MatchmakingQueue {
           if (await this.hasLiveReservation(tx, userId, now)) {
             throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
           }
-          const old = await tx.matchQueueTicket.findUnique({ where: { userId } });
+          let old = await tx.matchQueueTicket.findUnique({ where: { userId } });
+          if (old) {
+            // Join/rejoin must serialize on the same ticket row as heartbeat,
+            // disconnect and sweep before deciding whether to reuse or replace it.
+            await tx.$queryRaw`SELECT "id" FROM "MatchQueueTicket"
+              WHERE "id" = ${old.id} AND "userId" = ${userId} FOR UPDATE`;
+            old = await tx.matchQueueTicket.findUnique({ where: { userId } });
+          }
           if (old && old.expiresAt > now && old.presenceUntil > now &&
               await this.validateSession(userId, old.sessionId)) {
             if (old.sessionId !== context.sessionId) {
