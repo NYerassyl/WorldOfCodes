@@ -128,6 +128,8 @@ function BattleView({
 }) {
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [inviteCode, setInviteCode] = useState("");
+  const [topic, setTopic] = useState("");
+  const [difficulty, setDifficulty] = useState<"" | "EASY" | "MEDIUM" | "HARD">("");
   const [restoreId, setRestoreId] = useState("");
   const [copied, setCopied] = useState("");
   const { match, problem, busy } = state;
@@ -489,15 +491,23 @@ function BattleView({
                   Join the shared queue. Both players receive the same
                   server-selected problem.
                 </p>
+                <label htmlFor="ranked-language">Language</label>
+                <select id="ranked-language" value="python" disabled><option value="python">Python</option></select>
+                <label htmlFor="ranked-topic">Topic slug (optional)</label>
+                <input id="ranked-topic" placeholder="Any topic" maxLength={64} value={topic} onChange={event => setTopic(event.target.value)} />
+                <label htmlFor="ranked-difficulty">Difficulty</label>
+                <select id="ranked-difficulty" value={difficulty} onChange={event => setDifficulty(event.target.value as typeof difficulty)}>
+                  <option value="">Any</option><option value="EASY">Easy</option><option value="MEDIUM">Medium</option><option value="HARD">Hard</option>
+                </select>
                 <button
                   className="btn"
                   disabled={locked || state.connection === "offline"}
-                  onClick={() => void session.joinRanked()}
+                  onClick={() => void session.joinRanked({ language: "python", topicSlug: topic.trim() || null, difficulty: difficulty || null })}
                 >
                   {busy === "queue" ? "Joining queue…" : "Find ranked opponent"}
                 </button>
                 <p className="muted">
-                  Queue positions expire after about a minute. A lost answer is
+                  Queue tickets expire after ten minutes. A lost answer is
                   never treated as a confirmed match.
                 </p>
               </>
