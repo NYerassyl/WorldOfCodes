@@ -399,6 +399,7 @@ model MatchQueueTicket {
   disconnectAt DateTime?
 
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  presences    MatchQueuePresence[]
 
   @@index([expiresAt])
   @@index([presenceUntil])
@@ -418,4 +419,17 @@ model MatchReservation {
 
   @@index([matchId])
   @@index([expiresAt])
+}
+
+
+model MatchQueuePresence {
+  connectionId String   @id
+  ticketId     String
+  sessionId    String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  ticket       MatchQueueTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, expiresAt])
+  @@index([sessionId, expiresAt])
 }
