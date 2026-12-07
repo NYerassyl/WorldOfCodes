@@ -1,6 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAuth, getToken, setToken } from "../lib/auth";
 import { BattleSession } from "../lib/battle-session";
+import { createRankedSocket, battleServerOrigin } from "../lib/battle-socket";
+import { configureBattleApi } from "../lib/battle-api";
 import type { BattleMatch } from "../lib/battle-api";
 import { Heading, Editor, Notice, Icon } from "../components/UI";
 import "../components/battle/battle.css";
@@ -59,9 +61,12 @@ function BattleRuntime({
     } catch {
       /* Private browsing may deny storage. */
     }
+    const origin = battleServerOrigin();
+    configureBattleApi({ baseUrl: origin + "/api" });
     const next = new BattleSession({
       userId,
       storage,
+      rankedSocket: createRankedSocket(origin),
       onExpired: () => {
         setToken(null);
         void retry();
@@ -437,8 +442,7 @@ function BattleView({
                     : "Check your queue connection."}
                 </h2>
                 <p>
-                  Keep this page open. Cancel before switching modes or trying
-                  again.
+                  Keep this page open. Ranked matchmaking measures your connection latency. Cancel before switching modes or trying again.
                 </p>
                 <button
                   className="btn secondary"
