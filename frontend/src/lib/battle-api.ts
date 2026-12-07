@@ -44,12 +44,14 @@ export type Verdict = {
   winnerId: string | null;
   settled?: boolean;
 };
+export type MatchmakingPreferences = { language?: "python"; topicSlug?: string | null; difficulty?: "EASY" | "MEDIUM" | "HARD" | null };
 export type RankedQueueResult =
   | { status: "QUEUED"; ticketId: string }
   | { status: "MATCHED"; match: BattleMatch };
 export type QueueState =
   | { status: "NOT_QUEUED" }
-  | { status: "QUEUED"; ticketId: string; position: number; joinedAt: string }
+  | { status: "QUEUED"; ticketId: string; position: number; joinedAt: string; expiresAt?: string; preferences?: MatchmakingPreferences }
+  | { status: "MATCHED"; matchId: string; matchType: "RANKED" | "FRIENDLY" }
   | { status: "MATCHMAKING" };
 export type BattleStateSnapshot = { match: BattleMatch | null; queue: QueueState };
 
@@ -117,11 +119,25 @@ export function createBattleInvite(signal?: AbortSignal) {
 export function joinBattleInvite(code: string, signal?: AbortSignal) {
   return request<BattleMatch>(`/battle/friendly/${encodeURIComponent(code)}/join`, { method: "POST", signal });
 }
-export function joinRankedQueue(signal?: AbortSignal) {
-  return request<RankedQueueResult>("/battle/ranked/queue", { method: "POST", signal });
+const queueConnectionId = () => {
+  const key = "woc-battle-connection-v2";
+  try {
+    const old = sessionStorage.getItem(key);
+    if (old) return old;
+    const value = crypto.randomUUID();
+    sessionStorage.setItem(key, value);
+    return value;
+  } catch { return fallbackConnectionId; }
+};
+const fallbackConnectionId = globalThis.crypto?.randomUUID?.() ?? "legacy";
+export function joinRankedQueue(signal?: AbortSignal, preferences: MatchmakingPreferences = {}) {
+  return request<RankedQueueResult>("/battle/ranked/queue", { method: "POST", signal, body: { ...preferences, connectionId: queueConnectionId() } });
 }
-export function leaveRankedQueue(signal?: AbortSignal) {
-  return request<{ status: "LEFT_QUEUE" }>("/battle/ranked/queue", { method: "DELETE", signal });
+export function heartbeatRankedQueue(ticketId: string, signal?: AbortSignal) {
+  return request<QueueState>("/battle/ranked/heartbeat", { method: "POST", signal, body: { ticketId, connectionId: queueConnectionId() } });
+}
+export function leaveRankedQueue(signal?: AbortSignal, ticketId?: string) {
+  return request<{ status: "LEFT_QUEUE" }>("/battle/ranked/queue" + (ticketId ? "?ticketId=" + encodeURIComponent(ticketId) : ""), { method: "DELETE", signal });
 }
 export function submitBattleCode(id: string, code: string, signal?: AbortSignal) {
   return request<Verdict>(`/battle/matches/${encodeURIComponent(id)}/submit`, {
