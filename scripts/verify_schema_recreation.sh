@@ -17,7 +17,7 @@ echo "[1/5] Prisma schema validation and client generation"
 npm run db:validate
 npm run db:generate
 
-echo "[2/5] Prisma migrate deploy (all 11 original, unmodified migrations)"
+echo "[2/5] Prisma migrate deploy (all reviewed canonical migrations)"
 npx prisma migrate deploy --schema services/learning-backend/prisma/schema.prisma
 
 echo "[3/5] Canonical Prisma seed"
