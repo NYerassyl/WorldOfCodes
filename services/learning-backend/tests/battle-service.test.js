@@ -21,7 +21,7 @@ test('ranked match starts ACTIVE and initializes both ratings in one transaction
     $transaction: async (callback, options) => {
       calls.isolation = options?.isolationLevel;
       return callback({
-        $executeRaw: async () => 0,
+        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
         matchQueueTicket: { findUnique: async () => null },
         matchReservation: {
           findMany: async () => [], findFirst: async () => null,
@@ -65,7 +65,7 @@ test('friendly invite creates a PENDING one-player match', async () => {
     $transaction: async (callback, options) => {
       calls.isolation = options?.isolationLevel;
       return callback({
-        $executeRaw: async () => 0,
+        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
         matchQueueTicket: { findUnique: async () => null },
         matchReservation: {
           findMany: async () => [], findFirst: async () => null,
@@ -101,7 +101,7 @@ test('joining a friendly invite adds seat 1 and atomically activates the match',
     $transaction: async (callback, options) => {
       calls.isolation = options?.isolationLevel;
       return callback({
-        $executeRaw: async () => 0,
+        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
         matchQueueTicket: { findUnique: async () => null },
         matchReservation: {
           findMany: async()=>[], findUnique: async()=>null, findFirst: async()=>null,
@@ -143,7 +143,7 @@ test('friendly invite cannot be joined by its creator or after expiry', async ()
   };
   const makePrisma = invite => ({
     $transaction: callback => callback({
-      $executeRaw: async () => 0,
+      $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
       matchQueueTicket: { findUnique: async()=>null },
       matchReservation: { deleteMany: async()=>({count:1}), findMany:async()=>[] },
       friendBattle: { findUnique: async () => invite, delete: async () => ({}), deleteMany:async()=>({count:1}) },
