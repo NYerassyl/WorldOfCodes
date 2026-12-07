@@ -75,6 +75,7 @@ function publicTicket(ticket) {
   return {
     status: 'QUEUED', ticketId: ticket.id, joinedAt: ticket.joinedAt.toISOString(),
     expiresAt: ticket.expiresAt.toISOString(),
+    region: ticket.region, pingMs: ticket.pingMs,
     preferences: { language: ticket.language, topicSlug: ticket.topicSlug, difficulty: ticket.difficulty }
   };
 }
@@ -171,7 +172,11 @@ export class MatchmakingQueue {
             if (old.sessionId !== context.sessionId) {
               throw new AppError(409, 'ALREADY_QUEUED', 'This account already has a queue ticket in another active session');
             }
+            if (old.region !== context.region || (old.pingMs === null) !== (context.pingMs === null))
+              throw new AppError(409, 'QUEUE_TRANSPORT_MISMATCH', 'Cancel the existing queue ticket before changing region or measurement mode');
             const existingPresence = await tx.matchQueuePresence.findUnique({ where: { connectionId: context.connectionId } });
+            if (existingPresence?.disconnectedAt)
+              throw new AppError(409, 'QUEUE_CONNECTION_CLOSED', 'Reconnect with a new connection identity');
             if (existingPresence && (existingPresence.ticketId !== old.id || existingPresence.sessionId !== context.sessionId)) {
               throw new AppError(409, 'CONNECTION_ID_IN_USE', 'This connection identity is already bound to another queue ticket');
             }
@@ -183,9 +188,9 @@ export class MatchmakingQueue {
               update: { ticketId: old.id, sessionId: context.sessionId, expiresAt: presenceExpiresAt, disconnectedAt: null }
             });
             await tx.matchQueueTicket.update({ where: { id: old.id }, data: {
-              presenceUntil: presenceExpiresAt, disconnectAt: null
+              presenceUntil: presenceExpiresAt, disconnectAt: null, pingMs: context.pingMs
             }});
-            return publicTicket({ ...old, presenceUntil: presenceExpiresAt });
+            return publicTicket({ ...old, presenceUntil: presenceExpiresAt, pingMs: context.pingMs });
           }
           if (old) await tx.matchQueueTicket.deleteMany({ where: { id: old.id, userId } });
           const ticket = await tx.matchQueueTicket.create({ data: {
@@ -263,6 +268,11 @@ export class MatchmakingQueue {
           id: context.ticketId, userId, sessionId: context.sessionId, expiresAt: { gt: now }, presenceUntil: { gt: now }
         }});
         if (!ticket) throw new AppError(409, 'QUEUE_TICKET_STALE', 'Queue ticket has expired or its lease ended');
+        // Internal legacy callers may omit transport context; actual REST and
+        // Socket.IO always provide it. Never move a ticket across pools/regions.
+        if (context.region !== undefined && (ticket.region !== context.region ||
+            (ticket.pingMs === null) !== (context.pingMs == null)))
+          throw new AppError(409, 'QUEUE_TRANSPORT_MISMATCH', 'Cancel the ticket before changing region or measurement mode');
         const session = await tx.authSession.findFirst({ where: {
           id: context.sessionId, userId, revokedAt: null, expiresAt: { gt: now }
         }, select: { id: true }});
@@ -286,7 +296,8 @@ export class MatchmakingQueue {
         });
         await tx.matchQueueTicket.updateMany({
           where: { id: ticket.id, userId, sessionId: context.sessionId, expiresAt: { gt: now } },
-          data: { presenceUntil: latest._max.expiresAt || presenceExpiresAt, disconnectAt: null }
+          data: { presenceUntil: latest._max.expiresAt || presenceExpiresAt, disconnectAt: null,
+            ...(context.region !== undefined && context.pingMs != null ? { pingMs: context.pingMs } : {}) }
         });
       }, { isolationLevel: 'Serializable' });
     } catch (error) { throw mapConflict(error); }
@@ -445,6 +456,8 @@ export class MatchmakingQueue {
           presences: { some: { expiresAt: { gt: now }, disconnectedAt: null } }
         }});
         if (tickets.length !== 2) return null;
+        // A heartbeat may have changed measured RTT since candidate selection.
+        if (!commonPreferences(toPolicy(tickets[0]), toPolicy(tickets[1]), now.getTime())) return null;
         const sessions = await tx.authSession.findMany({ where: {
           OR: [{ id: left.sessionId, userId: left.userId }, { id: right.sessionId, userId: right.userId }],
           revokedAt: null, expiresAt: { gt: now }
