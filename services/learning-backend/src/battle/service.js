@@ -122,7 +122,7 @@ export async function createFriendlyInvite(prisma, userId) {
         players: { create: [{ userId, seat: 0 }] }
       }, select: { id: true } });
       const expiresAt = new Date(Date.now() + 30 * 60_000);
-      await reserveUsers(tx, [userId], created.id, 'FRIENDLY', expiresAt);
+      await tx.matchReservation.create({ data: { userId, matchId: created.id, kind: 'FRIENDLY', expiresAt } });
       await tx.friendBattle.create({ data: { matchId: created.id, inviteCode, createdById: userId, expiresAt } });
       return created;
     }, { isolationLevel: 'Serializable' });
@@ -158,7 +158,10 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
         throw new AppError(409, 'MATCH_FULL', 'This battle already has two players');
       }
       await lockBattleUsers(tx, [invite.createdById, userId]);
-      await reserveUsers(tx, [userId], invite.matchId, 'FRIENDLY');
+      const existing = await tx.matchReservation.findUnique({ where: { userId }, select: { userId: true } });
+      const legacy = await tx.matchPlayer.findFirst({ where: { userId, match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
+      if (existing || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
+      await tx.matchReservation.create({ data: { userId, matchId: invite.matchId, kind: 'FRIENDLY' } });
       await tx.matchPlayer.create({ data: { matchId: invite.matchId, userId, seat: 1 } });
       const activated = await tx.match.updateMany({ where: { id: invite.matchId, type: 'FRIENDLY', status: 'PENDING' },
         data: { status: 'ACTIVE', startedAt: new Date() } });
