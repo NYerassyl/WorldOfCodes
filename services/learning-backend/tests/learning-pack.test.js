@@ -43,10 +43,10 @@ test('six lessons contain theory, editable examples, practice and acyclic prereq
   }
 });
 
-test('the existing Arena bank remains Python-only while the learning catalog includes SQL',async()=>{
+test('the default bank includes judged coding languages while SQL stays opt-in',async()=>{
   const requests=[];const prisma={problem:{findMany:async query=>{requests.push(query);return [];}}};
   await getPublicProblemBank(prisma);
-  assert.equal(requests[0].where.language,'python');
+  assert.deepEqual(requests[0].where.language,{in:['python','javascript']});
   await getPublicProblemBank(prisma,{includeSql:true});
   assert.equal(requests[1].where.language,undefined);
 });

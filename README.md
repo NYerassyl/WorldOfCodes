@@ -45,6 +45,7 @@ npm run db:validate
 npm run db:migrate
 npm run db:seed
 docker pull python:3.12-alpine
+docker pull node:20-alpine
 npm run build
 npm start
 ```

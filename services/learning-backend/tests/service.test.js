@@ -8,7 +8,8 @@ const unique=()=>Object.assign(new Error('unique'),{code:'P2002'});
 function fixture(){
  let state={users:{u1:{id:'u1',xp:0,coins:0},u2:{id:'u2',xp:0,coins:0}},
  problems:{p1:{id:'p1',lessonId:'lesson',isPublished:true,language:'python',functionName:'solve',rewardXp:20,rewardCoins:5,testCases:[{argsJson:'[2]',expectedJson:'4'}],lesson:{topic:{course:{isPublished:true}}}},
- p2:{id:'p2',lessonId:'lesson',isPublished:true,language:'python',functionName:'solve',rewardXp:35,rewardCoins:9,testCases:[{argsJson:'[3]',expectedJson:'6'}],lesson:{topic:{course:{isPublished:true}}}}},
+ p2:{id:'p2',lessonId:'lesson',isPublished:true,language:'python',functionName:'solve',rewardXp:35,rewardCoins:9,testCases:[{argsJson:'[3]',expectedJson:'6'}],lesson:{topic:{course:{isPublished:true}}}},
+ p3:{id:'p3',lessonId:'js-lesson',isPublished:true,language:'javascript',functionName:'sumArray',rewardXp:20,rewardCoins:5,testCases:[{argsJson:'[[1,2,3]]',expectedJson:'6'}],lesson:{topic:{course:{isPublished:true}}}}},
  submissions:[],completions:[],progress:[],rewards:[],copyAttempts:[],copyCompletions:[]};
  const txFor=d=>({
  submission:{create:async({data})=>{const row={...data,id:'s'+(d.submissions.length+1)};d.submissions.push(row);return row;}},
@@ -33,6 +34,18 @@ function fixture(){
 }
 const accepted=async()=>({status:'ACCEPTED',passedCases:1,totalCases:1});
 const wrong=async()=>({status:'WRONG_ANSWER',passedCases:0,totalCases:1});
+test('javascript problems pass the judge allowlist and reward like any judged language',async()=>{
+ const f=fixture();
+ const r=await submitProblem(f.prisma,{userId:'u1',problemId:'p3',sourceCode:'function sumArray(n){return n.reduce((a,b)=>a+b,0);}',judge:accepted});
+ assert.equal(r.status,'ACCEPTED');
+ assert.equal(r.rewarded,true);
+ assert.equal(f.state.users.u1.xp,20);
+});
+test('unsupported languages are still rejected before judging',async()=>{
+ const f=fixture();
+ f.state.problems.p3.language='ruby';
+ await assert.rejects(submitProblem(f.prisma,{userId:'u1',problemId:'p3',sourceCode:'x',judge:accepted}),e=>e.code==='JUDGE_UNAVAILABLE');
+});
 test('wrong answer records submission but gives no XP and no lesson completion',async()=>{
  const f=fixture();const r=await submitProblem(f.prisma,{userId:'u1',problemId:'p1',sourceCode:'bad',judge:wrong});
  assert.equal(r.status,'WRONG_ANSWER');assert.equal(f.state.users.u1.xp,0);assert.equal(f.state.completions.length,0);assert.equal(f.state.progress.length,0);assert.equal(f.state.submissions.length,1);

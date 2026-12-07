@@ -1,5 +1,6 @@
 import { judgePython, runPythonExample } from './dockerJudge.js';
 import { judgeSql, runSqlQuery } from './sqlJudge.js';
+import { judgeJavascript, runJavascriptExample } from './jsJudge.js';
 import { AppError } from '../lib/errors.js';
 
 export async function judgeLearning(job) {
@@ -7,9 +8,11 @@ export async function judgeLearning(job) {
   if(job.kind==='example') {
     if(language==='sql')return runSqlQuery({sourceCode:job.sourceCode,fixture:job.fixture});
     if(language==='python')return runPythonExample(job);
+    if(language==='javascript')return runJavascriptExample(job);
   } else {
     if(language==='python')return judgePython(job.language ? {...job,timeoutMs:12000,executionTimeoutMs:2000} : job);
     if(language==='sql')return judgeSql(job);
+    if(language==='javascript')return judgeJavascript({...job,timeoutMs:12000,executionTimeoutMs:2000});
   }
   throw new AppError(503,'JUDGE_UNAVAILABLE','No isolated worker for this language');
 }
