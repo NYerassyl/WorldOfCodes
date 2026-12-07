@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { MATCHMAKING_POLICY, orderedOpponents } from './matchmaking-policy.js';
 
@@ -91,7 +92,7 @@ export class MatchmakingQueue {
         }
         if (old) await tx.matchQueueTicket.delete({ where: { userId } });
         const ticket = await tx.matchQueueTicket.create({ data: {
-          id: crypto.randomUUID(), userId, sessionId: context.sessionId, rating,
+          id: randomUUID(), userId, sessionId: context.sessionId, rating,
           language: context.preferences.language, topicSlug: context.preferences.topicSlug,
           difficulty: context.preferences.difficulty, region: context.region, pingMs: context.pingMs,
           joinedAt: now, expiresAt: new Date(now.getTime() + this.maxWaitMs),
