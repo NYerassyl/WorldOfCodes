@@ -91,6 +91,8 @@ model AuthSession {
   revokedAt   DateTime?
   createdAt   DateTime  @default(now())
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  queueTickets MatchQueueTicket[]
+  queuePresences MatchQueuePresence[]
   @@index([userId, expiresAt])
 }
 
@@ -399,6 +401,7 @@ model MatchQueueTicket {
   disconnectAt DateTime?
 
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session      AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   presences    MatchQueuePresence[]
 
   @@index([expiresAt])
@@ -429,6 +432,7 @@ model MatchQueuePresence {
   expiresAt    DateTime
   createdAt    DateTime @default(now())
   ticket       MatchQueueTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  session      AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@index([ticketId, expiresAt])
   @@index([sessionId, expiresAt])
