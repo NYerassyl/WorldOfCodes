@@ -46,11 +46,11 @@ export type Verdict = {
 };
 export type MatchmakingPreferences = { language?: "python"; topicSlug?: string | null; difficulty?: "EASY" | "MEDIUM" | "HARD" | null };
 export type RankedQueueResult =
-  | { status: "QUEUED"; ticketId: string }
+  | { status: "QUEUED"; ticketId: string; pingMs?: number | null; region?: string }
   | { status: "MATCHED"; match: BattleMatch };
 export type QueueState =
   | { status: "NOT_QUEUED" }
-  | { status: "QUEUED"; ticketId: string; position: number; joinedAt: string; expiresAt?: string; preferences?: MatchmakingPreferences }
+  | { status: "QUEUED"; ticketId: string; position: number; joinedAt: string; expiresAt?: string; preferences?: MatchmakingPreferences; pingMs?: number | null; region?: string }
   | { status: "MATCHED"; matchId: string; matchType: "RANKED" | "FRIENDLY" }
   | { status: "MATCHMAKING" };
 export type BattleStateSnapshot = { match: BattleMatch | null; queue: QueueState };
