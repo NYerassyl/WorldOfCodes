@@ -228,14 +228,13 @@ export class MatchmakingQueue {
       await this.prisma.matchQueueTicket.deleteMany({ where: { id: { in: stale } } });
       return null;
     }
-    const preference = left.topicSlug || right.topicSlug;
-    const difficulty = left.difficulty || right.difficulty;
-    const choices = await this.prisma.problem.findMany({ where: {
-      isPublished: true, language: 'python',
-      ...(preference ? { topicSlug: preference } : {}),
-      ...(difficulty ? { difficulty } : {}),
-      OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }]
-    }, select: { id: true }, orderBy: { id: 'asc' }, take: 100 });
+    const where = { isPublished: true, language: 'python',
+      OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] };
+    if (left.topicSlug && right.topicSlug) where.topicSlug = left.topicSlug;
+    else if (left.topicSlug || right.topicSlug) where.topicSlug = left.topicSlug || right.topicSlug;
+    if (left.difficulty && right.difficulty) where.difficulty = left.difficulty;
+    else if (left.difficulty || right.difficulty) where.difficulty = left.difficulty || right.difficulty;
+    const choices = await this.prisma.problem.findMany({ where, select: { id: true }, orderBy: { id: 'asc' }, take: 100 });
     if (!choices.length) return null;
     const problemId = choices[Math.floor(Math.random() * choices.length)].id;
     const userIds = [left.userId, right.userId];
