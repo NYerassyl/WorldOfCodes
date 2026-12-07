@@ -7,6 +7,7 @@ export function intSetting(value, fallback, min = 1, max = 1000000) {
 }
 export function readConfig(env = process.env) {
   return {
+    battleRegion: env.BATTLE_REGION || 'primary',
     port: intSetting(env.PORT, 4001, 1, 65535),
     host: env.HOST || "127.0.0.1",
     origins: (
