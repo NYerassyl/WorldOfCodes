@@ -1,11 +1,19 @@
 import { Router } from 'express';
-import { asyncRoute, ensureKeys } from '../lib/errors.js';
+import { createHash } from 'node:crypto';
+import { asyncRoute, ensureKeys, AppError } from '../lib/errors.js';
 import { createFriendlyInvite, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, submitBattleSolution } from './service.js';
 import { MatchmakingQueue } from './matchmaking.js';
 
-export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(prisma), judge, notifier } = {}) {
+export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(prisma), judge, notifier, region = 'primary' } = {}) {
   const router = Router();
   const publish = event => notifier?.publish(event);
+  // Browser instance labels are scoped to the verified session; never trust client
+  // rating, region or latency. REST is the explicitly unmeasured pool.
+  const context = (req, label = 'legacy') => {
+    if (typeof label !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(label))
+      throw new AppError(400, 'INVALID_CONNECTION', 'Invalid connection label');
+    return { sessionId: req.auth.sessionId, connectionId: 'rest:' + createHash('sha256').update(JSON.stringify([req.auth.sessionId, label])).digest('hex'), region, pingMs: null };
+  };
 
   router.get('/battle/leaderboard', asyncRoute(async (req, res) =>
     res.json({ items: await getLeaderboard(prisma, req.query.limit) })));
@@ -22,13 +30,22 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
   }));
 
   router.post('/battle/ranked/queue', auth, asyncRoute(async (req, res) => {
-    ensureKeys(req.body || {}, []);
-    const result = await queue.join(req.auth.userId);
-    if (result.status === 'MATCHED') publish({ type: 'battle:matched', match: result.match });
+    const body = req.body || {};
+    ensureKeys(body, ['language', 'topicSlug', 'difficulty', 'connectionId']);
+    const { language, topicSlug, difficulty, connectionId } = body;
+    const result = await queue.join(req.auth.userId, { ...context(req, connectionId), preferences: { language, topicSlug, difficulty } });
     res.status(result.status === 'MATCHED' ? 201 : 202).json(result);
   }));
+  router.post('/battle/ranked/heartbeat', auth, asyncRoute(async (req, res) => {
+    ensureKeys(req.body, ['connectionId', 'ticketId']);
+    res.json(await queue.heartbeat(req.auth.userId, { ...context(req, req.body.connectionId), ticketId: req.body.ticketId }));
+  }));
+  router.post('/battle/ranked/disconnect', auth, asyncRoute(async (req, res) => {
+    ensureKeys(req.body, ['connectionId', 'ticketId']);
+    res.json(await queue.disconnect(req.auth.userId, { ...context(req, req.body.connectionId), ticketId: req.body.ticketId }));
+  }));
   router.delete('/battle/ranked/queue', auth, asyncRoute(async (req, res) =>
-    res.json(queue.leave(req.auth.userId))));
+    res.json(await queue.leave(req.auth.userId, { sessionId: req.auth.sessionId, ticketId: typeof req.query.ticketId === 'string' ? req.query.ticketId : undefined }))));
 
   router.post('/battle/friendly', auth, asyncRoute(async (req, res) => {
     ensureKeys(req.body || {}, []);
