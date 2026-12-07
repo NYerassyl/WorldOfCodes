@@ -72,9 +72,9 @@ export async function attachBattleSocket(server, prisma, {
       }
     });
 
-    socket.on('ranked:leave', (_payload, ack) => {
+    socket.on('ranked:leave', async (_payload, ack) => {
       try {
-        safeAck(ack, { ok: true, ...queue.leave(userId) });
+        safeAck(ack, { ok: true, ...(await queue.leave(userId)) });
       } catch (error) {
         safeAck(ack, { ok: false, code: error.code || 'QUEUE_FAILED', message: error.message });
       }
@@ -138,7 +138,9 @@ export async function attachBattleSocket(server, prisma, {
     });
 
     socket.on('disconnect', () => {
-      try { queue.leave(userId); } catch { /* A pairing already in progress must finish. */ }
+      // Fire-and-forget: a disconnected player is removed from the queue. A ticket
+      // already consumed by a concurrent pairing simply has nothing to delete.
+      queue.leave(userId).catch(() => {});
     });
   });
 

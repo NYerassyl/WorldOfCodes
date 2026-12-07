@@ -61,6 +61,7 @@ model User {
   wonMatches         Match[]           @relation("MatchWinner")
   rating             Rating?
   createdFriendBattles FriendBattle[]  @relation("FriendBattleCreator")
+  queueTicket        QueueTicket?
 }
 
 model AuthSession {
@@ -266,6 +267,21 @@ model Rating {
   draws     Int      @default(0)
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Persistent ranked matchmaking queue (GPT 1). Replaces the in-process Map so
+/// tickets survive restarts and can be shared across processes. One row per
+/// waiting user; `rating` is the Elo snapshot taken at join time so pairing never
+/// re-reads Rating while scanning the pool.
+model QueueTicket {
+  id       String   @id @default(uuid())
+  userId   String   @unique
+  rating   Int
+  joinedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([rating])
+  @@index([joinedAt])
 }
 
 model FriendBattle {

@@ -16,7 +16,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const clone = data => structuredClone(data);
 const activeMatch = { id: "m1", type: "RANKED", status: "ACTIVE", problemId: "p1", winnerId: null, startedAt: "2026-11-04T00:00:00Z", completedAt: null,
   players: ["u1", "u2"].map((userId, seat) => ({ userId, seat, submittedAt: null, verdict: null, ratingDelta: null, user: { nickname: seat ? "Grace" : "Ada", avatarUrl: null } })) };
-const problem = { id: "p1", title: "Double", statement: "Double n.", difficulty: "EASY", functionName: "double", starterCode: "def double(n):\n    pass\n", testCases: [{ argsJson: "[2]", expectedJson: "4" }] };
+const problem = { id: "p1", title: "Double", statement: "Double n.", difficulty: "EASY", functionName: "double", starterCode: "def double(n):\n    pass\n", examples: [{ args: [2], expected: 4 }] };
 class Socket {
   connected = false;
   events = new Map();

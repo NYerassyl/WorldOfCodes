@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { calculateElo } from './rating.js';
 import { getJudgableProblem } from '../problems/service.js';
@@ -26,7 +26,7 @@ async function pickProblem(prisma) {
   return choices[Math.floor(Math.random() * choices.length)].id;
 }
 
-async function getBattleProblem(prisma, problemId) {
+export async function getBattleProblem(prisma, problemId) {
   const selectedProblemId = problemId || await pickProblem(prisma);
   const problem = await getJudgableProblem(prisma, selectedProblemId);
   if (problem.language !== 'python' || !Array.isArray(problem.testCases) || !problem.testCases.length) {
@@ -35,24 +35,38 @@ async function getBattleProblem(prisma, problemId) {
   return selectedProblemId;
 }
 
-async function ensureRating(tx, userId) {
+export async function ensureRating(tx, userId) {
   return tx.rating.upsert({ where: { userId }, create: { userId }, update: {} });
 }
 
-export async function createMatch(prisma, { userIds, type = 'RANKED', problemId }) {
+function assertMatchRequest({ userIds, type }) {
   if (type !== 'RANKED') throw new AppError(400, 'INVALID_MATCH_TYPE', 'Use a friendly invite to create a FRIENDLY battle');
   if (!Array.isArray(userIds) || userIds.length !== 2 || !userIds[0] || !userIds[1] || userIds[0] === userIds[1]) {
     throw new AppError(400, 'INVALID_PLAYERS', 'A battle requires two different players');
   }
+}
+
+/**
+ * Create a RANKED match inside an existing transaction from an already-resolved,
+ * judgable `problemId`. The matchmaking queue pairs and creates the match in one
+ * transaction, so it resolves the problem on its own `tx` (see MatchmakingQueue)
+ * and then calls this directly, keeping pairing and creation atomic.
+ */
+export async function createMatchTx(tx, { userIds, type = 'RANKED', problemId }) {
+  assertMatchRequest({ userIds, type });
+  if (!problemId) throw new AppError(500, 'PROBLEM_NOT_RESOLVED', 'A resolved battle problem is required');
+  await Promise.all(userIds.map(id => ensureRating(tx, id)));
+  return tx.match.create({ data: {
+    type: 'RANKED', status: 'ACTIVE', problemId, startedAt: new Date(),
+    players: { create: userIds.map((userId, seat) => ({ userId, seat })) }
+  }, select: publicMatchSelect });
+}
+
+export async function createMatch(prisma, { userIds, type = 'RANKED', problemId }) {
+  assertMatchRequest({ userIds, type });
   const selectedProblemId = await getBattleProblem(prisma, problemId);
-  return prisma.$transaction(async tx => {
-    if (type === 'RANKED') await Promise.all(userIds.map(id => ensureRating(tx, id)));
-    const match = await tx.match.create({ data: {
-      type: 'RANKED', status: 'ACTIVE', problemId: selectedProblemId, startedAt: new Date(),
-      players: { create: userIds.map((userId, seat) => ({ userId, seat })) }
-    }, select: publicMatchSelect });
-    return match;
-  }, { isolationLevel: 'Serializable' });
+  return prisma.$transaction(tx => createMatchTx(tx, { userIds, type, problemId: selectedProblemId }),
+    { isolationLevel: 'Serializable' });
 }
 
 export async function createFriendlyInvite(prisma, userId) {
@@ -206,5 +220,3 @@ export async function getLeaderboard(prisma, take = 20) {
 export async function getMyRating(prisma, userId) {
   return prisma.rating.upsert({ where: { userId }, create: { userId }, update: {}, select: { points: true, wins: true, losses: true, draws: true } });
 }
-
-export function newQueueTicket(userId) { return { userId, ticketId: randomUUID(), joinedAt: Date.now() }; }

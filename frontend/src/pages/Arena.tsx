@@ -116,7 +116,7 @@ function BattleView({ session, friendly, userId }: { session: BattleSession; fri
         <section className="panel" aria-busy={!problem}>
           {problem ? <><span className={`difficulty ${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
             <h2>{problem.title}</h2><p className="battle-statement">{problem.statement}</p>
-            <h3>Public examples</h3>{problem.testCases.map((sample, index) => <pre className="code" key={index}>Arguments: {sample.argsJson}{"\n"}Returns: {sample.expectedJson}</pre>)}
+            <h3>Public examples</h3>{problem.examples.map((sample, index) => <pre className="code" key={index}>Arguments: {JSON.stringify(sample.args)}{"\n"}Returns: {JSON.stringify(sample.expected)}</pre>)}
             <Notice>Write the complete <code>{problem.functionName}</code> Python function. Return the result, do not read stdin. Hidden tests stay on the server.</Notice>
           </> : <><h2>Loading the problem…</h2><p>The starter function comes from the public problem API.</p><button className="btn secondary" onClick={() => void session.refresh()}>Retry problem</button></>}
         </section>

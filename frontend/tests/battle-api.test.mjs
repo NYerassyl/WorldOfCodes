@@ -54,9 +54,12 @@ test("match is raw, IDs are encoded, auth uses the shared opaque token", async (
 test("public problem unwraps only the documented problem envelope", async () => {
   const problem = { id: "p1", lessonId: null, title: "Sort", statement: "Sort values", language: "python",
     topicSlug: "sorting", difficulty: "EASY", functionName: "solve", starterCode: "def solve(nums):\n    pass\n",
-    rewardXp: 10, rewardCoins: 2, testCases: [{ argsJson: "[[2,1]]", expectedJson: "[1,2]" }] };
+    rewardXp: 10, rewardCoins: 2, examples: [{ args: [[2, 1]], expected: [1, 2] }] };
   payload = { problem };
-  assert.deepEqual(await api.getBattleProblem("p/1"), problem);
+  const result = await api.getBattleProblem("p/1");
+  assert.deepEqual(result, problem);
+  assert.deepEqual(result.examples, [{ args: [[2, 1]], expected: [1, 2] }]);
+  assert.equal("testCases" in result, false);
   assert.equal(requests[0].url, "/api/problems/p%2F1");
 });
 test("rating remains server-authoritative and base URL is configurable", async () => {
@@ -117,6 +120,18 @@ for (const code of [401, 403, 503]) {
     assert.equal(api.getToken(), code === 401 ? null : "opaque-session");
   });
 }
+test("stale 401 does not clear a newer session token", async () => {
+  let respond;
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(options.headers.get("Authorization"), "Bearer opaque-session");
+    return new Promise(resolve => { respond = resolve; });
+  };
+  const pending = api.getBattleRating();
+  api.setToken("replacement-session");
+  respond(new Response(JSON.stringify({ error: { code: "UNAUTHORIZED", message: "Expired old session" } }), { status: 401 }));
+  await assert.rejects(pending, error => error instanceof api.ApiError && error.status === 401);
+  assert.equal(api.getToken(), "replacement-session");
+});
 test("non-JSON HTTP failure has status fallback", async () => {
   globalThis.fetch = async () => new Response("bad gateway", { status: 502 });
   await assert.rejects(api.getBattleRating(), e => e instanceof api.ApiError && e.code === "HTTP_502");

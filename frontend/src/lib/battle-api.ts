@@ -32,7 +32,7 @@ export type PublicBattleProblem = {
   starterCode: string;
   rewardXp: number;
   rewardCoins: number;
-  testCases: { argsJson: string; expectedJson: string }[];
+  examples: { args: unknown[]; expected: unknown }[];
 };
 export type Rating = { points: number; wins: number; losses: number; draws: number };
 export type Invite = { matchId: string; inviteCode: string; expiresInSeconds: number };
@@ -70,7 +70,7 @@ async function request<T>(
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal,
     });
-    if (response.status === 401) setToken(null);
+    if (response.status === 401 && getToken() === token) setToken(null);
     if (response.status === 204) return undefined as T;
     const payload = await response.json().catch((error: unknown) => {
       if (signal.aborted) throw error;

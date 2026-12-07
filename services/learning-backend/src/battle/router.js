@@ -12,7 +12,7 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
     const result = await queue.join(req.auth.userId);
     res.status(result.status === 'MATCHED' ? 201 : 202).json(result);
   }));
-  router.delete('/battle/ranked/queue', auth, asyncRoute(async (req, res) => res.json(queue.leave(req.auth.userId))));
+  router.delete('/battle/ranked/queue', auth, asyncRoute(async (req, res) => res.json(await queue.leave(req.auth.userId))));
   router.post('/battle/friendly', auth, asyncRoute(async (req, res) => {
     ensureKeys(req.body || {}, []);
     res.status(201).json(await createFriendlyInvite(prisma, req.auth.userId));
