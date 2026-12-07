@@ -68,6 +68,7 @@ function setup(t, overrides = {}) {
     createBattleInvite: async () => ({ matchId: "f1", inviteCode: "ABC12345", expiresInSeconds: 1800 }),
     joinBattleInvite: async () => clone(pendingMatch),
     joinRankedQueue: async () => ({ status: "QUEUED", ticketId: "ticket-1" }),
+    heartbeatRankedQueue: async () => ({ status: "QUEUED", ticketId: "ticket-1" }),
     leaveRankedQueue: async () => ({ status: "LEFT_QUEUE" }),
     submitBattleCode: async () => ({ status: "WRONG_ANSWER", passedCases: 0, totalCases: 3, matchCompleted: false, winnerId: null }),
     ...overrides,
