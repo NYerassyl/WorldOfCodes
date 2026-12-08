@@ -1,4 +1,5 @@
 import type { Lab, LabCheckResult } from "./curriculum";
+import { t } from "./i18n";
 import { normalizeOutput, runCode } from "./judge";
 import { runRenderChecks } from "./renderCheck";
 
@@ -33,7 +34,7 @@ export async function evaluateLab(
   if (!lab.tests?.length) {
     return {
       status: "unavailable",
-      message: "This lab has no tests configured yet.",
+      message: t("This lab has no tests configured yet."),
     };
   }
   const results: LabCheckResult[] = [];
@@ -48,7 +49,7 @@ export async function evaluateLab(
       results.push({
         label: test.label,
         pass: false,
-        detail: "Compilation failed.",
+        detail: t("Compilation failed."),
       });
       return {
         status: "ok",
@@ -82,7 +83,11 @@ export async function evaluateLab(
       pass,
       detail: pass
         ? undefined
-        : `Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}.`,
+        : t(
+            "Expected {0}, got {1}.",
+            JSON.stringify(expected),
+            JSON.stringify(actual),
+          ),
     });
     if (!pass) {
       return {

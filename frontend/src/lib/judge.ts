@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 const RUNNER_URL =
   "https://ce.judge0.com/submissions?base64_encoded=false&wait=true";
 
@@ -44,7 +46,7 @@ export async function runCode(
   if (!language) {
     return {
       status: "unavailable",
-      message: "This language has no remote runner configured yet.",
+      message: t("This language has no remote runner configured yet."),
     };
   }
   try {
@@ -62,7 +64,10 @@ export async function runCode(
     if (!response.ok) {
       return {
         status: "unavailable",
-        message: `The code runner returned HTTP ${response.status}. Try again in a moment.`,
+        message: t(
+          "The code runner returned HTTP {0}. Try again in a moment.",
+          response.status,
+        ),
       };
     }
     const payload = await response.json();
@@ -70,7 +75,7 @@ export async function runCode(
     if (!Number.isInteger(statusId)) {
       return {
         status: "unavailable",
-        message: "The code runner sent an unexpected response.",
+        message: t("The code runner sent an unexpected response."),
       };
     }
     return {
@@ -79,7 +84,7 @@ export async function runCode(
       stderr: payload.stderr ?? "",
       compileError:
         payload.compile_output ||
-        (statusId === 6 ? payload.message || "Compilation failed." : ""),
+        (statusId === 6 ? payload.message || t("Compilation failed.") : ""),
       verdict: payload.status.description ?? "Unknown",
       time: payload.time ?? "0",
       memory: payload.memory ?? 0,
@@ -89,13 +94,14 @@ export async function runCode(
     if (name === "AbortError" || name === "TimeoutError") {
       return {
         status: "unavailable",
-        message: "The run was cancelled or took too long. Try again.",
+        message: t("The run was cancelled or took too long. Try again."),
       };
     }
     return {
       status: "unavailable",
-      message:
+      message: t(
         "The code runner is unreachable. Check your connection and try again.",
+      ),
     };
   }
 }

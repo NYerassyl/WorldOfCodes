@@ -1,4 +1,5 @@
 import type { Lab, LabCheckResult } from "./curriculum";
+import { t } from "./i18n";
 
 const CSP =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:";
@@ -69,7 +70,7 @@ export async function runRenderChecks(
       return checks.map((check) => ({
         label: check.label,
         pass: false,
-        detail: "The preview could not be rendered.",
+        detail: t("The preview could not be rendered."),
       }));
     }
     return checks.map((check) => {
@@ -82,14 +83,19 @@ export async function runRenderChecks(
         return {
           label: check.label,
           pass: false,
-          detail: `Found ${nodes.length} element(s) matching ${check.selector}, expected ${check.count}.`,
+          detail: t(
+            "Found {0} element(s) matching {1}, expected {2}.",
+            nodes.length,
+            check.selector,
+            check.count,
+          ),
         };
       }
       if (nodes.length === 0) {
         return {
           label: check.label,
           pass: false,
-          detail: `No element matched ${check.selector}.`,
+          detail: t("No element matched {0}.", check.selector),
         };
       }
       if (
@@ -102,7 +108,11 @@ export async function runRenderChecks(
         return {
           label: check.label,
           pass: false,
-          detail: `The text of ${check.selector} does not match "${check.text}".`,
+          detail: t(
+            'The text of {0} does not match "{1}".',
+            check.selector,
+            check.text,
+          ),
         };
       }
       if (check.attribute !== undefined) {
@@ -116,7 +126,11 @@ export async function runRenderChecks(
           return {
             label: check.label,
             pass: false,
-            detail: `The ${check.attribute} attribute on ${check.selector} is missing or wrong.`,
+            detail: t(
+              "The {0} attribute on {1} is missing or wrong.",
+              check.attribute,
+              check.selector,
+            ),
           };
         }
       }
@@ -133,7 +147,12 @@ export async function runRenderChecks(
           return {
             label: check.label,
             pass: false,
-            detail: `${check.style.property} is "${actual}", expected "${check.style.value}".`,
+            detail: t(
+              '{0} is "{1}", expected "{2}".',
+              check.style.property,
+              actual,
+              check.style.value,
+            ),
           };
         }
       }
