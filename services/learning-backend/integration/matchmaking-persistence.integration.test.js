@@ -197,8 +197,10 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
       assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [alice.user.id,bob.user.id] } } }), 0);
       const afterWinner = await prisma.rating.findUnique({ where: { userId: alice.user.id } });
       const afterLoser = await prisma.rating.findUnique({ where: { userId: bob.user.id } });
-      assert.equal(afterWinner.points, beforeWinner.points + 24);
-      assert.equal(afterLoser.points, beforeLoser.points);
+      // Both accounts are provisional (fewer than 10 ranked matches): K = 64,
+      // so an equal-rated win moves the winner +32 and the loser -32.
+      assert.equal(afterWinner.points, beforeWinner.points + 32);
+      assert.equal(afterLoser.points, beforeLoser.points - 32);
     });
 
     await t.test('sweep tries the next policy-compatible opponent when the closest has no judgeable problem', async () => {

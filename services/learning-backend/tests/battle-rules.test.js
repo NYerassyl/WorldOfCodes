@@ -23,7 +23,7 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
     players: (players ?? [
       { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 },
       { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
-    ]).map(player => ({ pendingAttempts: 0, ...player })),
+    ]).map(player => ({ pendingAttempts: 0, lastActiveAt: new Date(), ...player })),
     draws: [], ratingDeltas: [], reservations: 0, findManyArgs: null
   };
   const snapshot = () => ({
@@ -51,11 +51,40 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
         if (data.pendingSince !== undefined) player.pendingSince = data.pendingSince;
         if (data.verdict) player.verdict = data.verdict;
         if (data.submittedAt) player.submittedAt = data.submittedAt;
+        if (data.lastActiveAt !== undefined) player.lastActiveAt = data.lastActiveAt;
+        if (data.disconnectedAt !== undefined) player.disconnectedAt = data.disconnectedAt;
         count += 1;
       }
       return { count };
     },
     update: async ({ where, data }) => { state.ratingDeltas.push({ userId: where.matchId_userId.userId, data }); return data; }
+  };
+  const ratings = new Map();
+  const ratingRow = userId => {
+    if (!ratings.has(userId)) {
+      ratings.set(userId, {
+        userId, points: 1000, wins: 0, losses: 0, draws: 0, matchesPlayed: 0,
+        winStreak: 0, bestStreak: 0, abandons: 0
+      });
+    }
+    return ratings.get(userId);
+  };
+  const applyData = (row, data) => {
+    for (const [key, value] of Object.entries(data)) {
+      if (value !== undefined) row[key] = value;
+    }
+    return row;
+  };
+  const seasonRatings = new Map();
+  const seasonRow = (seasonId, userId) => {
+    const key = seasonId + ':' + userId;
+    if (!seasonRatings.has(key)) {
+      seasonRatings.set(key, {
+        userId, points: 1000, wins: 0, losses: 0, draws: 0, matchesPlayed: 0,
+        winStreak: 0, bestStreak: 0, abandons: 0
+      });
+    }
+    return seasonRatings.get(key);
   };
   const tx = {
     $queryRaw: async () => [{ id: 'match-1' }],
@@ -70,9 +99,18 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
     },
     matchPlayer,
     matchReservation: { deleteMany: async () => { state.reservations++; return { count: 2 }; } },
+    season: { upsert: async ({ where }) => ({ id: where.id }) },
+    seasonRating: {
+      upsert: async ({ where }) => seasonRow(where.seasonId_userId.seasonId, where.seasonId_userId.userId),
+      update: async ({ where, data }) =>
+        applyData(seasonRow(where.seasonId_userId.seasonId, where.seasonId_userId.userId), data)
+    },
     rating: {
-      upsert: async ({ where }) => ({ userId: where.userId, points: 1000 }),
-      update: async ({ where, data }) => { state.draws.push({ userId: where.userId, data }); return {}; }
+      upsert: async ({ where }) => ratingRow(where.userId),
+      update: async ({ where, data }) => {
+        state.draws.push({ userId: where.userId, data });
+        return applyData(ratingRow(where.userId), data);
+      }
     }
   };
   const prisma = {

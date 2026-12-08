@@ -72,10 +72,55 @@ test('Rating is separate from learning XP and starts at 1000', () => {
   const m = model('Rating');
   assert.match(m, /userId\s+String\s+@id/);
   assert.match(m, /points\s+Int\s+@default\(1000\)/);
-  for (const field of ['wins','losses','draws']) assert.match(m, new RegExp(field + '\\s+Int\\s+@default\\(0\\)'));
+  for (const field of ['wins','losses','draws','matchesPlayed','winStreak','bestStreak','abandons']) {
+    assert.match(m, new RegExp(field + '\\s+Int\\s+@default\\(0\\)'));
+  }
   assert.match(m, /updatedAt\s+DateTime\s+@updatedAt/);
   assert.match(model('User'), /rating\s+Rating\?/);
   assert.match(additive, /"points" INTEGER NOT NULL DEFAULT 1000/);
+});
+
+test('rating v2 migration adds end reason, disconnect marker and season tables', () => {
+  const ratingMigration = read('../prisma/migrations/20261208160000_rating_seasons/migration.sql');
+  const match = model('Match');
+  assert.match(match, /lobbyDeadline\s+DateTime\?/);
+  assert.match(match, /endReason\s+String\?/);
+  assert.doesNotMatch(match, /deadlineAt/);
+  const player = model('MatchPlayer');
+  assert.match(player, /matchesBefore\s+Int\?/);
+  assert.match(player, /streakBefore\s+Int\?/);
+  assert.match(player, /disconnectedAt\s+DateTime\?/);
+  assert.doesNotMatch(player, /attempts\s+Int\s+@default\(0\)/);
+  assert.doesNotMatch(player, /lastActivityAt/);
+  assert.doesNotMatch(player, /forfeitedAt/);
+  assert.match(model('User'), /seasonRatings\s+SeasonRating\[\]/);
+  const season = model('Season');
+  assert.match(season, /id\s+String\s+@id/);
+  assert.match(season, /startsAt\s+DateTime/);
+  assert.match(season, /endsAt\s+DateTime/);
+  assert.match(season, /ratings\s+SeasonRating\[\]/);
+  const seasonRating = model('SeasonRating');
+  assert.match(seasonRating, /@@id\(\[seasonId, userId\]\)/);
+  assert.match(seasonRating, /points\s+Int\s+@default\(1000\)/);
+  assert.match(seasonRating, /season\s+Season\s+@relation/);
+  assert.match(seasonRating, /user\s+User\s+@relation/);
+  for (const name of ['Season', 'SeasonRating']) {
+    assert.match(ratingMigration, new RegExp('CREATE TABLE "' + name + '"'));
+  }
+  assert.match(ratingMigration, /ADD COLUMN "endReason" TEXT/);
+  assert.match(ratingMigration, /ADD COLUMN "disconnectedAt" TIMESTAMP\(3\)/);
+  assert.match(ratingMigration, /UPDATE "Rating" SET "matchesPlayed" = "wins" \+ "losses" \+ "draws"/);
+  assert.doesNotMatch(ratingMigration, /deadlineAt|forfeitedAt|lastActivityAt/);
+  assert.doesNotMatch(ratingMigration, /DROP TABLE|ALTER TABLE "User" ADD COLUMN|ALTER TABLE "Problem" ADD COLUMN/);
+});
+
+test('AFK activity tracking is additive and independent of socket disconnects', () => {
+  assert.match(model('MatchPlayer'), /lastActiveAt\s+DateTime\?/);
+  assert.match(model('MatchPlayer'), /disconnectedAt\s+DateTime\?/);
+  const activity = read('../prisma/migrations/20261208170000_match_player_last_active/migration.sql');
+  assert.match(activity, /ADD COLUMN "lastActiveAt" TIMESTAMP\(3\)/);
+  assert.match(activity, /UPDATE "MatchPlayer"[\s\S]*"Match"\."status" = 'ACTIVE'/);
+  assert.doesNotMatch(activity, /DROP |DELETE /);
 });
 
 test('FriendBattle is one-to-one with Match and has unique inviteCode', () => {

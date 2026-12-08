@@ -21,6 +21,7 @@ export type BattlePlayer = {
   verdict: VerdictStatus | null;
   submissionsUsed?: number;
   ready?: boolean;
+  disconnected?: boolean;
   ratingDelta: number | null;
   user: { nickname: string; avatarUrl: string | null };
 };
@@ -37,6 +38,7 @@ export type BattleMatch = {
   lobbyDeadline?: string | null;
   lobby?: BattleLobby | null;
   rules?: MatchRules | null;
+  endReason?: "SOLVED" | "DRAW" | "FORFEIT" | "AFK" | "LOBBY_CANCELLED" | string | null;
   players: BattlePlayer[];
 };
 /** Only public sample cases from GET /problems/:id, never the judge's test bank. */
@@ -54,7 +56,47 @@ export type PublicBattleProblem = {
   rewardCoins: number;
   examples: { args: unknown[]; expected: unknown }[];
 };
-export type Rating = { points: number; rank?: string; wins: number; losses: number; draws: number };
+export type RatingSeason = {
+  id: string;
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  points: number;
+  matchesPlayed?: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  winStreak?: number;
+  bestStreak?: number;
+  abandons?: number;
+  rank?: string;
+  league?: string;
+};
+export type Rating = {
+  points: number;
+  rank?: string;
+  league?: string;
+  wins: number;
+  losses: number;
+  draws: number;
+  matchesPlayed?: number;
+  winStreak?: number;
+  bestStreak?: number;
+  abandons?: number;
+  season?: RatingSeason;
+};
+export type LeaderboardEntry = {
+  points: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  matchesPlayed?: number;
+  rank: string;
+  league: string;
+  user: { id: string; nickname: string; avatarUrl: string | null };
+};
+export type LeaderboardSeason = { id: string; name: string; startsAt: string; endsAt: string };
+export type Leaderboard = { season: "all" | LeaderboardSeason; items: LeaderboardEntry[] };
 export type Invite = { matchId: string; inviteCode: string; expiresInSeconds: number; rules?: MatchRules | null };
 export type Verdict = {
   status: VerdictStatus;
@@ -134,12 +176,29 @@ export function markBattleReady(id: string, signal?: AbortSignal) {
 export function getBattleState(signal?: AbortSignal) {
   return request<BattleStateSnapshot>("/battle/state", { signal });
 }
+/**
+ * Presence heartbeat. Safe to call on any authenticated page: the server
+ * refreshes the activity timestamp of this account's ACTIVE match, if any.
+ */
+export function heartbeatBattleActivity(signal?: AbortSignal) {
+  return request<{ active: boolean }>("/battle/activity", { method: "POST", signal });
+}
 export async function getBattleProblem(id: string, signal?: AbortSignal) {
   const result = await request<{ problem: PublicBattleProblem }>(`/problems/${encodeURIComponent(id)}`, { signal });
   return result.problem;
 }
 export function getBattleRating(signal?: AbortSignal) {
   return request<Rating>("/battle/rating/me", { signal });
+}
+export function getBattleLeaderboard(season: string | undefined, signal?: AbortSignal) {
+  const query = season ? `?season=${encodeURIComponent(season)}` : "";
+  return request<Leaderboard>(`/battle/leaderboard${query}`, { signal });
+}
+/** Cancels a PENDING lobby or forfeits an ACTIVE match. Lobby cancel never changes rating. */
+export function forfeitBattleMatch(id: string, signal?: AbortSignal) {
+  return request<{ match: BattleMatch; cancelled: boolean }>(`/battle/matches/${encodeURIComponent(id)}/forfeit`, {
+    method: "POST", signal,
+  });
 }
 /** Rules shown before any match starts; problem-specific fields arrive with the match/invite. */
 export function getBattleRules(signal?: AbortSignal, language?: MatchmakingPreferences["language"]) {

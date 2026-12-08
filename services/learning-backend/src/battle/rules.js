@@ -36,6 +36,14 @@ export const BATTLE_LANGUAGES = Object.freeze(['python', 'javascript', 'java', '
 // longer than the judge's worst case (Java allows 20 s per case, up to 40 cases).
 export const PENDING_ATTEMPT_TTL_MS = envInt('BATTLE_PENDING_ATTEMPT_TTL_MINUTES', 20, 1, 120) * 60_000;
 
+// AFK is about a player being unseen, not about a socket lifetime: a reload or
+// a short trip to another page must not forfeit someone who is still present.
+// Activity is persisted on state reads, heartbeats, socket connections, Ready
+// presses and submissions. At expiry only zero submissions AND no activity for
+// this window count as AFK.
+export const AFK_INACTIVITY_MINUTES = envInt('BATTLE_AFK_INACTIVITY_MINUTES', 10, 2, 120);
+export const AFK_INACTIVITY_MS = AFK_INACTIVITY_MINUTES * 60_000;
+
 
 export function matchDeadline(startedAt) {
   if (!startedAt) return null;

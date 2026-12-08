@@ -1,7 +1,10 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
-import { rankForPoints, rankedDeltas } from './ranks.js';
-import { BATTLE_LANGUAGES, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
+import { rankForPoints } from './ranks.js';
+import {
+  rankedWin, rankedAbandon, doubleAbandonPenalty, seasonWindow, seasonWindowFromId,
+} from './rating.js';
+import { AFK_INACTIVITY_MS, BATTLE_LANGUAGES, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
 import { getJudgableProblem } from '../problems/service.js';
 import { judgeLearning } from '../problems/learningJudge.js';
 import { logLimitViolation } from '../problems/limitAudit.js';
@@ -14,9 +17,9 @@ const STORED_VERDICT = { MEMORY_LIMIT: 'RUNTIME_ERROR', OUTPUT_LIMIT: 'RUNTIME_E
 
 const publicMatchSelect = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
-  startedAt: true, completedAt: true, lobbyDeadline: true,
+  startedAt: true, completedAt: true, lobbyDeadline: true, endReason: true,
   problem: { select: { language: true, difficulty: true, _count: { select: { testCases: true } } } },
-  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true,
+  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true, disconnectedAt: true,
     user: { select: { nickname: true, avatarUrl: true } } }, orderBy: { seat: 'asc' } }
 };
 
@@ -41,7 +44,11 @@ export function serializeMatch(match) {
       ? { readySeconds: MATCH_RULES.readySeconds, deadline: match.lobbyDeadline ?? null }
       : null,
     players: Array.isArray(players)
-      ? players.map(player => ({ ...player, ready: Boolean(player.readyAt) }))
+      ? players.map(player => ({
+        ...player,
+        ready: Boolean(player.readyAt),
+        disconnected: Boolean(player.disconnectedAt)
+      }))
       : players
   };
 }
@@ -50,7 +57,6 @@ function retryableConflict(error) {
   return ['P2034', '40P01'].includes(error?.code) ||
     /deadlock detected|serialization failure|could not serialize access/i.test(String(error?.message || ''));
 }
-
 
 function assertCode(code) {
   if (typeof code !== 'string' || code.length < 1 || code.length > 20_000) {
@@ -87,6 +93,17 @@ async function lockBattleUsers(tx, userIds) {
     await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
   }
 }
+
+async function lockMatch(tx, matchId) {
+  await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
+}
+
+async function loadActiveMatch(tx, matchId) {
+  const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
+  if (!match || match.status !== 'ACTIVE' || match.players.length !== 2) return null;
+  return match;
+}
+
 async function expirePendingInvitesForUser(tx, userId, now = new Date()) {
   // Only unaccepted invitations expire here. A joined friendly match has a
   // lobbyDeadline instead: its 60-second ready window is closed by the lobby
@@ -102,8 +119,83 @@ async function expirePendingInvitesForUser(tx, userId, now = new Date()) {
     await tx.matchReservation.deleteMany({ where: { userId, matchId: row.matchId } });
   }
 }
+
 async function releaseReservations(tx, matchId) {
   await tx.matchReservation.deleteMany({ where: { matchId } });
+}
+
+async function ensureSeason(tx, now) {
+  const window = seasonWindow(now);
+  await tx.season.upsert({
+    where: { id: window.id },
+    create: { id: window.id, name: window.name, startsAt: window.startsAt, endsAt: window.endsAt },
+    update: {}
+  });
+  return window;
+}
+
+function outcomeData(row, kind, delta, { abandon = false } = {}) {
+  const applied = Math.max(-row.points, delta);
+  const data = { points: row.points + applied, matchesPlayed: row.matchesPlayed + 1 };
+  if (kind === 'WIN') {
+    const streak = row.winStreak + 1;
+    Object.assign(data, { wins: row.wins + 1, winStreak: streak, bestStreak: Math.max(row.bestStreak, streak) });
+  } else if (kind === 'LOSS') {
+    Object.assign(data, { losses: row.losses + 1, winStreak: 0 });
+    if (abandon) data.abandons = row.abandons + 1;
+  } else if (kind === 'DRAW') {
+    Object.assign(data, { draws: row.draws + 1, winStreak: 0 });
+  } else if (kind === 'PENALTY') {
+    Object.assign(data, { winStreak: 0, abandons: row.abandons + 1 });
+  } else {
+    throw new TypeError('Unknown rating outcome: ' + kind);
+  }
+  return { applied, data };
+}
+
+async function applyPlayerOutcome(tx, userId, seasonId, kind, delta, options) {
+  const overall = await ensureRating(tx, userId);
+  const overallOutcome = outcomeData(overall, kind, delta, options);
+  await tx.rating.update({ where: { userId }, data: overallOutcome.data });
+  let seasonDelta = null;
+  if (seasonId) {
+    const season = await tx.seasonRating.upsert({
+      where: { seasonId_userId: { seasonId, userId } },
+      create: { seasonId, userId },
+      update: {}
+    });
+    const seasonOutcome = outcomeData(season, kind, delta, options);
+    await tx.seasonRating.update({
+      where: { seasonId_userId: { seasonId, userId } },
+      data: seasonOutcome.data
+    });
+    seasonDelta = seasonOutcome.applied;
+  }
+  return { delta: overallOutcome.applied, seasonDelta };
+}
+
+async function preMatchState(tx, player) {
+  const row = await ensureRating(tx, player.userId);
+  return {
+    points: Number.isInteger(player.ratingBefore) ? player.ratingBefore : row.points,
+    matchesPlayed: Number.isInteger(player.matchesBefore) ? player.matchesBefore : row.matchesPlayed,
+    streak: Number.isInteger(player.streakBefore) ? player.streakBefore : row.winStreak,
+  };
+}
+
+async function markMatchPlayer(tx, matchId, userId, data) {
+  await tx.matchPlayer.update({ where: { matchId_userId: { matchId, userId } }, data });
+}
+
+async function withSerializableRetry(prisma, work) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await prisma.$transaction(work, { isolationLevel: 'Serializable' });
+    } catch (error) {
+      if (!retryableConflict(error) || attempt === 2) throw error;
+    }
+  }
+  return undefined;
 }
 
 export async function createMatch(prisma, { userIds, type = 'RANKED', problemId }) {
@@ -128,12 +220,19 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
         if (live || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'A player already has an active or pending match');
       }
       const ratings = await Promise.all(userIds.map(id => ensureRating(tx, id)));
-      const pointsAtStart = new Map(ratings.map(rating => [rating.userId, rating.points]));
+      const ratingsById = new Map(ratings.map(rating => [rating.userId, rating]));
       // The database primary key on MatchReservation.userId is the cross-mode
       // concurrency gate; the user-row locks serialize all battle creation paths.
       const match = await tx.match.create({ data: {
-        type: 'RANKED', status: 'ACTIVE', problemId: problem.id, startedAt: new Date(),
-        players: { create: userIds.map((userId, seat) => ({ userId, seat, ratingBefore: pointsAtStart.get(userId) })) }
+        type: 'RANKED', status: 'ACTIVE', problemId: problem.id, startedAt: now,
+        players: { create: userIds.map((userId, seat) => {
+          const rating = ratingsById.get(userId);
+          return {
+            userId, seat, ratingBefore: rating.points,
+            matchesBefore: rating.matchesPlayed, streakBefore: rating.winStreak,
+            lastActiveAt: now
+          };
+        }) }
       }, select: publicMatchSelect });
       await tx.matchReservation.createMany({ data: sortedIds.map(userId => ({ userId, matchId: match.id, kind: 'RANKED' })) });
       return serializeMatch(match);
@@ -168,7 +267,7 @@ export async function createFriendlyInvite(prisma, userId, { language = 'python'
       if (live || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
       const created = await tx.match.create({ data: {
         type: 'FRIENDLY', status: 'PENDING', problemId: problem.id, startedAt: null,
-        players: { create: [{ userId, seat: 0 }] }
+        players: { create: [{ userId, seat: 0, lastActiveAt: now }] }
       }, select: { id: true } });
       const expiresAt = new Date(now.getTime() + 30 * 60_000);
       await tx.matchReservation.create({ data: { userId, matchId: created.id, kind: 'FRIENDLY', expiresAt } });
@@ -214,11 +313,11 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
       const legacy = await tx.matchPlayer.findFirst({ where: { userId, match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
       if (existing || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
       await tx.matchReservation.create({ data: { userId, matchId: invite.matchId, kind: 'FRIENDLY' } });
-      await tx.matchPlayer.create({ data: { matchId: invite.matchId, userId, seat: 1 } });
       // The friend accepted the invite: the match becomes a ready lobby. It
       // stays PENDING until both players press Ready; the 60-second window
       // starts now and is persisted for restart recovery.
       const now = new Date();
+      await tx.matchPlayer.create({ data: { matchId: invite.matchId, userId, seat: 1, lastActiveAt: now } });
       const lobbyDeadline = new Date(now.getTime() + LOBBY_READY_TTL_MS);
       await tx.matchReservation.updateMany({ where: { matchId: invite.matchId }, data: { expiresAt: lobbyDeadline } });
       const opened = await tx.match.updateMany({ where: { id: invite.matchId, type: 'FRIENDLY', status: 'PENDING', lobbyDeadline: null },
@@ -252,7 +351,8 @@ export async function markMatchReady(prisma, { matchId, userId }) {
         const locked = await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
         if (!locked.length) throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
         const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
-        if (!match || !match.players.some(player => player.userId === userId)) {
+        const me = match?.players.find(player => player.userId === userId);
+        if (!match || !me) {
           throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
         }
         if (match.status === 'ACTIVE') {
@@ -264,7 +364,9 @@ export async function markMatchReady(prisma, { matchId, userId }) {
         if (match.lobbyDeadline && match.lobbyDeadline <= now) {
           throw new AppError(409, 'LOBBY_EXPIRED', 'The ready lobby has expired; join matchmaking again');
         }
-        await tx.matchPlayer.updateMany({ where: { matchId, userId, readyAt: null }, data: { readyAt: now } });
+        await tx.matchPlayer.updateMany({ where: { matchId, userId }, data: {
+          readyAt: me.readyAt ?? now, lastActiveAt: now, disconnectedAt: null
+        } });
         const fresh = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
         let activated = false;
         if (fresh?.status === 'PENDING' && fresh.players.length === 2 && fresh.players.every(player => player.readyAt)) {
@@ -311,69 +413,221 @@ export async function sweepExpiredLobbies(prisma, now = new Date()) {
   return cancelled;
 }
 
+// Reading a match or its state is itself evidence that the player is present:
+// a reload restores over REST without ever opening a match socket. Persist that
+// activity and clear a stale socket-disconnect badge.
+async function touchMatchActivity(prisma, { matchId, userId }, now = new Date()) {
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { matchId, userId, match: { status: { in: ['PENDING', 'ACTIVE'] } } },
+    data: { lastActiveAt: now, disconnectedAt: null }
+  });
+  return count > 0;
+}
+
+export async function touchActiveMatch(prisma, userId, now = new Date()) {
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { userId, match: { status: 'ACTIVE' } },
+    data: { lastActiveAt: now, disconnectedAt: null }
+  });
+  return count > 0;
+}
+
 export async function getMatchForUser(prisma, matchId, userId) {
   const match = await prisma.match.findFirst({ where: { id: matchId, players: { some: { userId } } }, select: publicMatchSelect });
   if (!match) throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
+  if (await touchMatchActivity(prisma, { matchId, userId })) {
+    const me = match.players?.find(player => player.userId === userId);
+    if (me) me.disconnectedAt = null;
+  }
   return serializeMatch(match);
 }
 
-async function ratedPointsAtStart(tx, player) {
-  // Matches created before rating snapshots existed fall back to the live rating.
-  if (Number.isInteger(player.ratingBefore)) return player.ratingBefore;
-  return (await ensureRating(tx, player.userId)).points;
+// A socket is one live client. The last socket leaving marks the player as
+// disconnected for the current ACTIVE match; any activity clears the badge.
+// AFK settlement uses lastActiveAt, not this flag.
+export async function markMatchDisconnected(prisma, userId, now = new Date()) {
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { userId, match: { status: 'ACTIVE' } },
+    data: { disconnectedAt: now }
+  });
+  return count > 0;
+}
+
+export async function markMatchConnected(prisma, userId, now = new Date()) {
+  return touchActiveMatch(prisma, userId, now);
 }
 
 async function settleRankedMatch(tx, matchId, winnerId) {
-  const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
-  if (!match || match.status !== 'ACTIVE' || match.type !== 'RANKED' || match.players.length !== 2) return false;
-  await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
+  await lockMatch(tx, matchId);
+  const match = await loadActiveMatch(tx, matchId);
+  if (!match || match.type !== 'RANKED') return false;
   const winner = match.players.find(p => p.userId === winnerId);
   const loser = match.players.find(p => p.userId !== winnerId);
   if (!winner || !loser) return false;
-  const [winnerBefore, loserBefore] = await Promise.all([
-    ratedPointsAtStart(tx, winner), ratedPointsAtStart(tx, loser)
-  ]);
-  const { winnerDelta, loserDelta } = rankedDeltas({ winnerPoints: winnerBefore, loserPoints: loserBefore });
-  const claimed = await tx.match.updateMany({ where: { id: matchId, type: 'RANKED', status: 'ACTIVE' }, data: { status: 'COMPLETED', winnerId, completedAt: new Date() } });
+  const [winnerState, loserState] = await Promise.all([preMatchState(tx, winner), preMatchState(tx, loser)]);
+  const outcome = rankedWin({
+    winnerRating: winnerState.points, loserRating: loserState.points,
+    winnerMatchesPlayed: winnerState.matchesPlayed, loserMatchesPlayed: loserState.matchesPlayed,
+    winnerStreak: winnerState.streak
+  });
+  const now = new Date();
+  const claimed = await tx.match.updateMany({ where: { id: matchId, type: 'RANKED', status: 'ACTIVE' },
+    data: { status: 'COMPLETED', winnerId, completedAt: now, endReason: 'SOLVED' } });
   if (claimed.count !== 1) return false;
   await releaseReservations(tx, matchId);
-  await tx.rating.update({ where: { userId: winner.userId }, data: { points: { increment: winnerDelta }, wins: { increment: 1 } } });
-  await tx.rating.update({ where: { userId: loser.userId }, data: { points: { increment: loserDelta }, losses: { increment: 1 } } });
-  await tx.matchPlayer.update({ where: { matchId_userId: { matchId, userId: winner.userId } }, data: { ratingBefore: winnerBefore, ratingDelta: winnerDelta } });
-  await tx.matchPlayer.update({ where: { matchId_userId: { matchId, userId: loser.userId } }, data: { ratingBefore: loserBefore, ratingDelta: loserDelta } });
+  const season = await ensureSeason(tx, now);
+  const winnerResult = await applyPlayerOutcome(tx, winner.userId, season.id, 'WIN', outcome.winnerDelta);
+  const loserResult = await applyPlayerOutcome(tx, loser.userId, season.id, 'LOSS', outcome.loserDelta);
+  await markMatchPlayer(tx, matchId, winner.userId, { ratingBefore: winnerState.points, ratingDelta: winnerResult.delta });
+  await markMatchPlayer(tx, matchId, loser.userId, { ratingBefore: loserState.points, ratingDelta: loserResult.delta });
   return true;
 }
 
 // A draw keeps both ratings untouched and is recorded in Rating.draws. It must
 // wait for in-flight attempts: their verdict can still win the match, so a
 // submission that was sent before the deadline is judged even after it.
-async function settleDrawMatch(tx, matchId) {
+async function settleDrawMatch(tx, matchId, now = new Date()) {
   const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
   if (!match || match.status !== 'ACTIVE' || !['RANKED', 'FRIENDLY'].includes(match.type) || match.players.length !== 2) return false;
   if (match.players.some(player => (player.pendingAttempts ?? 0) > 0)) return false;
-  await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
+  await lockMatch(tx, matchId);
+  const [first, second] = match.players;
+  const ranked = match.type === 'RANKED';
+  const [firstState, secondState] = ranked
+    ? await Promise.all([preMatchState(tx, first), preMatchState(tx, second)])
+    : [null, null];
   const claimed = await tx.match.updateMany({
     where: { id: matchId, status: 'ACTIVE' },
-    data: { status: 'COMPLETED', completedAt: new Date() }
+    data: { status: 'COMPLETED', completedAt: now, endReason: 'DRAW' }
   });
   if (claimed.count !== 1) return false;
   await releaseReservations(tx, matchId);
-  if (match.type === 'RANKED') {
-    for (const player of match.players) {
-      await ensureRating(tx, player.userId);
-      await tx.rating.update({ where: { userId: player.userId }, data: { draws: { increment: 1 } } });
-      await tx.matchPlayer.update({ where: { matchId_userId: { matchId, userId: player.userId } }, data: { ratingDelta: 0 } });
-    }
+  if (ranked) {
+    const season = await ensureSeason(tx, now);
+    const firstResult = await applyPlayerOutcome(tx, first.userId, season.id, 'DRAW', 0);
+    const secondResult = await applyPlayerOutcome(tx, second.userId, season.id, 'DRAW', 0);
+    await markMatchPlayer(tx, matchId, first.userId, { ratingBefore: firstState.points, ratingDelta: firstResult.delta });
+    await markMatchPlayer(tx, matchId, second.userId, { ratingBefore: secondState.points, ratingDelta: secondResult.delta });
   }
   return true;
 }
 
-async function expireMatchAsDraw(prisma, matchId) {
+async function settleForfeitMatch(tx, matchId, { winnerId, quitterId, reason = 'FORFEIT', now = new Date() }) {
+  await lockMatch(tx, matchId);
+  const match = await loadActiveMatch(tx, matchId);
+  if (!match) return false;
+  const winner = match.players.find(p => p.userId === winnerId);
+  const quitter = match.players.find(p => p.userId === quitterId);
+  if (!winner || !quitter) return false;
+  const ranked = match.type === 'RANKED';
+  const [winnerState, quitterState] = ranked
+    ? await Promise.all([preMatchState(tx, winner), preMatchState(tx, quitter)])
+    : [null, null];
+  const outcome = ranked ? rankedAbandon({
+    winnerRating: winnerState.points, loserRating: quitterState.points,
+    winnerMatchesPlayed: winnerState.matchesPlayed, loserMatchesPlayed: quitterState.matchesPlayed,
+    winnerStreak: winnerState.streak
+  }) : null;
+  const claimed = await tx.match.updateMany({ where: { id: matchId, status: 'ACTIVE' },
+    data: { status: 'COMPLETED', winnerId, completedAt: now, endReason: reason } });
+  if (claimed.count !== 1) return false;
+  await releaseReservations(tx, matchId);
+  if (ranked) {
+    const season = await ensureSeason(tx, now);
+    const winnerResult = await applyPlayerOutcome(tx, winner.userId, season.id, 'WIN', outcome.winnerDelta);
+    const quitterResult = await applyPlayerOutcome(tx, quitter.userId, season.id, 'LOSS', outcome.loserDelta, { abandon: true });
+    await markMatchPlayer(tx, matchId, winner.userId, { ratingBefore: winnerState.points, ratingDelta: winnerResult.delta });
+    await markMatchPlayer(tx, matchId, quitter.userId, { ratingBefore: quitterState.points, ratingDelta: quitterResult.delta });
+  }
+  return true;
+}
+
+// Both sides were AFK (no submission and disconnected): no winner, both lose
+// the double-abandon penalty. Friendly matches settle without a rating change.
+async function settleDoubleAbandon(tx, matchId, now = new Date()) {
+  await lockMatch(tx, matchId);
+  const match = await loadActiveMatch(tx, matchId);
+  if (!match) return false;
+  const claimed = await tx.match.updateMany({ where: { id: matchId, status: 'ACTIVE' },
+    data: { status: 'COMPLETED', winnerId: null, completedAt: now, endReason: 'AFK' } });
+  if (claimed.count !== 1) return false;
+  await releaseReservations(tx, matchId);
+  if (match.type !== 'RANKED') return true;
+  const season = await ensureSeason(tx, now);
+  const penalty = doubleAbandonPenalty();
+  for (const player of match.players) {
+    const result = await applyPlayerOutcome(tx, player.userId, season.id, 'PENALTY', penalty);
+    await markMatchPlayer(tx, matchId, player.userId, { ratingDelta: result.delta });
+  }
+  return true;
+}
+
+/**
+ * The 30-minute limit is settled lazily by the sweep: zero submissions AND no
+ * recorded activity for the AFK window is an AFK forfeit; both AFK is a double
+ * abandon, otherwise a draw with no rating change. Socket disconnect alone is
+ * not enough, so a reload or a short navigation cannot cause a false forfeit.
+ */
+export async function settleExpiredMatch(prisma, matchId, now = new Date()) {
+  return withSerializableRetry(prisma, async tx => {
+    await lockMatch(tx, matchId);
+    const match = await loadActiveMatch(tx, matchId);
+    if (!match) return false;
+    // A verdict still being judged can change the result, so neither an AFK
+    // forfeit nor a draw may settle around it.
+    if (match.players.some(player => (player.pendingAttempts ?? 0) > 0)) return false;
+    const cutoff = now.getTime() - AFK_INACTIVITY_MS;
+    const inactive = match.players.filter(player => {
+      if ((player.submissionsUsed ?? 0) > 0) return false;
+      const lastActive = player.lastActiveAt ?? match.startedAt ?? match.createdAt;
+      return Boolean(lastActive) && new Date(lastActive).getTime() <= cutoff;
+    });
+    if (inactive.length === 2) return settleDoubleAbandon(tx, matchId, now);
+    if (inactive.length === 1) {
+      const winner = match.players.find(player => player.userId !== inactive[0].userId);
+      return settleForfeitMatch(tx, matchId, {
+        winnerId: winner.userId, quitterId: inactive[0].userId, reason: 'AFK', now
+      });
+    }
+    return settleDrawMatch(tx, matchId, now);
+  });
+}
+
+export async function forfeitBattleMatch(prisma, { matchId, userId }) {
+  const now = new Date();
   try {
-    return await prisma.$transaction(tx => settleDrawMatch(tx, matchId), { isolationLevel: 'Serializable' });
+    return await withSerializableRetry(prisma, async tx => {
+      await lockMatch(tx, matchId);
+      const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
+      if (!match || !match.players.some(player => player.userId === userId)) {
+        throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
+      }
+      if (match.status === 'PENDING') {
+        // Leaving a ready lobby cancels it: no winner and no rating change.
+        const cancelled = await tx.match.updateMany({
+          where: { id: matchId, status: 'PENDING' },
+          data: { status: 'CANCELLED', completedAt: now, endReason: 'LOBBY_CANCELLED', lobbyDeadline: null }
+        });
+        if (cancelled.count !== 1) throw new AppError(409, 'MATCH_ALREADY_SETTLED', 'The battle has already been settled');
+        await releaseReservations(tx, matchId);
+        return { match: serializeMatch(await publicMatchById(tx, matchId)), cancelled: true };
+      }
+      if (match.status !== 'ACTIVE' || match.players.length !== 2) {
+        throw new AppError(409, 'MATCH_ALREADY_SETTLED', 'The battle has already been settled');
+      }
+      const opponent = match.players.find(player => player.userId !== userId);
+      const settled = await settleForfeitMatch(tx, matchId, {
+        winnerId: opponent.userId, quitterId: userId, reason: 'FORFEIT', now
+      });
+      if (!settled) throw new AppError(409, 'MATCH_ALREADY_SETTLED', 'The battle has already been settled');
+      return { match: serializeMatch(await publicMatchById(tx, matchId)), cancelled: false };
+    });
   } catch (error) {
-    if (!retryableConflict(error)) throw error;
-    return false;
+    if (error instanceof AppError) throw error;
+    if (['P2002','P2034','23505','40001','40P01'].includes(error?.code)) {
+      throw new AppError(409, 'MATCH_ALREADY_SETTLED', 'The battle has already been settled');
+    }
+    throw error;
   }
 }
 
@@ -398,7 +652,7 @@ export async function sweepExpiredMatches(prisma, now = new Date()) {
   const settled = [];
   for (const row of expired) {
     try {
-      const done = await prisma.$transaction(tx => settleDrawMatch(tx, row.id), { isolationLevel: 'Serializable' });
+      const done = await settleExpiredMatch(prisma, row.id, now);
       if (done) settled.push(row.id);
     } catch (error) {
       if (!retryableConflict(error)) throw error;
@@ -490,9 +744,10 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
   if (!player) throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
   if (player.submittedAt) throw new AppError(409, 'ALREADY_SOLVED', 'You have already submitted an accepted solution');
   if (isMatchExpired(match)) {
-    await expireMatchAsDraw(prisma, matchId);
+    await settleExpiredMatch(prisma, matchId);
     throw new AppError(409, 'MATCH_EXPIRED', `The ${MATCH_RULES.timeLimitMinutes}-minute match limit has ended; this submission was not accepted`);
   }
+  await touchMatchActivity(prisma, { matchId, userId });
   if ((player.submissionsUsed ?? 0) >= MATCH_RULES.submissionLimit) {
     throw new AppError(409, 'SUBMISSION_LIMIT_REACHED', `All ${MATCH_RULES.submissionLimit} submissions are used`);
   }
@@ -551,7 +806,7 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
     } else if (current.type === 'FRIENDLY') {
       const ended = await tx.match.updateMany({
         where: { id: matchId, type: 'FRIENDLY', status: 'ACTIVE' },
-        data: { status: 'COMPLETED', winnerId: userId, completedAt: new Date() }
+        data: { status: 'COMPLETED', winnerId: userId, completedAt: new Date(), endReason: 'SOLVED' }
       });
       settled = ended.count === 1;
       if (settled) await releaseReservations(tx, matchId);
@@ -597,18 +852,69 @@ export async function getActiveMatchForUser(prisma, userId) {
     orderBy: { startedAt: 'desc' },
     select: publicMatchSelect
   });
+  if (match && await touchMatchActivity(prisma, { matchId: match.id, userId })) {
+    const me = match.players?.find(player => player.userId === userId);
+    if (me) me.disconnectedAt = null;
+  }
   return serializeMatch(match);
 }
 
-export async function getLeaderboard(prisma, take = 20) {
-  const rows = await prisma.rating.findMany({ take: Math.min(Math.max(Number(take) || 20, 1), 100), orderBy: [{ points: 'desc' }, { updatedAt: 'asc' }],
-    select: { points: true, wins: true, losses: true, draws: true, user: { select: { id: true, nickname: true, avatarUrl: true } } } });
-  return rows.map(row => ({ ...row, rank: rankForPoints(row.points).name }));
+const leaderboardSelect = {
+  points: true, wins: true, losses: true, draws: true, matchesPlayed: true,
+  winStreak: true, bestStreak: true, abandons: true,
+  user: { select: { id: true, nickname: true, avatarUrl: true } }
+};
+
+function leaderboardRow(row) {
+  const league = rankForPoints(row.points).name;
+  return { ...row, rank: league, league };
 }
 
-export async function getMyRating(prisma, userId) {
-  const rating = await prisma.rating.upsert({ where: { userId }, create: { userId }, update: {}, select: { points: true, wins: true, losses: true, draws: true } });
-  return { ...rating, rank: rankForPoints(rating.points).name };
+export async function getLeaderboard(prisma, take = 20, { season } = {}) {
+  const limit = Math.min(Math.max(Number(take) || 20, 1), 100);
+  if (season === 'all') {
+    const rows = await prisma.rating.findMany({
+      where: { matchesPlayed: { gt: 0 } }, take: limit,
+      orderBy: [{ points: 'desc' }, { updatedAt: 'asc' }], select: leaderboardSelect
+    });
+    return { season: 'all', items: rows.map(leaderboardRow) };
+  }
+  const window = season ? seasonWindowFromId(season) : seasonWindow();
+  if (!window) throw new AppError(400, 'INVALID_SEASON', 'Season must be "all" or a value like 2026-Q4');
+  // Only ranked settlement writes SeasonRating, so friendly battles never appear here.
+  const rows = await prisma.seasonRating.findMany({
+    where: { seasonId: window.id, matchesPlayed: { gt: 0 } }, take: limit,
+    orderBy: [{ points: 'desc' }, { updatedAt: 'asc' }], select: leaderboardSelect
+  });
+  return { season: { id: window.id, name: window.name, startsAt: window.startsAt, endsAt: window.endsAt },
+    items: rows.map(leaderboardRow) };
+}
+
+const myRatingSelect = {
+  points: true, wins: true, losses: true, draws: true, matchesPlayed: true,
+  winStreak: true, bestStreak: true, abandons: true
+};
+
+export async function getMyRating(prisma, userId, now = new Date()) {
+  const rating = await prisma.rating.upsert({ where: { userId }, create: { userId }, update: {}, select: myRatingSelect });
+  const window = seasonWindow(now);
+  await prisma.season.upsert({
+    where: { id: window.id },
+    create: { id: window.id, name: window.name, startsAt: window.startsAt, endsAt: window.endsAt },
+    update: {}
+  });
+  const season = await prisma.seasonRating.upsert({
+    where: { seasonId_userId: { seasonId: window.id, userId } },
+    create: { seasonId: window.id, userId }, update: {}, select: myRatingSelect
+  });
+  const league = rankForPoints(rating.points).name;
+  return {
+    ...rating, rank: league, league,
+    season: {
+      id: window.id, name: window.name, startsAt: window.startsAt, endsAt: window.endsAt,
+      ...season, rank: rankForPoints(season.points).name, league: rankForPoints(season.points).name
+    }
+  };
 }
 
 export function newQueueTicket(userId, rating = 1000) {

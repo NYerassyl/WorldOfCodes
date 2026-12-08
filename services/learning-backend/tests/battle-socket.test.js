@@ -166,6 +166,7 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
         ? { ...match, status }
         : { status, winnerId: 'player-1' }
     },
+    matchPlayer: { updateMany: async () => ({ count: 1 }) },
     problem: { findFirst: async () => ({
       id: 'problem-1', language: 'python', functionName: 'solve',
       testCases: [{ argsJson: '[]', expectedJson: '1' }]

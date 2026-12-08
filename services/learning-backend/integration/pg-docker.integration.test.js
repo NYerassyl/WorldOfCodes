@@ -272,11 +272,11 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       const loserAfter = after.find(item => item.userId === loserId);
       assert.equal(winnerAfter.wins, winnerBefore.wins + 1);
       assert.equal(loserAfter.losses, loserBefore.losses + 1);
-      assert.equal(winnerAfter.points, winnerBefore.points + 22, 'Bronze win is +22');
-      assert.equal(loserAfter.points, loserBefore.points - 16, 'Bronze loss is -16');
+      assert.equal(winnerAfter.points, winnerBefore.points + 32, 'provisional equal ratings move by the doubled K stake');
+      assert.equal(loserAfter.points, loserBefore.points - 32, 'provisional loss is symmetric');
       assert.equal(completed.players.filter(player => player.ratingDelta !== null).length, 2);
     });
-    await t.test('ranked points use the pre-match rank, protect Novice, cross boundaries and skip friendly matches', async () => {
+    await t.test('ranked points use the pre-match snapshot, apply provisional elo and skip friendly matches', async () => {
       const judge = async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 });
       const makePlayer = async label => {
         const nickname = 'rank' + label + suffix;
@@ -305,15 +305,15 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       assert.equal(settled.settled, true);
       const winnerAfter = await prisma.rating.findUnique({ where: { userId: winner.id } });
       const noviceAfter = await prisma.rating.findUnique({ where: { userId: novice.id } });
-      assert.equal(winnerAfter.points, 1424, 'live 1400 plus the +24 Novice snapshot delta');
-      assert.equal(noviceAfter.points, 1500, 'a Novice loss costs zero points');
+      assert.equal(winnerAfter.points, 1432, 'live 1400 plus the +32 provisional snapshot delta');
+      assert.equal(noviceAfter.points, 1468, 'a provisional loss now costs the same stake');
       const deltas = await prisma.matchPlayer.findMany({ where: { matchId: protectedMatch.id }, orderBy: { seat: 'asc' }, select: { ratingBefore: true, ratingDelta: true } });
-      assert.deepEqual(deltas.map(row => [row.ratingBefore, row.ratingDelta]), [[1000, 24], [1000, 0]]);
+      assert.deepEqual(deltas.map(row => [row.ratingBefore, row.ratingDelta]), [[1000, 32], [1000, -32]]);
       await assert.rejects(
         submitBattleSolution(prisma, { matchId: protectedMatch.id, userId: novice.id, sourceCode: 'def solve(): return 1', judge }),
         error => error.code === 'ACTIVE_MATCH_NOT_FOUND'
       );
-      assert.equal((await prisma.rating.findUnique({ where: { userId: winner.id } })).points, 1424, 'a repeated result must not settle twice');
+      assert.equal((await prisma.rating.findUnique({ where: { userId: winner.id } })).points, 1432, 'a repeated result must not settle twice');
 
       const silver = await makePlayer('silver');
       const bronze = await makePlayer('bronze');
@@ -323,10 +323,10 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       await submitBattleSolution(prisma, { matchId: crossing.id, userId: silver.id, sourceCode: 'def solve(): return 1', judge });
       const silverAfter = await prisma.rating.findUnique({ where: { userId: silver.id } });
       const bronzeAfter = await prisma.rating.findUnique({ where: { userId: bronze.id } });
-      assert.equal(silverAfter.points, 1320);
-      assert.equal(bronzeAfter.points, 1084);
-      assert.equal(rankForPoints(silverAfter.points).name, 'Silver');
-      assert.equal(rankForPoints(bronzeAfter.points).name, 'Novice', '1100 - 16 drops Bronze into Novice');
+      assert.equal(silverAfter.points, 1315);
+      assert.equal(bronzeAfter.points, 1085);
+      assert.equal(rankForPoints(silverAfter.points).name, 'Gold');
+      assert.equal(rankForPoints(bronzeAfter.points).name, 'Bronze', 'a 15-point loss keeps the bronze player in Bronze');
 
       const friendlyBefore = await prisma.rating.findMany({
         where: { userId: { in: [silver.id, bronze.id] } }, orderBy: { userId: 'asc' }, select: { points: true, wins: true, losses: true }

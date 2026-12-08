@@ -101,6 +101,9 @@ function Players({ match, userId }: { match: BattleMatch; userId: string }) {
             <span>
               {player.verdict?.replaceAll("_", " ") ?? t("No accepted submission")}
             </span>
+            {player.disconnected && match.status === "ACTIVE" && (
+              <small className="battle-disconnected">{t("Disconnected")}</small>
+            )}
             {match.type === "RANKED" && match.status === "COMPLETED" && (<strong>
                 {player.ratingDelta === null || player.ratingDelta === undefined ? t("Rating pending") : t("{0}{1} rating", player.ratingDelta > 0 ? "+" : "", player.ratingDelta)}
               </strong>)}
@@ -268,12 +271,21 @@ function BattleView({
     match?.status === "COMPLETED"
       ? match.winnerId
         ? `${match.players.find((player) => player.userId === match.winnerId)?.user.nickname ?? "A player"} won.`
-        : t("Draw: both players failed or time ran out.")
+        : match.endReason === "AFK"
+          ? t("Both players were AFK. No winner; both ratings were penalised.")
+          : t("Draw: both players failed or time ran out.")
       : match?.status === "CANCELLED"
-        ? t("The ready lobby expired. No rating changed. Queue again.")
+        ? t("The ready lobby was cancelled. No rating changed.")
         : match?.status === "EXPIRED"
           ? t("This invitation has expired.")
           : t("This match was cancelled.");
+  const forfeitMatch = () => {
+    if (!match) return;
+    const prompt = match.status === "PENDING"
+      ? t("Cancel this ready lobby? No rating changes.")
+      : t("Forfeit this match? Your opponent wins and you may lose extra rating.");
+    if (window.confirm(prompt)) void session.forfeit();
+  };
   return (
     <div className="battle-page">
       <Heading
@@ -325,6 +337,15 @@ function BattleView({
             </span>
             <span>{t("Match ID:")}{" "}<code className="battle-id">{match.id}</code>
             </span>
+            {!terminal && (
+              <button className="battle-text-button danger" disabled={locked} onClick={forfeitMatch}>
+                {busy === "forfeit"
+                  ? t("Forfeiting…")
+                  : match.status === "PENDING"
+                    ? t("Cancel ready lobby")
+                    : t("Forfeit match")}
+              </button>
+            )}
             <button className="battle-text-button" onClick={session.reload}>{t("Refresh server state")}</button>
           </div>
           <Players match={match} userId={userId} />
@@ -352,10 +373,10 @@ function BattleView({
                     <button className="btn secondary" onClick={() => void copyInvite()}>{t("Copy code")}</button>
                   </div>
                   <p role="status" className="muted">
-                    {copied || t("The match starts when your friend joins.")}
+                    {copied || t("The match starts after your friend joins and both of you press Ready.")}
                   </p>
                 </>) : (<p>
-                  {t("Waiting for the second player. The match starts as soon as the invitation is accepted.")}
+                  {t("Waiting for the second player. Once they join, both of you must press Ready before the match starts.")}
                 </p>)}
               <Notice>{t("Closing or refreshing this page does not cancel the invitation; the server restores it when you come back.")}</Notice>
             </section>)}
@@ -452,7 +473,7 @@ Returns: ${JSON.stringify(sample.expected)}`}
                 {state.rating ? t("{0} wins · {1} losses · {2} draws", state.rating.wins, state.rating.losses, state.rating.draws) : t("Loading from your account")}
               </small>
             </div>
-            <Notice>{t("Ranked points come from the rank each player held when the match started. Novice players keep their points on a loss.")}</Notice>
+            <Notice>{t("Ranked Elo uses provisional matches, win-streak bonuses and rating-gap damping. Abandoning costs extra points, and the leaderboard counts ranked results only.")}</Notice>
           </section>
           <section className="panel battle-controls">
             {state.queue !== "idle" ? (<>

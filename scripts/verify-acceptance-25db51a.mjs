@@ -7,7 +7,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { solutions } from "../tests/solutions.mjs";
-import { rankForPoints } from "../services/learning-backend/src/battle/ranks.js";
 
 const EXPRESS = process.env.EXPRESS_URL || "http://127.0.0.1:4001";
 const FASTAPI = process.env.FASTAPI_URL || "http://127.0.0.1:8099";
@@ -215,8 +214,8 @@ async function snapshot() {
   assert.equal(win.json.matchCompleted, true);
   const after = await request(EXPRESS, "/api/battle/rating/me", { token: alice.token });
   const bobAfter = await request(EXPRESS, "/api/battle/rating/me", { token: bob.token });
-  assert.equal(after.json.points, 1000 + rankForPoints(1000).win);
-  assert.equal(bobAfter.json.points, 1000 + rankForPoints(1000).loss);
+  assert.equal(after.json.points, 1032, "provisional equal-rated winner gains 32");
+  assert.equal(bobAfter.json.points, 968, "provisional equal-rated loser drops 32");
   pass("ranked: two accounts pair, one settlement moves both ratings", `${before.json.points}→${after.json.points} / ${bobBefore.json.points}→${bobAfter.json.points}`);
 
   // third-account isolation
