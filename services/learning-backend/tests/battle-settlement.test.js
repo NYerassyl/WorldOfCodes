@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { submitBattleSolution } from '../src/battle/service.js';
 
-function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false,
+function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false, language = 'python',
   ratings = { 'player-a': 1200, 'player-b': 1200 }, ratingBefore = {} } = {}) {
   const state = {
     matchStatus: alreadyCompleted ? 'COMPLETED' : 'ACTIVE',
@@ -23,7 +23,7 @@ function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false,
     },
     problem: {
       findFirst: async () => ({
-        id: 'problem-1', language: 'python', functionName: 'solve',
+        id: 'problem-1', language, functionName: 'solve',
         testCases: [{ argsJson: '[]', expectedJson: '1' }]
       })
     },
@@ -63,6 +63,20 @@ function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false,
   };
   return prisma;
 }
+
+test('battle submissions are judged by the problem language (not Python-only)', async () => {
+  for (const language of ['javascript', 'java', 'cpp']) {
+    const prisma = createSubmitPrisma({ language });
+    let seenLanguage;
+    const result = await submitBattleSolution(prisma, {
+      matchId: 'match-1', userId: 'player-a', sourceCode: 'solution',
+      judge: async job => { seenLanguage = job.language; return { status: 'ACCEPTED', passedCases: 1, totalCases: 1 }; }
+    });
+    assert.equal(seenLanguage, language, `judge received ${language}`);
+    assert.equal(result.matchCompleted, true);
+    assert.equal(result.winnerId, 'player-a');
+  }
+});
 
 test('ranked accepted solution completes match and applies rank points exactly once', async () => {
   const prisma = createSubmitPrisma();
