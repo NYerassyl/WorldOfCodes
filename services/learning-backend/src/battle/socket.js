@@ -3,7 +3,7 @@ import { resolveAuthSession } from '../auth/session.js';
 import { MatchmakingQueue } from './matchmaking.js';
 import { MATCHMAKING_POLICY } from './matchmaking-policy.js';
 import { AppError } from '../lib/errors.js';
-import { getMatchForUser, submitBattleSolution } from './service.js';
+import { getMatchForUser, submitBattleSolution, sweepExpiredMatches } from './service.js';
 
 const USER_ROOM = userId => 'user:' + userId;
 const MATCH_ROOM = matchId => 'match:' + matchId;
@@ -23,9 +23,11 @@ function publicMatch(match) {
   return {
     id: match.id, type: match.type, status: match.status, problemId: match.problemId,
     winnerId: match.winnerId || null, startedAt: match.startedAt || null, completedAt: match.completedAt || null,
+    rules: match.rules || null,
     players: (match.players || []).map(player => ({
       userId: player.userId, seat: player.seat, submittedAt: player.submittedAt || null,
-      verdict: player.verdict || null, ratingDelta: player.ratingDelta ?? null,
+      verdict: player.verdict || null, submissionsUsed: player.submissionsUsed ?? 0,
+      ratingDelta: player.ratingDelta ?? null,
       user: player.user ? { nickname: player.user.nickname, avatarUrl: player.user.avatarUrl } : undefined
     }))
   };
@@ -297,8 +299,20 @@ export async function attachBattleSocket(server, prisma, {
         const matches = Array.isArray(swept) ? swept : swept.matches;
         announceMatches(matches);
         if (!Array.isArray(swept)) announceTimeouts(swept.timedOut);
+      } catch (error) {
+        console.error('Battle sweep failed', error?.code || 'INTERNAL_ERROR');
       }
-      catch (error) { console.error('Battle sweep failed', error?.code || 'INTERNAL_ERROR'); }
+      // Matches past the advertised time limit settle as a draw. Isolated from
+      // the queue sweep so neither failure silences the other.
+      try {
+        const expired = await sweepExpiredMatches(prisma);
+        for (const matchId of expired) {
+          if (notifier) notifier.publish({ type: 'battle:completed', matchId, winnerId: null });
+          else io.to(MATCH_ROOM(matchId)).emit('battle:completed', { matchId, winnerId: null });
+        }
+      } catch (error) {
+        console.error('Battle time-limit sweep failed', error?.code || 'INTERNAL_ERROR');
+      }
       finally { sweeping = false; }
     }, sweepIntervalMs);
     if (typeof sweepTimer.unref === 'function') sweepTimer.unref();

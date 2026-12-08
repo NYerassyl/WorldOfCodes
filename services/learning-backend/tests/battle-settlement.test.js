@@ -11,8 +11,8 @@ function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false, languag
     ratingUpdates: [], playerUpdates: [], matchUpdates: 0, transactions: 0, reservationReleases: 0
   };
   const players = [
-    { userId: 'player-a', seat: 0, submittedAt: null, ratingBefore: ratingBefore['player-a'] ?? null },
-    { userId: 'player-b', seat: 1, submittedAt: null, ratingBefore: ratingBefore['player-b'] ?? null }
+    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0, ratingBefore: ratingBefore['player-a'] ?? null },
+    { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0, ratingBefore: ratingBefore['player-b'] ?? null }
   ];
   const matchSnapshot = () => ({ id: 'match-1', type, status: state.matchStatus, problemId: 'problem-1', players });
   const prisma = {
@@ -20,6 +20,21 @@ function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false, languag
     match: {
       findFirst: async () => state.matchStatus === 'ACTIVE' ? matchSnapshot() : null,
       findUnique: async ({ include }) => include ? matchSnapshot() : { status: state.matchStatus, winnerId: state.winnerId }
+    },
+    matchPlayer: {
+      updateMany: async ({ where, data }) => {
+        const player = players.find(item => item.userId === where.userId);
+        if (!player) return { count: 0 };
+        if (where.submittedAt === null && player.submittedAt) return { count: 0 };
+        if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) return { count: 0 };
+        if (where.submissionsUsed?.gt !== undefined && !(player.submissionsUsed > where.submissionsUsed.gt)) return { count: 0 };
+        if (where.pendingAttempts?.gt !== undefined && !(player.pendingAttempts > where.pendingAttempts.gt)) return { count: 0 };
+        if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
+        if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
+        if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
+        if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
+        return { count: 1 };
+      }
     },
     problem: {
       findFirst: async () => ({

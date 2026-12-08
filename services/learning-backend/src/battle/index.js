@@ -10,8 +10,11 @@ export {
   getActiveMatchForUser,
   submitBattleSolution,
   getLeaderboard,
-  getMyRating
+  getMyRating,
+  serializeMatch,
+  sweepExpiredMatches
 } from './service.js';
+export { MATCH_RULES, publicMatchRules } from './rules.js';
 export { calculateElo, expectedScore } from './rating.js';
 export { RANKS, rankForPoints, rankedDeltas } from './ranks.js';
 export { SEARCH_WINDOWS, searchWindow, pairWindow, canPair, bestOpponent } from './matchmaking.js';

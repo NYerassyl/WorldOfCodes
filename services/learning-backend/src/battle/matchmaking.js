@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { MATCHMAKING_POLICY, commonPreferences, orderedOpponents, ratingWindow } from './matchmaking-policy.js';
+import { serializeMatch } from './service.js';
+import { BATTLE_LANGUAGES } from './rules.js';
 
 export const SEARCH_WINDOWS = Object.freeze([
   Object.freeze({ belowMs: 15_000, range: 100 }),
@@ -18,13 +20,11 @@ export function pairWindow(left, right, now = Date.now()) {
 
 const ACTIVE = ['ACTIVE', 'PENDING'];
 const DEFAULT_LANGUAGE = 'python';
-// Code-duel languages with a head-to-head judge. SQL is excluded: it is a
-// fixture-based query exercise, not a function/stdin duel.
-const BATTLE_LANGUAGES = ['python', 'javascript', 'java', 'cpp'];
 const SELECT_MATCH = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
   startedAt: true, completedAt: true,
-  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, ratingDelta: true,
+  problem: { select: { language: true, difficulty: true, _count: { select: { testCases: true } } } },
+  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, ratingDelta: true,
     user: { select: { nickname: true, avatarUrl: true } } }, orderBy: { seat: 'asc' } }
 };
 
@@ -522,7 +522,7 @@ export class MatchmakingQueue {
           sessionId: { in: [left.sessionId, right.sessionId] }
         }});
         if (removed.count !== 2) throw new AppError(409, 'QUEUE_TICKET_STALE', 'Queue tickets changed during match creation');
-        return match;
+        return serializeMatch(match);
       }, { isolationLevel: 'Serializable' });
     } catch (error) { throw mapConflict(error); }
   }
