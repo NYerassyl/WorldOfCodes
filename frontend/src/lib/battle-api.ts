@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { ApiError, getToken, setToken } from "./api";
 
 export type VerdictStatus = "ACCEPTED" | "WRONG_ANSWER" | "RUNTIME_ERROR" | "TIME_LIMIT";
@@ -85,17 +86,17 @@ async function request<T>(
     });
     if (!response.ok) {
       throw new ApiError(response.status, payload?.error?.code ?? `HTTP_${response.status}`,
-        payload?.error?.message ?? "The server could not complete the request.");
+        payload?.error?.message ?? t("The server could not complete the request."));
     }
     return payload as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    if (options.signal?.aborted) throw new ApiError(0, "REQUEST_CANCELLED", "The request was cancelled.");
+    if (options.signal?.aborted) throw new ApiError(0, "REQUEST_CANCELLED", t("The request was cancelled."));
     const name = (error as { name?: string })?.name;
     if (timeout.aborted || name === "TimeoutError" || name === "AbortError") {
-      throw new ApiError(0, "NETWORK_TIMEOUT", "The server did not respond. Try again.");
+      throw new ApiError(0, "NETWORK_TIMEOUT", t("The server did not respond. Try again."));
     }
-    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the WorldOfCodes server. Check that it is running and try again.");
+    throw new ApiError(0, "NETWORK_ERROR", t("Cannot reach the WorldOfCodes server. Check that it is running and try again."));
   }
 }
 
@@ -138,7 +139,7 @@ export function heartbeatRankedQueue(ticketId: string, signal?: AbortSignal) {
 }
 export async function leaveRankedQueue(signal: AbortSignal | undefined, ticketId: string) {
   if (typeof ticketId !== "string" || !ticketId.trim() || ticketId.length > 128)
-    throw new ApiError(400, "TICKET_ID_REQUIRED", "The current queue ticket is required.");
+    throw new ApiError(400, "TICKET_ID_REQUIRED", t("The current queue ticket is required."));
   return request<{ status: "LEFT_QUEUE"; removed: boolean }>("/battle/ranked/queue?ticketId=" + encodeURIComponent(ticketId), { method: "DELETE", signal });
 }
 export function submitBattleCode(id: string, code: string, signal?: AbortSignal) {

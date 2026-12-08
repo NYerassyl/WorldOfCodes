@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import {
   createContext,
   useCallback,
@@ -35,7 +36,7 @@ const Context = createContext<AuthValue | null>(null);
 export function authErrorMessage(error: unknown) {
   if (error instanceof ApiError) return error.message;
   if (error instanceof Error && error.message) return error.message;
-  return "Something went wrong. Try again.";
+  return t("Something went wrong. Try again.");
 }
 
 export function Provider({ children }: { children: ReactNode }) {
@@ -61,7 +62,7 @@ export function Provider({ children }: { children: ReactNode }) {
       if (caught instanceof ApiError && caught.status === 401) {
         setToken(null);
         setUser(null);
-        setError("Your session has expired or was revoked. Please sign in again.");
+        setError(t("Your session has expired or was revoked. Please sign in again."));
         setStatus("anonymous");
         return;
       }
@@ -162,7 +163,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const value = useContext(Context);
-  if (!value) throw new Error("Missing auth provider");
+  if (!value) throw new Error(t("Missing auth provider"));
   return value;
 }
 

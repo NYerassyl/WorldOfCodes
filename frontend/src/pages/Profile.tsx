@@ -1,3 +1,4 @@
+import { t, uiLanguage, setUiLanguage, UI_LANGUAGES, type UiLanguage } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import { useAuth } from "../lib/auth";
@@ -26,17 +27,17 @@ export default function Profile() {
     e.preventDefault();
     if (signedIn) {
       update({ bio: bio.trim(), frame });
-      setMessage("Your device preferences have been saved.");
+      setMessage(t("Your device preferences have been saved."));
       return;
     }
     const trimmed = name.trim();
     if (trimmed.length < 2 || trimmed.length > 24) {
-      setMessage("Your name must be between 2 and 24 characters.");
+      setMessage(t("Your name must be between 2 and 24 characters."));
       return;
     }
     if (!user && state.renamed && trimmed !== state.name) {
       setMessage(
-        "Your free name change has been used. Paid changes are not available yet.",
+        t("Your free name change has been used. Paid changes are not available yet."),
       );
       return;
     }
@@ -47,25 +48,31 @@ export default function Profile() {
       avatar: trimmed.slice(0, 1).toUpperCase(),
       renamed: state.renamed || trimmed !== state.name,
     });
-    setMessage("Your profile has been saved in this browser.");
+    setMessage(t("Your profile has been saved in this browser."));
   }
   const displayName = account?.displayName ?? account?.nickname ?? state.name;
   const handle = (account?.nickname ?? displayName).trim().toLowerCase().replace(/\s+/g, "_");
   return (
     <>
       <Heading
-        title="Your developer identity"
-        description="Every lesson, every challenge, every step forward."
+        title={t("Your developer identity")}
+        description={t("Every lesson, every challenge, every step forward.")}
       >
-        <a className="btn secondary" href="#learn">
-          Continue learning <Icon name="arrow" />
+        <a className="btn secondary" href="#learn">{t("Continue learning")}{" "}<Icon name="arrow" />
         </a>
       </Heading>
-      <section className="profile-hero" aria-label="Profile overview">
+      <section className="panel">
+        <label htmlFor="ui-language">{t("Site language")}</label>
+        <select id="ui-language" value={uiLanguage} onChange={(event) => setUiLanguage(event.target.value as UiLanguage)}>
+          {Object.entries(UI_LANGUAGES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+        <small className="muted">{t("Interface language. Saved in this browser.")}</small>
+      </section>
+      <section className="profile-hero" aria-label={t("Profile overview")}>
         <div className="profile-cover">
           <div className="cover-badges">
-            <span>CHAPTER 01</span>
-            <span>BUILDING IN PUBLIC</span>
+            <span>{t("CHAPTER 01")}</span>
+            <span>{t("BUILDING IN PUBLIC")}</span>
           </div>
           <span className="cover-handle">&lt;{handle} /&gt;</span>
           <span className="cover-glow" aria-hidden="true" />
@@ -77,13 +84,13 @@ export default function Profile() {
           <div className="identity-copy">
             <div className="identity-title">
               <h2>{displayName}</h2>
-              <span className="tag profile-level">LVL {level} · BEGINNER</span>
+              <span className="tag profile-level">{t("LVL {0} · BEGINNER", level)}</span>
             </div>
             <p>{account ? account.bio : state.bio}</p>
           </div>
           <div className="identity-xp">
             <span>
-              <b>{xpInLevel}</b> / {xpSpan} XP to level {level + 1}
+              <b>{xpInLevel}</b>{" "}{t("/ {0} XP to level", xpSpan)}{" "}{level + 1}
             </span>
             <div className="progress">
               <span style={{ width: `${(xpInLevel / xpSpan) * 100}%` }} />
@@ -97,44 +104,38 @@ export default function Profile() {
       <div className="profile-layout">
         <section className="panel">
           <div className="section-head">
-            <h2>Your progress</h2>
-            <span className="tag">ACCOUNT PROGRESS</span>
+            <h2>{t("Your progress")}</h2>
+            <span className="tag">{t("ACCOUNT PROGRESS")}</span>
           </div>
           <div className="profile-numbers">
             <div>
               <strong>{user?.xp ?? 0}</strong>
-              <span>Total XP</span>
+              <span>{t("Total XP")}</span>
             </div>
             <div>
               <strong>{user?.coins ?? 0}</strong>
-              <span>Coins</span>
+              <span>{t("Coins")}</span>
             </div>
             <div>
               <strong>{user?.completedLessons ?? 0}</strong>
-              <span>Lessons</span>
+              <span>{t("Lessons")}</span>
             </div>
             <div>
               <strong className="muted-value">—</strong>
-              <span>Rating</span>
+              <span>{t("Rating")}</span>
             </div>
           </div>
         </section>
         <section className="panel">
           <div className="section-head">
-            <h2>Make it yours</h2>
-            <span className="tag">LOCAL PREVIEW</span>
+            <h2>{t("Make it yours")}</h2>
+            <span className="tag">{t("LOCAL PREVIEW")}</span>
           </div>
           <form className="profile-form" onSubmit={save}>
-            {signedIn ? (
-              <p className="muted">
-                Edit your public profile in the
-                Account panel above.
-              </p>
-            ) : (
-              <>
-                <label>
-                  Display name
-                  <input
+            {signedIn ? (<p className="muted">
+                {t("Edit your public profile in the Account panel above.")}
+              </p>) : (<>
+                <label>{t("Display name")}<input
                     required
                     minLength={2}
                     maxLength={24}
@@ -143,14 +144,11 @@ export default function Profile() {
                   />
                 </label>
                 <small className="muted">
-                  {state.renamed
-                    ? "Your free name change has been used."
-                    : "Your first name change is free."}
+                  {state.renamed ? t("Your free name change has been used.") : t("Your first name change is free.")}
                 </small>
-              </>
-            )}
+              </>)}
             {!signedIn && <label>
-              About you
+              {t("About you")}
               <input
                 maxLength={100}
                 value={bio}
@@ -158,11 +156,11 @@ export default function Profile() {
               />
             </label>}
             <fieldset className="frame-picker">
-              <legend>Avatar frame · free collection</legend>
+              <legend>{t("Avatar frame · free collection")}</legend>
               {[
-                { id: "sage", name: "Sage" },
-                { id: "sand", name: "Sand" },
-                { id: "slate", name: "Slate" },
+                { id: "sage", name: t("Sage") },
+                { id: "sand", name: t("Sand") },
+                { id: "slate", name: t("Slate") },
               ].map((f) => (
                 <label className={`frame-choice frame-${f.id}`} key={f.id}>
                   <input
@@ -176,14 +174,10 @@ export default function Profile() {
                 </label>
               ))}
             </fieldset>
-            <button className="btn" type="submit">
-              Save changes
-            </button>
-            {message && (
-              <p className="result" role="status">
+            <button className="btn" type="submit">{t("Save changes")}</button>
+            {message && (<p className="result" role="status">
                 {message}
-              </p>
-            )}
+              </p>)}
           </form>
         </section>
       </div>

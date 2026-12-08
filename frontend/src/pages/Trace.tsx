@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { request } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -32,21 +33,21 @@ export default function Trace({ id }: { id?: string }) {
     setBusy(true); setError(""); setResult(undefined);
     try {
       setResult(await request<Verdict>("/trace/exercises/"+exercise.id+"/attempts", {method:"POST", body:{output}}));
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not check output."); }
+    } catch (e) { setError(e instanceof Error ? e.message : t("Could not check output.")); }
     finally { setBusy(false); }
   }
   return <section className="panel trace-practice">
-    {id && <a href="#trace">← All trace exercises</a>}
-    <h1>{exercise?.title ?? "Trace Practice"}</h1>
+    {id && <a href="#trace">{t("← All trace exercises")}</a>}
+    <h1>{exercise?.title ?? t("Trace Practice")}</h1>
     {error && <p role="alert">{error}</p>}
-    {!id && <><p>Read the Python code and predict exactly what it prints.</p>
-      <label>Difficulty level <select value={level} onChange={e=>setLevel(Number(e.target.value))}>
-        {["Easy","Easy–Medium","Medium","Medium–Hard","Hard"].map((name,i)=><option key={name} value={i+1}>{i+1} · {name}</option>)}
+    {!id && <><p>{t("Read the Python code and predict exactly what it prints.")}</p>
+      <label>{t("Difficulty level")}{" "}<select value={level} onChange={e=>setLevel(Number(e.target.value))}>
+        {[t("Easy"),"Easy–Medium",t("Medium"),"Medium–Hard",t("Hard")].map((name,i)=><option key={name} value={i+1}>{i+1} · {name}</option>)}
       </select></label>
       <ul>{items.map(item=><li key={item.id}><a href={"#trace/"+item.id}>{item.title}<small>{item.topic.replaceAll("-"," ")}</small></a></li>)}</ul></>}
     {exercise && <><p>{exercise.instructions}</p><pre><code>{exercise.code}</code></pre>
-      <form onSubmit={submit}><label>Your predicted output<textarea rows={4} maxLength={2000} value={output} onChange={e=>setOutput(e.target.value)} spellCheck={false}/></label>
-      {user ? <button className="btn" disabled={busy}>{busy?"Checking…":"Check output"}</button> : <a className="btn" href="#profile">Sign in to check output</a>}</form>
-      {result && <div role="status"><h2>{result.correct?"Correct":"Incorrect"}</h2><p>Expected output</p><pre>{result.expectedOutput}</pre><p>{result.explanation}</p></div>}</>}
+      <form onSubmit={submit}><label>{t("Your predicted output")}<textarea rows={4} maxLength={2000} value={output} onChange={e=>setOutput(e.target.value)} spellCheck={false}/></label>
+      {user ? <button className="btn" disabled={busy}>{busy ? t("Checking…") : t("Check output")}</button> : <a className="btn" href="#profile">{t("Sign in to check output")}</a>}</form>
+      {result && <div role="status"><h2>{result.correct ? t("Correct") : t("Incorrect")}</h2><p>{t("Expected output")}</p><pre>{result.expectedOutput}</pre><p>{result.explanation}</p></div>}</>}
   </section>;
 }

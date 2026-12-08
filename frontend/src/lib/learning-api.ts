@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { request } from "./api";
 export type Problem = {
   id: string;
@@ -118,4 +119,4 @@ export const runLessonExample = (id: string, code: string, args: unknown[]) =>
   });
 export const practiceLevel = (problem: Pick<Problem, 'difficulty' | 'practiceLevel'>) =>
   problem.practiceLevel ?? (problem.difficulty === "MEDIUM" ? 3 : problem.difficulty === "HARD" ? 5 : 1);
-export const PRACTICE_LEVELS = ['Easy', 'Easy–Medium', 'Medium', 'Medium–Hard', 'Hard'];
+export const PRACTICE_LEVELS = [t("Easy"), 'Easy–Medium', t("Medium"), 'Medium–Hard', t("Hard")];

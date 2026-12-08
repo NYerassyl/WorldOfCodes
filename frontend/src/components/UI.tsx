@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useEffect, useRef, useId, type ReactNode } from "react";
 import { handleEditorKeyDown, languageForFile } from "../lib/editor-keys";
 import {
@@ -116,9 +117,7 @@ export function Modal({
     >
       <h2>{title}</h2>
       {children}
-      <button className="btn secondary" onClick={onClose}>
-        Close
-      </button>
+      <button className="btn secondary" onClick={onClose}>{t("Close")}</button>
     </dialog>
   );
 }
@@ -148,10 +147,10 @@ export function Editor({
         <span>
           <span className="editor-dot" /> {title}
         </span>
-        <span>UTF-8</span>
+        <span>{t("UTF-8")}</span>
       </div>
       <textarea
-        aria-label="Code editor"
+        aria-label={t("Code editor")}
         aria-describedby={smartEditing ? helpId : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -161,7 +160,7 @@ export function Editor({
         autoCapitalize="off"
         autoCorrect="off"
       />
-      {smartEditing && <small id={helpId} className="editor-key-help">Tab indents or moves past a closing bracket. Press Esc then Tab to move focus.</small>}
+      {smartEditing && <small id={helpId} className="editor-key-help">{t("Tab indents or moves past a closing bracket. Press Esc then Tab to move focus.")}</small>}
     </div>
   );
 }

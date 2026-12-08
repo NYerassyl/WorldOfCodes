@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { ApiError } from "./api";
 import * as api from "./battle-api";
 import type { RankedSocketTransport } from "./battle-socket";
@@ -43,28 +44,28 @@ const terminal = (match: BattleMatch | null) =>
 
 const messages: Record<string, string> = {
   JUDGE_UNAVAILABLE:
-    "The judge is unavailable. No win or rating change was awarded. Try again later.",
-  RATE_LIMITED: "Too many requests. Wait a moment before trying again.",
+    t("The judge is unavailable. No win or rating change was awarded. Try again later."),
+  RATE_LIMITED: t("Too many requests. Wait a moment before trying again."),
   CANNOT_JOIN_OWN_INVITE:
-    "You cannot join your own invitation. Share the code with a friend.",
+    t("You cannot join your own invitation. Share the code with a friend."),
   INVITE_NOT_FOUND:
-    "This invitation code is invalid, expired, or has already been used.",
+    t("This invitation code is invalid, expired, or has already been used."),
   INVITE_ALREADY_USED:
-    "This invitation has already been used. Ask your friend for a new code.",
-  INVALID_INVITE: "Enter the invitation code your friend shared with you.",
-  MATCH_FULL: "This match already has two players.",
-  BATTLE_NOT_FOUND: "This match is not available to this account.",
+    t("This invitation has already been used. Ask your friend for a new code."),
+  INVALID_INVITE: t("Enter the invitation code your friend shared with you."),
+  MATCH_FULL: t("This match already has two players."),
+  BATTLE_NOT_FOUND: t("This match is not available to this account."),
   ALREADY_QUEUED:
-    "You are already waiting. Cancel the queue before joining again.",
+    t("You are already waiting. Cancel the queue before joining again."),
   MATCHMAKING_IN_PROGRESS:
-    "A match is being created. Wait a moment and refresh.",
-  SESSION_INVALID: "Your session has expired. Sign in again to restore your match.",
+    t("A match is being created. Wait a moment and refresh."),
+  SESSION_INVALID: t("Your session has expired. Sign in again to restore your match."),
 };
 
 export function battleErrorMessage(error: unknown) {
   if (error instanceof ApiError)
     return messages[error.code] ?? (error.status === 429 ? messages.RATE_LIMITED : error.message);
-  return error instanceof Error ? error.message : "The request failed. Please try again.";
+  return error instanceof Error ? error.message : t("The request failed. Please try again.");
 }
 
 /**
@@ -202,7 +203,7 @@ export class BattleSession {
       this.abort.abort();
       clearInterval(this.timer);
       this.update({
-        error: "Your session has expired. Sign in again to restore your match.",
+        error: t("Your session has expired. Sign in again to restore your match."),
         connection: "offline",
         queue: "idle",
       });
@@ -227,7 +228,7 @@ export class BattleSession {
   private queueTimedOut() {
     this.queueExpiresAt = undefined;
     this.queueTicket = undefined;
-    this.update({ queue: "idle", notice: "No opponent was found in time. Join the queue again." });
+    this.update({ queue: "idle", notice: t("No opponent was found in time. Join the queue again.") });
   }
 
   private async applyMatch(match: BattleMatch) {
@@ -304,7 +305,7 @@ export class BattleSession {
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         this.clearHint();
-        this.update({ notice: "Your saved invitation is no longer available." });
+        this.update({ notice: t("Your saved invitation is no longer available.") });
         return;
       }
       throw error;
@@ -332,7 +333,7 @@ export class BattleSession {
         if (!this.active) return;
         if (!match) {
           if (!activeId) {
-            this.update({ notice: "This match is no longer available on the server." });
+            this.update({ notice: t("This match is no longer available on the server.") });
             this.dropMatch();
           }
         } else {
@@ -367,7 +368,7 @@ export class BattleSession {
   joinRanked = (preferences: api.MatchmakingPreferences = {}) =>
     this.action("queue", async () => {
       if (this.matchId || this.state.queue !== "idle")
-        throw new Error("Finish your current match or cancel the queue first.");
+        throw new Error(t("Finish your current match or cancel the queue first."));
       let result;
       try {
         result = this.options.rankedSocket
@@ -378,7 +379,7 @@ export class BattleSession {
           this.update({
             queue: "uncertain",
             notice:
-              "The queue answer was lost. Check your state or cancel before joining again.",
+              t("The queue answer was lost. Check your state or cancel before joining again."),
           });
         }
         throw error;
@@ -392,7 +393,7 @@ export class BattleSession {
         this.lastHeartbeat = Date.now();
         this.update({
           queue: "queued",
-          notice: "Waiting for an opponent. Queue tickets expire after ten minutes.",
+          notice: t("Waiting for an opponent. Queue tickets expire after ten minutes."),
         });
       }
     });
@@ -408,7 +409,7 @@ export class BattleSession {
         if (snapshot.match) { await this.loadMatch(snapshot.match.id, snapshot.match); return; }
         if (snapshot.queue.status !== "QUEUED") {
           this.applyQueue(snapshot);
-          this.update({ queue: "idle", notice: "No waiting ticket was found." });
+          this.update({ queue: "idle", notice: t("No waiting ticket was found.") });
           return;
         }
         id = snapshot.queue.ticketId;
@@ -425,7 +426,7 @@ export class BattleSession {
           this.queueTicket = undefined;
           this.resumedTicket = undefined;
           this.queueExpiresAt = undefined;
-          this.update({ queue: "idle", notice: "You have left the ranked queue." });
+          this.update({ queue: "idle", notice: t("You have left the ranked queue.") });
         }
         return;
       }
@@ -436,13 +437,13 @@ export class BattleSession {
       this.queueTicket = snapshot.queue.status === "QUEUED" ? snapshot.queue.ticketId : undefined;
       this.applyQueue(snapshot);
       if (snapshot.match) await this.loadMatch(snapshot.match.id, snapshot.match);
-      this.update({ notice: "The requested ticket was not removed. Server state has been refreshed." });
+      this.update({ notice: t("The requested ticket was not removed. Server state has been refreshed.") });
     });
 
   createInvite = (language?: api.MatchmakingPreferences["language"]) =>
     this.action("invite", async () => {
       if (this.matchId || this.state.queue !== "idle")
-        throw new Error("Clear your current match or cancel the queue before creating an invitation.");
+        throw new Error(t("Clear your current match or cancel the queue before creating an invitation."));
       const invite = await this.api.createBattleInvite(this.abort.signal, language);
       if (!this.active) return;
       this.update({ invite });
@@ -452,9 +453,9 @@ export class BattleSession {
   joinInvite = (code: string) =>
     this.action("join", async () => {
       const trimmed = code.trim();
-      if (!trimmed) throw new Error("Enter the invitation code your friend shared with you.");
+      if (!trimmed) throw new Error(t("Enter the invitation code your friend shared with you."));
       if (this.matchId || this.state.queue !== "idle")
-        throw new Error("Clear your current match or cancel the queue before joining an invitation.");
+        throw new Error(t("Clear your current match or cancel the queue before joining an invitation."));
       const match = await this.api.joinBattleInvite(trimmed, this.abort.signal);
       if (!this.active) return;
       this.update({ invite: null });
@@ -463,8 +464,8 @@ export class BattleSession {
 
   recoverMatch = (id: string) =>
     this.action("restore", async () => {
-      if (!id.trim()) throw new Error("Enter a match ID.");
-      if (this.state.queue !== "idle") throw new Error("Cancel the queue before restoring a match.");
+      if (!id.trim()) throw new Error(t("Enter a match ID."));
+      if (this.state.queue !== "idle") throw new Error(t("Cancel the queue before restoring a match."));
       const match = await this.api.getBattleMatch(id.trim(), this.abort.signal);
       if (this.active) await this.loadMatch(match.id, match);
     });
@@ -473,10 +474,10 @@ export class BattleSession {
     this.action("submit", async () => {
       const match = this.state.match;
       if (!match || match.status !== "ACTIVE")
-        throw new Error("This match is not active. Refresh the server state.");
+        throw new Error(t("This match is not active. Refresh the server state."));
       if (!this.state.code.trim() || this.state.code.length > 20000)
         throw new Error(
-          "Submit the complete Python function, between 1 and 20,000 characters.",
+          t("Submit the complete Python function, between 1 and 20,000 characters."),
         );
       try {
         const verdict = await this.api.submitBattleCode(match.id, this.state.code, this.abort.signal);
@@ -498,7 +499,7 @@ export class BattleSession {
     if (this.state.busy) return;
     if (this.state.match && !terminal(this.state.match)) {
       this.update({
-        error: "An unfinished match cannot be abandoned here. Keep its ID to restore it later.",
+        error: t("An unfinished match cannot be abandoned here. Keep its ID to restore it later."),
       });
       return;
     }

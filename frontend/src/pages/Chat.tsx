@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import * as api from "../lib/api";
 import type { ChatPeer, Conversation, DirectMessage } from "../lib/api";
@@ -6,7 +7,7 @@ import AvatarFace from "../components/Avatar";
 import { Heading, Notice, Icon } from "../components/UI";
 
 function formatMoment(value: string) {
-  return new Date(value).toLocaleString("en-US", {
+  return new Date(value).toLocaleString(uiLanguage === "en" ? "en-US" : uiLanguage, {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -66,26 +67,22 @@ function Conversations({ me }: { me: string }) {
   return (
     <>
       <Heading
-        title="Messages"
-        description="One conversation per developer. History stays on the server, so signing back in brings it back."
+        title={t("Messages")}
+        description={t("One conversation per developer. History stays on the server, so signing back in brings it back.")}
       >
-        <span className="tag">{unread > 0 ? `${unread} UNREAD` : "ALL CAUGHT UP"}</span>
+        <span className="tag">{unread > 0 ? t("{0} UNREAD", unread) : t("ALL CAUGHT UP")}</span>
       </Heading>
       {error && <Notice>{error}</Notice>}
       <section className="panel chat-panel" aria-live="polite">
         <div className="section-head">
-          <h2>Conversations</h2>
-          <a className="btn secondary" href="#players">
-            Find players
-          </a>
+          <h2>{t("Conversations")}</h2>
+          <a className="btn secondary" href="#players">{t("Find players")}</a>
         </div>
-        {loading && <p className="chat-empty">Loading conversations…</p>}
-        {!loading && items.length === 0 && (
-          <p className="chat-empty">
-            No conversations yet. Find a player or open a profile and press{" "}
-            <strong>Message</strong> to start one.
-          </p>
-        )}
+        {loading && <p className="chat-empty">{t("Loading conversations…")}</p>}
+        {!loading && items.length === 0 && (<p className="chat-empty">
+            {t("No conversations yet. Find a player or open a profile and press")}{" "}
+            <strong>{t("Message")}</strong>{" "}{t("to start one.")}
+          </p>)}
         <div className="conversation-list">
           {items.map((item) => (
             <a
@@ -96,11 +93,9 @@ function Conversations({ me }: { me: string }) {
               <PeerLine peer={item.peer} />
               <span className="conversation-meta">
                 <small>{formatMoment(item.lastMessage.createdAt)}</small>
-                {item.unread > 0 && (
-                  <span className="unread-badge" aria-label={`${item.unread} unread`}>
+                {item.unread > 0 && (<span className="unread-badge" aria-label={t("{0} unread", item.unread)}>
                     {item.unread}
-                  </span>
-                )}
+                  </span>)}
               </span>
               <span className="conversation-preview">
                 {preview(item.lastMessage, me)}
@@ -182,32 +177,25 @@ function Thread({ me, peerId }: { me: string; peerId: string }) {
     <>
       <p className="chat-back">
         <a href="#chat">
-          <Icon name="arrow" /> All conversations
-        </a>
+          <Icon name="arrow" />{" "}{t("All conversations")}</a>
       </p>
       {error && <Notice>{error}</Notice>}
       <section className="panel chat-panel">
         <div className="section-head chat-thread-head">
-          {peer ? (
-            <a href={`#profile/${peer.id}`} className="chat-peer">
+          {peer ? (<a href={`#profile/${peer.id}`} className="chat-peer">
               <PeerLine peer={peer} />
-            </a>
-          ) : (
-            <span className="chat-peer">
+            </a>) : (<span className="chat-peer">
               <span className="chat-peer-copy">
-                <strong>Conversation</strong>
+                <strong>{t("Conversation")}</strong>
               </span>
-            </span>
-          )}
-          <span className="tag">PRIVATE</span>
+            </span>)}
+          <span className="tag">{t("PRIVATE")}</span>
         </div>
         <div className="chat-bubbles" aria-live="polite">
-          {loading && <p className="chat-empty">Loading history…</p>}
-          {!loading && messages.length === 0 && (
-            <p className="chat-empty">
-              No messages yet. Say hello to start this history.
-            </p>
-          )}
+          {loading && <p className="chat-empty">{t("Loading history…")}</p>}
+          {!loading && messages.length === 0 && (<p className="chat-empty">
+              {t("No messages yet. Say hello to start this history.")}
+            </p>)}
           {messages.map((message) => {
             const mine = message.senderId === me;
             return (
@@ -215,7 +203,7 @@ function Thread({ me, peerId }: { me: string; peerId: string }) {
                 <p>{message.body}</p>
                 <small>
                   {formatMoment(message.createdAt)}
-                  {mine && message.readAt ? " · Read" : ""}
+                  {mine && message.readAt ? t(" · Read") : ""}
                 </small>
               </div>
             );
@@ -223,17 +211,15 @@ function Thread({ me, peerId }: { me: string; peerId: string }) {
           <div ref={bottom} />
         </div>
         <form className="chat-composer" onSubmit={submit}>
-          <label className="chat-composer-label">
-            Message
-            <input
+          <label className="chat-composer-label">{t("Message")}<input
               value={draft}
               maxLength={1000}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Write a message…"
+              placeholder={t("Write a message…")}
             />
           </label>
           <button className="btn" disabled={sending || !draft.trim()}>
-            {sending ? "Sending…" : "Send"}
+            {sending ? t("Sending…") : t("Send")}
           </button>
         </form>
       </section>
@@ -247,11 +233,10 @@ export default function Chat({ peerId }: { peerId?: string }) {
     return (
       <>
         <Heading
-          title="Messages"
-          description="Sign in to open your conversations. Histories are stored per person on the server."
+          title={t("Messages")}
+          description={t("Sign in to open your conversations. Histories are stored per person on the server.")}
         />
-        <a className="btn" href="#profile">
-          Sign in to open chat <Icon name="arrow" />
+        <a className="btn" href="#profile">{t("Sign in to open chat")}{" "}<Icon name="arrow" />
         </a>
       </>
     );

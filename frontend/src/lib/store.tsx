@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import {
   createContext,
   useContext,
@@ -22,7 +23,7 @@ export type State = {
 };
 const KEY = "worldofcodes-demo-v1";
 const initial: State = {
-  name: "Arlan",
+  name: t("Arlan"),
   bio: "A little better than yesterday.",
   avatar: "A",
   frame: "sage",
@@ -124,6 +125,6 @@ export function Provider({ children }: { children: ReactNode }) {
 }
 export function useStore() {
   const value = useContext(Context);
-  if (!value) throw new Error("Missing provider");
+  if (!value) throw new Error(t("Missing provider"));
   return value;
 }

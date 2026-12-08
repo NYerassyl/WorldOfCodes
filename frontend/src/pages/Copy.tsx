@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useState, useEffect } from "react";
 import { snippets } from "../lib/data";
 import { typingStats } from "../lib/progress.mjs";
@@ -30,11 +31,11 @@ export default function Copy() {
   return (
     <>
       <Heading
-        title="Find your coding rhythm."
-        description="Train your accuracy. Get comfortable with the language."
+        title={t("Find your coding rhythm.")}
+        description={t("Train your accuracy. Get comfortable with the language.")}
       >
         <select
-          aria-label="Typing exercise"
+          aria-label={t("Typing exercise")}
           value={index}
           onChange={(e) => reset(Number(e.target.value))}
         >
@@ -47,27 +48,23 @@ export default function Copy() {
       </Heading>
       <div className="typing-stats">
         <div>
-          <small>ACCURACY</small>
+          <small>{t("ACCURACY")}</small>
           <strong>
-            {value.length ? (
-              <>
+            {value.length ? (<>
                 {stats.accuracy}
                 <span>%</span>
-              </>
-            ) : (
-              <span className="stat-empty">Start typing</span>
-            )}
+              </>) : (<span className="stat-empty">{t("Start typing")}</span>)}
           </strong>
         </div>
         <div>
-          <small>PROGRESS</small>
+          <small>{t("PROGRESS")}</small>
           <strong>
             {stats.progress}
             <span>%</span>
           </strong>
         </div>
         <div>
-          <small>TIME</small>
+          <small>{t("TIME")}</small>
           <strong>
             {Math.floor(elapsed / 60)
               .toString()
@@ -76,10 +73,10 @@ export default function Copy() {
           </strong>
         </div>
         <div>
-          <small>SPEED</small>
+          <small>{t("SPEED")}</small>
           <strong>
             {elapsed ? Math.round((value.length / elapsed) * 60) : 0}
-            <span> chars/min</span>
+            <span>{" "}{t("chars/min")}</span>
           </strong>
         </div>
       </div>
@@ -87,9 +84,7 @@ export default function Copy() {
         <div className="progress">
           <span style={{ width: `${stats.progress}%` }} />
         </div>
-        <span>
-          {value.length} / {snippet.code.length} characters typed
-        </span>
+        <span>{t("{0} / {1} characters typed", value.length, snippet.code.length)}</span>
       </div>
       <div className="two-cols">
         <section className="panel">
@@ -97,10 +92,8 @@ export default function Copy() {
             <h2>{snippet.title}</h2>
             <span className="tag">{snippet.language}</span>
           </div>
-          <p className="muted">
-            Recreate the sample exactly, including spaces and line breaks.
-          </p>
-          <pre className="code code-reference" aria-label="Reference code">
+          <p className="muted">{t("Recreate the sample exactly, including spaces and line breaks.")}</p>
+          <pre className="code code-reference" aria-label={t("Reference code")}>
             {snippet.code.split("").map((char, i) => (
               <span
                 className={
@@ -116,17 +109,14 @@ export default function Copy() {
               </span>
             ))}
           </pre>
-          <Notice>
-            Build muscle memory here. Explore Lessons and Challenges to develop
-            your problem-solving skills.
-          </Notice>
+          <Notice>{t("Build muscle memory here. Explore Lessons and Challenges to develop your problem-solving skills.")}</Notice>
         </section>
         <section>
           <Editor
             title="practice.txt"
             smartEditing={false}
             value={value}
-            placeholder="Type the snippet here. Spaces, capitalization and line breaks all count."
+            placeholder={t("Type the snippet here. Spaces, capitalization and line breaks all count.")}
             onChange={(v) => {
               if (!start) setStart(Date.now());
               setValue(v);
@@ -141,30 +131,17 @@ export default function Copy() {
                 reward(`copy:${snippet.id}`, 20, 5);
                 setSubmitted(true);
               }}
-            >
-              Complete exercise
-            </button>
-            <button className="btn secondary" onClick={() => reset()}>
-              Start over
-            </button>
+            >{t("Complete exercise")}</button>
+            <button className="btn secondary" onClick={() => reset()}>{t("Start over")}</button>
           </div>
           <div role="status">
-            {submitted ? (
-              <div className="result">
-                Perfect match. Exercise complete! Preview rewards are granted
-                once per exercise.
-              </div>
-            ) : stats.complete ? (
-              <div className="result">
-                Every character matches. You can save your result.
-              </div>
-            ) : (
-              <p className="screen-label">
-                {state.completed.includes(`copy:${snippet.id}`)
-                  ? "You have already earned the reward for this exercise."
-                  : "First completion: +20 XP · +5 coins."}
-              </p>
-            )}
+            {submitted ? (<div className="result">
+                {t("Perfect match. Exercise complete! Preview rewards are granted once per exercise.")}
+              </div>) : stats.complete ? (<div className="result">
+                {t("Every character matches. You can save your result.")}
+              </div>) : (<p className="screen-label">
+                {state.completed.includes(`copy:${snippet.id}`) ? t("You have already earned the reward for this exercise.") : t("First completion: +20 XP · +5 coins.")}
+              </p>)}
           </div>
         </section>
       </div>

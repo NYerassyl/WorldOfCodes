@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 const TOKEN_KEY = "worldofcodes-session-v1";
 let baseUrl = "/api";
 let memoryToken: string | null | undefined;
@@ -107,13 +108,13 @@ export async function request<T>(
       throw new ApiError(
         0,
         "NETWORK_TIMEOUT",
-        "The server did not respond. Try again.",
+        t("The server did not respond. Try again."),
       );
     }
     throw new ApiError(
       0,
       "NETWORK_ERROR",
-      "Cannot reach the WorldOfCodes server. Check that it is running and try again.",
+      t("Cannot reach the WorldOfCodes server. Check that it is running and try again."),
     );
   }
 
@@ -126,7 +127,7 @@ export async function request<T>(
       `HTTP_${response.status}`;
     const message =
       (payload as { error?: { message?: string } })?.error?.message ??
-      "The server could not complete the request.";
+      t("The server could not complete the request.");
     if (response.status === 401 && token && !path.startsWith("/auth/")) {
       setToken(null);
     }

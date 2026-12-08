@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { useStore } from "../lib/store";
 import { languages, firstUnfinished, trackProgress } from "../lib/curriculum";
@@ -20,16 +21,14 @@ export default function Home() {
     <>
       <div className="home-welcome">
         <div>
-          <span className="eyebrow">YOUR DEVELOPER JOURNEY</span>
-          <h1>
-            Good to see you, <span>{user?.nickname ?? "Explorer"}.</span>
+          <span className="eyebrow">{t("YOUR DEVELOPER JOURNEY")}</span>
+          <h1>{t("Good to see you,")}{" "}<span>{user?.nickname ?? t("Explorer")}.</span>
           </h1>
         </div>
         <a href="#profile" className="welcome-level">
           <Icon name="sparkle" />
-          <span>
-            Level {user?.level ?? 1}
-            <small>Just getting started</small>
+          <span>{t("Level")}{" "}{user?.level ?? 1}
+            <small>{t("Just getting started")}</small>
           </span>
           <Icon name="arrow-up" />
         </a>
@@ -38,121 +37,106 @@ export default function Home() {
         <div className="hero-grid" aria-hidden="true" />
         <div className="hero-copy">
           <div className="hero-eyebrow">
-            <span>01</span> A NEW WORLD OF CODE
-          </div>
-          <h2>
-            You don’t find
-            <br />
-            your potential.
-            <br />
-            <em>You build it.</em>
+            <span>01</span>{" "}{t("A NEW WORLD OF CODE")}</div>
+          <h2>{t("You don’t find")}<br />{t("your potential.")}<br />
+            <em>{t("You build it.")}</em>
           </h2>
-          <p>
-            Learn the foundations. Sharpen your instincts.
-            <br className="desktop-break" /> Turn every line of code into your
-            next level.
-          </p>
+          <p>{t("Learn the foundations. Sharpen your instincts.")}<br className="desktop-break" />{" "}{t("Turn every line of code into your next level.")}</p>
           <div className="hero-actions">
             <a className="btn" href="#learn/python">
-              {finished ? "Continue learning" : "Start your journey"}
+              {finished ? t("Continue learning") : t("Start your journey")}
               <Icon name="arrow" />
             </a>
-            <a className="hero-secondary" href="#algorithms">
-              Explore challenges <Icon name="arrow-up" />
+            <a className="hero-secondary" href="#algorithms">{t("Explore challenges")}{" "}<Icon name="arrow-up" />
             </a>
           </div>
           <div className="hero-footnote">
             <span>
-              <Icon name="check-circle" /> Learn by doing
-            </span>
+              <Icon name="check-circle" />{" "}{t("Learn by doing")}</span>
             <span>
-              <Icon name="check-circle" /> At your own pace
-            </span>
+              <Icon name="check-circle" />{" "}{t("At your own pace")}</span>
           </div>
         </div>
         <WorldArt />
       </section>
-      <section className="stats" aria-label="Your progress">
+      <section className="stats" aria-label={t("Your progress")}>
         <div className="stat">
           <span className="stat-icon">
             <Icon name="bolt" />
           </span>
           <div>
-            <small>Total experience</small>
+            <small>{t("Total experience")}</small>
             <strong>
               {user?.xp ?? 0}
-              <span>XP</span>
+              <span>{t("XP")}</span>
             </strong>
           </div>
-          <span className="stat-detail">Every step counts</span>
+          <span className="stat-detail">{t("Every step counts")}</span>
         </div>
         <div className="stat">
           <span className="stat-icon">
             <Icon name="learn" />
           </span>
           <div>
-            <small>Lessons completed</small>
+            <small>{t("Lessons completed")}</small>
             <strong>
               {String(finished).padStart(2, "0")}
               <span>/ {String(totalLessons).padStart(2, "0")}</span>
             </strong>
           </div>
-          <span className="stat-detail">Keep the momentum</span>
+          <span className="stat-detail">{t("Keep the momentum")}</span>
         </div>
         <div className="stat">
           <span className="stat-icon">
             <Icon name="flame" />
           </span>
           <div>
-            <small>Local practice days</small>
+            <small>{t("Local practice days")}</small>
             <strong>
               {String(Object.keys(state.activity).length).padStart(2, "0")}
-              <span>days</span>
+              <span>{t("days")}</span>
             </strong>
           </div>
-          <span className="stat-detail">Show up for yourself</span>
+          <span className="stat-detail">{t("Show up for yourself")}</span>
         </div>
         <div className="stat">
           <span className="stat-icon">
             <Icon name="coin" />
           </span>
           <div>
-            <small>Coin balance</small>
+            <small>{t("Coin balance")}</small>
             <strong>
               {user?.coins ?? 0}
-              <span>coins</span>
+              <span>{t("coins")}</span>
             </strong>
           </div>
-          <span className="stat-detail">Earned by completing</span>
+          <span className="stat-detail">{t("Earned by completing")}</span>
         </div>
       </section>
       <div className="home-main-grid">
         <section className="learning-section">
           <div className="section-head">
             <div>
-              <span className="eyebrow">ONE STEP AT A TIME</span>
-              <h2>Your lessons</h2>
+              <span className="eyebrow">{t("ONE STEP AT A TIME")}</span>
+              <h2>{t("Your lessons")}</h2>
             </div>
-            <a className="text-link" href="#learn">
-              View all lessons <Icon name="arrow-up" />
+            <a className="text-link" href="#learn">{t("View all lessons")}{" "}<Icon name="arrow-up" />
             </a>
           </div>
           <a className="track-card js-track" href="#learn/javascript">
             <div className="track-art">
-              <span className="js-tile">JS</span>
+              <span className="js-tile">{t("JS")}</span>
               <span className="track-orbit orbit-one" />
               <span className="track-orbit orbit-two" />
-              <span className="track-small-code">const future = you;</span>
+              <span className="track-small-code">{t("const future = you;")}</span>
             </div>
             <div className="track-body">
               <div className="track-top">
-                <span className="tag">FOUNDATIONS</span>
-                <span className="track-duration">
-                  {javascript.lessons.length} lessons
-                </span>
+                <span className="tag">{t("FOUNDATIONS")}</span>
+                <span className="track-duration">{t("{0} lessons", javascript.lessons.length)}</span>
               </div>
-              <h3>Speak JavaScript.</h3>
-              <p>From your first variable to thinking in functions.</p>
+              <h3>{t("Speak JavaScript.")}</h3>
+              <p>{t("From your first variable to thinking in functions.")}</p>
               <div className="track-progress-row">
                 <div className="progress">
                   <span
@@ -167,9 +151,7 @@ export default function Home() {
               </div>
               <div className="track-bottom">
                 <span>
-                  {jsFinished === javascript.lessons.length
-                    ? "Completed · ready to review"
-                    : `Up next: ${jsNext.title}`}
+                  {jsFinished === javascript.lessons.length ? t("Completed · ready to review") : t("Up next: {0}", jsNext.title)}
                 </span>
                 <span className="round-arrow">
                   <Icon name="arrow" />
@@ -185,22 +167,18 @@ export default function Home() {
                 <span />
                 <span />
               </div>
-              <span className="track-small-code">&lt;make-it-yours /&gt;</span>
+              <span className="track-small-code">{t("<make-it-yours />")}</span>
             </div>
             <div className="track-body">
               <div className="track-top">
-                <span className="tag">VISUAL LANGUAGE</span>
-                <span className="track-duration">
-                  {css.lessons.length} lessons
-                </span>
+                <span className="tag">{t("VISUAL LANGUAGE")}</span>
+                <span className="track-duration">{t("{0} lessons", css.lessons.length)}</span>
               </div>
-              <h3>Style with CSS.</h3>
-              <p>From selectors to flexible, responsive layouts.</p>
+              <h3>{t("Style with CSS.")}</h3>
+              <p>{t("From selectors to flexible, responsive layouts.")}</p>
               <div className="track-bottom">
                 <span>
-                  <Icon name="code" /> {cssFinished} of {css.lessons.length}{" "}
-                  lessons passed
-                </span>
+                  <Icon name="code" />{" "}{t("{0} of {1} lessons passed", cssFinished, css.lessons.length)}</span>
                 <span className="round-arrow">
                   <Icon name="arrow" />
                 </span>
@@ -211,53 +189,43 @@ export default function Home() {
         <aside className="home-right">
           <div className="section-head">
             <div>
-              <span className="eyebrow">PUT YOUR SKILLS TO WORK</span>
-              <h2>A little competition.</h2>
+              <span className="eyebrow">{t("PUT YOUR SKILLS TO WORK")}</span>
+              <h2>{t("A little competition.")}</h2>
             </div>
           </div>
           <article className="arena-card">
             <div className="arena-card-top">
-              <span className="eyebrow">THE DUEL ARENA</span>
+              <span className="eyebrow">{t("THE DUEL ARENA")}</span>
               <span className="arena-mode">
-                1 <span>vs</span> 1
+                1 <span>{t("vs")}</span> 1
               </span>
             </div>
             <div className="arena-art" aria-hidden="true">
               <div className="arena-player player-you">
                 <Icon name="code" />
-                <span>YOU</span>
+                <span>{t("YOU")}</span>
               </div>
-              <span className="arena-versus">VS</span>
+              <span className="arena-versus">{t("VS")}</span>
               <div className="arena-player player-rival">
                 <Icon name="terminal" />
-                <span>YOUR RIVAL</span>
+                <span>{t("YOUR RIVAL")}</span>
               </div>
               <div className="arena-art-line" />
             </div>
-            <h3>
-              Same problem.
-              <br />
-              Different perspectives.
-            </h3>
-            <p>
-              Find your focus in the arena.
-              <br />
-              Start with a solo rehearsal.
-            </p>
-            <a className="arena-link" href="#duel">
-              Step into the arena <Icon name="arrow-up" />
+            <h3>{t("Same problem.")}<br />{t("Different perspectives.")}</h3>
+            <p>{t("Find your focus in the arena.")}<br />{t("Start with a solo rehearsal.")}</p>
+            <a className="arena-link" href="#duel">{t("Step into the arena")}{" "}<Icon name="arrow-up" />
             </a>
             <span className="arena-preview-note">
-              <i /> Live battles coming soon
-            </span>
+              <i />{" "}{t("Live battles coming soon")}</span>
           </article>
           <a className="friend-nudge" href="#friends">
             <span className="friend-icon">
               <Icon name="friends" />
             </span>
             <div>
-              <strong>Better with a friend.</strong>
-              <p>Explore friendly battles</p>
+              <strong>{t("Better with a friend.")}</strong>
+              <p>{t("Explore friendly battles")}</p>
             </div>
             <Icon name="arrow-up" />
           </a>
@@ -266,24 +234,24 @@ export default function Home() {
       <section className="practice-row">
         <div className="section-head">
           <div>
-            <span className="eyebrow">FIND YOUR FLOW</span>
-            <h2>A different way to practice.</h2>
+            <span className="eyebrow">{t("FIND YOUR FLOW")}</span>
+            <h2>{t("A different way to practice.")}</h2>
           </div>
         </div>
         <div className="practice-grid">
           <a className="practice-card" href="#algorithms">
             <span className="practice-number">01</span>
             <div>
-              <h3>Train your problem-solving.</h3>
-              <p>Explore algorithms, one challenge at a time.</p>
+              <h3>{t("Train your problem-solving.")}</h3>
+              <p>{t("Explore algorithms, one challenge at a time.")}</p>
             </div>
             <Icon name="arrow-up" />
           </a>
           <a className="practice-card" href="#copy">
             <span className="practice-number">02</span>
             <div>
-              <h3>Get into a coding rhythm.</h3>
-              <p>Build accuracy in the Typing Lab.</p>
+              <h3>{t("Get into a coding rhythm.")}</h3>
+              <p>{t("Build accuracy in the Typing Lab.")}</p>
             </div>
             <Icon name="arrow-up" />
           </a>
