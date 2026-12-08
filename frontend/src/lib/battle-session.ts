@@ -64,6 +64,7 @@ const messages: Record<string, string> = {
   MATCH_NOT_READY: t("Both players must press Ready before the match starts."),
   LOBBY_EXPIRED: t("The ready lobby expired. No rating changed; join the queue again."),
   LOBBY_CLOSED: t("This ready lobby is no longer open."),
+  MATCH_ALREADY_SETTLED: t("This match has already been settled."),
   SESSION_INVALID: t("Your session has expired. Sign in again to restore your match."),
 };
 
@@ -521,6 +522,23 @@ export class BattleSession {
       } finally {
         await this.refresh();
       }
+    });
+
+  forfeit = () =>
+    this.action("forfeit", async () => {
+      const match = this.state.match;
+      if (!match || terminal(match))
+        throw new Error(t("This match has already been settled."));
+      const result = await this.api.forfeitBattleMatch(match.id, this.abort.signal);
+      if (!this.active) return;
+      await this.applyMatch(result.match);
+      this.update({
+        notice: result.cancelled
+          ? t("The ready lobby was cancelled. No rating changed.")
+          : t("You forfeited the match. The result and rating change are stored on the server."),
+      });
+      const rating = await this.api.getBattleRating(this.abort.signal);
+      if (this.active) this.update({ rating });
     });
 
   setCode = (code: string) => this.update({ code });

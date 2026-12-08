@@ -247,5 +247,8 @@
  "functions and mutation": "функциялар мен өзгерту",
  "recursion and unwinding": "рекурсия және тарқатылу",
  "backtracking dfs memoization": "кері іздеу, DFS, мемоизация",
- "Prerequisite:": "Алғышарт:"
+ "Prerequisite:": "Алғышарт:",
+ "A call to document.render()": "document.render() шақыруы",
+ "json() only works after an artificial delay": "json() тек жасанды кідірістен кейін ғана жұмыс істейді",
+ "fetch returns a promise and response.json() returns another promise": "fetch промис қайтарады, ал response.json() тағы бір промис қайтарады"
 }

@@ -78,6 +78,7 @@ model User {
   matchPlayers       MatchPlayer[]
   wonMatches         Match[]           @relation("MatchWinner")
   rating             Rating?
+  seasonRatings      SeasonRating[]
   createdFriendBattles FriendBattle[]  @relation("FriendBattleCreator")
   matchQueueTicket    MatchQueueTicket?
   matchReservations   MatchReservation[]
@@ -284,6 +285,7 @@ model Match {
   startedAt   DateTime?
   completedAt DateTime?
   lobbyDeadline DateTime?
+  endReason   String?
   problem     Problem       @relation(fields: [problemId], references: [id], onDelete: Restrict)
   winner      User?         @relation("MatchWinner", fields: [winnerId], references: [id], onDelete: SetNull)
   players     MatchPlayer[]
@@ -309,6 +311,11 @@ model MatchPlayer {
   readyAt      DateTime?
   ratingBefore Int?
   ratingDelta  Int?
+  matchesBefore Int?
+  streakBefore  Int?
+  // Set when the last socket of this player disconnects during an ACTIVE
+  // match; cleared on reconnect. At expiry, zero submissions + disconnect is AFK.
+  disconnectedAt DateTime?
   match        Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
   user         User              @relation(fields: [userId], references: [id], onDelete: Restrict)
 
@@ -318,13 +325,49 @@ model MatchPlayer {
 }
 
 model Rating {
-  userId    String   @id
-  points    Int      @default(1000)
-  wins      Int      @default(0)
-  losses    Int      @default(0)
-  draws     Int      @default(0)
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String   @id
+  points        Int      @default(1000)
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  draws         Int      @default(0)
+  matchesPlayed Int      @default(0)
+  winStreak     Int      @default(0)
+  bestStreak    Int      @default(0)
+  abandons      Int      @default(0)
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Seasonal ladder: overall Rating stays all-time, SeasonRating is reset per season.
+model Season {
+  id        String         @id
+  name      String
+  startsAt  DateTime
+  endsAt    DateTime
+  createdAt DateTime       @default(now())
+  ratings   SeasonRating[]
+
+  @@index([startsAt, endsAt])
+}
+
+model SeasonRating {
+  seasonId      String
+  userId        String
+  points        Int      @default(1000)
+  matchesPlayed Int      @default(0)
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  draws         Int      @default(0)
+  winStreak     Int      @default(0)
+  bestStreak    Int      @default(0)
+  abandons      Int      @default(0)
+  updatedAt     DateTime @updatedAt
+  season        Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([seasonId, userId])
+  @@index([seasonId, points])
+  @@index([userId])
 }
 
 model FriendBattle {

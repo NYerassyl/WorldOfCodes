@@ -115,7 +115,11 @@ test('joining a friendly invite opens a PENDING ready lobby for seat 1', async (
           delete: async args => { calls.deletedInvite = args.where.id; },
           deleteMany: async()=>({count:0})
         },
-        matchPlayer: { findFirst: async()=>null, create: async args => { calls.player = args.data; } },
+        matchPlayer: {
+          findFirst: async()=>null,
+          create: async args => { calls.player = args.data; },
+          updateMany: async args => { calls.activity = args; return { count: 2 }; }
+        },
         match: {
           updateMany: async args => { calls.matchUpdate = args; return { count: 1 }; },
           findUnique: async () => ({ id: 'friendly-1', status: 'PENDING', type: 'FRIENDLY', players: [] })

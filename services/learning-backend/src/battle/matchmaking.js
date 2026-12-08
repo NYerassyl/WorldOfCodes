@@ -22,9 +22,9 @@ const ACTIVE = ['ACTIVE', 'PENDING'];
 const DEFAULT_LANGUAGE = 'python';
 const SELECT_MATCH = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
-  startedAt: true, completedAt: true, lobbyDeadline: true,
+  startedAt: true, completedAt: true, lobbyDeadline: true, endReason: true,
   problem: { select: { language: true, difficulty: true, _count: { select: { testCases: true } } } },
-  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true,
+  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true, disconnectedAt: true,
     user: { select: { nickname: true, avatarUrl: true } } }, orderBy: { seat: 'asc' } }
 };
 
@@ -511,14 +511,20 @@ export class MatchmakingQueue {
         if (!selectedProblem) return null;
         const ratings = await Promise.all(userIds.map(userId =>
           tx.rating.upsert({ where: { userId }, create: { userId }, update: {} })));
-        const points = new Map(ratings.map(row => [row.userId, row.points]));
+        const ratingRows = new Map(ratings.map(row => [row.userId, row]));
         // A found pair opens a ready lobby, not a live match: both clients can
         // inspect language/difficulty/test count and press Ready. startedAt is
         // set only when both are ready, so the 30-minute clock starts then.
         const lobbyDeadline = new Date(now.getTime() + LOBBY_READY_TTL_MS);
         const match = await tx.match.create({ data: {
           type: 'RANKED', status: 'PENDING', problemId: selectedProblem.id, startedAt: null, lobbyDeadline,
-          players: { create: userIds.map((userId, seat) => ({ userId, seat, ratingBefore: points.get(userId) })) }
+          players: { create: userIds.map((userId, seat) => {
+            const rating = ratingRows.get(userId);
+            return {
+              userId, seat, ratingBefore: rating.points,
+              matchesBefore: rating.matchesPlayed, streakBefore: rating.winStreak
+            };
+          }) }
         }, select: SELECT_MATCH });
         await tx.matchReservation.createMany({ data: userIds.map(userId => ({ userId, matchId: match.id, kind: 'RANKED', expiresAt: lobbyDeadline })) });
         const removed = await tx.matchQueueTicket.deleteMany({ where: {

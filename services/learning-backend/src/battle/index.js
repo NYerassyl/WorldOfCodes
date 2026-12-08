@@ -9,12 +9,20 @@ export {
   getMatchForUser,
   getActiveMatchForUser,
   submitBattleSolution,
+  forfeitBattleMatch,
+  settleExpiredMatch,
+  markMatchConnected,
+  markMatchDisconnected,
   getLeaderboard,
   getMyRating,
   serializeMatch,
   sweepExpiredMatches
 } from './service.js';
 export { MATCH_RULES, publicMatchRules } from './rules.js';
-export { calculateElo, expectedScore } from './rating.js';
-export { RANKS, rankForPoints, rankedDeltas } from './ranks.js';
+export {
+  calculateElo, expectedScore, rankedWin, rankedDraw, rankedAbandon,
+  doubleAbandonPenalty, kFactorFor, gapDamping, streakBonus,
+  seasonWindow, seasonWindowFromId, RATING_POLICY
+} from './rating.js';
+export { RANKS, rankForPoints, leagueForPoints } from './ranks.js';
 export { SEARCH_WINDOWS, searchWindow, pairWindow, canPair, bestOpponent } from './matchmaking.js';

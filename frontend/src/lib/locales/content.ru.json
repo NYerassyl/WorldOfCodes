@@ -247,5 +247,8 @@
  "functions and mutation": "функции и мутация",
  "recursion and unwinding": "рекурсия и раскрутка",
  "backtracking dfs memoization": "перебор с возвратом, DFS, мемоизация",
- "Prerequisite:": "Сначала пройдите:"
+ "Prerequisite:": "Сначала пройдите:",
+ "A call to document.render()": "Вызов document.render()",
+ "json() only works after an artificial delay": "json() работает только после искусственной задержки",
+ "fetch returns a promise and response.json() returns another promise": "fetch возвращает промис, а response.json() возвращает ещё один промис"
 }

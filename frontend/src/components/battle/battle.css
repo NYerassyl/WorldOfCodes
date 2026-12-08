@@ -6,6 +6,9 @@
 .battle-dot.online { background: #237348; }
 .battle-dot.offline { background: var(--battle-error); }
 .battle-text-button { border: 0; padding: 6px 2px; background: transparent; color: var(--accent-dark); text-decoration: underline; text-underline-offset: 4px; }
+.battle-text-button.active { color: var(--ink); text-decoration-thickness: 2px; }
+.battle-text-button.danger { color: #9c2d24; }
+.battle-disconnected { color: #9c2d24; font-weight: 600; }
 .battle-error { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border: 1px solid #e4bdb6; border-radius: var(--radius); background: #fff3f0; color: var(--battle-error); }
 .battle-error button { border: 0; background: transparent; color: inherit; font-size: 24px; line-height: 1; padding: 0 4px; }
 .battle-match-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 16px; font-size: 12px; }

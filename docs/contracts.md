@@ -82,9 +82,10 @@ Model design from GPT 3's supplied request, implemented in `services/learning-ba
 
 | Model | Primary/unique keys | Relationships and fields |
 | --- | --- | --- |
-| `Match` | `id String @id @default(uuid())` | Required `problemId → Problem.id`, optional `winnerId → User.id`, `type MatchType`, `status MatchStatus @default(PENDING)`, optional `startedAt/completedAt`, optional `lobbyDeadline` (ready-lobby expiry), `players`, optional `friendBattle` |
-| `MatchPlayer` | `@@id([matchId, userId])`, `@@unique([matchId, seat])` | Required refs to Match/User, `seat Int`, nullable `submittedAt`, `verdict SubmissionStatus?`, nullable `readyAt` (one Ready press per lobby), `ratingBefore/ratingDelta Int?` |
-| `Rating` | `userId String @id` | User 1:1; `points Int @default(1000)`, `wins/losses/draws Int @default(0)`, `updatedAt @updatedAt` |
+| `Match` | `id String @id @default(uuid())` | Required `problemId → Problem.id`, optional `winnerId → User.id`, `type MatchType`, `status MatchStatus @default(PENDING)`, optional `startedAt/completedAt`, optional `lobbyDeadline` (ready-lobby expiry), optional `endReason` (`SOLVED`/`DRAW`/`FORFEIT`/`AFK`/`LOBBY_CANCELLED`), `players`, optional `friendBattle` |
+| `MatchPlayer` | `@@id([matchId, userId])`, `@@unique([matchId, seat])` | Required refs to Match/User, `seat Int`, nullable `submittedAt`, `verdict SubmissionStatus?`, `submissionsUsed/pendingAttempts Int @default(0)`, nullable `pendingSince`, nullable `readyAt` (one Ready press per lobby), `ratingBefore/ratingDelta/matchesBefore/streakBefore Int?`, nullable `disconnectedAt` (last socket left an ACTIVE match) |
+| `Rating` | `userId String @id` | User 1:1; `points Int @default(1000)`, `wins/losses/draws/matchesPlayed/winStreak/bestStreak/abandons Int @default(0)`, `updatedAt @updatedAt` |
+| `Season` / `SeasonRating` | `Season.id String @id`; `SeasonRating @@id([seasonId, userId])` | UTC-quarter ladder; `SeasonRating` starts at 1000 and is written only by ranked settlement |
 | `FriendBattle` | `id String @id @default(uuid())`, unique `matchId`, unique `inviteCode` | Required `matchId → Match.id`, `createdById → User.id`; required `expiresAt`, `createdAt @default(now())` |
 
 **Enums approved by GPT 3 in the supplied integration reply (runtime code verification still pending):**
@@ -97,8 +98,8 @@ Model design from GPT 3's supplied request, implemented in `services/learning-ba
 **Service invariants not guaranteed by these FKs:** winner must be a MatchPlayer, FRIENDLY-only FriendBattle, seat range/1v1 capacity, invites expiration, only ranked matches update Rating, and idempotent/transactional settlement; GPT 3 must enforce these. MatchPlayer nullable rating fields allow no rating changes for FRIENDLY.
 
 **GPT 3-confirmed battle rules (implementation owned by GPT 3):**
-- **Lifecycle:** ranked pairing and an accepted friendly invitation create a PENDING ready lobby (`lobbyDeadline`, both players press Ready). The match becomes ACTIVE — with `startedAt` set — only when both players are ready. Friendly invitation creation is PENDING with `lobbyDeadline: null` until the friend joins. Settled matches transition to COMPLETED; CANCELLED (expired ready lobby) and EXPIRED (unused invitation) remain supported values.
-- **Rating:** initial 1000, classic Elo with `K = 32` and no beginner protection in the MVP. Friendly battles never modify Rating. Completion and rating changes must occur in **one transaction**; a conditional status update must prevent duplicate settlement.
+- **Lifecycle:** ranked pairing and an accepted friendly invitation create a PENDING ready lobby (`lobbyDeadline`, both players press Ready). The match becomes ACTIVE — with `startedAt` set — only when both players are ready. Friendly invitation creation is PENDING with `lobbyDeadline: null` until the friend joins. Settled matches transition to COMPLETED with a server-set `endReason` (`SOLVED`, `DRAW`, `FORFEIT`, `AFK`, `LOBBY_CANCELLED`); CANCELLED (expired or abandoned ready lobby) and EXPIRED (unused invitation) remain supported values and never change rating.
+- **Rating:** initial 1000. Classic Elo with base `K = 32`, doubled to `K = 64` for the first 10 ranked matches (provisional), a win-streak bonus from the third consecutive win, rating-gap damping beyond 200 points, abandon/forfeit penalties, and UTC-quarter seasons. Draws and expired matches keep both rating totals unchanged; only `draws` and `matchesPlayed` increase. AFK at the 30-minute limit means **zero submissions AND a disconnected socket**, and only then is the AFK forfeit/penalty applied. Friendly battles never modify Rating. Completion and rating changes occur in **one transaction**; a conditional status update prevents duplicate settlement. The leaderboard ranks ranked settlement rows only (overall or per season).
 - **Invitation / permissions:** 30-minute expiry; exactly two participants after joining; only participants may submit; spectators cannot modify results. Duplicate accepted submissions must not settle twice. Judge infrastructure failure must not create a winner.
 - **Indexes:** preserve `[type, status]`; add `[status, type]` for the requested match queries, and retain existing `[userId]` on MatchPlayer, `[expiresAt]` on FriendBattle, plus the specified unique constraints.
 - **New migration policy:** initial `20261103000000_init` and existing `20261103170000_add_battle_models` remain unchanged. A follow-up migration adds the extra index.
@@ -145,8 +146,8 @@ Difficulty and test case count must be visible **before** a match starts, so the
 
 ## Still open with the integrator
 
-- New-player protection thresholds and rating formula.
-- Time limit, tie, disconnect and judge outage rules.
+- Rating policy details from GPT 2 (`docs/RATING_SYSTEM_GPT2.md`) still need GPT 1/GPT 3 review before production integration.
+- Time limit, tie, disconnect and judge outage rules are partly covered by the proposed expiry/forfeit handling and still need review.
 
 Session authentication, socket authentication, user/public profile schemas, problem/submission/judge result schemas, API route names and socket event names are now recorded in [battle contract](BATTLE_INTEGRATION.md) and the shared server.
 

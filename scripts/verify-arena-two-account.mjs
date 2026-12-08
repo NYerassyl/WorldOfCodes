@@ -6,7 +6,6 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { PrismaClient } from "../server/prisma.js";
 import { solutions } from "../tests/solutions.mjs";
-import { rankForPoints } from "../services/learning-backend/src/battle/ranks.js";
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4001";
 const prisma = new PrismaClient();
@@ -212,7 +211,7 @@ try {
   assert.equal(aliceAgain.status, 404, "completed friendly matches reject new submissions");
   pass("friendly: a completed match cannot be submitted again");
 
-  // --- Ranked: 1099 -> 1123 crosses into Bronze; Novice loser stays put ----
+  // --- Ranked: 1099 -> 1130 (provisional +31) crosses into Silver ----------
   await setPoints(alice.user.id, 1099);
   await setPoints(bob.user.id, 1090);
   const rankedOne = await playMatch(alice, bob, "ranked 1099/1090");
@@ -243,26 +242,25 @@ try {
   assert.equal(aliceRankedWin.json.winnerId, alice.user.id);
   const aliceAfter = await rating(alice);
   const bobAfter = await rating(bob);
-  assert.equal(aliceAfter.points, 1099 + rankForPoints(1099).win, "1099 + 24 = 1123");
-  assert.equal(aliceAfter.points, 1123);
-  assert.equal(aliceAfter.rank, "Bronze", "1099 win crosses into Bronze");
-  assert.equal(bobAfter.points, 1090, "Novice loss is 0");
-  assert.equal(bobAfter.rank, "Novice");
+  assert.equal(aliceAfter.points, 1130, "1099 + 31 provisional elo gain");
+  assert.equal(aliceAfter.rank, "Silver", "the provisional win crosses 1100 into Silver");
+  assert.equal(bobAfter.points, 1059, "1090 - 31 provisional elo loss");
+  assert.equal(bobAfter.rank, "Bronze");
   const settled = await request(`/battle/matches/${rankedOne.id}`, { token: bob.token });
   const deltas = new Map(settled.json.players.map((player) => [player.userId, player.ratingDelta]));
-  assert.equal(deltas.get(alice.user.id), 24);
-  assert.equal(deltas.get(bob.user.id), 0);
-  pass("ranked: Novice loss is 0 and 1099+24=1123 crosses to Bronze", `rankedProblem=${rankedProblem.json.problem.functionName}`);
+  assert.equal(deltas.get(alice.user.id), 31);
+  assert.equal(deltas.get(bob.user.id), -31);
+  pass("ranked: provisional elo moves the winner +31 and the loser -31", `rankedProblem=${rankedProblem.json.problem.functionName}`);
 
   const bobReplay = await request(`/battle/matches/${rankedOne.id}/submit`, {
     token: bob.token, method: "POST", body: { code: solutionFor(rankedOne.problemId) },
   });
   assert.equal(bobReplay.status, 404, "a settled match rejects the second submission");
-  assert.deepEqual([(await rating(alice)).points, (await rating(bob)).points], [1123, 1090]);
+  assert.deepEqual([(await rating(alice)).points, (await rating(bob)).points], [1130, 1059]);
   assert.equal((await rating(alice)).wins, 1, "settlement happened exactly once");
   pass("ranked: settlement is claimed exactly once");
 
-  // --- Ranked boundary: 1249 + 22 = 1271 crosses into Silver ---------------
+  // --- Ranked boundary: 1249 + 32 = 1281 crosses into Gold -----------------
   await setPoints(alice.user.id, 1249);
   await setPoints(bob.user.id, 1248);
   const rankedTwo = await playMatch(alice, bob, "ranked 1249/1248");
@@ -272,13 +270,11 @@ try {
   assert.equal(secondWin.json.status, "ACCEPTED");
   const aliceCrossed = await rating(alice);
   const bobDropped = await rating(bob);
-  assert.equal(aliceCrossed.points, 1249 + rankForPoints(1249).win, "1249 + 22 = 1271");
-  assert.equal(aliceCrossed.points, 1271);
-  assert.equal(aliceCrossed.rank, "Silver", "1249 win crosses into Silver");
-  assert.equal(bobDropped.points, 1248 + rankForPoints(1248).loss, "Bronze loss is -16");
-  assert.equal(bobDropped.points, 1232);
+  assert.equal(aliceCrossed.points, 1281, "1249 + 32 provisional elo gain");
+  assert.equal(aliceCrossed.rank, "Gold", "the provisional win crosses 1250 into Gold");
+  assert.equal(bobDropped.points, 1216, "1248 - 32 provisional elo loss");
   assert.equal(aliceCrossed.wins, 2, "second settlement applied once");
-  pass("ranked: 1249+22=1271 crosses to Silver", `loser ${bobDropped.points}`);
+  pass("ranked: 1249+32=1281 crosses to Gold", `loser ${bobDropped.points}`);
 
   // --- Chat: history, unread, notifications, isolation ----------------------
   const follow = await request(`/players/${bob.user.id}/follow`, { token: alice.token, method: "PUT" });

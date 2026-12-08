@@ -3,7 +3,7 @@ import { resolveAuthSession } from '../auth/session.js';
 import { MatchmakingQueue } from './matchmaking.js';
 import { MATCHMAKING_POLICY } from './matchmaking-policy.js';
 import { AppError } from '../lib/errors.js';
-import { getMatchForUser, markMatchReady, submitBattleSolution, sweepExpiredLobbies, sweepExpiredMatches } from './service.js';
+import { getMatchForUser, markMatchConnected, markMatchDisconnected, markMatchReady, submitBattleSolution, sweepExpiredLobbies, sweepExpiredMatches } from './service.js';
 import { MATCH_RULES } from './rules.js';
 
 const USER_ROOM = userId => 'user:' + userId;
@@ -28,7 +28,7 @@ function publicMatch(match) {
     // public problem endpoint would reveal the exercise before both are ready.
     ...(pending ? {} : { problemId: match.problemId }),
     winnerId: match.winnerId || null, startedAt: match.startedAt || null, completedAt: match.completedAt || null,
-    lobbyDeadline: match.lobbyDeadline || null,
+    lobbyDeadline: match.lobbyDeadline || null, endReason: match.endReason || null,
     lobby: match.lobby ?? (pending
       ? { readySeconds: match.rules?.readySeconds ?? MATCH_RULES.readySeconds, deadline: match.lobbyDeadline || null }
       : null),
@@ -37,6 +37,7 @@ function publicMatch(match) {
       userId: player.userId, seat: player.seat, submittedAt: player.submittedAt || null,
       verdict: player.verdict || null, submissionsUsed: player.submissionsUsed ?? 0,
       ready: Boolean(player.ready ?? player.readyAt),
+      disconnected: Boolean(player.disconnectedAt),
       ratingDelta: player.ratingDelta ?? null,
       user: player.user ? { nickname: player.user.nickname, avatarUrl: player.user.avatarUrl } : undefined
     }))
@@ -57,7 +58,9 @@ export async function attachBattleSocket(server, prisma, {
   const socketsByUser = new Map();
   const register = (userId, socket) => {
     if (!socketsByUser.has(userId)) socketsByUser.set(userId, new Set());
-    socketsByUser.get(userId).add(socket);
+    const sockets = socketsByUser.get(userId);
+    sockets.add(socket);
+    return sockets.size;
   };
   const unregister = (userId, socket) => {
     const sockets = socketsByUser.get(userId);
@@ -114,7 +117,10 @@ export async function attachBattleSocket(server, prisma, {
     const userId = socket.data.userId;
     const token = socket.data.sessionToken;
     socket.join(USER_ROOM(userId));
-    register(userId, socket);
+    // The first live socket clears a disconnect mark left by an earlier tab.
+    if (register(userId, socket) === 1) {
+      Promise.resolve(markMatchConnected(prisma, userId)).catch(() => {});
+    }
 
     const sessionId = socket.data.sessionId;
     const connectionId = 'socket:' + socket.id;
@@ -301,6 +307,11 @@ export async function attachBattleSocket(server, prisma, {
       socket.conn?.off('packetCreate', onPing);
       socket.conn?.off('packet', onPong);
       unregister(userId, socket);
+      // Only the last socket counts as disconnected; another tab keeps the
+      // player present. AFK at expiry requires zero submissions + disconnect.
+      if (!socketsByUser.has(userId)) {
+        Promise.resolve(markMatchDisconnected(prisma, userId)).catch(() => {});
+      }
       if (ticketId) Promise.resolve(queue.disconnect(userId, context())).catch(() => {});
     });
   });

@@ -1,91 +1,177 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { submitBattleSolution } from '../src/battle/service.js';
+import {
+  submitBattleSolution, forfeitBattleMatch, settleExpiredMatch, sweepExpiredMatches,
+} from '../src/battle/service.js';
 
-function createSubmitPrisma({ type = 'RANKED', alreadyCompleted = false, language = 'python',
-  ratings = { 'player-a': 1200, 'player-b': 1200 }, ratingBefore = {} } = {}) {
-  const state = {
-    matchStatus: alreadyCompleted ? 'COMPLETED' : 'ACTIVE',
-    winnerId: alreadyCompleted ? 'player-b' : null,
-    ratings: { ...ratings },
-    ratingUpdates: [], playerUpdates: [], matchUpdates: 0, transactions: 0, reservationReleases: 0
+const MINUTE = 60_000;
+
+function ratingRow(userId, points, overrides = {}) {
+  return {
+    userId, points, wins: 0, losses: 0, draws: 0, matchesPlayed: 0,
+    winStreak: 0, bestStreak: 0, abandons: 0, updatedAt: new Date(),
+    ...overrides,
   };
-  const players = [
-    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0, ratingBefore: ratingBefore['player-a'] ?? null },
-    { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0, ratingBefore: ratingBefore['player-b'] ?? null }
-  ];
-  const matchSnapshot = () => ({ id: 'match-1', type, status: state.matchStatus, problemId: 'problem-1', players });
+}
+
+function createBattlePrisma({
+  type = 'RANKED', status = 'ACTIVE', language = 'python',
+  ratings = { 'player-a': 1200, 'player-b': 1200 },
+  stats = {}, snapshot = {},
+  submissions = { 'player-a': 0, 'player-b': 0 },
+  disconnected = { 'player-a': null, 'player-b': null },
+  startedAt = new Date(Date.now() - 1 * MINUTE),
+} = {}) {
+  const state = {
+    matchStatus: status,
+    winnerId: null,
+    endReason: null,
+    type,
+    startedAt,
+    pendingRatings: new Map(Object.entries(ratings).map(([userId, points]) => [
+      userId, ratingRow(userId, points, stats[userId] || {}),
+    ])),
+    seasonRatings: new Map(),
+    ratingUpdates: [], playerUpdates: [], matchUpdates: 0,
+    transactions: 0, reservationReleases: 0, seasonUpserts: 0,
+  };
+  const players = ['player-a', 'player-b'].map((userId, seat) => ({
+    userId, seat, submittedAt: null, verdict: null,
+    submissionsUsed: submissions[userId] ?? 0, pendingAttempts: 0, pendingSince: null,
+    ratingBefore: snapshot.ratingBefore?.[userId] ?? null,
+    matchesBefore: snapshot.matchesBefore?.[userId] ?? null,
+    streakBefore: snapshot.streakBefore?.[userId] ?? null,
+    disconnectedAt: disconnected[userId] ?? null,
+    ratingDelta: null,
+  }));
+  const matchSnapshot = () => ({
+    id: 'match-1', type: state.type, status: state.matchStatus, problemId: 'problem-1',
+    winnerId: state.winnerId, endReason: state.endReason, startedAt: state.startedAt,
+    completedAt: null, lobbyDeadline: null, players,
+  });
+  const ensureRatingRow = userId => {
+    if (!state.pendingRatings.has(userId)) state.pendingRatings.set(userId, ratingRow(userId, 1000));
+    return state.pendingRatings.get(userId);
+  };
+  const ensureSeasonRating = (seasonId, userId) => {
+    const key = seasonId + ':' + userId;
+    if (!state.seasonRatings.has(key)) state.seasonRatings.set(key, ratingRow(userId, 1000));
+    return state.seasonRatings.get(key);
+  };
+  const applyData = (row, data) => {
+    for (const [key, value] of Object.entries(data)) {
+      if (value !== undefined && typeof value !== 'object') row[key] = value;
+    }
+    return row;
+  };
+
+  const matchUpdateMany = async ({ where = {}, data = {} }) => {
+    if (where.id && where.id !== 'match-1') return { count: 0 };
+    if (where.status && state.matchStatus !== where.status) return { count: 0 };
+    if (where.type && state.type !== where.type) return { count: 0 };
+    if ('winnerId' in data) state.winnerId = data.winnerId;
+    if ('endReason' in data) state.endReason = data.endReason;
+    if (data.status) state.matchStatus = data.status;
+    if (data.startedAt) state.startedAt = data.startedAt;
+    state.matchUpdates++;
+    return { count: 1 };
+  };
+
+  const playerUpdateMany = async ({ where = {}, data = {} }) => {
+    const player = players.find(item => item.userId === where.userId);
+    if (!player) return { count: 0 };
+    if (where.submittedAt === null && player.submittedAt) return { count: 0 };
+    if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) return { count: 0 };
+    if (where.pendingAttempts?.gt !== undefined && !(player.pendingAttempts > where.pendingAttempts.gt)) return { count: 0 };
+    if (where.pendingSince?.lte !== undefined && !(player.pendingSince && player.pendingSince <= where.pendingSince.lte)) return { count: 0 };
+    if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
+    if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
+    if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
+    if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
+    if (data.pendingSince !== undefined) player.pendingSince = data.pendingSince;
+    if (data.submittedAt !== undefined) player.submittedAt = data.submittedAt;
+    if (data.verdict !== undefined) player.verdict = data.verdict;
+    if (data.disconnectedAt !== undefined) player.disconnectedAt = data.disconnectedAt;
+    return { count: 1 };
+  };
+
+  const tx = {
+    $queryRaw: async () => [],
+    match: {
+      findUnique: async ({ include }) => include ? matchSnapshot() : {
+        status: state.matchStatus, winnerId: state.winnerId, endReason: state.endReason,
+      },
+      updateMany: matchUpdateMany,
+    },
+    matchReservation: {
+      deleteMany: async () => { state.reservationReleases++; return { count: 2 }; },
+    },
+    matchPlayer: {
+      updateMany: playerUpdateMany,
+      update: async ({ where, data }) => {
+        const player = players.find(item => item.userId === where.matchId_userId.userId);
+        applyData(player, data);
+        state.playerUpdates.push({ userId: player.userId, ...data });
+        return player;
+      },
+    },
+    season: {
+      upsert: async ({ where }) => { state.seasonUpserts++; return { id: where.id }; },
+    },
+    seasonRating: {
+      upsert: async ({ where }) => ensureSeasonRating(where.seasonId_userId.seasonId, where.seasonId_userId.userId),
+      update: async ({ where, data }) => {
+        const key = where.seasonId_userId.seasonId + ':' + where.seasonId_userId.userId;
+        return applyData(state.seasonRatings.get(key), data);
+      },
+    },
+    rating: {
+      upsert: async ({ where }) => ensureRatingRow(where.userId),
+      findUnique: async ({ where }) => ensureRatingRow(where.userId),
+      update: async ({ where, data }) => {
+        const row = ensureRatingRow(where.userId);
+        applyData(row, data);
+        state.ratingUpdates.push({ userId: where.userId, ...data });
+        return row;
+      },
+    },
+  };
+
   const prisma = {
     state,
     match: {
       findFirst: async () => state.matchStatus === 'ACTIVE' ? matchSnapshot() : null,
-      findUnique: async ({ include }) => include ? matchSnapshot() : { status: state.matchStatus, winnerId: state.winnerId }
+      findUnique: async () => ({ status: state.matchStatus, winnerId: state.winnerId }),
+      findMany: async () => state.matchStatus === 'ACTIVE' ? [{ id: 'match-1' }] : [],
+      updateMany: matchUpdateMany,
     },
-    matchPlayer: {
-      updateMany: async ({ where, data }) => {
-        const player = players.find(item => item.userId === where.userId);
-        if (!player) return { count: 0 };
-        if (where.submittedAt === null && player.submittedAt) return { count: 0 };
-        if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) return { count: 0 };
-        if (where.submissionsUsed?.gt !== undefined && !(player.submissionsUsed > where.submissionsUsed.gt)) return { count: 0 };
-        if (where.pendingAttempts?.gt !== undefined && !(player.pendingAttempts > where.pendingAttempts.gt)) return { count: 0 };
-        if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
-        if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
-        if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
-        if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
-        return { count: 1 };
-      }
-    },
+    matchPlayer: { updateMany: playerUpdateMany },
     problem: {
       findFirst: async () => ({
         id: 'problem-1', language, functionName: 'solve',
-        testCases: [{ argsJson: '[]', expectedJson: '1' }]
-      })
+        testCases: [{ argsJson: '[]', expectedJson: '1' }],
+      }),
     },
     $transaction: async callback => {
       state.transactions++;
-      return callback({
-        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
-        matchReservation: { deleteMany: async () => { state.reservationReleases++; return { count: 2 }; } },
-        match: {
-          findUnique: async () => matchSnapshot(),
-          updateMany: async ({ where, data }) => {
-            if (state.matchStatus !== where.status || (where.type && matchSnapshot().type !== where.type)) return { count: 0 };
-            state.matchStatus = data.status; state.winnerId = data.winnerId; state.matchUpdates++;
-            return { count: 1 };
-          }
-        },
-        matchPlayer: {
-          updateMany: async ({ where }) => {
-            const player = players.find(item => item.userId === where.userId);
-            if (!player || player.submittedAt) return { count: 0 };
-            player.submittedAt = new Date(); player.verdict = 'ACCEPTED'; state.playerUpdates.push(where.userId);
-            return { count: 1 };
-          },
-          update: async ({ where, data }) => { state.playerUpdates.push(where.matchId_userId.userId); return data; }
-        },
-        rating: {
-          upsert: async ({ where }) => ({ userId: where.userId, points: state.ratings[where.userId] }),
-          update: async ({ where, data }) => {
-            const points = data.points.increment;
-            state.ratings[where.userId] += points;
-            state.ratingUpdates.push({ userId: where.userId, points, wins: data.wins?.increment || 0, losses: data.losses?.increment || 0 });
-            return { userId: where.userId };
-          }
-        }
-      });
-    }
+      return callback(tx);
+    },
   };
   return prisma;
 }
 
-test('battle submissions are judged by the problem language (not Python-only)', async () => {
+const accept = async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 });
+const submit = (prisma, userId = 'player-a', language) => submitBattleSolution(prisma, {
+  matchId: 'match-1', userId, sourceCode: 'def solve(): return 1', judge: accept, language,
+});
+
+test('battle submissions are judged by the problem language, not Python only', async () => {
   for (const language of ['javascript', 'java', 'cpp']) {
-    const prisma = createSubmitPrisma({ language });
+    const prisma = createBattlePrisma({ language });
     let seenLanguage;
     const result = await submitBattleSolution(prisma, {
       matchId: 'match-1', userId: 'player-a', sourceCode: 'solution',
-      judge: async job => { seenLanguage = job.language; return { status: 'ACCEPTED', passedCases: 1, totalCases: 1 }; }
+      judge: async job => { seenLanguage = job.language; return accept(); },
     });
     assert.equal(seenLanguage, language, `judge received ${language}`);
     assert.equal(result.matchCompleted, true);
@@ -93,53 +179,54 @@ test('battle submissions are judged by the problem language (not Python-only)', 
   }
 });
 
-test('ranked accepted solution completes match and applies rank points exactly once', async () => {
-  const prisma = createSubmitPrisma();
-  const result = await submitBattleSolution(prisma, {
-    matchId: 'match-1', userId: 'player-a', sourceCode: 'def solve(): return 1',
-    judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 })
-  });
+test('ranked accepted solution completes the match and applies the provisional Elo stake once', async () => {
+  const prisma = createBattlePrisma();
+  const result = await submit(prisma);
   assert.equal(result.matchCompleted, true);
   assert.equal(result.winnerId, 'player-a');
   assert.equal(result.settled, true);
   assert.equal(prisma.state.matchStatus, 'COMPLETED');
-  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [22, -16]);
+  assert.equal(prisma.state.endReason, 'SOLVED');
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1232, 1168]);
   assert.equal(prisma.state.ratingUpdates[0].wins, 1);
   assert.equal(prisma.state.ratingUpdates[1].losses, 1);
+  assert.equal(prisma.state.ratingUpdates[0].matchesPlayed, 1);
   assert.equal(prisma.state.transactions, 1);
   assert.equal(prisma.state.reservationReleases, 1);
+  assert.equal(prisma.state.seasonUpserts, 1);
 });
 
-test('a Novice loser keeps every point while the winner still gains', async () => {
-  const prisma = createSubmitPrisma({ ratings: { 'player-a': 1000, 'player-b': 1000 } });
-  await submitBattleSolution(prisma, {
-    matchId: 'match-1', userId: 'player-a', sourceCode: 'def solve(): return 1',
-    judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 })
-  });
-  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [24, 0]);
-  assert.deepEqual(prisma.state.ratings, { 'player-a': 1024, 'player-b': 1000 });
+test('a provisional loser trades points instead of keeping them', async () => {
+  const prisma = createBattlePrisma({ ratings: { 'player-a': 1000, 'player-b': 1000 } });
+  await submit(prisma);
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1032, 968]);
   assert.equal(prisma.state.ratingUpdates[1].losses, 1);
 });
 
-test('settlement deltas come from the rank held when the match started', async () => {
-  const prisma = createSubmitPrisma({
+test('settlement deltas come from the snapshot held when the match started', async () => {
+  const prisma = createBattlePrisma({
     ratings: { 'player-a': 1400, 'player-b': 1500 },
-    ratingBefore: { 'player-a': 1000, 'player-b': 1000 }
+    snapshot: { ratingBefore: { 'player-a': 1000, 'player-b': 1000 },
+      matchesBefore: { 'player-a': 0, 'player-b': 0 } },
   });
-  await submitBattleSolution(prisma, {
-    matchId: 'match-1', userId: 'player-a', sourceCode: 'def solve(): return 1',
-    judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 })
-  });
-  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [24, 0]);
-  assert.deepEqual(prisma.state.ratings, { 'player-a': 1424, 'player-b': 1500 });
+  await submit(prisma);
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1432, 1468]);
+  const deltas = prisma.state.playerUpdates.filter(item => 'ratingDelta' in item);
+  assert.deepEqual(deltas.map(item => [item.userId, item.ratingBefore, item.ratingDelta]),
+    [['player-a', 1000, 32], ['player-b', 1000, -32]]);
 });
 
-test('friendly accepted solution completes match without touching Elo ratings', async () => {
-  const prisma = createSubmitPrisma({ type: 'FRIENDLY' });
-  const result = await submitBattleSolution(prisma, {
-    matchId: 'match-1', userId: 'player-b', sourceCode: 'def solve(): return 1',
-    judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 })
+test('established players trade the base stake, not the provisional one', async () => {
+  const prisma = createBattlePrisma({
+    stats: { 'player-a': { matchesPlayed: 10 }, 'player-b': { matchesPlayed: 10 } },
   });
+  await submit(prisma);
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1216, 1184]);
+});
+
+test('friendly accepted solution completes the match without touching Elo ratings', async () => {
+  const prisma = createBattlePrisma({ type: 'FRIENDLY' });
+  const result = await submit(prisma, 'player-b');
   assert.equal(result.matchCompleted, true);
   assert.equal(result.winnerId, 'player-b');
   assert.deepEqual(prisma.state.ratingUpdates, []);
@@ -148,10 +235,10 @@ test('friendly accepted solution completes match without touching Elo ratings', 
 });
 
 test('judge infrastructure failure does not create a winner or start settlement', async () => {
-  const prisma = createSubmitPrisma();
+  const prisma = createBattlePrisma();
   await assert.rejects(submitBattleSolution(prisma, {
     matchId: 'match-1', userId: 'player-a', sourceCode: 'def solve(): return 1',
-    judge: async () => { throw Object.assign(new Error('Docker unavailable'), { code: 'JUDGE_UNAVAILABLE' }); }
+    judge: async () => { throw Object.assign(new Error('Docker unavailable'), { code: 'JUDGE_UNAVAILABLE' }); },
   }), /Docker unavailable/);
   assert.equal(prisma.state.transactions, 0);
   assert.equal(prisma.state.matchStatus, 'ACTIVE');
@@ -159,14 +246,112 @@ test('judge infrastructure failure does not create a winner or start settlement'
 });
 
 test('a completed match rejects another submission without settling again', async () => {
-  const prisma = createSubmitPrisma({ alreadyCompleted: true });
-  await assert.rejects(
-    submitBattleSolution(prisma, {
-      matchId: 'match-1', userId: 'player-a', sourceCode: 'def solve(): return 1',
-      judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 })
-    }),
-    error => error.code === 'ACTIVE_MATCH_NOT_FOUND'
-  );
+  const prisma = createBattlePrisma({ status: 'COMPLETED' });
+  await assert.rejects(submit(prisma), error => error.code === 'ACTIVE_MATCH_NOT_FOUND');
   assert.equal(prisma.state.transactions, 0);
   assert.deepEqual(prisma.state.ratingUpdates, []);
+});
+
+test('an expired match where both players submitted settles as a zero-rating draw', async () => {
+  const prisma = createBattlePrisma({
+    submissions: { 'player-a': 2, 'player-b': 1 },
+    ratings: { 'player-a': 1200, 'player-b': 1000 },
+    stats: { 'player-a': { matchesPlayed: 10 }, 'player-b': { matchesPlayed: 10 } },
+  });
+  const settled = await settleExpiredMatch(prisma, 'match-1');
+  assert.equal(settled, true);
+  assert.equal(prisma.state.matchStatus, 'COMPLETED');
+  assert.equal(prisma.state.winnerId, null);
+  assert.equal(prisma.state.endReason, 'DRAW');
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1200, 1000]);
+  assert.equal(prisma.state.ratingUpdates[0].draws, 1);
+  assert.equal(prisma.state.ratingUpdates[1].draws, 1);
+  assert.deepEqual(prisma.state.playerUpdates.map(item => item.ratingDelta), [0, 0]);
+});
+
+test('zero submissions with a live connection is a draw, not AFK', async () => {
+  const prisma = createBattlePrisma({
+    submissions: { 'player-a': 0, 'player-b': 0 },
+    disconnected: { 'player-a': null, 'player-b': null },
+  });
+  const settled = await settleExpiredMatch(prisma, 'match-1');
+  assert.equal(settled, true);
+  assert.equal(prisma.state.winnerId, null);
+  assert.equal(prisma.state.endReason, 'DRAW');
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1200, 1200]);
+});
+
+test('expired match with zero submissions AND a disconnect awards an AFK forfeit', async () => {
+  const prisma = createBattlePrisma({
+    submissions: { 'player-a': 0, 'player-b': 1 },
+    disconnected: { 'player-a': new Date(), 'player-b': null },
+  });
+  const settled = await settleExpiredMatch(prisma, 'match-1');
+  assert.equal(settled, true);
+  assert.equal(prisma.state.winnerId, 'player-b');
+  assert.equal(prisma.state.endReason, 'AFK');
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => [item.userId, item.points]),
+    [['player-b', 1232], ['player-a', 1152]]);
+  assert.equal(prisma.state.ratingUpdates[1].abandons, 1);
+});
+
+test('a player with submissions but a disconnect is not AFK', async () => {
+  const prisma = createBattlePrisma({
+    submissions: { 'player-a': 1, 'player-b': 2 },
+    disconnected: { 'player-a': new Date(), 'player-b': null },
+  });
+  const settled = await settleExpiredMatch(prisma, 'match-1');
+  assert.equal(settled, true);
+  assert.equal(prisma.state.winnerId, null);
+  assert.equal(prisma.state.endReason, 'DRAW');
+});
+
+test('two AFK players are penalised without a winner', async () => {
+  const prisma = createBattlePrisma({
+    submissions: { 'player-a': 0, 'player-b': 0 },
+    disconnected: { 'player-a': new Date(), 'player-b': new Date() },
+  });
+  const settled = await settleExpiredMatch(prisma, 'match-1');
+  assert.equal(settled, true);
+  assert.equal(prisma.state.winnerId, null);
+  assert.equal(prisma.state.endReason, 'AFK');
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1190, 1190]);
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.abandons), [1, 1]);
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.matchesPlayed), [1, 1]);
+  assert.ok(prisma.state.ratingUpdates.every(item => !('wins' in item)));
+});
+
+test('an expired ACTIVE match is settled by the time-limit sweep', async () => {
+  const prisma = createBattlePrisma({ startedAt: new Date(Date.now() - 31 * MINUTE) });
+  const settled = await sweepExpiredMatches(prisma);
+  assert.deepEqual(settled, ['match-1']);
+  assert.equal(prisma.state.endReason, 'DRAW');
+});
+
+test('an explicit forfeit awards the opponent and penalises the quitter', async () => {
+  const prisma = createBattlePrisma();
+  const result = await forfeitBattleMatch(prisma, { matchId: 'match-1', userId: 'player-a' });
+  assert.equal(result.match.winnerId, 'player-b');
+  assert.equal(prisma.state.matchStatus, 'COMPLETED');
+  assert.equal(prisma.state.endReason, 'FORFEIT');
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => [item.userId, item.points]),
+    [['player-b', 1232], ['player-a', 1152]]);
+  assert.equal(prisma.state.ratingUpdates[1].abandons, 1);
+});
+
+test('a quitter cannot drop below zero rating', async () => {
+  const prisma = createBattlePrisma({ ratings: { 'player-a': 5, 'player-b': 1000 } });
+  await forfeitBattleMatch(prisma, { matchId: 'match-1', userId: 'player-a' });
+  const quitter = prisma.state.ratingUpdates.find(item => item.userId === 'player-a');
+  assert.equal(quitter.points, 0);
+});
+
+test('cancelling a PENDING lobby never changes rating', async () => {
+  const prisma = createBattlePrisma({ status: 'PENDING' });
+  const result = await forfeitBattleMatch(prisma, { matchId: 'match-1', userId: 'player-a' });
+  assert.equal(result.cancelled, true);
+  assert.equal(prisma.state.matchStatus, 'CANCELLED');
+  assert.equal(prisma.state.endReason, 'LOBBY_CANCELLED');
+  assert.deepEqual(prisma.state.ratingUpdates, []);
+  assert.equal(prisma.state.seasonUpserts, 0);
 });

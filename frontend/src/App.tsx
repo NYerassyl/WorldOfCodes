@@ -21,6 +21,7 @@ import Chat from "./pages/Chat";
 import Notifications, { NotificationsBell } from "./pages/Notifications";
 import Trace from "./pages/Trace";
 import Arena from "./pages/Arena";
+import LeaderboardPage from "./pages/Leaderboard";
 const routes: { id: string; name: string; icon: string; hidden?: boolean }[] = [
   { id: "home", name: t("Overview"), icon: "home" },
   { id: "learn", name: t("Lessons"), icon: "learn" },
@@ -29,6 +30,7 @@ const routes: { id: string; name: string; icon: string; hidden?: boolean }[] = [
   { id: "trace", name: t("Trace Practice"), icon: "code" },
   { id: "duel", name: t("Duel Arena"), icon: "duel" },
   { id: "friends", name: t("Friendly Battle"), icon: "friends" },
+  { id: "leaderboard", name: t("Leaderboard"), icon: "duel" },
   { id: "chat", name: t("Messages"), icon: "friends" },
   { id: "profile", name: t("My Profile"), icon: "profile" },
   { id: "notifications", name: t("Notifications"), icon: "profile", hidden: true },
@@ -196,7 +198,7 @@ function Shell() {
           {storageError && (<div className="result error" role="alert">
               {t("Browser storage is unavailable. Changes may be lost when you close this page.")}
             </div>)}
-          {page === "home" ? (<Home />) : page === "learn" ? (id === "python" || id === "sql" || sub?.endsWith("-lesson") || (id && sub === "server") ? (<ServerLearning key={route} lessonId={sub} languageId={id} />) : (<Learn key={route} languageId={id} lessonId={sub} />)) : page === "algorithms" ? (<ServerProblems key={route} id={id} />) : page === "trace" ? (<Trace key={id} id={id} />) : page === "copy" ? (<ServerCopy />) : page === "chat" ? (<Chat key={route} peerId={id} />) : page === "notifications" ? (<Notifications />) : page === "players" ? (account ? <Players me={account.id} /> : <a href="#profile">{t("Sign in to find players")}</a>) : page === "profile" ? (id && account && id!==account.id ? <PlayerProfile key={id} id={id} me={account.id}/> : <Profile />) : page === "duel" || page === "friends" ? (<Arena key={page} friendly={page === "friends"} />) : (<>
+          {page === "home" ? (<Home />) : page === "learn" ? (id === "python" || id === "sql" || sub?.endsWith("-lesson") || (id && sub === "server") ? (<ServerLearning key={route} lessonId={sub} languageId={id} />) : (<Learn key={route} languageId={id} lessonId={sub} />)) : page === "algorithms" ? (<ServerProblems key={route} id={id} />) : page === "trace" ? (<Trace key={id} id={id} />) : page === "copy" ? (<ServerCopy />) : page === "chat" ? (<Chat key={route} peerId={id} />) : page === "notifications" ? (<Notifications />) : page === "players" ? (account ? <Players me={account.id} /> : <a href="#profile">{t("Sign in to find players")}</a>) : page === "profile" ? (id && account && id!==account.id ? <PlayerProfile key={id} id={id} me={account.id}/> : <Profile />) : page === "duel" || page === "friends" ? (<Arena key={page} friendly={page === "friends"} />) : page === "leaderboard" ? (<LeaderboardPage />) : (<>
               <Heading
                 title={t("A little off the path.")}
                 description={t("That page does not exist. Your next step is waiting at home.")}

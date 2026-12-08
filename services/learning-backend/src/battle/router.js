@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { asyncRoute, ensureKeys, AppError } from '../lib/errors.js';
-import { createFriendlyInvite, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, markMatchReady, submitBattleSolution } from './service.js';
+import { createFriendlyInvite, forfeitBattleMatch, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, markMatchReady, submitBattleSolution } from './service.js';
 import { BATTLE_LANGUAGES, publicMatchRules } from './rules.js';
 import { MatchmakingQueue } from './matchmaking.js';
 
@@ -16,8 +16,11 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
     return { sessionId: req.auth.sessionId, connectionId: 'rest:' + createHash('sha256').update(JSON.stringify([req.auth.sessionId, label])).digest('hex'), region, pingMs: null };
   };
 
-  router.get('/battle/leaderboard', asyncRoute(async (req, res) =>
-    res.json({ items: await getLeaderboard(prisma, req.query.limit) })));
+  // Overall or per-season ladder over ranked settlement rows only.
+  router.get('/battle/leaderboard', asyncRoute(async (req, res) => {
+    const season = typeof req.query.season === 'string' ? req.query.season : undefined;
+    res.json(await getLeaderboard(prisma, req.query.limit, { season }));
+  }));
   // Rules shown before a match starts. `language` reflects the queue/invite
   // selection (python, javascript, java or cpp); difficulty and test count are
   // filled in by each match/invite payload once the problem is selected.
@@ -82,6 +85,26 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
   router.post('/battle/matches/:matchId/ready', auth, asyncRoute(async (req, res) => {
     const result = await markMatchReady(prisma, { matchId: req.params.matchId, userId: req.auth.userId });
     publish({ type: 'battle:lobby', match: result.match });
+    res.json(result);
+  }));
+
+  // Explicit forfeit (and lobby cancellation while PENDING). An active ranked
+  // match applies the abandon penalty; a cancelled lobby never changes rating.
+  router.post('/battle/matches/:matchId/forfeit', auth, asyncRoute(async (req, res) => {
+    ensureKeys(req.body || {}, []);
+    const result = await forfeitBattleMatch(prisma, { matchId: req.params.matchId, userId: req.auth.userId });
+    if (result.cancelled) {
+      publish({
+        type: 'battle:cancelled', matchId: req.params.matchId,
+        userIds: result.match?.players?.map(player => player.userId) || []
+      });
+    } else {
+      publish({
+        type: 'match:updated', matchId: req.params.matchId,
+        matchCompleted: true, winnerId: result.match?.winnerId || null, verdict: 'FORFEIT'
+      });
+      publish({ type: 'battle:completed', matchId: req.params.matchId, winnerId: result.match?.winnerId || null });
+    }
     res.json(result);
   }));
 
