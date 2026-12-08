@@ -48,7 +48,7 @@ test('python: a memory bomb is MEMORY_LIMIT', { skip: skipPy }, async () => {
   const sourceCode = `def solve():
     chunks = []
     while True:
-        chunks.append(bytearray(16 * 1024 * 1024))
+        chunks.append(bytearray(b'x' * (16 * 1024 * 1024)))
 `;
   const result = await judgePython({ sourceCode, functionName: 'solve', cases: oneCase([], 0), ...FAST });
   assertUserFault(result, ['MEMORY_LIMIT']);
@@ -117,7 +117,7 @@ test('python: hidden test data is not present in the sandbox', { skip: skipPy },
 // ---- JavaScript ------------------------------------------------------------
 
 test('javascript: a memory bomb is MEMORY_LIMIT', { skip: skipJs }, async () => {
-  const sourceCode = 'function solve(){ const b=[]; for(;;) b.push(new Uint8Array(64*1024*1024)); }';
+  const sourceCode = 'function solve(){ const b=[]; for(;;){ const a=new Uint8Array(64*1024*1024); a.fill(1); b.push(a); } }';
   const result = await judgeJavascript({ sourceCode, functionName: 'solve', cases: oneCase([], 0), ...FAST });
   assertUserFault(result, ['MEMORY_LIMIT']);
 });
