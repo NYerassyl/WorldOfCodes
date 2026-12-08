@@ -509,7 +509,6 @@
  "Enter a match ID.": "Матч ID енгіз.",
  "Cancel the queue before restoring a match.": "Матчты қалпына келтірер алдында кезектен шық.",
  "This match is not active. Refresh the server state.": "Бұл матч белсенді емес. Сервер күйін жаңарт.",
- "Submit the complete Python function, between 1 and 20,000 characters.": "1 мен 20 000 таңба арасындағы толық шешімді жібер.",
  "An unfinished match cannot be abandoned here. Keep its ID to restore it later.": "Аяқталмаған матчты мұнда тастап кетуге болмайды. Кейін қалпына келтіру үшін ID-ін сақта.",
  "Invalid Battle server origin: use an HTTPS origin (HTTP only on localhost)": "Battle сервер адресі қате: HTTPS қолдан (HTTP тек localhost үшін)",
  "The persistent Battle server is unavailable.": "Тұрақты Battle сервері қолжетімсіз.",
@@ -642,5 +641,6 @@
  "{0} submissions left": "Қалған жіберілім: {0}",
  "Submissions {0}/{1}": "Жіберілімдер: {0}/{1}",
  "{0} test cases": "{0} тест жағдайы",
- "Fastest accepted wins; draw if both fail or time runs out.": "Ең жылдам Accepted жеңеді; екеуі де қате болса немесе уақыт бітсе — тең ойын."
+ "Fastest accepted wins; draw if both fail or time runs out.": "Ең жылдам Accepted жеңеді; екеуі де қате болса немесе уақыт бітсе — тең ойын.",
+ "Submit a complete solution, between 1 and 20,000 characters.": "1 мен 20 000 таңба арасындағы толық шешімді жібер."
 }

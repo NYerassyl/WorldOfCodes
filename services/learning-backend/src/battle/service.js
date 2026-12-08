@@ -1,12 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { rankForPoints, rankedDeltas } from './ranks.js';
-import { MATCH_RULES, isMatchExpired, publicMatchRules } from './rules.js';
+import { BATTLE_LANGUAGES, MATCH_RULES, isMatchExpired, publicMatchRules } from './rules.js';
 import { getJudgableProblem } from '../problems/service.js';
 import { judgeLearning } from '../problems/learningJudge.js';
-
-// Code-duel languages with a head-to-head judge (SQL is a fixture query, not a duel).
-const BATTLE_LANGUAGES = ['python', 'javascript', 'java', 'cpp'];
 
 const publicMatchSelect = {
   id: true, type: true, status: true, problemId: true, winnerId: true,

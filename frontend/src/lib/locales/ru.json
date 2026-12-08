@@ -509,7 +509,6 @@
  "Enter a match ID.": "Введите ID матча.",
  "Cancel the queue before restoring a match.": "Покиньте очередь перед восстановлением матча.",
  "This match is not active. Refresh the server state.": "Матч не активен. Обновите состояние.",
- "Submit the complete Python function, between 1 and 20,000 characters.": "Отправьте полное решение длиной от 1 до 20 000 символов.",
  "An unfinished match cannot be abandoned here. Keep its ID to restore it later.": "Незаконченный матч нельзя покинуть здесь. Сохраните его ID, чтобы вернуться.",
  "Invalid Battle server origin: use an HTTPS origin (HTTP only on localhost)": "Неверный адрес Battle-сервера: нужен HTTPS (HTTP только для localhost)",
  "The persistent Battle server is unavailable.": "Постоянный Battle-сервер недоступен.",
@@ -642,5 +641,6 @@
  "{0} submissions left": "Осталось отправок: {0}",
  "Submissions {0}/{1}": "Отправки: {0}/{1}",
  "{0} test cases": "{0} тест-кейсов",
- "Fastest accepted wins; draw if both fail or time runs out.": "Побеждает самый быстрый Accepted; если оба не справились или время истекло — ничья."
+ "Fastest accepted wins; draw if both fail or time runs out.": "Побеждает самый быстрый Accepted; если оба не справились или время истекло — ничья.",
+ "Submit a complete solution, between 1 and 20,000 characters.": "Отправьте полное решение длиной от 1 до 20 000 символов."
 }

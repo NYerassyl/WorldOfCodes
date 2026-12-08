@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MATCH_RULES, isMatchExpired, publicMatchRules, matchDeadline } from '../src/battle/rules.js';
 import { serializeMatch, submitBattleSolution, sweepExpiredMatches } from '../src/battle/service.js';
+import { createBattleRouter } from '../src/battle/router.js';
+
+function routeHandler(router, method, path) {
+  const layer = router.stack.find(item => item.route?.path === path && item.route.methods[method]);
+  assert.ok(layer, `Missing route ${method.toUpperCase()} ${path}`);
+  return layer.route.stack.at(-1).handle;
+}
+
+function callRules(handler, query) {
+  return new Promise((resolve, reject) => {
+    handler({ query, auth: {} }, { json(payload) { resolve(payload); return this; } }, reject);
+  });
+}
 
 function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } = {}) {
   const state = {
@@ -82,6 +95,20 @@ test('a serialized match carries its rules and no hidden problem data', () => {
   assert.equal(serialized.rules.difficulty, 'HARD');
   assert.equal(serialized.rules.testCaseCount, 4);
   assert.ok(!('problem' in serialized));
+});
+
+test('GET /battle/rules answers for every duel language and rejects unknown ones', async () => {
+  const router = createBattleRouter({}, (_req, _res, next) => next(), { queue: {} });
+  const handler = routeHandler(router, 'get', '/battle/rules');
+  for (const language of ['python', 'javascript', 'java', 'cpp']) {
+    const rules = await callRules(handler, { language });
+    assert.equal(rules.language, language);
+    assert.equal(rules.submissionLimit, 3);
+    assert.equal(rules.timeLimitMinutes, 30);
+  }
+  assert.equal((await callRules(handler, {})).language, 'python');
+  await assert.rejects(callRules(handler, { language: 'sql' }),
+    error => error.code === 'UNSUPPORTED_LANGUAGE' && error.status === 400);
 });
 
 test('match deadline and expiry follow the advertised time limit', () => {

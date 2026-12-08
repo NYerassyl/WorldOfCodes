@@ -130,8 +130,9 @@ export function getBattleRating(signal?: AbortSignal) {
   return request<Rating>("/battle/rating/me", { signal });
 }
 /** Rules shown before any match starts; problem-specific fields arrive with the match/invite. */
-export function getBattleRules(signal?: AbortSignal) {
-  return request<MatchRules>("/battle/rules", { signal });
+export function getBattleRules(signal?: AbortSignal, language?: MatchmakingPreferences["language"]) {
+  const query = language ? `?language=${encodeURIComponent(language)}` : "";
+  return request<MatchRules>(`/battle/rules${query}`, { signal });
 }
 export function createBattleInvite(signal?: AbortSignal, language?: MatchmakingPreferences["language"]) {
   return request<Invite>("/battle/friendly", { method: "POST", signal, body: language && { language } });

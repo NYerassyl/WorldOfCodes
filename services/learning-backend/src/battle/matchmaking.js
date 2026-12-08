@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { MATCHMAKING_POLICY, commonPreferences, orderedOpponents, ratingWindow } from './matchmaking-policy.js';
 import { serializeMatch } from './service.js';
+import { BATTLE_LANGUAGES } from './rules.js';
 
 export const SEARCH_WINDOWS = Object.freeze([
   Object.freeze({ belowMs: 15_000, range: 100 }),
@@ -19,9 +20,6 @@ export function pairWindow(left, right, now = Date.now()) {
 
 const ACTIVE = ['ACTIVE', 'PENDING'];
 const DEFAULT_LANGUAGE = 'python';
-// Code-duel languages with a head-to-head judge. SQL is excluded: it is a
-// fixture-based query exercise, not a function/stdin duel.
-const BATTLE_LANGUAGES = ['python', 'javascript', 'java', 'cpp'];
 const SELECT_MATCH = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
   startedAt: true, completedAt: true,

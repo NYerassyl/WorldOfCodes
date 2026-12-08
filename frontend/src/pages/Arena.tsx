@@ -169,6 +169,10 @@ function BattleView({
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState<"" | "EASY" | "MEDIUM" | "HARD">("");
   const [language, setLanguage] = useState<"python" | "javascript" | "java" | "cpp">("python");
+  const changeLanguage = (value: typeof language) => {
+    setLanguage(value);
+    session.setPreferredLanguage(value);
+  };
   const [restoreId, setRestoreId] = useState("");
   const [copied, setCopied] = useState("");
   const { match, problem, busy } = state;
@@ -409,7 +413,7 @@ Returns: ${JSON.stringify(sample.expected)}`}
                 <h2>{t("Invite or join.")}</h2>
                 <p>{t("Create a one-use code for a private match.")}</p>
                 <label htmlFor="friendly-language">{t("Language")}</label>
-                <select id="friendly-language" value={language} onChange={event => setLanguage(event.target.value as typeof language)}>
+                <select id="friendly-language" value={language} onChange={event => changeLanguage(event.target.value as typeof language)}>
                   {Object.entries(BATTLE_LANGUAGES).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}
                 </select>
                 <button
@@ -447,7 +451,7 @@ Returns: ${JSON.stringify(sample.expected)}`}
                 <h2>{t("Ready when you are.")}</h2>
                 <p>{t("Join the shared queue. Both players receive the same server-selected problem.")}</p>
                 <label htmlFor="ranked-language">{t("Language")}</label>
-                <select id="ranked-language" value={language} onChange={event => setLanguage(event.target.value as typeof language)}>
+                <select id="ranked-language" value={language} onChange={event => changeLanguage(event.target.value as typeof language)}>
                   <option value="python">{t("Python")}</option><option value="javascript">{t("JavaScript")}</option><option value="java">{t("Java")}</option><option value="cpp">C++</option>
                 </select>
                 <label htmlFor="ranked-topic">{t("Topic slug (optional)")}</label>
@@ -495,7 +499,7 @@ Returns: ${JSON.stringify(sample.expected)}`}
           </section>
         </div>)}
       {!state.matchId && (
-        <MatchRulesCard rules={rules} language={language} difficulty={difficulty || null} />
+        <MatchRulesCard rules={rules ? { ...rules, language } : null} language={language} difficulty={difficulty || null} />
       )}
     </div>
   );

@@ -10,6 +10,11 @@ export const MATCH_RULES = Object.freeze({
   drawRule: 'BOTH_FAIL_OR_TIME_EXPIRES',
 });
 
+// Code-duel languages with a head-to-head judge. SQL stays out: it is a
+// fixture-based query exercise, not a function/stdin duel.
+export const BATTLE_LANGUAGES = Object.freeze(['python', 'javascript', 'java', 'cpp']);
+
+
 export function matchDeadline(startedAt) {
   if (!startedAt) return null;
   const start = startedAt instanceof Date ? startedAt : new Date(startedAt);

@@ -65,6 +65,15 @@ test("rating remains server-authoritative and base URL is configurable", async (
   assert.deepEqual(await api.getBattleRating(), payload);
   assert.equal(requests[0].url, "https://example.test/api/battle/rating/me");
 });
+test("rules request forwards the selected duel language", async () => {
+  payload = { timeLimitMinutes: 30, submissionLimit: 3, winnerRule: "FASTEST_ACCEPTED",
+    errorRule: "COMPILE_RUNTIME_ERROR_COUNTS", timeoutRule: "CASE_TIMEOUT_COUNTS",
+    drawRule: "BOTH_FAIL_OR_TIME_EXPIRES", language: "javascript", difficulty: null, testCaseCount: null };
+  assert.deepEqual(await api.getBattleRules(undefined, "javascript"), payload);
+  assert.equal(requests[0].url, "/api/battle/rules?language=javascript");
+  await api.getBattleRules();
+  assert.equal(requests[1].url, "/api/battle/rules");
+});
 test("friendly create and join preserve raw response contracts", async () => {
   payload = { matchId: "m1", inviteCode: "ABC", expiresInSeconds: 1800 };
   assert.deepEqual(await api.createBattleInvite(), payload);

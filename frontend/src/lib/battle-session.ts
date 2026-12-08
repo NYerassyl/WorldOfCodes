@@ -126,6 +126,7 @@ export class BattleSession {
   }
   private problemId: string | null = null;
   private matchId: string | null = null;
+  private preferredLanguage: NonNullable<api.MatchmakingPreferences["language"]> = "python";
   private key: string;
 
   constructor(private options: Options) {
@@ -161,10 +162,20 @@ export class BattleSession {
     this.timer = setInterval(() => void this.refresh(), this.options.pollMs ?? 2500);
     // Match rules must be visible before the first match. A failure here only
     // hides the pre-match panel; the same rules still arrive with each match.
-    void Promise.resolve(this.api.getBattleRules?.(this.abort.signal))
+    void Promise.resolve(this.api.getBattleRules?.(this.abort.signal, this.preferredLanguage))
       .then(rules => { if (this.active && rules) this.update({ rules }); })
       .catch(() => {});
   }
+
+  /** Keep the pre-match rule card on the language the player selected. */
+  setPreferredLanguage = (language: api.MatchmakingPreferences["language"]) => {
+    if (!language || language === this.preferredLanguage) return;
+    this.preferredLanguage = language;
+    if (!this.active) return;
+    void Promise.resolve(this.api.getBattleRules?.(this.abort.signal, language))
+      .then(rules => { if (this.active) this.update({ rules }); })
+      .catch(() => {});
+  };
 
   stop() {
     this.active = false;
@@ -485,7 +496,7 @@ export class BattleSession {
         throw new Error(t("This match is not active. Refresh the server state."));
       if (!this.state.code.trim() || this.state.code.length > 20000)
         throw new Error(
-          t("Submit the complete Python function, between 1 and 20,000 characters."),
+          t("Submit a complete solution, between 1 and 20,000 characters."),
         );
       try {
         const verdict = await this.api.submitBattleCode(match.id, this.state.code, this.abort.signal);
