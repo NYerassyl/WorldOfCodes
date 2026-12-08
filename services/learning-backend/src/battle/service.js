@@ -2,7 +2,10 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { rankForPoints, rankedDeltas } from './ranks.js';
 import { getJudgableProblem } from '../problems/service.js';
-import { judgePython } from '../problems/dockerJudge.js';
+import { judgeLearning } from '../problems/learningJudge.js';
+
+// Code-duel languages with a head-to-head judge (SQL is a fixture query, not a duel).
+const BATTLE_LANGUAGES = ['python', 'javascript', 'java', 'cpp'];
 
 const publicMatchSelect = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
@@ -29,7 +32,7 @@ async function pickProblem(prisma) {
 async function getBattleProblem(prisma, problemId) {
   const selectedProblemId = problemId || await pickProblem(prisma);
   const problem = await getJudgableProblem(prisma, selectedProblemId);
-  if (problem.language !== 'python' || !Array.isArray(problem.testCases) || !problem.testCases.length) {
+  if (!BATTLE_LANGUAGES.includes(problem.language) || !Array.isArray(problem.testCases) || !problem.testCases.length) {
     throw new AppError(503, 'BATTLE_PROBLEM_UNAVAILABLE', 'Selected problem cannot be judged');
   }
   return selectedProblemId;
@@ -219,7 +222,7 @@ async function settleRankedMatch(tx, matchId, winnerId) {
   return true;
 }
 
-export async function submitBattleSolution(prisma, { matchId, userId, sourceCode, judge = judgePython }) {
+export async function submitBattleSolution(prisma, { matchId, userId, sourceCode, judge = judgeLearning }) {
   assertCode(sourceCode);
   const match = await prisma.match.findFirst({ where: { id: matchId, status: 'ACTIVE', players: { some: { userId } } }, include: { players: true } });
   if (!match) throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
@@ -228,9 +231,9 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
   if (!player) throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
   if (player.submittedAt) throw new AppError(409, 'ALREADY_SOLVED', 'You have already submitted an accepted solution');
   const problem = await getJudgableProblem(prisma, match.problemId);
-  if (problem.language !== 'python' || !Array.isArray(problem.testCases) || !problem.testCases.length) throw new AppError(503, 'JUDGE_UNAVAILABLE', 'No usable judge is available for this problem');
+  if (!BATTLE_LANGUAGES.includes(problem.language) || !Array.isArray(problem.testCases) || !problem.testCases.length) throw new AppError(503, 'JUDGE_UNAVAILABLE', 'No usable judge is available for this problem');
   // Judge failures propagate. They never become a win or a stored ACCEPTED verdict.
-  const verdict = await judge({ sourceCode, functionName: problem.functionName, cases: problem.testCases });
+  const verdict = await judge({ language: problem.language, sourceCode, functionName: problem.functionName, cases: problem.testCases });
   if (!['ACCEPTED', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT'].includes(verdict?.status)) {
     throw new AppError(503, 'JUDGE_UNAVAILABLE', 'Judge returned an untrusted verdict');
   }

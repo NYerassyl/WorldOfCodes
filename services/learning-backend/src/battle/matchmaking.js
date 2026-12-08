@@ -18,6 +18,9 @@ export function pairWindow(left, right, now = Date.now()) {
 
 const ACTIVE = ['ACTIVE', 'PENDING'];
 const DEFAULT_LANGUAGE = 'python';
+// Code-duel languages with a head-to-head judge. SQL is excluded: it is a
+// fixture-based query exercise, not a function/stdin duel.
+const BATTLE_LANGUAGES = ['python', 'javascript', 'java', 'cpp'];
 const SELECT_MATCH = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
   startedAt: true, completedAt: true,
@@ -28,7 +31,7 @@ const SELECT_MATCH = {
 function dateNow() { return new Date(); }
 function normalizePreferences(value = {}) {
   const language = typeof value.language === 'string' ? value.language.trim().toLowerCase() : DEFAULT_LANGUAGE;
-  if (language !== DEFAULT_LANGUAGE) throw new AppError(400, 'UNSUPPORTED_LANGUAGE', 'Only Python is supported by the current judge');
+  if (!BATTLE_LANGUAGES.includes(language)) throw new AppError(400, 'UNSUPPORTED_LANGUAGE', `Supported battle languages: ${BATTLE_LANGUAGES.join(', ')}`);
   const topicSlug = value.topicSlug == null || value.topicSlug === '' ? null : String(value.topicSlug).trim();
   if (topicSlug !== null && !/^[a-z0-9][a-z0-9-]{0,63}$/.test(topicSlug)) throw new AppError(400, 'INVALID_TOPIC', 'topicSlug is invalid');
   const difficulty = value.difficulty == null || value.difficulty === '' ? null : String(value.difficulty).toUpperCase();
