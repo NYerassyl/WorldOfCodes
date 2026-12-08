@@ -9,17 +9,23 @@ function routeHandler(router, method, path) {
   return layer.route.stack.at(-1).handle;
 }
 
-test('active match recovery is scoped to the authenticated participant', async () => {
+test('active match recovery is scoped to the authenticated participant and records activity', async () => {
   const expected = { id: 'match-1', status: 'ACTIVE', problemId: 'problem-1', players: [{ userId: 'player-1' }] };
   let query;
+  let touched;
   const result = await getActiveMatchForUser({
-    match: { findFirst: async args => { query = args; return expected; } }
+    match: { findFirst: async args => { query = args; return expected; } },
+    matchPlayer: { updateMany: async args => { touched = args; return { count: 1 }; } }
   }, 'player-1');
   assert.equal(result.id, 'match-1');
   assert.equal(result.problemId, 'problem-1');
   assert.equal(result.rules.timeLimitMinutes, 30);
   assert.deepEqual(query.where, { status: { in: ['PENDING', 'ACTIVE'] }, players: { some: { userId: 'player-1' } } });
   assert.equal(query.orderBy.startedAt, 'desc');
+  assert.equal(touched.where.matchId, 'match-1');
+  assert.equal(touched.where.userId, 'player-1');
+  assert.ok(touched.data.lastActiveAt instanceof Date);
+  assert.equal(touched.data.disconnectedAt, null);
 });
 
 test('a pending ready lobby is restored by /battle/state without the problem id', async () => {
@@ -30,7 +36,10 @@ test('a pending ready lobby is restored by /battle/state without the problem id'
     players: [{ userId: 'player-1', readyAt: null }, { userId: 'player-2', readyAt: new Date() }]
   };
   const queue = { getStatus: async () => ({ status: 'NOT_QUEUED' }) };
-  const prisma = { match: { findFirst: async () => lobby } };
+  const prisma = {
+    match: { findFirst: async () => lobby },
+    matchPlayer: { updateMany: async () => ({ count: 1 }) }
+  };
   const router = createBattleRouter(prisma, (_req, _res, next) => next(), { queue });
   const handler = routeHandler(router, 'get', '/battle/state');
   let response;
@@ -59,10 +68,13 @@ test('GET /battle/state awaits PostgreSQL-backed queue recovery state', async ()
       return queueState;
     }
   };
-  const prisma = { match: { findFirst: async args => {
-    assert.deepEqual(args.where, { status: { in: ['PENDING', 'ACTIVE'] }, players: { some: { userId: 'player-1' } } });
-    return match;
-  } } };
+  const prisma = {
+    match: { findFirst: async args => {
+      assert.deepEqual(args.where, { status: { in: ['PENDING', 'ACTIVE'] }, players: { some: { userId: 'player-1' } } });
+      return match;
+    } },
+    matchPlayer: { updateMany: async () => ({ count: 1 }) }
+  };
   const router = createBattleRouter(prisma, (_req, _res, next) => next(), { queue });
   const handler = routeHandler(router, 'get', '/battle/state');
   assert.equal(handler.length, 3, 'recovery endpoint handler is asyncRoute(req, res, next)');
@@ -73,4 +85,22 @@ test('GET /battle/state awaits PostgreSQL-backed queue recovery state', async ()
   assert.equal(response.match.id, 'match-1');
   assert.equal(response.match.rules.timeLimitMinutes, 30);
   assert.equal(response.queue, queueState);
+});
+
+test('POST /battle/activity refreshes presence without exposing match data', async () => {
+  let touched;
+  const prisma = {
+    matchPlayer: { updateMany: async args => { touched = args; return { count: 1 }; } }
+  };
+  const router = createBattleRouter(prisma, (_req, _res, next) => next(), { queue: {} });
+  const handler = routeHandler(router, 'post', '/battle/activity');
+  let response;
+  await handler({ auth: { userId: 'player-1' }, body: {} }, {
+    json(payload) { response = payload; return this; }
+  }, error => { throw error; });
+  assert.deepEqual(response, { active: true });
+  assert.equal(touched.where.userId, 'player-1');
+  assert.equal(touched.where.match.status, 'ACTIVE');
+  assert.ok(touched.data.lastActiveAt instanceof Date);
+  assert.equal(touched.data.disconnectedAt, null);
 });

@@ -13,8 +13,10 @@ function createLobbyPrisma({ status = 'PENDING', deadline = new Date(Date.now() 
     matchUpdates: [],
     judgeCalls: 0,
     players: [
-      { userId: 'player-a', seat: 0, submittedAt: null, verdict: null, submissionsUsed: 0, pendingAttempts: 0, readyAt: readyA ? new Date() : null },
-      { userId: 'player-b', seat: 1, submittedAt: null, verdict: null, submissionsUsed: 0, pendingAttempts: 0, readyAt: readyB ? new Date() : null }
+      { userId: 'player-a', seat: 0, submittedAt: null, verdict: null, submissionsUsed: 0, pendingAttempts: 0,
+        readyAt: readyA ? new Date() : null, lastActiveAt: null, disconnectedAt: new Date() },
+      { userId: 'player-b', seat: 1, submittedAt: null, verdict: null, submissionsUsed: 0, pendingAttempts: 0,
+        readyAt: readyB ? new Date() : null, lastActiveAt: null, disconnectedAt: new Date() }
     ]
   };
   const snapshot = () => ({
@@ -51,6 +53,8 @@ function createLobbyPrisma({ status = 'PENDING', deadline = new Date(Date.now() 
         if (where.userId && where.userId !== player.userId) continue;
         if (where.readyAt === null && player.readyAt) continue;
         if (data.readyAt !== undefined) player.readyAt = data.readyAt;
+        if (data.lastActiveAt !== undefined) player.lastActiveAt = data.lastActiveAt;
+        if (data.disconnectedAt !== undefined) player.disconnectedAt = data.disconnectedAt;
         count += 1;
       }
       return { count };
@@ -97,6 +101,9 @@ test('both ready presses start the match once and a repeat press stays idempoten
   assert.equal(first.match.status, 'PENDING');
   assert.equal(first.match.problemId, undefined);
   assert.equal(state.status, 'PENDING');
+  const actor = state.players.find(player => player.userId === 'player-a');
+  assert.ok(actor.lastActiveAt instanceof Date, 'Ready is recorded as activity for the AFK rule');
+  assert.equal(actor.disconnectedAt, null, 'activity clears the socket badge');
 
   const second = await markMatchReady(prisma, { matchId: 'match-1', userId: 'player-b' });
   assert.equal(second.activated, true);

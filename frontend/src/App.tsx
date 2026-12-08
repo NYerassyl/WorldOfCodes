@@ -22,6 +22,8 @@ import Notifications, { NotificationsBell } from "./pages/Notifications";
 import Trace from "./pages/Trace";
 import Arena from "./pages/Arena";
 import LeaderboardPage from "./pages/Leaderboard";
+import { configureBattleApi, heartbeatBattleActivity } from "./lib/battle-api";
+import { battleServerOrigin } from "./lib/battle-socket";
 const routes: { id: string; name: string; icon: string; hidden?: boolean }[] = [
   { id: "home", name: t("Overview"), icon: "home" },
   { id: "learn", name: t("Lessons"), icon: "learn" },
@@ -53,6 +55,20 @@ function Shell() {
       update({ name: user.nickname, avatar });
     }
   }, [authStatus, user, state.name, state.avatar, update]);
+  // Any page counts as presence for an ACTIVE match. This keeps the 30-minute
+  // AFK rule from firing after a reload or while the player visits a lesson.
+  useEffect(() => {
+    if (authStatus !== "authenticated" || !user) return;
+    try {
+      configureBattleApi({ baseUrl: battleServerOrigin() + "/api" });
+    } catch {
+      // Arena surfaces an invalid Battle origin; the default /api still works.
+    }
+    const beat = () => { void heartbeatBattleActivity().catch(() => {}); };
+    beat();
+    const timer = setInterval(beat, 30_000);
+    return () => clearInterval(timer);
+  }, [authStatus, user]);
   const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {

@@ -20,7 +20,7 @@ export {
 } from './service.js';
 export { MATCH_RULES, publicMatchRules } from './rules.js';
 export {
-  calculateElo, expectedScore, rankedWin, rankedDraw, rankedAbandon,
+  calculateElo, expectedScore, rankedWin, rankedAbandon,
   doubleAbandonPenalty, kFactorFor, gapDamping, streakBonus,
   seasonWindow, seasonWindowFromId, RATING_POLICY
 } from './rating.js';

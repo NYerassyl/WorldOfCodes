@@ -59,6 +59,14 @@ test("public problem unwraps only the documented problem envelope", async () => 
   assert.deepEqual(await api.getBattleProblem("p/1"), problem);
   assert.equal(requests[0].url, "/api/problems/p%2F1");
 });
+test("activity heartbeat is an authenticated POST with no payload", async () => {
+  payload = { active: true };
+  assert.deepEqual(await api.heartbeatBattleActivity(), { active: true });
+  assert.equal(requests[0].url, "/api/battle/activity");
+  assert.equal(requests[0].method, "POST");
+  assert.equal(requests[0].body, undefined);
+  assert.equal(requests[0].headers.get("Authorization"), "Bearer opaque-session");
+});
 test("rating remains server-authoritative and base URL is configurable", async () => {
   api.configureBattleApi({ baseUrl: "https://example.test/api/" });
   payload = { points: 1021, wins: 1, losses: 0, draws: 0 };
@@ -168,7 +176,7 @@ test("every endpoint accepts caller cancellation", async () => {
   };
   const calls = [
     () => api.getBattleMatch("m1", signal), () => api.getBattleProblem("p1", signal),
-    () => api.getBattleRating(signal), () => api.createBattleInvite(signal),
+    () => api.getBattleRating(signal), () => api.heartbeatBattleActivity(signal), () => api.createBattleInvite(signal),
     () => api.joinBattleInvite("ABC", signal), () => api.joinRankedQueue(signal),
     () => api.leaveRankedQueue(signal, "ticket-1"), () => api.submitBattleCode("m1", "pass", signal),
   ];

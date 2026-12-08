@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  RATING_POLICY, kFactorFor, gapDamping, streakBonus, rankedWin, rankedDraw,
+  RATING_POLICY, kFactorFor, gapDamping, streakBonus, rankedWin,
   rankedAbandon, doubleAbandonPenalty, seasonWindow, seasonWindowFromId,
 } from '../src/battle/rating.js';
 
@@ -56,14 +56,6 @@ test('winner gain and loser loss stay symmetric when both K factors match', () =
     });
     assert.equal(winnerDelta, -loserDelta, `${winnerRating} vs ${loserRating}`);
   }
-});
-
-test('draws split the expected score, with equal rated players unchanged', () => {
-  assert.deepEqual(rankedDraw({ ratingA: 1000, ratingB: 1000 }), { deltaA: 0, deltaB: 0 });
-  const result = rankedDraw({
-    ratingA: 1200, ratingB: 1000, matchesPlayedA: 10, matchesPlayedB: 10,
-  });
-  assert.deepEqual(result, { deltaA: -8, deltaB: 8 });
 });
 
 test('abandoning multiplies the loss but the opponent still gets the normal win', () => {

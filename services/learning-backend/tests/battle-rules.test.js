@@ -23,7 +23,7 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
     players: (players ?? [
       { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 },
       { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
-    ]).map(player => ({ pendingAttempts: 0, ...player })),
+    ]).map(player => ({ pendingAttempts: 0, lastActiveAt: new Date(), ...player })),
     draws: [], ratingDeltas: [], reservations: 0, findManyArgs: null
   };
   const snapshot = () => ({
@@ -51,6 +51,8 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
         if (data.pendingSince !== undefined) player.pendingSince = data.pendingSince;
         if (data.verdict) player.verdict = data.verdict;
         if (data.submittedAt) player.submittedAt = data.submittedAt;
+        if (data.lastActiveAt !== undefined) player.lastActiveAt = data.lastActiveAt;
+        if (data.disconnectedAt !== undefined) player.disconnectedAt = data.disconnectedAt;
         count += 1;
       }
       return { count };

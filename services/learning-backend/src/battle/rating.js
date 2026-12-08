@@ -80,16 +80,6 @@ export function rankedWin({
   return { winnerDelta: gain + streakBonus(winnerStreak), loserDelta: -loss };
 }
 
-export function rankedDraw({
-  ratingA, ratingB, matchesPlayedA = 0, matchesPlayedB = 0,
-}) {
-  const expectedA = expectedScore(ratingA, ratingB);
-  const damping = gapDamping(ratingA, ratingB);
-  const deltaA = Math.round(kFactorFor(matchesPlayedA) * (0.5 - expectedA) * damping);
-  const deltaB = Math.round(kFactorFor(matchesPlayedB) * (0.5 - (1 - expectedA)) * damping);
-  return { deltaA, deltaB };
-}
-
 /** The quitter still loses; the winner is credited normally. */
 export function rankedAbandon({
   winnerRating, loserRating,
