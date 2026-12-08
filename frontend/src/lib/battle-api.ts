@@ -22,6 +22,10 @@ export type BattlePlayer = {
   submissionsUsed?: number;
   ready?: boolean;
   disconnected?: boolean;
+  /** Server-owned reconnect deadline; null when the player is online. */
+  disconnectGraceAt?: string | null;
+  /** Remaining reconnect seconds from the server payload. */
+  disconnectGraceSeconds?: number | null;
   ratingDelta: number | null;
   user: { nickname: string; avatarUrl: string | null };
 };
@@ -38,7 +42,7 @@ export type BattleMatch = {
   lobbyDeadline?: string | null;
   lobby?: BattleLobby | null;
   rules?: MatchRules | null;
-  endReason?: "SOLVED" | "DRAW" | "FORFEIT" | "AFK" | "LOBBY_CANCELLED" | string | null;
+  endReason?: "SOLVED" | "DRAW" | "FORFEIT" | "AFK" | "DISCONNECT" | "LOBBY_CANCELLED" | string | null;
   players: BattlePlayer[];
 };
 /** Only public sample cases from GET /problems/:id, never the judge's test bank. */

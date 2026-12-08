@@ -52,6 +52,7 @@ EXPECTED_PRISMA_MIGRATIONS = [
     "20261208150000_match_lobby_ready",
     "20261208160000_rating_seasons",
     "20261208170000_match_player_last_active",
+    "20261208190000_match_player_disconnect_grace",
 ]
 
 

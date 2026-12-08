@@ -3,7 +3,7 @@ import { resolveAuthSession } from '../auth/session.js';
 import { MatchmakingQueue } from './matchmaking.js';
 import { MATCHMAKING_POLICY } from './matchmaking-policy.js';
 import { AppError } from '../lib/errors.js';
-import { getMatchForUser, markMatchConnected, markMatchDisconnected, markMatchReady, submitBattleSolution, sweepExpiredLobbies, sweepExpiredMatches } from './service.js';
+import { getMatchForUser, markMatchConnected, markMatchDisconnected, markMatchReady, restartDisconnectGrace, submitBattleSolution, sweepDisconnectedMatches, sweepExpiredLobbies, sweepExpiredMatches } from './service.js';
 import { MATCH_RULES } from './rules.js';
 
 const USER_ROOM = userId => 'user:' + userId;
@@ -38,6 +38,10 @@ function publicMatch(match) {
       verdict: player.verdict || null, submissionsUsed: player.submissionsUsed ?? 0,
       ready: Boolean(player.ready ?? player.readyAt),
       disconnected: Boolean(player.disconnectedAt),
+      disconnectGraceAt: player.disconnectGraceAt || null,
+      disconnectGraceSeconds: player.disconnectGraceAt
+        ? Math.max(0, Math.ceil((new Date(player.disconnectGraceAt).getTime() - Date.now()) / 1000))
+        : null,
       ratingDelta: player.ratingDelta ?? null,
       user: player.user ? { nickname: player.user.nickname, avatarUrl: player.user.avatarUrl } : undefined
     }))
@@ -54,6 +58,14 @@ export async function attachBattleSocket(server, prisma, {
     cors, serveClient: true, maxHttpBufferSize: 32 * 1024,
     allowRequest: (request, callback) => callback(null, originAllowed(request.headers?.origin, allowedOrigins))
   });
+
+  // No client has a socket yet after a restart. Re-arm the full reconnect
+  // window for every ACTIVE player so a deadline from before the restart can
+  // never become an immediate forfeit.
+  if (typeof prisma?.match?.findMany === 'function' && typeof prisma?.matchPlayer?.updateMany === 'function') {
+    try { await restartDisconnectGrace(prisma); }
+    catch (error) { console.error('Battle presence restart reset failed', error?.code || 'INTERNAL_ERROR'); }
+  }
 
   const socketsByUser = new Map();
   const register = (userId, socket) => {
@@ -112,6 +124,14 @@ export async function attachBattleSocket(server, prisma, {
       io.to(USER_ROOM(event.userId)).emit('ranked:timeout', { reason: 'QUEUE_TIMEOUT' });
     }
   });
+
+  const announceForfeits = results => {
+    for (const result of results) {
+      const payload = { matchId: result.matchId, winnerId: result.winnerId ?? null, reason: result.reason };
+      if (notifier) notifier.publish({ type: 'battle:completed', ...payload });
+      else io.to(MATCH_ROOM(result.matchId)).emit('battle:completed', payload);
+    }
+  };
 
   io.on('connection', socket => {
     const userId = socket.data.userId;
@@ -308,8 +328,8 @@ export async function attachBattleSocket(server, prisma, {
       socket.conn?.off('packet', onPong);
       unregister(userId, socket);
       // Only the last socket counts as disconnected; another tab keeps the
-      // player present in the UI. AFK settlement uses persisted activity, so
-      // this badge alone never causes a forfeit.
+      // player online. This starts the persisted reconnect grace, and a
+      // reconnect or Worker heartbeat cancels it.
       if (!socketsByUser.has(userId)) {
         Promise.resolve(markMatchDisconnected(prisma, userId)).catch(() => {});
       }
@@ -370,6 +390,13 @@ export async function attachBattleSocket(server, prisma, {
         }
       } catch (error) {
         console.error('Battle time-limit sweep failed', error?.code || 'INTERNAL_ERROR');
+      }
+      // Reconnect windows that ended settle immediately, without waiting for
+      // the 30-minute limit. The same persisted deadline is used after restart.
+      try {
+        announceForfeits(await sweepDisconnectedMatches(prisma));
+      } catch (error) {
+        console.error('Battle disconnect sweep failed', error?.code || 'INTERNAL_ERROR');
       }
       finally { sweeping = false; }
     }, sweepIntervalMs);

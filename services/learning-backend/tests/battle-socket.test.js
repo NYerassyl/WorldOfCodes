@@ -173,6 +173,7 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
     }) },
     matchPlayer: { updateMany: async () => ({ count: 1 }) },
     $transaction: async callback => callback({
+      $queryRaw: async () => [{ id: 'friendly-1' }],
       match: {
         findUnique: async () => ({ ...match, status }),
         updateMany: async () => { status = 'COMPLETED'; return { count: 1 }; }
@@ -196,6 +197,61 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
   assert.ok(io.emitted.some(item => item.event === 'battle:completed'));
 });
 
+
+test('match:watch exposes the opponent reconnect deadline', async () => {
+  const grace = new Date(Date.now() + 30_000);
+  const match = {
+    id: 'active-1', type: 'RANKED', status: 'ACTIVE', problemId: 'problem-1',
+    startedAt: new Date(), players: [
+      { userId: 'player-1', seat: 0, disconnectedAt: null, disconnectGraceAt: null },
+      { userId: 'player-2', seat: 1, disconnectedAt: new Date(), disconnectGraceAt: grace }
+    ]
+  };
+  const prisma = { authSession: { findUnique: async () => session }, match: { findFirst: async () => match } };
+  await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, sweepIntervalMs: 0 });
+  const socket = await FakeSocketServer.instance.connect(validToken);
+  let ack;
+  await socket.trigger('match:watch', { matchId: 'active-1' }, result => { ack = result; });
+  assert.equal(ack.ok, true);
+  const opponent = ack.match.players.find(player => player.userId === 'player-2');
+  assert.equal(opponent.disconnected, true);
+  assert.equal(new Date(opponent.disconnectGraceAt).getTime(), grace.getTime());
+  assert.ok(opponent.disconnectGraceSeconds >= 29 && opponent.disconnectGraceSeconds <= 30);
+});
+
+test('socket boot re-arms the reconnect grace for active matches', async () => {
+  let update;
+  const prisma = {
+    match: { findMany: async () => [{ id: 'match-1' }] },
+    matchPlayer: { updateMany: async args => { update = args; return { count: 2 }; } }
+  };
+  await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, sweepIntervalMs: 0 });
+  assert.deepEqual(update.where, { match: { status: 'ACTIVE' } });
+  assert.ok(update.data.disconnectedAt instanceof Date);
+  assert.equal(update.data.disconnectGraceAt.getTime() - update.data.disconnectedAt.getTime(), 60_000);
+});
+
+test('only the last open tab starts the disconnect grace', async () => {
+  let disconnects = 0;
+  const prisma = {
+    authSession: { findUnique: async () => session },
+    matchPlayer: { updateMany: async args => {
+      assert.equal(args.where.userId, 'player-1');
+      disconnects += 1;
+      return { count: 1 };
+    } }
+  };
+  await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, sweepIntervalMs: 0 });
+  const io = FakeSocketServer.instance;
+  const first = await io.connect(validToken);
+  const second = await io.connect(validToken);
+  await first.trigger('disconnect');
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(disconnects, 0);
+  await second.trigger('disconnect');
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(disconnects, 1);
+});
 
 test('protected socket events reject revoked sessions without disconnecting a ticket that was never joined', async () => {
   const mutableSession = { ...session, revokedAt: null };

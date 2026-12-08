@@ -313,18 +313,22 @@ model MatchPlayer {
   ratingDelta  Int?
   matchesBefore Int?
   streakBefore  Int?
-  // Last evidence that this player was present: a state read, heartbeat,
-  // socket connection, Ready press or submission. At expiry, zero submissions
-  // AND no activity for the AFK window is a forfeit.
+  // Legacy presence timestamp kept for additive compatibility. Disconnect
+  // settlement now uses disconnectedAt + disconnectGraceAt, not inactivity.
   lastActiveAt DateTime?
-  // UI badge only: the last socket left. AFK settlement does not depend on it.
+  // Set when the player's last live socket leaves an ACTIVE match; cleared by
+  // a reconnect or a Worker/socket heartbeat.
   disconnectedAt DateTime?
+  // Reconnect deadline for the disconnected player. A sweep may forfeit only
+  // after this instant; a server restart moves it forward.
+  disconnectGraceAt DateTime?
   match        Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
   user         User              @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@id([matchId, userId])
   @@unique([matchId, seat])
   @@index([userId])
+  @@index([disconnectGraceAt])
 }
 
 model Rating {

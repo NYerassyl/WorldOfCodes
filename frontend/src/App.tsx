@@ -22,7 +22,8 @@ import Notifications, { NotificationsBell } from "./pages/Notifications";
 import Trace from "./pages/Trace";
 import Arena from "./pages/Arena";
 import LeaderboardPage from "./pages/Leaderboard";
-import { configureBattleApi, heartbeatBattleActivity } from "./lib/battle-api";
+import { configureBattleApi } from "./lib/battle-api";
+import { startBattlePresence } from "./lib/battle-presence";
 import { battleServerOrigin } from "./lib/battle-socket";
 const routes: { id: string; name: string; icon: string; hidden?: boolean }[] = [
   { id: "home", name: t("Overview"), icon: "home" },
@@ -55,8 +56,9 @@ function Shell() {
       update({ name: user.nickname, avatar });
     }
   }, [authStatus, user, state.name, state.avatar, update]);
-  // Any page counts as presence for an ACTIVE match. This keeps the 30-minute
-  // AFK rule from firing after a reload or while the player visits a lesson.
+  // Staying signed in keeps the player online for an ACTIVE match from any
+  // page. A socket plus a Worker heartbeat survive reloads, route changes,
+  // extra tabs and background-tab timer throttling.
   useEffect(() => {
     if (authStatus !== "authenticated" || !user) return;
     try {
@@ -64,10 +66,7 @@ function Shell() {
     } catch {
       // Arena surfaces an invalid Battle origin; the default /api still works.
     }
-    const beat = () => { void heartbeatBattleActivity().catch(() => {}); };
-    beat();
-    const timer = setInterval(beat, 30_000);
-    return () => clearInterval(timer);
+    return startBattlePresence();
   }, [authStatus, user]);
   const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);

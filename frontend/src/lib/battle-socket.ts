@@ -62,6 +62,39 @@ function loadFactory(origin: string): Promise<SocketFactory> {
 const cancelled = () => new ApiError(0, "REQUEST_CANCELLED", t("The request was cancelled."));
 const unavailable = () => new ApiError(0, "SOCKET_UNAVAILABLE", t("Connect to the persistent Battle server before joining ranked matchmaking."));
 
+export type PresenceSocket = { close: () => void };
+
+/**
+ * A long-lived presence socket for every authenticated page. It is separate
+ * from the ranked queue socket: reloads and route changes keep the player
+ * online, and only the last open tab starts the server's reconnect grace.
+ */
+export function createPresenceSocket(origin: string, factoryLoader = loadFactory): PresenceSocket {
+  let socket: Socket | undefined;
+  let closed = false;
+  void (async () => {
+    try {
+      const factory = await factoryLoader(origin);
+      if (closed) return;
+      const token = getToken();
+      if (!token) return;
+      socket = factory(origin, {
+        auth: { token },
+        autoConnect: true,
+        transports: ["websocket", "polling"],
+        reconnection: true,
+        timeout: 5000,
+      });
+      // Socket.IO retries on its own; the Worker heartbeat covers a dropped or
+      // throttled socket, so this handler must not surface an application error.
+      socket.on("connect_error", () => {});
+    } catch {
+      /* The Worker heartbeat below is still a presence signal. */
+    }
+  })();
+  return { close: () => { closed = true; socket?.disconnect(); } };
+}
+
 export function createRankedSocket(origin: string, factoryLoader = loadFactory): RankedSocketTransport {
   let socket: Socket | undefined;
   let opening: Promise<Socket> | undefined;

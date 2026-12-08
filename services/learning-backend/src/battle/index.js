@@ -11,12 +11,15 @@ export {
   submitBattleSolution,
   forfeitBattleMatch,
   settleExpiredMatch,
+  settleDisconnectedMatch,
   markMatchConnected,
   markMatchDisconnected,
+  restartDisconnectGrace,
   getLeaderboard,
   getMyRating,
   serializeMatch,
-  sweepExpiredMatches
+  sweepExpiredMatches,
+  sweepDisconnectedMatches
 } from './service.js';
 export { MATCH_RULES, publicMatchRules } from './rules.js';
 export {

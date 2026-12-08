@@ -114,13 +114,24 @@ test('rating v2 migration adds end reason, disconnect marker and season tables',
   assert.doesNotMatch(ratingMigration, /DROP TABLE|ALTER TABLE "User" ADD COLUMN|ALTER TABLE "Problem" ADD COLUMN/);
 });
 
-test('AFK activity tracking is additive and independent of socket disconnects', () => {
+test('legacy activity tracking stays additive beside the reconnect deadline', () => {
   assert.match(model('MatchPlayer'), /lastActiveAt\s+DateTime\?/);
   assert.match(model('MatchPlayer'), /disconnectedAt\s+DateTime\?/);
   const activity = read('../prisma/migrations/20261208170000_match_player_last_active/migration.sql');
   assert.match(activity, /ADD COLUMN "lastActiveAt" TIMESTAMP\(3\)/);
   assert.match(activity, /UPDATE "MatchPlayer"[\s\S]*"Match"\."status" = 'ACTIVE'/);
   assert.doesNotMatch(activity, /DROP |DELETE /);
+});
+
+test('the reconnect grace migration is additive and indexable', () => {
+  const player = model('MatchPlayer');
+  assert.match(player, /disconnectGraceAt\s+DateTime\?/);
+  assert.match(player, /@@index\(\[disconnectGraceAt\]\)/);
+  const grace = read('../prisma/migrations/20261208190000_match_player_disconnect_grace/migration.sql');
+  assert.match(grace, /ADD COLUMN "disconnectGraceAt" TIMESTAMP\(3\)/);
+  assert.match(grace, /CREATE INDEX "MatchPlayer_disconnectGraceAt_idx"/);
+  assert.match(grace, /"Match"\."status" = 'ACTIVE'/);
+  assert.doesNotMatch(grace, /DROP |DELETE /);
 });
 
 test('FriendBattle is one-to-one with Match and has unique inviteCode', () => {

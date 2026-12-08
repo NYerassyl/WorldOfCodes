@@ -9,23 +9,20 @@ function routeHandler(router, method, path) {
   return layer.route.stack.at(-1).handle;
 }
 
-test('active match recovery is scoped to the authenticated participant and records activity', async () => {
-  const expected = { id: 'match-1', status: 'ACTIVE', problemId: 'problem-1', players: [{ userId: 'player-1' }] };
+test('active match recovery is scoped to the authenticated participant', async () => {
+  const expected = { id: 'match-1', status: 'ACTIVE', problemId: 'problem-1', players: [{ userId: 'player-1', disconnectedAt: null }] };
   let query;
-  let touched;
+  let touched = false;
   const result = await getActiveMatchForUser({
     match: { findFirst: async args => { query = args; return expected; } },
-    matchPlayer: { updateMany: async args => { touched = args; return { count: 1 }; } }
+    matchPlayer: { updateMany: async () => { touched = true; return { count: 1 }; } }
   }, 'player-1');
   assert.equal(result.id, 'match-1');
   assert.equal(result.problemId, 'problem-1');
   assert.equal(result.rules.timeLimitMinutes, 30);
   assert.deepEqual(query.where, { status: { in: ['PENDING', 'ACTIVE'] }, players: { some: { userId: 'player-1' } } });
   assert.equal(query.orderBy.startedAt, 'desc');
-  assert.equal(touched.where.matchId, 'match-1');
-  assert.equal(touched.where.userId, 'player-1');
-  assert.ok(touched.data.lastActiveAt instanceof Date);
-  assert.equal(touched.data.disconnectedAt, null);
+  assert.equal(touched, false, 'a connected player does not need a write');
 });
 
 test('a pending ready lobby is restored by /battle/state without the problem id', async () => {
@@ -87,10 +84,21 @@ test('GET /battle/state awaits PostgreSQL-backed queue recovery state', async ()
   assert.equal(response.queue, queueState);
 });
 
-test('POST /battle/activity refreshes presence without exposing match data', async () => {
+test('POST /battle/activity clears a pending disconnect without exposing match data', async () => {
   let touched;
-  const prisma = {
+  const tx = {
+    $queryRaw: async () => [],
+    match: { updateMany: async () => ({ count: 1 }) },
     matchPlayer: { updateMany: async args => { touched = args; return { count: 1 }; } }
+  };
+  const prisma = {
+    match: {
+      findMany: async args => {
+        assert.deepEqual(args.where, { status: 'ACTIVE', players: { some: { userId: 'player-1' } } });
+        return [{ id: 'match-1', players: [{ disconnectedAt: new Date() }] }];
+      }
+    },
+    $transaction: async callback => callback(tx)
   };
   const router = createBattleRouter(prisma, (_req, _res, next) => next(), { queue: {} });
   const handler = routeHandler(router, 'post', '/battle/activity');
@@ -99,8 +107,25 @@ test('POST /battle/activity refreshes presence without exposing match data', asy
     json(payload) { response = payload; return this; }
   }, error => { throw error; });
   assert.deepEqual(response, { active: true });
+  assert.equal(touched.where.matchId, 'match-1');
   assert.equal(touched.where.userId, 'player-1');
-  assert.equal(touched.where.match.status, 'ACTIVE');
   assert.ok(touched.data.lastActiveAt instanceof Date);
   assert.equal(touched.data.disconnectedAt, null);
+  assert.equal(touched.data.disconnectGraceAt, null);
+});
+
+test('POST /battle/activity does not write while the player is online', async () => {
+  let touched = false;
+  const prisma = {
+    match: { findMany: async () => [{ id: 'match-1', players: [{ disconnectedAt: null }] }] },
+    matchPlayer: { updateMany: async () => { touched = true; return { count: 1 }; } }
+  };
+  const router = createBattleRouter(prisma, (_req, _res, next) => next(), { queue: {} });
+  const handler = routeHandler(router, 'post', '/battle/activity');
+  let response;
+  await handler({ auth: { userId: 'player-1' }, body: {} }, {
+    json(payload) { response = payload; return this; }
+  }, error => { throw error; });
+  assert.deepEqual(response, { active: true });
+  assert.equal(touched, false);
 });

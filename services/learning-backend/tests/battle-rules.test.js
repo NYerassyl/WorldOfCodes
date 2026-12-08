@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules, matchDeadline } from '../src/battle/rules.js';
+import { DISCONNECT_GRACE_MS, DISCONNECT_GRACE_SECONDS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules, matchDeadline } from '../src/battle/rules.js';
 import { serializeMatch, submitBattleSolution, sweepExpiredMatches } from '../src/battle/service.js';
 import { createBattleRouter } from '../src/battle/router.js';
 
@@ -188,6 +188,19 @@ test('staging env overrides shorten limits and invalid values fail fast', () => 
   assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '-e',
     `import(${JSON.stringify(entry)})`,
   ], { env: { ...process.env, BATTLE_TIME_LIMIT_MINUTES: '0' }, stdio: 'pipe' }));
+});
+
+test('disconnect grace defaults to 60 seconds and is configurable', () => {
+  assert.equal(DISCONNECT_GRACE_SECONDS, 60);
+  assert.equal(DISCONNECT_GRACE_MS, 60_000);
+  const entry = new URL('../src/battle/rules.js', import.meta.url).href;
+  const read = env => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
+    `import(${JSON.stringify(entry)}).then(m => process.stdout.write(JSON.stringify(m.DISCONNECT_GRACE_SECONDS)))`,
+  ], { env: { ...process.env, ...env }, encoding: 'utf8' }));
+  assert.equal(read({ BATTLE_DISCONNECT_GRACE_SECONDS: '15' }), 15);
+  assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '-e',
+    `import(${JSON.stringify(entry)})`,
+  ], { env: { ...process.env, BATTLE_DISCONNECT_GRACE_SECONDS: '0' }, stdio: 'pipe' }));
 });
 
 test('a judge infrastructure failure is rejected and never counts as a submission', async () => {

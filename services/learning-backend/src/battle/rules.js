@@ -36,13 +36,12 @@ export const BATTLE_LANGUAGES = Object.freeze(['python', 'javascript', 'java', '
 // longer than the judge's worst case (Java allows 20 s per case, up to 40 cases).
 export const PENDING_ATTEMPT_TTL_MS = envInt('BATTLE_PENDING_ATTEMPT_TTL_MINUTES', 20, 1, 120) * 60_000;
 
-// AFK is about a player being unseen, not about a socket lifetime: a reload or
-// a short trip to another page must not forfeit someone who is still present.
-// Activity is persisted on state reads, heartbeats, socket connections, Ready
-// presses and submissions. At expiry only zero submissions AND no activity for
-// this window count as AFK.
-export const AFK_INACTIVITY_MINUTES = envInt('BATTLE_AFK_INACTIVITY_MINUTES', 10, 2, 120);
-export const AFK_INACTIVITY_MS = AFK_INACTIVITY_MINUTES * 60_000;
+// A match waits this long after the player's last live socket leaves. A
+// reconnect inside the window continues the same match; after it the opponent
+// wins without waiting for the 30-minute match limit. The deadline is persisted
+// so a server restart grants a fresh window instead of an instant forfeit.
+export const DISCONNECT_GRACE_SECONDS = envInt('BATTLE_DISCONNECT_GRACE_SECONDS', 60, 5, 300);
+export const DISCONNECT_GRACE_MS = DISCONNECT_GRACE_SECONDS * 1000;
 
 
 export function matchDeadline(startedAt) {

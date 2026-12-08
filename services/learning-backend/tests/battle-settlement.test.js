@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  getActiveMatchForUser, submitBattleSolution, forfeitBattleMatch, settleExpiredMatch, sweepExpiredMatches,
+  forfeitBattleMatch, markMatchConnected, markMatchDisconnected, restartDisconnectGrace,
+  settleDisconnectedMatch, settleExpiredMatch, submitBattleSolution, sweepDisconnectedMatches, sweepExpiredMatches,
 } from '../src/battle/service.js';
+import { DISCONNECT_GRACE_MS } from '../src/battle/rules.js';
 
 const MINUTE = 60_000;
 
@@ -20,6 +22,7 @@ function createBattlePrisma({
   stats = {}, snapshot = {},
   submissions = { 'player-a': 0, 'player-b': 0 },
   disconnected = { 'player-a': null, 'player-b': null },
+  grace = { 'player-a': null, 'player-b': null },
   activity = { 'player-a': new Date(), 'player-b': new Date() },
   startedAt = new Date(Date.now() - 1 * MINUTE),
 } = {}) {
@@ -43,6 +46,7 @@ function createBattlePrisma({
     matchesBefore: snapshot.matchesBefore?.[userId] ?? null,
     streakBefore: snapshot.streakBefore?.[userId] ?? null,
     disconnectedAt: disconnected[userId] ?? null,
+    disconnectGraceAt: grace[userId] ?? null,
     lastActiveAt: activity[userId] ?? null,
     ratingDelta: null,
   }));
@@ -80,22 +84,27 @@ function createBattlePrisma({
   };
 
   const playerUpdateMany = async ({ where = {}, data = {} }) => {
-    const player = players.find(item => item.userId === where.userId);
-    if (!player) return { count: 0 };
-    if (where.submittedAt === null && player.submittedAt) return { count: 0 };
-    if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) return { count: 0 };
-    if (where.pendingAttempts?.gt !== undefined && !(player.pendingAttempts > where.pendingAttempts.gt)) return { count: 0 };
-    if (where.pendingSince?.lte !== undefined && !(player.pendingSince && player.pendingSince <= where.pendingSince.lte)) return { count: 0 };
-    if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
-    if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
-    if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
-    if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
-    if (data.pendingSince !== undefined) player.pendingSince = data.pendingSince;
-    if (data.submittedAt !== undefined) player.submittedAt = data.submittedAt;
-    if (data.verdict !== undefined) player.verdict = data.verdict;
-    if (data.disconnectedAt !== undefined) player.disconnectedAt = data.disconnectedAt;
-    if (data.lastActiveAt !== undefined) player.lastActiveAt = data.lastActiveAt;
-    return { count: 1 };
+    if (typeof where.match?.status === 'string' && state.matchStatus !== where.match.status) return { count: 0 };
+    if (where.match?.status?.in && !where.match.status.in.includes(state.matchStatus)) return { count: 0 };
+    let targets = where.userId ? [players.find(item => item.userId === where.userId)].filter(Boolean) : [...players];
+    if (where.disconnectedAt?.not === null) targets = targets.filter(player => player.disconnectedAt !== null);
+    if (where.submittedAt === null) targets = targets.filter(player => !player.submittedAt);
+    if (where.submissionsUsed?.lt !== undefined) targets = targets.filter(player => player.submissionsUsed < where.submissionsUsed.lt);
+    if (where.pendingAttempts?.gt !== undefined) targets = targets.filter(player => player.pendingAttempts > where.pendingAttempts.gt);
+    if (where.pendingSince?.lte !== undefined) targets = targets.filter(player => player.pendingSince && player.pendingSince <= where.pendingSince.lte);
+    for (const player of targets) {
+      if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
+      if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
+      if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
+      if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
+      if (data.pendingSince !== undefined) player.pendingSince = data.pendingSince;
+      if (data.submittedAt !== undefined) player.submittedAt = data.submittedAt;
+      if (data.verdict !== undefined) player.verdict = data.verdict;
+      if (data.disconnectedAt !== undefined) player.disconnectedAt = data.disconnectedAt;
+      if (data.disconnectGraceAt !== undefined) player.disconnectGraceAt = data.disconnectGraceAt;
+      if (data.lastActiveAt !== undefined) player.lastActiveAt = data.lastActiveAt;
+    }
+    return { count: targets.length };
   };
 
   const tx = {
@@ -145,7 +154,11 @@ function createBattlePrisma({
     match: {
       findFirst: async () => state.matchStatus === 'ACTIVE' ? matchSnapshot() : null,
       findUnique: async () => ({ status: state.matchStatus, winnerId: state.winnerId }),
-      findMany: async () => state.matchStatus === 'ACTIVE' ? [{ id: 'match-1' }] : [],
+      findMany: async ({ where = {} } = {}) => {
+        if (state.matchStatus !== 'ACTIVE') return [];
+        if (where.players?.some?.disconnectedAt?.not === null && !players.some(player => player.disconnectedAt)) return [];
+        return [matchSnapshot()];
+      },
       updateMany: matchUpdateMany,
     },
     matchPlayer: { updateMany: playerUpdateMany },
@@ -194,7 +207,7 @@ test('ranked accepted solution completes the match and applies the provisional E
   assert.equal(prisma.state.ratingUpdates[0].wins, 1);
   assert.equal(prisma.state.ratingUpdates[1].losses, 1);
   assert.equal(prisma.state.ratingUpdates[0].matchesPlayed, 1);
-  assert.equal(prisma.state.transactions, 1);
+  assert.equal(prisma.state.transactions, 2);
   assert.equal(prisma.state.reservationReleases, 1);
   assert.equal(prisma.state.seasonUpserts, 1);
 });
@@ -243,7 +256,7 @@ test('judge infrastructure failure does not create a winner or start settlement'
     matchId: 'match-1', userId: 'player-a', sourceCode: 'def solve(): return 1',
     judge: async () => { throw Object.assign(new Error('Docker unavailable'), { code: 'JUDGE_UNAVAILABLE' }); },
   }), /Docker unavailable/);
-  assert.equal(prisma.state.transactions, 0);
+  assert.equal(prisma.state.transactions, 1, 'only the reservation transaction ran');
   assert.equal(prisma.state.matchStatus, 'ACTIVE');
   assert.deepEqual(prisma.state.ratingUpdates, []);
 });
@@ -272,78 +285,105 @@ test('an expired match where both players submitted settles as a zero-rating dra
   assert.deepEqual(prisma.state.playerUpdates.map(item => item.ratingDelta), [0, 0]);
 });
 
-test('a reload that leaves the socket badge set is not a false AFK when activity is recent', async () => {
-  const prisma = createBattlePrisma({
-    submissions: { 'player-a': 0, 'player-b': 0 },
-    // A refresh closes the socket and sets disconnectedAt, but REST state reads
-    // and the page heartbeat keep lastActiveAt fresh.
-    disconnected: { 'player-a': new Date(Date.now() - 20 * MINUTE), 'player-b': null },
-    activity: { 'player-a': new Date(), 'player-b': new Date() },
-  });
-  const settled = await settleExpiredMatch(prisma, 'match-1');
-  assert.equal(settled, true);
-  assert.equal(prisma.state.winnerId, null);
-  assert.equal(prisma.state.endReason, 'DRAW');
-  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1200, 1200]);
+test('a disconnect starts the 60-second grace and a reconnect clears it', async () => {
+  const prisma = createBattlePrisma();
+  const now = new Date();
+  assert.equal(await markMatchDisconnected(prisma, 'player-a', now), true);
+  const offline = prisma.state;
+  const player = (await prisma.match.findFirst()).players.find(item => item.userId === 'player-a');
+  assert.equal(player.disconnectedAt.getTime(), now.getTime());
+  assert.equal(player.disconnectGraceAt.getTime(), now.getTime() + DISCONNECT_GRACE_MS);
+  assert.equal(await markMatchConnected(prisma, 'player-a', new Date(now.getTime() + 5_000)), true);
+  assert.equal(player.disconnectedAt, null);
+  assert.equal(player.disconnectGraceAt, null);
+  assert.equal(offline.matchStatus, 'ACTIVE');
 });
 
-test('a player who readied and left before activation is AFK at expiry', async () => {
+test('an expired grace forfeits before the 30-minute limit', async () => {
+  const now = new Date();
   const prisma = createBattlePrisma({
-    submissions: { 'player-a': 0, 'player-b': 1 },
-    // No socket disconnect was recorded while the lobby was PENDING; the last
-    // activity is the Ready press from before the match started.
-    disconnected: { 'player-a': null, 'player-b': null },
-    activity: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': new Date() },
+    disconnected: { 'player-a': new Date(now.getTime() - DISCONNECT_GRACE_MS), 'player-b': null },
+    grace: { 'player-a': new Date(now.getTime() - 1_000), 'player-b': null },
   });
-  const settled = await settleExpiredMatch(prisma, 'match-1');
-  assert.equal(settled, true);
-  assert.equal(prisma.state.winnerId, 'player-b');
-  assert.equal(prisma.state.endReason, 'AFK');
-  assert.deepEqual(prisma.state.ratingUpdates.map(item => [item.userId, item.points]),
-    [['player-b', 1232], ['player-a', 1152]]);
-  assert.equal(prisma.state.ratingUpdates[1].abandons, 1);
+  const result = await settleDisconnectedMatch(prisma, 'match-1', now);
+  assert.deepEqual(result, { matchId: 'match-1', winnerId: 'player-b', reason: 'DISCONNECT' });
+  assert.equal(prisma.state.matchStatus, 'COMPLETED');
+  assert.equal(prisma.state.endReason, 'DISCONNECT');
+  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1232, 1152]);
 });
 
-test('returning to the arena refreshes activity and prevents AFK', async () => {
+test('a reconnect inside the grace window keeps the match active', async () => {
+  const now = new Date();
   const prisma = createBattlePrisma({
-    submissions: { 'player-a': 0, 'player-b': 0 },
-    disconnected: { 'player-a': new Date(Date.now() - 15 * MINUTE), 'player-b': null },
-    activity: { 'player-a': new Date(Date.now() - 15 * MINUTE), 'player-b': new Date() },
+    disconnected: { 'player-a': new Date(now.getTime() - 30_000), 'player-b': null },
+    grace: { 'player-a': new Date(now.getTime() + 30_000), 'player-b': null },
   });
-  const restored = await getActiveMatchForUser(prisma, 'player-a');
-  assert.equal(restored.status, 'ACTIVE');
-  const settled = await settleExpiredMatch(prisma, 'match-1');
-  assert.equal(settled, true);
-  assert.equal(prisma.state.winnerId, null);
-  assert.equal(prisma.state.endReason, 'DRAW');
+  assert.equal(await settleDisconnectedMatch(prisma, 'match-1', now), null);
+  assert.equal(prisma.state.matchStatus, 'ACTIVE');
+  await markMatchConnected(prisma, 'player-a', now);
+  assert.equal(await settleDisconnectedMatch(prisma, 'match-1', new Date(now.getTime() + 60_000)), null);
+  assert.equal(prisma.state.matchStatus, 'ACTIVE');
 });
 
-test('a player with submissions but stale activity is not AFK', async () => {
+test('a pending judge attempt blocks the disconnect forfeit', async () => {
+  const now = new Date();
   const prisma = createBattlePrisma({
-    submissions: { 'player-a': 1, 'player-b': 2 },
-    disconnected: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': null },
-    activity: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': new Date() },
+    disconnected: { 'player-a': new Date(now.getTime() - DISCONNECT_GRACE_MS), 'player-b': null },
+    grace: { 'player-a': new Date(now.getTime() - 1_000), 'player-b': null },
   });
-  const settled = await settleExpiredMatch(prisma, 'match-1');
-  assert.equal(settled, true);
-  assert.equal(prisma.state.winnerId, null);
-  assert.equal(prisma.state.endReason, 'DRAW');
+  (await prisma.match.findFirst()).players.find(item => item.userId === 'player-a').pendingAttempts = 1;
+  assert.equal(await settleDisconnectedMatch(prisma, 'match-1', now), null);
+  assert.equal(prisma.state.matchStatus, 'ACTIVE');
 });
 
-test('two inactive players are penalised without a winner', async () => {
+test('a friendly disconnect forfeits without touching ratings', async () => {
+  const now = new Date();
   const prisma = createBattlePrisma({
-    submissions: { 'player-a': 0, 'player-b': 0 },
-    disconnected: { 'player-a': null, 'player-b': null },
-    activity: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': new Date(Date.now() - 30 * MINUTE) },
+    type: 'FRIENDLY',
+    disconnected: { 'player-a': null, 'player-b': new Date(now.getTime() - DISCONNECT_GRACE_MS) },
+    grace: { 'player-a': null, 'player-b': new Date(now.getTime() - 1_000) },
   });
-  const settled = await settleExpiredMatch(prisma, 'match-1');
-  assert.equal(settled, true);
-  assert.equal(prisma.state.winnerId, null);
-  assert.equal(prisma.state.endReason, 'AFK');
+  const result = await settleDisconnectedMatch(prisma, 'match-1', now);
+  assert.equal(result.winnerId, 'player-a');
+  assert.deepEqual(prisma.state.ratingUpdates, []);
+});
+
+test('two expired disconnect windows penalise both without a winner', async () => {
+  const now = new Date();
+  const prisma = createBattlePrisma({
+    disconnected: { 'player-a': new Date(now.getTime() - DISCONNECT_GRACE_MS), 'player-b': new Date(now.getTime() - DISCONNECT_GRACE_MS) },
+    grace: { 'player-a': new Date(now.getTime() - 1), 'player-b': new Date(now.getTime() - 1) },
+  });
+  const result = await settleDisconnectedMatch(prisma, 'match-1', now);
+  assert.deepEqual(result, { matchId: 'match-1', winnerId: null, reason: 'DISCONNECT' });
+  assert.equal(prisma.state.endReason, 'DISCONNECT');
   assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1190, 1190]);
   assert.deepEqual(prisma.state.ratingUpdates.map(item => item.abandons), [1, 1]);
-  assert.deepEqual(prisma.state.ratingUpdates.map(item => item.matchesPlayed), [1, 1]);
-  assert.ok(prisma.state.ratingUpdates.every(item => !('wins' in item)));
+});
+
+test('a server restart re-arms every active disconnect deadline', async () => {
+  const now = new Date();
+  const prisma = createBattlePrisma({
+    disconnected: { 'player-a': new Date(now.getTime() - DISCONNECT_GRACE_MS), 'player-b': null },
+    grace: { 'player-a': new Date(now.getTime() - 1_000), 'player-b': null },
+  });
+  assert.equal(await restartDisconnectGrace(prisma, now), 2);
+  const players = (await prisma.match.findFirst()).players;
+  assert.ok(players.every(player => player.disconnectGraceAt.getTime() === now.getTime() + DISCONNECT_GRACE_MS));
+  assert.equal(await settleDisconnectedMatch(prisma, 'match-1', now), null);
+  const settled = await sweepDisconnectedMatches(prisma, new Date(now.getTime() + DISCONNECT_GRACE_MS + 1_000));
+  assert.equal(settled[0].winnerId, null);
+});
+
+test('the time-limit draw waits while a disconnect grace is pending', async () => {
+  const now = new Date();
+  const prisma = createBattlePrisma({
+    startedAt: new Date(now.getTime() - 31 * MINUTE),
+    disconnected: { 'player-a': new Date(now.getTime() - 1_000), 'player-b': null },
+    grace: { 'player-a': new Date(now.getTime() + 59_000), 'player-b': null },
+  });
+  assert.equal(await settleExpiredMatch(prisma, 'match-1', now), false);
+  assert.equal(prisma.state.matchStatus, 'ACTIVE');
 });
 
 test('an expired ACTIVE match is settled by the time-limit sweep', async () => {

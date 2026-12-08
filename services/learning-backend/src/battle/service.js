@@ -4,7 +4,7 @@ import { rankForPoints } from './ranks.js';
 import {
   rankedWin, rankedAbandon, doubleAbandonPenalty, seasonWindow, seasonWindowFromId,
 } from './rating.js';
-import { AFK_INACTIVITY_MS, BATTLE_LANGUAGES, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
+import { BATTLE_LANGUAGES, DISCONNECT_GRACE_MS, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
 import { getJudgableProblem } from '../problems/service.js';
 import { judgeLearning } from '../problems/learningJudge.js';
 import { logLimitViolation } from '../problems/limitAudit.js';
@@ -19,7 +19,7 @@ const publicMatchSelect = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
   startedAt: true, completedAt: true, lobbyDeadline: true, endReason: true,
   problem: { select: { language: true, difficulty: true, _count: { select: { testCases: true } } } },
-  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true, disconnectedAt: true,
+  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true, disconnectedAt: true, disconnectGraceAt: true,
     user: { select: { nickname: true, avatarUrl: true } } }, orderBy: { seat: 'asc' } }
 };
 
@@ -32,6 +32,7 @@ export function serializeMatch(match) {
   if (!match) return match;
   const { problem, problemId, players, ...rest } = match;
   const pending = match.status === 'PENDING';
+  const nowMs = Date.now();
   return {
     ...rest,
     ...(pending ? {} : { problemId }),
@@ -47,7 +48,11 @@ export function serializeMatch(match) {
       ? players.map(player => ({
         ...player,
         ready: Boolean(player.readyAt),
-        disconnected: Boolean(player.disconnectedAt)
+        disconnected: Boolean(player.disconnectedAt),
+        disconnectGraceAt: player.disconnectGraceAt ?? null,
+        disconnectGraceSeconds: player.disconnectGraceAt
+          ? Math.max(0, Math.ceil((new Date(player.disconnectGraceAt).getTime() - nowMs) / 1000))
+          : null
       }))
       : players
   };
@@ -365,7 +370,7 @@ export async function markMatchReady(prisma, { matchId, userId }) {
           throw new AppError(409, 'LOBBY_EXPIRED', 'The ready lobby has expired; join matchmaking again');
         }
         await tx.matchPlayer.updateMany({ where: { matchId, userId }, data: {
-          readyAt: me.readyAt ?? now, lastActiveAt: now, disconnectedAt: null
+          readyAt: me.readyAt ?? now, lastActiveAt: now, disconnectedAt: null, disconnectGraceAt: null
         } });
         const fresh = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
         let activated = false;
@@ -413,48 +418,66 @@ export async function sweepExpiredLobbies(prisma, now = new Date()) {
   return cancelled;
 }
 
-// Reading a match or its state is itself evidence that the player is present:
-// a reload restores over REST without ever opening a match socket. Persist that
-// activity and clear a stale socket-disconnect badge.
+// A reconnect (or any live heartbeat) cancels a pending disconnect forfeit.
+// Locking the Match row serializes this with settlement: if settlement commits
+// first the conditional update finds no ACTIVE match; if this commits first the
+// settlement transaction re-reads a connected player and does nothing.
 async function touchMatchActivity(prisma, { matchId, userId }, now = new Date()) {
-  const { count } = await prisma.matchPlayer.updateMany({
-    where: { matchId, userId, match: { status: { in: ['PENDING', 'ACTIVE'] } } },
-    data: { lastActiveAt: now, disconnectedAt: null }
+  return withSerializableRetry(prisma, async tx => {
+    await lockMatch(tx, matchId);
+    const { count } = await tx.matchPlayer.updateMany({
+      where: { matchId, userId, disconnectedAt: { not: null }, match: { status: { in: ['PENDING', 'ACTIVE'] } } },
+      data: { lastActiveAt: now, disconnectedAt: null, disconnectGraceAt: null }
+    });
+    return count > 0;
   });
-  return count > 0;
 }
 
 export async function touchActiveMatch(prisma, userId, now = new Date()) {
-  const { count } = await prisma.matchPlayer.updateMany({
-    where: { userId, match: { status: 'ACTIVE' } },
-    data: { lastActiveAt: now, disconnectedAt: null }
+  const rows = await prisma.match.findMany({
+    where: { status: 'ACTIVE', players: { some: { userId } } },
+    select: { id: true, players: { where: { userId }, select: { disconnectedAt: true } } }
   });
-  return count > 0;
+  for (const row of rows) {
+    if (row.players?.[0]?.disconnectedAt) await touchMatchActivity(prisma, { matchId: row.id, userId }, now);
+  }
+  return rows.length > 0;
 }
 
 export async function getMatchForUser(prisma, matchId, userId) {
   const match = await prisma.match.findFirst({ where: { id: matchId, players: { some: { userId } } }, select: publicMatchSelect });
   if (!match) throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
-  if (await touchMatchActivity(prisma, { matchId, userId })) {
+  if (match.players?.some(player => player.userId === userId && player.disconnectedAt)
+      && await touchMatchActivity(prisma, { matchId, userId })) {
     const me = match.players?.find(player => player.userId === userId);
-    if (me) me.disconnectedAt = null;
+    if (me) { me.disconnectedAt = null; me.disconnectGraceAt = null; me.disconnectGraceSeconds = null; }
   }
   return serializeMatch(match);
 }
 
-// A socket is one live client. The last socket leaving marks the player as
-// disconnected for the current ACTIVE match; any activity clears the badge.
-// AFK settlement uses lastActiveAt, not this flag.
+// The last live socket leaving starts the reconnect clock. Another tab keeps
+// the player online, so this is only called when socketsByUser is empty.
 export async function markMatchDisconnected(prisma, userId, now = new Date()) {
   const { count } = await prisma.matchPlayer.updateMany({
-    where: { userId, match: { status: 'ACTIVE' } },
-    data: { disconnectedAt: now }
+    where: { userId, disconnectedAt: null, match: { status: 'ACTIVE' } },
+    data: { disconnectedAt: now, disconnectGraceAt: new Date(now.getTime() + DISCONNECT_GRACE_MS) }
   });
   return count > 0;
 }
 
 export async function markMatchConnected(prisma, userId, now = new Date()) {
   return touchActiveMatch(prisma, userId, now);
+}
+
+// After a process restart no player has a socket yet. Start a fresh grace
+// window for every ACTIVE player instead of forfeiting against a deadline from
+// before the restart. A reconnect clears it immediately.
+export async function restartDisconnectGrace(prisma, now = new Date()) {
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { match: { status: 'ACTIVE' } },
+    data: { disconnectedAt: now, disconnectGraceAt: new Date(now.getTime() + DISCONNECT_GRACE_MS) }
+  });
+  return count;
 }
 
 async function settleRankedMatch(tx, matchId, winnerId) {
@@ -542,14 +565,14 @@ async function settleForfeitMatch(tx, matchId, { winnerId, quitterId, reason = '
   return true;
 }
 
-// Both sides were AFK (no submission and disconnected): no winner, both lose
-// the double-abandon penalty. Friendly matches settle without a rating change.
+// Both reconnect windows expired: no winner, both lose the double-abandon
+// penalty. Friendly matches settle without a rating change.
 async function settleDoubleAbandon(tx, matchId, now = new Date()) {
   await lockMatch(tx, matchId);
   const match = await loadActiveMatch(tx, matchId);
   if (!match) return false;
   const claimed = await tx.match.updateMany({ where: { id: matchId, status: 'ACTIVE' },
-    data: { status: 'COMPLETED', winnerId: null, completedAt: now, endReason: 'AFK' } });
+    data: { status: 'COMPLETED', winnerId: null, completedAt: now, endReason: 'DISCONNECT' } });
   if (claimed.count !== 1) return false;
   await releaseReservations(tx, matchId);
   if (match.type !== 'RANKED') return true;
@@ -562,33 +585,59 @@ async function settleDoubleAbandon(tx, matchId, now = new Date()) {
   return true;
 }
 
+function disconnectDeadline(player) {
+  if (player.disconnectGraceAt) return new Date(player.disconnectGraceAt).getTime();
+  if (player.disconnectedAt) return new Date(player.disconnectedAt).getTime() + DISCONNECT_GRACE_MS;
+  return null;
+}
+
 /**
- * The 30-minute limit is settled lazily by the sweep: zero submissions AND no
- * recorded activity for the AFK window is an AFK forfeit; both AFK is a double
- * abandon, otherwise a draw with no rating change. Socket disconnect alone is
- * not enough, so a reload or a short navigation cannot cause a false forfeit.
+ * Settle a reconnect grace that has expired. The Match row lock makes this the
+ * single decision point against a concurrent reconnect: if the player cleared
+ * the disconnect first, this reads a connected player and does nothing.
+ */
+export async function settleDisconnectedMatch(prisma, matchId, now = new Date()) {
+  return withSerializableRetry(prisma, async tx => {
+    await lockMatch(tx, matchId);
+    const match = await loadActiveMatch(tx, matchId);
+    if (!match) return null;
+    // A verdict still being judged can still win the match, so never forfeit
+    // around it. The next sweep settles once the verdict is stored.
+    if (match.players.some(player => (player.pendingAttempts ?? 0) > 0)) return null;
+    const offline = match.players.filter(player => player.disconnectedAt);
+    if (!offline.length) return null;
+    const expired = offline.filter(player => {
+      const deadline = disconnectDeadline(player);
+      return deadline !== null && deadline <= now.getTime();
+    });
+    if (offline.length === 2) {
+      // Wait for both windows: the second player may still reconnect.
+      if (expired.length < 2) return null;
+      const done = await settleDoubleAbandon(tx, matchId, now);
+      return done ? { matchId, winnerId: null, reason: 'DISCONNECT' } : null;
+    }
+    if (expired.length !== 1) return null;
+    const quitter = expired[0];
+    const winner = match.players.find(player => player.userId !== quitter.userId);
+    const done = await settleForfeitMatch(tx, matchId, {
+      winnerId: winner.userId, quitterId: quitter.userId, reason: 'DISCONNECT', now
+    });
+    return done ? { matchId, winnerId: winner.userId, reason: 'DISCONNECT' } : null;
+  });
+}
+
+/**
+ * The 30-minute limit is a normal draw. A pending reconnect window is allowed
+ * to finish first, so a player who dropped near the end is not silently turned
+ * into a draw: the disconnect sweep either restores them or the opponent wins.
  */
 export async function settleExpiredMatch(prisma, matchId, now = new Date()) {
   return withSerializableRetry(prisma, async tx => {
     await lockMatch(tx, matchId);
     const match = await loadActiveMatch(tx, matchId);
     if (!match) return false;
-    // A verdict still being judged can change the result, so neither an AFK
-    // forfeit nor a draw may settle around it.
     if (match.players.some(player => (player.pendingAttempts ?? 0) > 0)) return false;
-    const cutoff = now.getTime() - AFK_INACTIVITY_MS;
-    const inactive = match.players.filter(player => {
-      if ((player.submissionsUsed ?? 0) > 0) return false;
-      const lastActive = player.lastActiveAt ?? match.startedAt ?? match.createdAt;
-      return Boolean(lastActive) && new Date(lastActive).getTime() <= cutoff;
-    });
-    if (inactive.length === 2) return settleDoubleAbandon(tx, matchId, now);
-    if (inactive.length === 1) {
-      const winner = match.players.find(player => player.userId !== inactive[0].userId);
-      return settleForfeitMatch(tx, matchId, {
-        winnerId: winner.userId, quitterId: inactive[0].userId, reason: 'AFK', now
-      });
-    }
+    if (match.players.some(player => player.disconnectedAt || player.disconnectGraceAt)) return false;
     return settleDrawMatch(tx, matchId, now);
   });
 }
@@ -661,14 +710,42 @@ export async function sweepExpiredMatches(prisma, now = new Date()) {
   return settled;
 }
 
+/**
+ * Forfeit players whose reconnect window has ended, without waiting for the
+ * 30-minute limit. Two expired windows are a double abandon with no winner.
+ */
+export async function sweepDisconnectedMatches(prisma, now = new Date()) {
+  const rows = await prisma.match.findMany({
+    where: { status: 'ACTIVE', players: { some: { disconnectedAt: { not: null } } } },
+    select: { id: true }
+  });
+  const settled = [];
+  for (const row of rows) {
+    try {
+      const done = await settleDisconnectedMatch(prisma, row.id, now);
+      if (done) settled.push(done);
+    } catch (error) {
+      if (!retryableConflict(error)) throw error;
+    }
+  }
+  return settled;
+}
+
 // The cap is enforced by this atomic claim, not by the earlier read: parallel
 // requests either win the increment or see the limit already reached, so the
 // judge is never called for more attempts than the limit allows. pendingAttempts
 // marks the attempt as still being judged so it cannot trigger an exhaustion draw.
 async function reserveSubmissionAttempt(prisma, { matchId, userId }) {
-  const reserved = await prisma.matchPlayer.updateMany({
-    where: { matchId, userId, submittedAt: null, submissionsUsed: { lt: MATCH_RULES.submissionLimit } },
-    data: { submissionsUsed: { increment: 1 }, pendingAttempts: { increment: 1 }, pendingSince: new Date() }
+  const now = new Date();
+  const reserved = await withSerializableRetry(prisma, async tx => {
+    await lockMatch(tx, matchId);
+    return tx.matchPlayer.updateMany({
+      where: { matchId, userId, submittedAt: null, submissionsUsed: { lt: MATCH_RULES.submissionLimit }, match: { status: 'ACTIVE' } },
+      data: {
+        submissionsUsed: { increment: 1 }, pendingAttempts: { increment: 1 }, pendingSince: now,
+        lastActiveAt: now, disconnectedAt: null, disconnectGraceAt: null
+      }
+    });
   });
   if (reserved.count === 1) return;
   const current = await prisma.match.findUnique({ where: { id: matchId }, include: { players: true } });
@@ -747,7 +824,7 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
     await settleExpiredMatch(prisma, matchId);
     throw new AppError(409, 'MATCH_EXPIRED', `The ${MATCH_RULES.timeLimitMinutes}-minute match limit has ended; this submission was not accepted`);
   }
-  await touchMatchActivity(prisma, { matchId, userId });
+  if (player.disconnectedAt) await touchMatchActivity(prisma, { matchId, userId });
   if ((player.submissionsUsed ?? 0) >= MATCH_RULES.submissionLimit) {
     throw new AppError(409, 'SUBMISSION_LIMIT_REACHED', `All ${MATCH_RULES.submissionLimit} submissions are used`);
   }
@@ -852,9 +929,10 @@ export async function getActiveMatchForUser(prisma, userId) {
     orderBy: { startedAt: 'desc' },
     select: publicMatchSelect
   });
-  if (match && await touchMatchActivity(prisma, { matchId: match.id, userId })) {
+  if (match?.players?.some(player => player.userId === userId && player.disconnectedAt)
+      && await touchMatchActivity(prisma, { matchId: match.id, userId })) {
     const me = match.players?.find(player => player.userId === userId);
-    if (me) me.disconnectedAt = null;
+    if (me) { me.disconnectedAt = null; me.disconnectGraceAt = null; me.disconnectGraceSeconds = null; }
   }
   return serializeMatch(match);
 }

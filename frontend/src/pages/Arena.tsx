@@ -85,6 +85,20 @@ function BattleRuntime({
   );
 }
 
+function DisconnectCountdown({ deadline }: { deadline: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [deadline]);
+  const seconds = Math.max(0, Math.ceil((new Date(deadline).getTime() - now) / 1000));
+  return (
+    <small className="battle-disconnected">
+      {t("Disconnected · {0}s", seconds)}
+    </small>
+  );
+}
+
 function Players({ match, userId }: { match: BattleMatch; userId: string }) {
   return (
     <div className="battle-players" aria-label={t("Match participants")}>
@@ -102,7 +116,9 @@ function Players({ match, userId }: { match: BattleMatch; userId: string }) {
               {player.verdict?.replaceAll("_", " ") ?? t("No accepted submission")}
             </span>
             {player.disconnected && match.status === "ACTIVE" && (
-              <small className="battle-disconnected">{t("Disconnected")}</small>
+              player.disconnectGraceAt
+                ? <DisconnectCountdown deadline={player.disconnectGraceAt} />
+                : <small className="battle-disconnected">{t("Disconnected")}</small>
             )}
             {match.type === "RANKED" && match.status === "COMPLETED" && (<strong>
                 {player.ratingDelta === null || player.ratingDelta === undefined ? t("Rating pending") : t("{0}{1} rating", player.ratingDelta > 0 ? "+" : "", player.ratingDelta)}
@@ -271,8 +287,10 @@ function BattleView({
     match?.status === "COMPLETED"
       ? match.winnerId
         ? `${match.players.find((player) => player.userId === match.winnerId)?.user.nickname ?? "A player"} won.`
-        : match.endReason === "AFK"
-          ? t("Both players were AFK. No winner; both ratings were penalised.")
+        : match.endReason === "DISCONNECT" || match.endReason === "AFK"
+          ? match.type === "RANKED"
+            ? t("Both players were disconnected. No winner; both ratings were penalised.")
+            : t("Both players were disconnected. No winner.")
           : t("Draw: both players failed or time ran out.")
       : match?.status === "CANCELLED"
         ? t("The ready lobby was cancelled. No rating changed.")
