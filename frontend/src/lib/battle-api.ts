@@ -194,6 +194,46 @@ export function getBattleLeaderboard(season: string | undefined, signal?: AbortS
   const query = season ? `?season=${encodeURIComponent(season)}` : "";
   return request<Leaderboard>(`/battle/leaderboard${query}`, { signal });
 }
+export type SpectatorPlayer = {
+  userId: string;
+  seat: number;
+  submissionsUsed: number;
+  verdict: VerdictStatus | null;
+  submittedAt: string | null;
+  ratingDelta: number | null;
+  user: { nickname: string; avatarUrl: string | null };
+};
+export type SpectatorMatch = {
+  id: string;
+  status: "ACTIVE" | "COMPLETED";
+  winnerId: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  endReason: string | null;
+  problem: { title: string; difficulty: "EASY" | "MEDIUM" | "HARD"; language: string };
+  players: SpectatorPlayer[];
+};
+export type SpectatorSubmission = {
+  id: string;
+  userId: string;
+  language: string;
+  verdict: VerdictStatus | null;
+  passedCases: number | null;
+  totalCases: number | null;
+  runtimeMs: number | null;
+  memoryBytes: number | null;
+  submittedAt: string;
+  /** Present only after the match is COMPLETED. */
+  sourceCode?: string;
+};
+/** Read-only spectator mode: ranked ACTIVE/COMPLETED matches only. */
+export function listSpectatableMatches(signal?: AbortSignal) {
+  return request<{ matches: SpectatorMatch[] }>("/battle/spectate", { signal });
+}
+export function getSpectatorMatch(id: string, signal?: AbortSignal) {
+  return request<{ match: SpectatorMatch; codeVisible: boolean; submissions: SpectatorSubmission[] }>(
+    `/battle/spectate/${encodeURIComponent(id)}`, { signal });
+}
 /** Cancels a PENDING lobby or forfeits an ACTIVE match. Lobby cancel never changes rating. */
 export function forfeitBattleMatch(id: string, signal?: AbortSignal) {
   return request<{ match: BattleMatch; cancelled: boolean }>(`/battle/matches/${encodeURIComponent(id)}/forfeit`, {

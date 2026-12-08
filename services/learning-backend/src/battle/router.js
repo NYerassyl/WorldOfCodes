@@ -4,6 +4,7 @@ import { asyncRoute, ensureKeys, AppError } from '../lib/errors.js';
 import { createFriendlyInvite, forfeitBattleMatch, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, markMatchReady, submitBattleSolution, touchActiveMatch } from './service.js';
 import { BATTLE_LANGUAGES, publicMatchRules } from './rules.js';
 import { listOwnBattleSubmissions } from './submissions.js';
+import { getSpectatorMatch, listSpectatableMatches } from './spectator.js';
 import { MatchmakingQueue } from './matchmaking.js';
 
 export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(prisma), judge, notifier, region = 'primary' } = {}) {
@@ -90,6 +91,12 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
   // are never part of this payload.
   router.get('/battle/matches/:matchId/submissions', auth, asyncRoute(async (req, res) =>
     res.json(await listOwnBattleSubmissions(prisma, { matchId: req.params.matchId, userId: req.auth.userId }))));
+  // Spectator mode: read-only, ranked ACTIVE/COMPLETED matches only. There is
+  // deliberately no spectator write route; submit still requires a participant.
+  router.get('/battle/spectate', auth, asyncRoute(async (req, res) =>
+    res.json(await listSpectatableMatches(prisma, req.query.limit))));
+  router.get('/battle/spectate/:matchId', auth, asyncRoute(async (req, res) =>
+    res.json(await getSpectatorMatch(prisma, req.params.matchId))));
 
   // Pre-match lobby: each participant presses Ready once. The server starts the
   // match (and the time limit) only when both are ready; a repeat press is
