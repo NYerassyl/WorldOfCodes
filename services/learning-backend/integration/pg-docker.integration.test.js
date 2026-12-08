@@ -11,7 +11,7 @@ import {
   createCopyRouter, resolveAuthSession, judgePython, getJudgableProblem
 } from '../src/index.js';
 import { errorMiddleware } from '../src/lib/errors.js';
-import { createFriendlyInvite, createMatch, joinFriendlyInvite, submitBattleSolution } from '../src/battle/service.js';
+import { createFriendlyInvite, createMatch, joinFriendlyInvite, markMatchReady, submitBattleSolution } from '../src/battle/service.js';
 import { rankForPoints } from '../src/battle/ranks.js';
 
 const database = new URL(process.env.DATABASE_URL || 'http://missing');
@@ -330,6 +330,9 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       });
       const invite = await createFriendlyInvite(prisma, silver.id);
       const friendly = await joinFriendlyInvite(prisma, bronze.id, invite.inviteCode);
+      assert.equal(friendly.status, 'PENDING');
+      await markMatchReady(prisma, { matchId: friendly.id, userId: silver.id });
+      await markMatchReady(prisma, { matchId: friendly.id, userId: bronze.id });
       await submitBattleSolution(prisma, { matchId: friendly.id, userId: bronze.id, sourceCode: 'def solve(): return 1', judge });
       const friendlyAfter = await prisma.rating.findMany({
         where: { userId: { in: [silver.id, bronze.id] } }, orderBy: { userId: 'asc' }, select: { points: true, wins: true, losses: true }

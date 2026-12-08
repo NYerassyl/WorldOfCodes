@@ -130,6 +130,7 @@ function MatchRulesCard({
   if (!rules) return null;
   const rows: [string, string][] = [
     [t("Time limit"), t("{0} minutes", rules.timeLimitMinutes)],
+    ...(rules.readySeconds ? [[t("Ready check"), t("{0} seconds for both players", rules.readySeconds)] as [string, string]] : []),
     [t("Language"), battleLanguage(rules.language ?? language).name],
     [t("Problem difficulty"), rules.difficulty ?? difficulty ?? t("Fixed when the match starts")],
     [t("Test cases"), rules.testCaseCount != null ? String(rules.testCaseCount) : t("Fixed when the match starts")],
@@ -151,6 +152,68 @@ function MatchRulesCard({
           </div>
         ))}
       </dl>
+    </section>
+  );
+}
+
+function ReadyLobby({
+  match,
+  userId,
+  busy,
+  onReady,
+}: {
+  match: BattleMatch;
+  userId: string;
+  busy: string | null;
+  onReady: () => void;
+}) {
+  const me = match.players.find((player) => player.userId === userId);
+  const opponent = match.players.find((player) => player.userId !== userId);
+  const deadline = match.lobby?.deadline ? Date.parse(match.lobby.deadline) : null;
+  const [remaining, setRemaining] = useState<number | null>(
+    deadline === null ? null : Math.max(0, deadline - Date.now()),
+  );
+  useEffect(() => {
+    if (deadline === null) return;
+    const update = () => setRemaining(Math.max(0, deadline - Date.now()));
+    update();
+    const timer = setInterval(update, 250);
+    return () => clearInterval(timer);
+  }, [deadline]);
+  const seconds = remaining === null ? null : Math.ceil(remaining / 1000);
+  return (
+    <section className="panel battle-lobby" aria-label={t("Ready lobby")}>
+      <span className="eyebrow">{t("READY CHECK")}</span>
+      <h2>{t("Both players must be ready.")}</h2>
+      <p>
+        {match.rules?.timeLimitMinutes
+          ? t("The {0}-minute match clock starts only when both players press Ready.", match.rules.timeLimitMinutes)
+          : t("The match clock starts only when both players press Ready.")}
+      </p>
+      <ul className="battle-ready-list">
+        {match.players.map((player) => (
+          <li key={player.userId} className={player.ready ? "ready" : ""}>
+            <span className="avatar small" aria-hidden="true">
+              {player.user.nickname.slice(0, 1).toUpperCase()}
+            </span>
+            <strong>{player.user.nickname}</strong>
+            <small>{player.userId === userId ? t("You") : t("Opponent")}</small>
+            <span className="battle-ready-state">{player.ready ? t("Ready") : t("Not ready")}</span>
+          </li>
+        ))}
+      </ul>
+      <button className="btn" disabled={Boolean(busy) || Boolean(me?.ready)} onClick={onReady}>
+        {busy === "ready"
+          ? t("Sending ready…")
+          : me?.ready
+            ? t("Waiting for your opponent…")
+            : t("I'm ready")}
+      </button>
+      {opponent?.ready && !me?.ready && (
+        <Notice>{t("Your opponent is ready. Press Ready when you are.")}</Notice>
+      )}
+      {seconds !== null && <p className="muted">{t("Lobby closes in {0}s.", seconds)}</p>}
+      <Notice>{t("Until both players are ready the problem stays hidden, so neither side can pre-read it.")}</Notice>
     </section>
   );
 }
@@ -206,9 +269,11 @@ function BattleView({
       ? match.winnerId
         ? `${match.players.find((player) => player.userId === match.winnerId)?.user.nickname ?? "A player"} won.`
         : t("Draw: both players failed or time ran out.")
-      : match?.status === "EXPIRED"
-        ? t("This invitation has expired.")
-        : t("This match was cancelled.");
+      : match?.status === "CANCELLED"
+        ? t("The ready lobby expired. No rating changed. Queue again.")
+        : match?.status === "EXPIRED"
+          ? t("This invitation has expired.")
+          : t("This match was cancelled.");
   return (
     <div className="battle-page">
       <Heading
@@ -268,7 +333,10 @@ function BattleView({
             </Notice>)}
           {match.status === "ACTIVE" && (<MatchRulesCard rules={rules} language={language} />)}
           {match.status === "PENDING" && (<MatchRulesCard rules={rules} language={language} />)}
-          {match.status === "PENDING" && (<section className="panel battle-invite-panel">
+          {match.status === "PENDING" && match.players.length === 2 && (
+            <ReadyLobby match={match} userId={userId} busy={busy} onReady={() => void session.ready()} />
+          )}
+          {match.status === "PENDING" && match.players.length < 2 && (<section className="panel battle-invite-panel">
               <span className="eyebrow">{t("WAITING FOR PLAYER TWO")}</span>
               <h2>{t("Your friend has a seat.")}</h2>
               {state.invite ? (<>

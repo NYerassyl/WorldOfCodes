@@ -15,11 +15,17 @@ function envInt(name, fallback, min, max) {
 export const MATCH_RULES = Object.freeze({
   timeLimitMinutes: envInt('BATTLE_TIME_LIMIT_MINUTES', 30, 1, 120),
   submissionLimit: envInt('BATTLE_SUBMISSION_LIMIT', 3, 1, 10),
+  readySeconds: envInt('BATTLE_LOBBY_SECONDS', 60, 1, 600),
   winnerRule: 'FASTEST_ACCEPTED',
   errorRule: 'COMPILE_RUNTIME_ERROR_COUNTS',
   timeoutRule: 'CASE_TIMEOUT_COUNTS',
   drawRule: 'BOTH_FAIL_OR_TIME_EXPIRES',
 });
+
+// How long both players have to press Ready after the pair is formed (or the
+// invited friend joins). Persisted on Match.lobbyDeadline so a restart resumes
+// the same countdown instead of granting a fresh one.
+export const LOBBY_READY_TTL_MS = MATCH_RULES.readySeconds * 1000;
 
 // Code-duel languages with a head-to-head judge. SQL stays out: it is a
 // fixture-based query exercise, not a function/stdin duel.
@@ -49,6 +55,7 @@ export function publicMatchRules({ language = 'python', difficulty = null, testC
   return {
     timeLimitMinutes: MATCH_RULES.timeLimitMinutes,
     submissionLimit: MATCH_RULES.submissionLimit,
+    readySeconds: MATCH_RULES.readySeconds,
     winnerRule: MATCH_RULES.winnerRule,
     errorRule: MATCH_RULES.errorRule,
     timeoutRule: MATCH_RULES.timeoutRule,

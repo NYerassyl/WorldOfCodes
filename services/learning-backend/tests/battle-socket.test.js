@@ -63,14 +63,15 @@ test('Socket.IO authenticates sessions and rejects expired or revoked sessions',
   await assert.rejects(FakeSocketServer.instance.connect(validToken), /UNAUTHORIZED/);
 });
 
-test('Socket.IO ranked matchmaking emits the match to both authenticated user rooms', async () => {
+test('Socket.IO ranked matchmaking emits a PENDING lobby without the problem id', async () => {
   const match = {
-    id: 'ranked-1', type: 'RANKED', status: 'ACTIVE', problemId: 'p1',
+    id: 'ranked-1', type: 'RANKED', status: 'PENDING', problemId: 'p1',
+    lobbyDeadline: new Date(Date.now() + 60_000),
     players: [{ userId: 'player-1', seat: 0 }, { userId: 'player-2', seat: 1 }]
   };
   const queue = { join: async () => ({ status: 'MATCHED', match }), leave: () => ({ status: 'LEFT_QUEUE' }) };
   const prisma = { authSession: { findUnique: async () => session } };
-  await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, queue });
+  await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, queue, sweepIntervalMs: 0 });
   const io = FakeSocketServer.instance;
   const socket = await io.connect(validToken);
   let ack;
@@ -81,7 +82,74 @@ test('Socket.IO ranked matchmaking emits the match to both authenticated user ro
   assert.equal(io.emitted.length, 2);
   assert.deepEqual(io.emitted.map(item => item.room).sort(), ['user:player-1', 'user:player-2']);
   assert.ok(io.emitted.every(item => item.event === 'battle:matched'));
+  assert.ok(io.emitted.every(item => item.payload.status === 'PENDING'));
+  assert.ok(io.emitted.every(item => !('problemId' in item.payload)));
   assert.ok(io.emitted.every(item => !('testCases' in item.payload)));
+  assert.ok(io.emitted.every(item => item.payload.lobby.readySeconds === 60));
+});
+
+test('Socket.IO match:ready starts the lobby exactly once and is idempotent', async () => {
+  const readyPlayers = new Set();
+  let status = 'PENDING';
+  const lobby = {
+    id: 'lobby-1', type: 'RANKED', status: 'PENDING', problemId: 'p1',
+    lobbyDeadline: new Date(Date.now() + 60_000),
+    players: [{ userId: 'player-1', seat: 0 }, { userId: 'player-2', seat: 1 }]
+  };
+  const snapshot = () => ({
+    ...lobby, status,
+    players: lobby.players.map(player => ({
+      ...player, readyAt: readyPlayers.has(player.userId) ? new Date() : null
+    }))
+  });
+  const prisma = {
+    authSession: { findUnique: async ({ where }) => where.tokenHash === hashSessionToken('B'.repeat(43))
+      ? { ...session, id: 'session-2', userId: 'player-2' }
+      : session },
+    $transaction: async callback => callback({
+      $queryRaw: async () => [{ id: 'lobby-1' }],
+      match: {
+        findUnique: async () => snapshot(),
+        updateMany: async ({ where, data }) => {
+          if (status !== 'PENDING' || where.status !== 'PENDING') return { count: 0 };
+          status = data.status;
+          return { count: 1 };
+        }
+      },
+      matchPlayer: {
+        updateMany: async ({ where }) => { readyPlayers.add(where.userId); return { count: 1 }; }
+      },
+      matchReservation: { updateMany: async () => ({ count: 2 }) }
+    })
+  };
+  await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, sweepIntervalMs: 0 });
+  const io = FakeSocketServer.instance;
+  const first = await io.connect(validToken, 'player-1');
+  const second = await io.connect('B'.repeat(43), 'player-2');
+
+  let firstAck;
+  await first.trigger('match:ready', { matchId: 'lobby-1' }, result => { firstAck = result; });
+  assert.equal(firstAck.ok, true);
+  assert.equal(firstAck.activated, false);
+  assert.equal(firstAck.match.status, 'PENDING');
+  assert.equal(firstAck.match.problemId, undefined);
+  assert.ok(firstAck.match.lobby);
+  assert.ok(io.emitted.some(item => item.event === 'battle:lobby' && !('problemId' in item.payload)));
+
+  let secondAck;
+  await second.trigger('match:ready', { matchId: 'lobby-1' }, result => { secondAck = result; });
+  assert.equal(secondAck.ok, true);
+  assert.equal(secondAck.activated, true);
+  assert.equal(secondAck.match.status, 'ACTIVE');
+  assert.equal(secondAck.match.problemId, 'p1');
+  const lobbyBroadcasts = io.emitted.filter(item => item.event === 'battle:lobby' && item.payload.status === 'ACTIVE');
+  assert.deepEqual(lobbyBroadcasts.map(item => item.room).sort(), ['user:player-1', 'user:player-2']);
+
+  let repeatAck;
+  await first.trigger('match:ready', { matchId: 'lobby-1' }, result => { repeatAck = result; });
+  assert.equal(repeatAck.ok, true);
+  assert.equal(repeatAck.activated, false);
+  assert.equal(repeatAck.match.status, 'ACTIVE');
 });
 
 test('Socket.IO watches only participant matches and broadcasts friendly completion', async () => {

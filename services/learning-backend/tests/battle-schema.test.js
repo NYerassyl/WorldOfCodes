@@ -46,6 +46,17 @@ test('MatchPlayer has composite PK, unique seat, and nullable result', () => {
   assert.match(additive, /CREATE UNIQUE INDEX "MatchPlayer_matchId_seat_key"/);
 });
 
+test('ready lobby state is additive and persisted for restart recovery', () => {
+  assert.match(model('MatchPlayer'), /readyAt\s+DateTime\?/);
+  assert.match(model('Match'), /lobbyDeadline\s+DateTime\?/);
+  assert.match(model('Match'), /@@index\(\[status, lobbyDeadline\]\)/);
+  const lobby = read('../prisma/migrations/20261208150000_match_lobby_ready/migration.sql');
+  assert.match(lobby, /ALTER TABLE "MatchPlayer" ADD COLUMN "readyAt" TIMESTAMP\(3\)/);
+  assert.match(lobby, /ALTER TABLE "Match" ADD COLUMN "lobbyDeadline" TIMESTAMP\(3\)/);
+  assert.match(lobby, /CREATE INDEX "Match_status_lobbyDeadline_idx" ON "Match"\("status", "lobbyDeadline"\)/);
+  assert.doesNotMatch(lobby, /DROP|UPDATE |DELETE /);
+});
+
 test('in-flight submission tracking is additive and defaults to none pending', () => {
   assert.match(model('MatchPlayer'), /pendingAttempts\s+Int\s+@default\(0\)/);
   assert.match(model('MatchPlayer'), /pendingSince\s+DateTime\?/);
@@ -120,9 +131,9 @@ test('GPT 3 status/type index added without changing the original Battle index',
 
 test('approved battle lifecycle and rating rules are documented for GPT 3', () => {
   const contract = read('../../../docs/contracts.md');
-  assert.match(contract, /RANKED matches are created with `status: ACTIVE`/);
-  assert.match(contract, /friendly invitations are created with `status: PENDING`/);
-  assert.match(contract, /second participant joins/);
+  assert.match(contract, /PENDING ready lobby/);
+  assert.match(contract, /only when both players are ready/);
+  assert.match(contract, /Friendly invitation creation is PENDING with `lobbyDeadline: null`/);
   assert.match(contract, /K = 32/);
   assert.match(contract, /30-minute expiry/);
   assert.match(contract, /one transaction/);

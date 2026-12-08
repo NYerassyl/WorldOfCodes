@@ -66,3 +66,12 @@
 .battle-rule-list > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .battle-rule-list dt { color: var(--muted); font-size: 13px; margin: 0; }
 .battle-rule-list dd { margin: 0; font-weight: 600; text-align: right; }
+
+/* Ready lobby: both players confirm before the clock starts. */
+.battle-lobby { display: grid; gap: 14px; }
+.battle-ready-list { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.battle-ready-list li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.battle-ready-list li.ready { border-color: var(--accent); }
+.battle-ready-list small { color: var(--muted); }
+.battle-ready-state { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
+.battle-ready-list li.ready .battle-ready-state { color: var(--accent); }

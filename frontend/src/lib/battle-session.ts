@@ -61,6 +61,9 @@ const messages: Record<string, string> = {
     t("You are already waiting. Cancel the queue before joining again."),
   MATCHMAKING_IN_PROGRESS:
     t("A match is being created. Wait a moment and refresh."),
+  MATCH_NOT_READY: t("Both players must press Ready before the match starts."),
+  LOBBY_EXPIRED: t("The ready lobby expired. No rating changed; join the queue again."),
+  LOBBY_CLOSED: t("This ready lobby is no longer open."),
   SESSION_INVALID: t("Your session has expired. Sign in again to restore your match."),
 };
 
@@ -72,8 +75,9 @@ export function battleErrorMessage(error: unknown) {
 
 /**
  * REST-first Arena session. `GET /battle/state` is the authority used on mount
- * and on every poll; the browser only stores a hint for a pending invitation,
- * because that endpoint returns active matches only.
+ * and on every poll; it returns the PENDING ready lobby as well as a started
+ * match. The browser additionally stores a hint for a pending friendly
+ * invitation.
  */
 export class BattleSession {
   private state: BattleState = {
@@ -259,9 +263,12 @@ export class BattleSession {
       patch.invite = null;
     }
     this.update(patch);
-    if (match.problemId !== this.problemId) {
-      this.problemId = match.problemId;
-      const problem = await this.api.getBattleProblem(match.problemId, this.abort.signal);
+    // A PENDING lobby deliberately has no problemId: the exercise is only
+    // released when both players are ready. Do not fetch a problem for it.
+    const problemId = match.status === "ACTIVE" ? match.problemId : null;
+    if (problemId && problemId !== this.problemId) {
+      this.problemId = problemId;
+      const problem = await this.api.getBattleProblem(problemId, this.abort.signal);
       if (!this.active || this.matchId !== match.id) return;
       this.update({ problem, code: this.state.code || problem.starterCode });
     }
@@ -487,6 +494,16 @@ export class BattleSession {
       if (this.state.queue !== "idle") throw new Error(t("Cancel the queue before restoring a match."));
       const match = await this.api.getBattleMatch(id.trim(), this.abort.signal);
       if (this.active) await this.loadMatch(match.id, match);
+    });
+
+  ready = () =>
+    this.action("ready", async () => {
+      const match = this.state.match;
+      if (!match || match.status !== "PENDING" || match.players.length < 2)
+        throw new Error(t("The ready lobby is not open."));
+      const { match: updated } = await this.api.markBattleReady(match.id, this.abort.signal);
+      if (!this.active) return;
+      await this.applyMatch(updated);
     });
 
   submit = () =>

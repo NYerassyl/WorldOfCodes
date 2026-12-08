@@ -88,9 +88,20 @@ with sync_playwright() as playwright:
     ap.get_by_role("button", name="Find ranked opponent").click()
     wait_for(a, measured)
     bp.get_by_role("button", name="Find ranked opponent").click()
+    lobby_a = wait_for(a, lambda state: bool(state["match"] and state["match"]["status"] == "PENDING"), timeout=30)["match"]
+    lobby_b = wait_for(b, lambda state: bool(state["match"] and state["match"]["status"] == "PENDING"), timeout=30)["match"]
+    assert lobby_a["id"] == lobby_b["id"]
+    assert not lobby_a.get("problemId"), "the ready lobby must not expose the problem id"
+    ap.get_by_text("READY CHECK", exact=False).first.wait_for(timeout=20000)
+    bp.get_by_text("READY CHECK", exact=False).first.wait_for(timeout=20000)
+    print("PASS both browsers show the PENDING ready lobby without the problem id", flush=True)
+    ap.get_by_role("button", name="I'm ready").click()
+    wait_for(a, lambda state: bool(state["match"] and state["match"]["status"] == "PENDING"))
+    bp.get_by_role("button", name="I'm ready").click()
     match_a = wait_for(a, lambda state: bool(state["match"] and state["match"]["status"] == "ACTIVE"), timeout=30)["match"]
     match_b = wait_for(b, lambda state: bool(state["match"] and state["match"]["status"] == "ACTIVE"), timeout=30)["match"]
     assert match_a["id"] == match_b["id"] and match_a["problemId"] == match_b["problemId"]
+    print("PASS both ready presses start the same PostgreSQL-backed ranked match", flush=True)
     ap.get_by_text("Match ID:", exact=False).first.wait_for(timeout=20000)
     bp.get_by_text("Match ID:", exact=False).first.wait_for(timeout=20000)
     assert match_a["id"] in ap.locator("body").inner_text()

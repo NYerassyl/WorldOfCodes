@@ -271,8 +271,10 @@ model RewardLedger {
 }
 
 // Battle schema extension — fields proposed by GPT 3; match/rating business logic remains GPT 3's responsibility.
-// GPT 3 approved enum values and lifecycle. Ranked creation must explicitly use ACTIVE;
-// friendly invitation creation may use the PENDING default, then join transitions to ACTIVE.
+// Ranked pairing and an accepted friendly invitation create a PENDING ready
+// lobby (problemId, language, difficulty and test count stay server-chosen but
+// the problem id is withheld until both players press Ready). Friendly invite
+// creation alone is also PENDING with lobbyDeadline null until the friend joins.
 model Match {
   id          String        @id @default(uuid())
   type        MatchType
@@ -281,6 +283,7 @@ model Match {
   winnerId    String?
   startedAt   DateTime?
   completedAt DateTime?
+  lobbyDeadline DateTime?
   problem     Problem       @relation(fields: [problemId], references: [id], onDelete: Restrict)
   winner      User?         @relation("MatchWinner", fields: [winnerId], references: [id], onDelete: SetNull)
   players     MatchPlayer[]
@@ -291,6 +294,7 @@ model Match {
   @@index([winnerId])
   @@index([type, status])
   @@index([status, type])
+  @@index([status, lobbyDeadline])
 }
 
 model MatchPlayer {
@@ -302,6 +306,7 @@ model MatchPlayer {
   submissionsUsed Int @default(0)
   pendingAttempts Int @default(0)
   pendingSince DateTime?
+  readyAt      DateTime?
   ratingBefore Int?
   ratingDelta  Int?
   match        Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)

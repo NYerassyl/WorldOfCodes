@@ -91,7 +91,7 @@ test('friendly invite creates a PENDING one-player match', async () => {
   assert.equal(result.expiresInSeconds, 1800);
 });
 
-test('joining a friendly invite adds seat 1 and atomically activates the match', async () => {
+test('joining a friendly invite opens a PENDING ready lobby for seat 1', async () => {
   const calls = { player: null, matchUpdate: null, deletedInvite: null, isolation: null };
   const invite = {
     id: 'invite-1', inviteCode: 'ABC123', matchId: 'friendly-1', createdById: 'creator',
@@ -107,7 +107,7 @@ test('joining a friendly invite adds seat 1 and atomically activates the match',
         matchReservation: {
           findMany: async()=>[], findUnique: async()=>null, findFirst: async()=>null,
           create: async args=>{calls.guestReservation=args.data;return args.data;},
-          updateMany: async args=>{calls.reservationUpdate=args;return {count:1};},
+          updateMany: async args=>{calls.reservationUpdate=args;return {count:2};},
           deleteMany: async()=>({count:0})
         },
         friendBattle: {
@@ -118,7 +118,7 @@ test('joining a friendly invite adds seat 1 and atomically activates the match',
         matchPlayer: { findFirst: async()=>null, create: async args => { calls.player = args.data; } },
         match: {
           updateMany: async args => { calls.matchUpdate = args; return { count: 1 }; },
-          findUnique: async () => ({ id: 'friendly-1', status: 'ACTIVE', type: 'FRIENDLY' })
+          findUnique: async () => ({ id: 'friendly-1', status: 'PENDING', type: 'FRIENDLY', players: [] })
         }
       });
     }
@@ -126,14 +126,16 @@ test('joining a friendly invite adds seat 1 and atomically activates the match',
 
   const match = await joinFriendlyInvite(prisma, 'guest', 'abc123');
   assert.deepEqual(calls.player, { matchId: 'friendly-1', userId: 'guest', seat: 1 });
-  assert.equal(calls.matchUpdate.where.status, 'PENDING');
-  assert.equal(calls.matchUpdate.data.status, 'ACTIVE');
-  assert.ok(calls.matchUpdate.data.startedAt instanceof Date);
+  assert.deepEqual(calls.matchUpdate.where, { id: 'friendly-1', type: 'FRIENDLY', status: 'PENDING', lobbyDeadline: null });
+  assert.ok(calls.matchUpdate.data.lobbyDeadline instanceof Date);
+  assert.equal('status' in calls.matchUpdate.data, false, 'joining does not start the match');
+  assert.equal('startedAt' in calls.matchUpdate.data, false, 'the timer waits for both ready presses');
   assert.equal(calls.deletedInvite, 'invite-1');
   assert.deepEqual(calls.guestReservation,{userId:'guest',matchId:'friendly-1',kind:'FRIENDLY'});
-  assert.equal(calls.reservationUpdate.data.expiresAt,null);
+  assert.deepEqual(calls.reservationUpdate.data.expiresAt, calls.matchUpdate.data.lobbyDeadline);
   assert.equal(calls.isolation, 'Serializable');
-  assert.equal(match.status, 'ACTIVE');
+  assert.equal(match.status, 'PENDING');
+  assert.equal(match.problemId, undefined, 'the lobby never exposes the problem id');
 });
 
 test('friendly invite cannot be joined by its creator or after expiry', async () => {

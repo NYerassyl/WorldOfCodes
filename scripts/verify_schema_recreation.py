@@ -49,6 +49,7 @@ EXPECTED_PRISMA_MIGRATIONS = [
     "20261208120000_match_player_submission_limit",
     "20261208130000_match_player_pending_attempts",
     "20261208140000_match_player_pending_since",
+    "20261208150000_match_lobby_ready",
 ]
 
 

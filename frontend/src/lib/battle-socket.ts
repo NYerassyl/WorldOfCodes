@@ -79,7 +79,7 @@ export function createRankedSocket(origin: string, factoryLoader = loadFactory):
         if (!token) throw new ApiError(401, "SESSION_INVALID", t("Sign in before joining ranked matchmaking."));
         socket = factory(origin, { auth: { token }, autoConnect: false, transports: ["websocket"], reconnection: true, timeout: 5000 });
         socket.on("ranked:probe", (ack: () => void) => { if (typeof ack === "function") ack(); });
-        for (const name of ["connect", "disconnect", "battle:matched", "ranked:connection-lost", "ranked:timeout"]) socket.on(name, () => change(name));
+        for (const name of ["connect", "disconnect", "battle:matched", "battle:lobby", "battle:cancelled", "ranked:connection-lost", "ranked:timeout"]) socket.on(name, () => change(name));
       }
       const current = socket;
       if (current.connected) return current;

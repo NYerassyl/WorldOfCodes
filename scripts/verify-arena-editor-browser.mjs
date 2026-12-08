@@ -74,7 +74,14 @@ try {
   assert.equal(invite.status, 201);
   const joined = await api(`/battle/friendly/${invite.json.inviteCode}/join`, { token: bob.token, method: "POST" });
   assert.equal(joined.status, 200);
-  pass("browser setup: active friendly match exists", joined.json.id);
+  assert.equal(joined.json.status, "PENDING");
+  const aliceReady = await api(`/battle/matches/${joined.json.id}/ready`, { token: alice.token, method: "POST", body: {} });
+  assert.equal(aliceReady.status, 200);
+  assert.equal(aliceReady.json.match.status, "PENDING");
+  const bobReady = await api(`/battle/matches/${joined.json.id}/ready`, { token: bob.token, method: "POST", body: {} });
+  assert.equal(bobReady.status, 200);
+  assert.equal(bobReady.json.activated, true);
+  pass("browser setup: both players pressed Ready and the friendly match is active", joined.json.id);
 
   const page = await target();
   ws = new WebSocket(page.webSocketDebuggerUrl);
