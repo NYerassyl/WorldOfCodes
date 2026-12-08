@@ -102,6 +102,7 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
       id: 'problem-1', language: 'python', functionName: 'solve',
       testCases: [{ argsJson: '[]', expectedJson: '1' }]
     }) },
+    matchPlayer: { updateMany: async () => ({ count: 1 }) },
     $transaction: async callback => callback({
       match: {
         findUnique: async () => ({ ...match, status }),

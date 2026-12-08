@@ -30,6 +30,21 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
     id: 'match-1', type: state.type, status: state.status, problemId: 'problem-1',
     startedAt, winnerId: state.winnerId, players: state.players.map(player => ({ ...player }))
   });
+  const matchPlayer = {
+    updateMany: async ({ where, data }) => {
+      const player = state.players.find(item => item.userId === where.userId);
+      if (!player) return { count: 0 };
+      if (where.submittedAt === null && player.submittedAt) return { count: 0 };
+      if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) return { count: 0 };
+      if (where.submissionsUsed?.gt !== undefined && !(player.submissionsUsed > where.submissionsUsed.gt)) return { count: 0 };
+      if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
+      if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
+      if (data.verdict) player.verdict = data.verdict;
+      if (data.submittedAt) player.submittedAt = data.submittedAt;
+      return { count: 1 };
+    },
+    update: async ({ where, data }) => { state.ratingDeltas.push({ userId: where.matchId_userId.userId, data }); return data; }
+  };
   const tx = {
     $queryRaw: async () => [{ id: 'match-1' }],
     match: {
@@ -41,17 +56,7 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
         return { count: 1 };
       }
     },
-    matchPlayer: {
-      updateMany: async ({ where, data }) => {
-        const player = state.players.find(item => item.userId === where.userId);
-        if (!player || (where.submittedAt === null && player.submittedAt)) return { count: 0 };
-        if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
-        if (data.verdict) player.verdict = data.verdict;
-        if (data.submittedAt) player.submittedAt = data.submittedAt;
-        return { count: 1 };
-      },
-      update: async ({ where, data }) => { state.ratingDeltas.push({ userId: where.matchId_userId.userId, data }); return data; }
-    },
+    matchPlayer,
     matchReservation: { deleteMany: async () => { state.reservations++; return { count: 2 }; } },
     rating: {
       upsert: async ({ where }) => ({ userId: where.userId, points: 1000 }),
@@ -65,6 +70,7 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
       findUnique: async ({ include } = {}) => include ? snapshot() : { status: state.status, winnerId: state.winnerId },
       findMany: async args => { state.findManyArgs = args; return state.status === 'ACTIVE' ? [{ id: 'match-1' }] : []; }
     },
+    matchPlayer,
     problem: {
       findFirst: async () => ({ id: 'problem-1', language: 'python', functionName: 'solve', testCases: [{ argsJson: '[]', expectedJson: '1' }] })
     },
@@ -158,6 +164,44 @@ test('an exhausted player cannot submit again and the judge is not called', asyn
   );
   assert.equal(judged, false);
   assert.equal(prisma.state.status, 'ACTIVE');
+});
+
+test('parallel submissions cannot exceed the per-player cap', async () => {
+  const prisma = createMatchPrisma();
+  let judged = 0;
+  const judge = async () => {
+    judged += 1;
+    await new Promise(resolve => setTimeout(resolve, 5));
+    return { status: 'WRONG_ANSWER', passedCases: 0, totalCases: 1 };
+  };
+  const results = await Promise.allSettled(Array.from({ length: 6 }, () =>
+    submitBattleSolution(prisma, { matchId: 'match-1', userId: 'player-a', sourceCode: 'solution', judge })));
+  const rejected = results.filter(result => result.status === 'rejected');
+  assert.equal(judged, MATCH_RULES.submissionLimit);
+  assert.equal(rejected.length, 6 - MATCH_RULES.submissionLimit);
+  assert.ok(rejected.every(result => result.reason.code === 'SUBMISSION_LIMIT_REACHED'));
+  assert.equal(prisma.state.players.find(player => player.userId === 'player-a').submissionsUsed, MATCH_RULES.submissionLimit);
+  assert.equal(prisma.state.players.find(player => player.userId === 'player-b').submissionsUsed, 0);
+});
+
+test('parallel accepted solutions settle once and the judge is capped', async () => {
+  const prisma = createMatchPrisma();
+  let judged = 0;
+  const judge = async () => {
+    judged += 1;
+    await new Promise(resolve => setTimeout(resolve, 5));
+    return { status: 'ACCEPTED', passedCases: 1, totalCases: 1 };
+  };
+  const results = await Promise.allSettled(Array.from({ length: 6 }, () =>
+    submitBattleSolution(prisma, { matchId: 'match-1', userId: 'player-a', sourceCode: 'solution', judge })));
+  const rejected = results.filter(result => result.status === 'rejected');
+  assert.equal(judged, MATCH_RULES.submissionLimit);
+  assert.equal(rejected.length, 6 - MATCH_RULES.submissionLimit);
+  assert.ok(rejected.every(result => result.reason.code === 'SUBMISSION_LIMIT_REACHED'));
+  assert.equal(prisma.state.status, 'COMPLETED');
+  assert.equal(prisma.state.winnerId, 'player-a');
+  const settled = results.filter(result => result.status === 'fulfilled' && result.value.settled);
+  assert.equal(settled.length, 1);
 });
 
 test('when both players have used all submissions the rejected attempt settles a draw', async () => {

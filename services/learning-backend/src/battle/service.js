@@ -298,9 +298,35 @@ export async function sweepExpiredMatches(prisma, now = new Date()) {
   return settled;
 }
 
+// The cap is enforced by this atomic claim, not by the earlier read: parallel
+// requests either win the increment or see the limit already reached, so the
+// judge is never called for more attempts than the limit allows.
+async function reserveSubmissionAttempt(prisma, { matchId, userId }) {
+  const reserved = await prisma.matchPlayer.updateMany({
+    where: { matchId, userId, submittedAt: null, submissionsUsed: { lt: MATCH_RULES.submissionLimit } },
+    data: { submissionsUsed: { increment: 1 } }
+  });
+  if (reserved.count === 1) return;
+  const current = await prisma.match.findUnique({ where: { id: matchId }, include: { players: true } });
+  if (!current || current.status !== 'ACTIVE') throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
+  const me = current.players.find(p => p.userId === userId);
+  if (!me) throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
+  if (me.submittedAt) throw new AppError(409, 'ALREADY_SOLVED', 'You have already submitted an accepted solution');
+  throw new AppError(409, 'SUBMISSION_LIMIT_REACHED', `All ${MATCH_RULES.submissionLimit} submissions are used`);
+}
+
+// Judge infrastructure failures are not attempts, so their reservation is returned.
+async function releaseSubmissionAttempt(prisma, { matchId, userId }) {
+  await prisma.matchPlayer.updateMany({
+    where: { matchId, userId, submissionsUsed: { gt: 0 } },
+    data: { submissionsUsed: { decrement: 1 } }
+  });
+}
+
 // Every judged attempt counts, including compile/runtime errors and case
-// timeouts. When both players have spent all submissions without an accepted
-// solution the match is settled as a draw.
+// timeouts. The attempt was already reserved before judging, so this only
+// records the verdict. When both players have spent all submissions without an
+// accepted solution the match is settled as a draw.
 async function recordRejectedSubmission(prisma, { matchId, userId, status }) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -309,7 +335,7 @@ async function recordRejectedSubmission(prisma, { matchId, userId, status }) {
         if (lock.count !== 1) return { completed: false, submissionsUsed: 0 };
         const updated = await tx.matchPlayer.updateMany({
           where: { matchId, userId, submittedAt: null },
-          data: { verdict: status, submissionsUsed: { increment: 1 } }
+          data: { verdict: status }
         });
         const current = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
         if (!current || current.status !== 'ACTIVE' || current.players.length !== 2) return { completed: false, submissionsUsed: 0 };
@@ -343,10 +369,19 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
   }
   const problem = await getJudgableProblem(prisma, match.problemId);
   if (!BATTLE_LANGUAGES.includes(problem.language) || !Array.isArray(problem.testCases) || !problem.testCases.length) throw new AppError(503, 'JUDGE_UNAVAILABLE', 'No usable judge is available for this problem');
-  // Judge failures propagate. They never become a win or a stored ACCEPTED verdict.
-  const verdict = await judge({ language: problem.language, sourceCode, functionName: problem.functionName, cases: problem.testCases });
-  if (!['ACCEPTED', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT'].includes(verdict?.status)) {
-    throw new AppError(503, 'JUDGE_UNAVAILABLE', 'Judge returned an untrusted verdict');
+  // Reserve the attempt before the external judge runs; the read above can be
+  // stale under parallel requests, this conditional increment cannot.
+  await reserveSubmissionAttempt(prisma, { matchId, userId });
+  let verdict;
+  try {
+    // Judge failures propagate. They never become a win or a stored ACCEPTED verdict.
+    verdict = await judge({ language: problem.language, sourceCode, functionName: problem.functionName, cases: problem.testCases });
+    if (!['ACCEPTED', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT'].includes(verdict?.status)) {
+      throw new AppError(503, 'JUDGE_UNAVAILABLE', 'Judge returned an untrusted verdict');
+    }
+  } catch (error) {
+    await releaseSubmissionAttempt(prisma, { matchId, userId });
+    throw error;
   }
   if (verdict.status !== 'ACCEPTED') {
     const outcome = await recordRejectedSubmission(prisma, { matchId, userId, status: verdict.status });
@@ -354,7 +389,7 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
       submissionsUsed: outcome.submissionsUsed,
       submissionsRemaining: Math.max(0, MATCH_RULES.submissionLimit - outcome.submissionsUsed) };
   }
-  let claimed = false;
+  let claimed = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       claimed = await prisma.$transaction(async tx => {
@@ -365,16 +400,19 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
       where: { id: matchId, status: 'ACTIVE' },
       data: { status: 'ACTIVE' }
     });
-    if (lock.count !== 1) return false;
+    if (lock.count !== 1) return null;
     // The match may complete while the external judge is running.
     const current = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
     if (!current || current.status !== 'ACTIVE' || current.type !== match.type ||
-        current.players.length !== 2 || !current.players.some(p => p.userId === userId)) return false;
+        current.players.length !== 2 || !current.players.some(p => p.userId === userId)) return null;
+    // The attempt (and its submissionsUsed increment) was reserved before judging;
+    // this claims only the accepted verdict.
     const update = await tx.matchPlayer.updateMany({
       where: { matchId, userId, submittedAt: null },
-      data: { submittedAt: new Date(), verdict: 'ACCEPTED', submissionsUsed: { increment: 1 } }
+      data: { submittedAt: new Date(), verdict: 'ACCEPTED' }
     });
-    if (update.count !== 1) return false;
+    if (update.count !== 1) return null;
+    const me = current.players.find(p => p.userId === userId);
     let settled = false;
     if (current.type === 'RANKED') {
       settled = await settleRankedMatch(tx, matchId, userId);
@@ -394,12 +432,12 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
       conflict.code = 'BATTLE_SETTLEMENT_CONFLICT';
       throw conflict;
     }
-    return true;
+    return { submissionsUsed: me?.submissionsUsed ?? Math.min((player.submissionsUsed ?? 0) + 1, MATCH_RULES.submissionLimit) };
       }, { isolationLevel: 'Serializable' });
       break;
     } catch (error) {
       if (error?.code === 'BATTLE_SETTLEMENT_CONFLICT') {
-        claimed = false;
+        claimed = null;
         break;
       }
       if (!retryableConflict(error) || attempt === 2) throw error;
@@ -409,8 +447,8 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
   if (!claimed && latest?.status === 'ACTIVE') {
     throw new AppError(409, 'SUBMISSION_ALREADY_PROCESSED', 'Another accepted submission was processed first');
   }
-  const submissionsUsed = Math.min((player.submissionsUsed ?? 0) + 1, MATCH_RULES.submissionLimit);
-  return { ...verdict, matchCompleted: latest?.status === 'COMPLETED', winnerId: latest?.winnerId || null, settled: claimed,
+  const submissionsUsed = claimed?.submissionsUsed ?? Math.min((player.submissionsUsed ?? 0) + 1, MATCH_RULES.submissionLimit);
+  return { ...verdict, matchCompleted: latest?.status === 'COMPLETED', winnerId: latest?.winnerId || null, settled: claimed !== null,
     submissionsUsed, submissionsRemaining: Math.max(0, MATCH_RULES.submissionLimit - submissionsUsed) };
 }
 
