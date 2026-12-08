@@ -4,6 +4,7 @@ import { mkdtemp, writeFile, chmod, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AppError } from '../lib/errors.js';
+import { classifyDockerFailure, memoryFlags, reapContainer } from './dockerSandbox.js';
 
 // C++ has no reflection, so it uses the classic competitive-programming contract:
 // the solution is a full program that reads stdin and writes stdout. A test case's
@@ -15,27 +16,24 @@ function normalizeOutput(text) {
   return String(text).replace(/\r\n/g, '\n').split('\n').map(line => line.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
 }
 
-function reap(containerName) {
-  return new Promise(done => execFile('docker', ['rm', '-f', containerName], { timeout: 5000, killSignal: 'SIGKILL' }, () => done()));
-}
-
 /** Compile once with the workspace writable; the binary persists on the host dir. */
 function compileOnce(directory, image, timeoutMs) {
   return new Promise((resolve, reject) => {
     const containerName = `woc-cpp-compile-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--rm', '--pull=never', '--network=none',
+      'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
-      '--pids-limit=256', '--memory=512m', '--cpus=1',
+      '--pids-limit=256', ...memoryFlags('512m'), '--cpus=1',
       '--user=65534:65534', '--ulimit=nofile=256:256',
       '--tmpfs=/tmp:rw,nosuid,nodev,size=64m,mode=1777',
       '--mount', `type=bind,src=${directory},dst=/workspace`,
       '--entrypoint', 'sh', image, '-c', COMPILE_WORKER
     ];
     execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 65_536, windowsHide: true }, async (err) => {
-      await reap(containerName);
+      const state = await reapContainer(containerName);
       if (err) {
-        if (err.killed || err.signal === 'SIGTERM') return resolve({ status: 'TIME_LIMIT' });
+        const status = classifyDockerFailure(err, { state });
+        if (status) return resolve({ status });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }
       try {
@@ -53,20 +51,22 @@ function runCase(directory, image, stdin, timeoutMs) {
   return new Promise((resolve, reject) => {
     const containerName = `woc-cpp-run-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--rm', '--pull=never', '--network=none', '--read-only',
+      'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none', '--read-only',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
-      '--pids-limit=32', '--memory=256m', '--cpus=0.5',
+      '--pids-limit=32', ...memoryFlags('256m'), '--cpus=0.5',
       '--user=65534:65534', '--ulimit=nofile=64:64',
       '--tmpfs=/tmp:rw,nosuid,nodev,size=8m',
       '--mount', `type=bind,src=${directory},dst=/workspace,readonly`,
       '-i', image, '/workspace/solution_bin'
     ];
     const child = execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 262_144, windowsHide: true }, async (err, stdout) => {
-      await reap(containerName);
+      const state = await reapContainer(containerName);
       if (err) {
-        if (err.killed || err.signal === 'SIGTERM') return resolve({ status: 'TIME_LIMIT' });
-        // A non-zero exit from the user's program is a runtime error, not a judge outage.
-        if (typeof err.code === 'number') return resolve({ status: 'RUNTIME_ERROR' });
+        // A non-zero exit from the user's program (including os._exit/128+n and
+        // a crash) is a runtime error, not a judge outage. Output overflow is
+        // OUTPUT_LIMIT and an OOM kill is MEMORY_LIMIT.
+        const status = classifyDockerFailure(err, { state });
+        if (status) return resolve({ status });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }
       return resolve({ status: 'EXECUTED', value: stdout });

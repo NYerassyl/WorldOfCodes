@@ -64,6 +64,21 @@ test('wrong answer records submission but gives no XP and no lesson completion',
  const f=fixture();const r=await submitProblem(f.prisma,{userId:'u1',problemId:'p1',sourceCode:'bad',judge:wrong});
  assert.equal(r.status,'WRONG_ANSWER');assert.equal(f.state.users.u1.xp,0);assert.equal(f.state.completions.length,0);assert.equal(f.state.progress.length,0);assert.equal(f.state.submissions.length,1);
 });
+test('memory and output limits are user faults stored as RUNTIME_ERROR, not judge outages',async()=>{
+ for(const status of ['MEMORY_LIMIT','OUTPUT_LIMIT']){
+  const f=fixture();
+  const r=await submitProblem(f.prisma,{userId:'u1',problemId:'p1',sourceCode:'bomb',judge:async()=>({status,passedCases:0,totalCases:1})});
+  assert.equal(r.status,'RUNTIME_ERROR');
+  assert.equal(r.rewarded,false);
+  assert.equal(f.state.submissions.length,1);
+  assert.equal(f.state.submissions[0].status,'RUNTIME_ERROR');
+  assert.equal(f.state.users.u1.xp,0);
+ }
+});
+test('an untrusted verdict is still a judge outage',async()=>{
+ const f=fixture();
+ await assert.rejects(submitProblem(f.prisma,{userId:'u1',problemId:'p1',sourceCode:'x',judge:async()=>({status:'DETECTED_MALICIOUS'})}),e=>e.code==='JUDGE_UNAVAILABLE');
+});
 test('Accepted re-submission awards once; lesson completes only after both problems',async()=>{
  const f=fixture();const a={userId:'u1',problemId:'p1',sourceCode:'def solve(n):return n*2',judge:accepted};
  const first=await submitProblem(f.prisma,a);assert.equal(first.rewarded,true);

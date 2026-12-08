@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
+import { chmod, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import express from 'express';
@@ -420,7 +423,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       assert.equal(ratingAfter.points,rating.points);
       assert.equal(battle.status,'PENDING');
     });
-    await t.test('real Docker sandbox returns Accepted, Wrong Answer, Runtime Error and timeout',async()=>{
+    await t.test('real Docker sandbox returns Accepted, Wrong Answer, Runtime Error and timeout',async t=>{
       const cases=[{argsJson:'[3]',expectedJson:'6'}];
       const run=sourceCode=>judgePython({sourceCode,functionName:'double',cases});
       assert.equal((await run('def double(n):\n    return n*2\n')).status,'ACCEPTED');
@@ -431,9 +434,29 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       assert.equal(timed.status,'TIME_LIMIT');
       const active=await exec('docker',['ps','--filter','name=woc-judge-','--format','{{.Names}}'],{timeout:5000});
       assert.equal(active.stdout.trim(),'');
-      const judgeSrc=readFileSync(new URL('../src/problems/dockerJudge.js',import.meta.url),'utf8');
-      for(const opt of ['--network=none','--read-only','--cap-drop=ALL','--memory=128m','--cpus=0.5','--pids-limit=32'])
-        assert.ok(judgeSrc.includes(opt),'missing isolation flag '+opt);
+      // Verify the real CLI invocation carries every isolation flag, not the
+      // source text: wrap docker with a logging shim and judge once through it.
+      if(process.platform==='win32'){
+        t.diagnostic('Skipping the docker-argument shim on Windows; covered by the Linux CI job.');
+      }else{
+        const realDocker=(await exec('sh',['-c','command -v docker'])).stdout.trim();
+        const wrapperDir=await mkdtemp(join(tmpdir(),'woc-docker-args-'));
+        const argLog=join(wrapperDir,'args.log');
+        await writeFile(join(wrapperDir,'docker'),
+          '#!/bin/sh\nfor a in "$@"; do printf \'%s\\n\' "$a"; done >> '+JSON.stringify(argLog)+'\nexec '+JSON.stringify(realDocker)+' "$@"\n',
+          {mode:0o755});
+        await chmod(join(wrapperDir,'docker'),0o755);
+        const previousPath=process.env.PATH;
+        process.env.PATH=wrapperDir+delimiter+(previousPath??'');
+        try{
+          assert.equal((await run('def double(n):\n    return n*2\n')).status,'ACCEPTED');
+        }finally{
+          if(previousPath===undefined)delete process.env.PATH;else process.env.PATH=previousPath;
+        }
+        const logged=(await readFile(argLog,'utf8')).split('\n');
+        for(const opt of ['--network=none','--read-only','--cap-drop=ALL','--memory=128m','--memory-swap=128m','--cpus=0.5','--pids-limit=32','--label','woc.judge=1'])
+          assert.ok(logged.includes(opt),'missing isolation flag '+opt);
+      }
     });
     await t.test('missing Docker image causes 503 without accepted submission, reward, or winner',async()=>{
       const before=await prisma.submission.count({where:{userId:user.id}});

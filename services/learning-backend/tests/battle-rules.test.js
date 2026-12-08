@@ -347,6 +347,23 @@ test('when both players have used all submissions the rejected attempt settles a
   assert.ok(prisma.state.ratingDeltas.every(row => row.data.ratingDelta === 0));
 });
 
+test('a memory or output limit verdict consumes the attempt and is stored as RUNTIME_ERROR', async () => {
+  for (const judged of ['MEMORY_LIMIT', 'OUTPUT_LIMIT']) {
+    const prisma = createMatchPrisma();
+    const result = await submitBattleSolution(prisma, {
+      matchId: 'match-1', userId: 'player-a', sourceCode: 'bomb',
+      judge: async () => ({ status: judged, passedCases: 0, totalCases: 1 })
+    });
+    assert.equal(result.status, 'RUNTIME_ERROR');
+    assert.equal(result.submissionsUsed, 1);
+    const me = prisma.state.players.find(player => player.userId === 'player-a');
+    assert.equal(me.submissionsUsed, 1);
+    assert.equal(me.pendingAttempts, 0);
+    assert.equal(me.verdict, 'RUNTIME_ERROR');
+    assert.equal(prisma.state.status, 'ACTIVE');
+  }
+});
+
 test('a submission after the time limit settles a draw and rejects the attempt', async () => {
   const prisma = createMatchPrisma({ startedAt: new Date(Date.now() - 31 * 60_000) });
   let judged = false;

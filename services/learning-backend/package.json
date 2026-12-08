@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --env-file=.env prisma/seed.js",
     "test:integration": "node --test integration/pg-docker.integration.test.js",
+    "test:judge-security": "node --test integration/judge-security.integration.test.js",
     "test:matchmaking:integration": "node --test integration/matchmaking-persistence.integration.test.js"
   },
   "dependencies": {

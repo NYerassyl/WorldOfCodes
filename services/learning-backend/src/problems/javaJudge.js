@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError } from '../lib/errors.js';
+import { classifyDockerFailure, memoryFlags, reapContainer } from './dockerSandbox.js';
 
 // Reflection harness compiled next to the user's Solution. Loaded once; it reads
 // {fn,args,execution_ms} from stdin, coerces JSON args to the method's parameter
@@ -25,20 +26,21 @@ function runJavaOnce(directory, image, functionName, args, timeoutMs, executionT
   return new Promise((resolve, reject) => {
     const containerName = `woc-java-judge-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--rm', '--pull=never', '--network=none', '--read-only',
+      'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none', '--read-only',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
-      '--pids-limit=256', '--memory=512m', '--cpus=1',
+      '--pids-limit=256', ...memoryFlags('512m'), '--cpus=1',
       '--user=65534:65534', '--ulimit=nofile=256:256',
       '--tmpfs=/tmp:rw,nosuid,nodev,size=256m,mode=1777',
       '--mount', `type=bind,src=${directory},dst=/workspace,readonly`,
       '--entrypoint', 'sh', '-i', image, '-c', WORKER
     ];
     const child = execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 65_536, windowsHide: true }, async (err, stdout) => {
-      // Killing the Docker CLI does not stop its container. Always reap our own
-      // named container before releasing the queue slot or deleting its files.
-      await new Promise(done => execFile('docker', ['rm', '-f', containerName], {timeout: 5000, killSignal: 'SIGKILL'}, () => done()));
+      // Killing the Docker CLI does not stop its container. Read its state
+      // (only possible without --rm), then always reap our own named container.
+      const state = await reapContainer(containerName);
       if (err) {
-        if (err.killed || err.signal === 'SIGTERM') return resolve({ status: 'TIME_LIMIT' });
+        const status = classifyDockerFailure(err, { state });
+        if (status) return resolve({ status });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }
       let payload;
