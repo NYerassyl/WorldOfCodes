@@ -19,7 +19,7 @@ export interface RankedSocketTransport {
   join(preferences: MatchmakingPreferences, signal: AbortSignal): Promise<RankedQueueResult>;
   resume(ticketId: string, signal: AbortSignal): Promise<QueueState>;
   leave(ticketId: string, signal: AbortSignal): Promise<LeaveResult>;
-  onChange(handler: () => void): void;
+  onChange(handler: (event?: string) => void): void;
   close(): void;
 }
 
@@ -65,7 +65,7 @@ export function createRankedSocket(origin: string, factoryLoader = loadFactory):
   let socket: Socket | undefined;
   let opening: Promise<Socket> | undefined;
   let closed = false;
-  let change = () => {};
+  let change: (event?: string) => void = () => {};
   async function connect(signal: AbortSignal): Promise<Socket> {
     if (closed || signal.aborted) throw cancelled();
     if (socket?.connected) return socket;
@@ -78,7 +78,7 @@ export function createRankedSocket(origin: string, factoryLoader = loadFactory):
         if (!token) throw new ApiError(401, "SESSION_INVALID", "Sign in before joining ranked matchmaking.");
         socket = factory(origin, { auth: { token }, autoConnect: false, transports: ["websocket"], reconnection: true, timeout: 5000 });
         socket.on("ranked:probe", (ack: () => void) => { if (typeof ack === "function") ack(); });
-        for (const name of ["connect", "disconnect", "battle:matched", "ranked:connection-lost"]) socket.on(name, () => change());
+        for (const name of ["connect", "disconnect", "battle:matched", "ranked:connection-lost", "ranked:timeout"]) socket.on(name, () => change(name));
       }
       const current = socket;
       if (current.connected) return current;

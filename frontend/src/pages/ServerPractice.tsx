@@ -99,11 +99,12 @@ export function ServerLearning({ lessonId, languageId = "python" }: { lessonId?:
         : Promise.resolve({ lessons: [], completedProblems: [] }),
     user?.id ?? "guest",
   );
-  if (lessonId) return <LessonWorkspace id={lessonId} />;
+  if (lessonId && lessonId !== "server") return <LessonWorkspace id={lessonId} />;
+  const name = ({ python: "Python", sql: "SQL", javascript: "JavaScript", java: "Java", cpp: "C++" } as Record<string, string>)[languageId] ?? languageId;
   return (
     <>
       <Heading
-        title={languageId === "sql" ? "Practice relational thinking." : "Build your Python foundations."}
+        title={languageId === "sql" ? "Practice relational thinking." : `Build your ${name} foundations.`}
         description="Read the theory, experiment with runnable examples, then solve the practice problems to save your progress."
       />
       {!user && <Gate />}
@@ -124,7 +125,7 @@ export function ServerLearning({ lessonId, languageId = "python" }: { lessonId?:
                     state.data?.lessons.find((p) => p.lessonId === l.id)
                       ?.state === "COMPLETED"
                       ? "Completed"
-                      : `${languageId === "sql" ? "SQL" : "Python"} · Theory + practice`
+                      : `${name} · Theory + practice`
                   }
                 />
               )),

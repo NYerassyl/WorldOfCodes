@@ -213,7 +213,7 @@ function Shell() {
           {page === "home" ? (
             <Home />
           ) : page === "learn" ? (
-            id === "python" || id === "sql" ? (
+            id === "python" || id === "sql" || sub?.endsWith("-lesson") || (id && sub === "server") ? (
               <ServerLearning key={route} lessonId={sub} languageId={id} />
             ) : (
               <Learn key={route} languageId={id} lessonId={sub} />

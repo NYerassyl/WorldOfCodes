@@ -79,6 +79,7 @@ test('friendly invite creates a PENDING one-player match', async () => {
   };
 
   const result = await createFriendlyInvite(prisma, 'creator');
+  await assert.rejects(createFriendlyInvite(prisma, 'creator', { language: 'sql' }), error => error.code === 'UNSUPPORTED_LANGUAGE');
   assert.equal(calls.match.type, 'FRIENDLY');
   assert.equal(calls.match.status, 'PENDING');
   assert.equal(calls.match.startedAt, null);

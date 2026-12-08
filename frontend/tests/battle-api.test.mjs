@@ -71,6 +71,8 @@ test("friendly create and join preserve raw response contracts", async () => {
   assert.equal(requests[0].url, "/api/battle/friendly");
   assert.equal(requests[0].method, "POST");
   assert.equal(requests[0].body, undefined);
+  await api.createBattleInvite(undefined, "java");
+  assert.equal(requests.pop().body, JSON.stringify({ language: "java" }));
   payload = { ...match, type: "FRIENDLY" };
   assert.deepEqual(await api.joinBattleInvite("A/B ?"), payload);
   assert.equal(requests[1].url, "/api/battle/friendly/A%2FB%20%3F/join");
