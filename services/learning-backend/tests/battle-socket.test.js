@@ -127,12 +127,12 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
 });
 
 
-test('protected socket events revalidate revoked sessions and remove the last tab from queue', async () => {
+test('protected socket events reject revoked sessions without disconnecting a ticket that was never joined', async () => {
   const mutableSession = { ...session, revokedAt: null };
-  let leaveCalls = 0;
+  let disconnectCalls = 0;
   const queue = {
     join: async () => ({ status: 'QUEUED', ticketId: 'ticket-1' }),
-    leave: () => { leaveCalls += 1; return { status: 'LEFT_QUEUE' }; }
+    disconnect: () => { disconnectCalls += 1; return { status: 'UNCHANGED' }; }
   };
   const prisma = { authSession: { findUnique: async () => mutableSession } };
   await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, queue });
@@ -146,7 +146,7 @@ test('protected socket events revalidate revoked sessions and remove the last ta
   assert.equal(ack.ok, false);
   assert.equal(ack.code, 'SESSION_INVALID');
   assert.equal(socket.disconnected, true);
-  assert.equal(leaveCalls, 1);
+  assert.equal(disconnectCalls, 0);
 });
 
 
@@ -225,4 +225,52 @@ test('the sweep timer announces a match without any new ranked:join', async () =
     ['user:player-1', 'battle:matched', 'ranked-sweep'],
     ['user:player-2', 'battle:matched', 'ranked-sweep']
   ]);
+});
+
+test('ranked:leave requires explicit ticket ID and never substitutes the latest ticket', async () => {
+  const calls = [];
+  const queue = {
+    join: async () => ({ status: 'QUEUED', ticketId: 'current' }),
+    leave: async (userId, context) => {
+      calls.push({ userId, ...context });
+      return { status: 'LEFT_QUEUE', removed: context.ticketId === 'current' };
+    }
+  };
+  await attachBattleSocket({}, { authSession: { findUnique: async () => session } }, { ServerClass: FakeSocketServer, queue, sweepIntervalMs: 0 });
+  const socket = await FakeSocketServer.instance.connect(validToken);
+  const event = async (name, payload) => { let result; await socket.trigger(name, payload, ack => { result = ack; }); return result; };
+  assert.equal((await event('ranked:join', {})).ticketId, 'current');
+  assert.equal((await event('ranked:leave', {})).code, 'TICKET_ID_REQUIRED');
+  assert.equal(calls.length, 0);
+  assert.equal((await event('ranked:leave', { ticketId: 'old' })).removed, false);
+  assert.deepEqual(calls[0], { userId: 'player-1', sessionId: 'session-1', ticketId: 'old' });
+  assert.equal((await event('ranked:leave', { ticketId: 'current' })).removed, true);
+  assert.equal(calls[1].ticketId, 'current');
+  await socket.trigger('disconnect');
+});
+
+test('measured join uses server-timed acknowledgement and never trusts client ping', async () => {
+  const calls = [];
+  const queue = { join: async (userId, context) => { calls.push({ userId, ...context }); return { status: 'QUEUED', ticketId: 'measured-ticket' }; }, disconnect: async () => ({ status: 'UNCHANGED' }) };
+  await attachBattleSocket({}, { authSession: { findUnique: async () => session } }, { ServerClass: FakeSocketServer, queue, region: 'ci-region', sweepIntervalMs: 0 });
+  const socket = await FakeSocketServer.instance.connect(validToken);
+  socket.timeout = () => ({ emitWithAck: async event => { assert.equal(event, 'ranked:probe'); } });
+  const event = async payload => { let result; await socket.trigger('ranked:join', payload, ack => { result = ack; }); return result; };
+  assert.equal((await event({ measured: true, pingMs: 1 })).code, 'INVALID_INPUT');
+  assert.equal(calls.length, 0);
+  assert.equal((await event({ measured: true, language: 'python' })).ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].region, 'ci-region');
+  assert.equal(calls[0].sessionId, 'session-1');
+  assert.ok(Number.isInteger(calls[0].pingMs) && calls[0].pingMs >= 0 && calls[0].pingMs <= 250);
+  await socket.trigger('disconnect');
+});
+test('measured join fails closed when the latency probe fails', async () => {
+  const queue = { join: async () => assert.fail('unmeasured ticket not allowed') };
+  await attachBattleSocket({}, { authSession: { findUnique: async () => session } }, { ServerClass: FakeSocketServer, queue, sweepIntervalMs: 0 });
+  const socket = await FakeSocketServer.instance.connect(validToken);
+  socket.timeout = () => ({ emitWithAck: async () => { throw Error('no ack'); } });
+  let result; await socket.trigger('ranked:join', { measured: true }, ack => { result = ack; });
+  assert.equal(result.code, 'PING_UNAVAILABLE');
+  await socket.trigger('disconnect');
 });

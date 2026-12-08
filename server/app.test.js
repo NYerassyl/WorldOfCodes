@@ -146,7 +146,12 @@ test("Socket.IO shares the same matchmaking queue and authenticates the session"
 
   io.connectionHandler(socket);
   let acknowledgement;
-  await handlers.get("ranked:leave")(undefined, (payload) => {
+  await handlers.get("ranked:leave")({}, (payload) => {
+    acknowledgement = payload;
+  });
+  assert.equal(acknowledgement.code, "TICKET_ID_REQUIRED");
+  assert.deepEqual(calls, []);
+  await handlers.get("ranked:leave")({ ticketId: "ticket-1" }, (payload) => {
     acknowledgement = payload;
   });
   assert.deepEqual(acknowledgement, { ok: true, status: "LEFT_QUEUE" });

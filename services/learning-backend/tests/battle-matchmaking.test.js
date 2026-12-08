@@ -1,163 +1,314 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  MatchmakingQueue, bestOpponent, canPair, pairWindow, searchWindow,
-} from '../src/battle/matchmaking.js';
+import { MatchmakingQueue } from '../src/battle/matchmaking.js';
+import { commonPreferences, orderedOpponents } from '../src/battle/matchmaking-policy.js';
 
-test('ranked queue rejects duplicate tickets and supports leaving', async () => {
-  const queue = new MatchmakingQueue({});
-  const queued = await queue.join('player-1');
-  assert.equal(queued.status, 'QUEUED');
-  await assert.rejects(queue.join('player-1'), error => error.code === 'ALREADY_QUEUED');
-  assert.deepEqual(queue.leave('player-1'), { status: 'LEFT_QUEUE' });
-  assert.equal(queue.waiting.size, 0);
-});
+function matcher(expected, actual) {
+  if (expected === undefined) return true;
+  if (expected === null) return actual === null;
+  if (expected instanceof Date) return actual instanceof Date && actual.getTime() === expected.getTime();
+  if (Array.isArray(expected)) return expected.includes(actual);
+  if (typeof expected !== 'object' || expected === null) return expected === actual;
+  if (expected.gt !== undefined && !(actual > expected.gt)) return false;
+  if (expected.gte !== undefined && !(actual >= expected.gte)) return false;
+  if (expected.lt !== undefined && !(actual < expected.lt)) return false;
+  if (expected.lte !== undefined && !(actual <= expected.lte)) return false;
+  if (expected.in && !expected.in.includes(actual)) return false;
+  if (expected.not !== undefined && matcher(expected.not, actual)) return false;
+  if (expected.some !== undefined) return Array.isArray(actual) && actual.some(row => matcher(expected.some, row));
+  if (expected.OR && !expected.OR.some(part => matcher(part, actual))) return false;
+  for (const [key, value] of Object.entries(expected)) {
+    if (['gt','gte','lt','lte','in','not','some','OR'].includes(key)) continue;
+    if (!matcher(value, actual?.[key])) return false;
+  }
+  return true;
+}
 
-test('ranked queue blocks a player from rejoining while a pair is being created', async () => {
-  let releaseProblem;
-  const problemGate = new Promise(resolve => { releaseProblem = resolve; });
-  const prisma = {
-    problem: {
-      findMany: async () => [{ id: 'problem-1' }],
-      findFirst: async () => {
-        await problemGate;
-        return { id: 'problem-1', language: 'python', functionName: 'solve',
-          testCases: [{ argsJson: '[]', expectedJson: '0' }] };
+function clone(value) {
+  if (value instanceof Date) return new Date(value);
+  if (Array.isArray(value)) return value.map(clone);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, clone(v)]));
+  return value;
+}
+
+function createDatabase() {
+  let state = {
+    users: new Set(['alice','bob','carol']),
+    sessions: [
+      ...['alice','bob','carol'].map(userId => ({ id: 'session-' + userId, userId, revokedAt: null, expiresAt: new Date(Date.now()+60_000) }))
+    ],
+    ratings: new Map(),
+    tickets: new Map(),
+    presences: new Map(),
+    reservations: new Map(),
+    matchPlayers: [],
+    matches: new Map(),
+    invites: [],
+    problems: [{ id:'problem-python', language:'python', isPublished:true, topicSlug:'arrays', difficulty:'EASY', lessonId:null }]
+  };
+
+  function delegate(list, key, snapshotState) {
+    const rowsWithRelations = () => [...list.values ? list.values() : list].map(row => {
+      if (key === 'tickets') return { ...row, presences: [...snapshotState.presences.values()].filter(p => p.ticketId === row.id) };
+      if (key === 'reservations') return { ...row, match: snapshotState.matches.get(row.matchId) };
+      return row;
+    });
+    const api = {
+      findUnique: async ({where}) => rowsWithRelations().find(row =>
+        Object.entries(where).every(([k,v]) => row[k] === v)) || null,
+      findFirst: async ({where}) => rowsWithRelations().find(row => matcher(where,row)) || null,
+      findMany: async ({where, orderBy, distinct} = {}) => {
+        let rows = rowsWithRelations().filter(row => matcher(where,row));
+        if (orderBy) {
+          const terms = Array.isArray(orderBy) ? orderBy : [orderBy];
+          rows.sort((a,b) => {
+            for (const term of terms) for (const [field,direction] of Object.entries(term)) {
+              const av=a[field], bv=b[field];
+              const cmp=av instanceof Date ? av-bv : av < bv ? -1 : av > bv ? 1 : 0;
+              if (cmp) return direction === 'desc' ? -cmp : cmp;
+            }
+            return 0;
+          });
+        }
+        if (distinct?.length) {
+          const seen=new Set();
+          rows=rows.filter(row => { const k=distinct.map(field=>row[field]).join('|'); if(seen.has(k))return false;seen.add(k);return true; });
+        }
+        return rows.map(clone);
+      },
+      count: async ({where} = {}) => [...list.values ? list.values() : list].filter(row => matcher(where,row)).length,
+      create: async ({data}) => {
+        const row=clone(data);
+        if (key === 'tickets') {
+          if ([...list.values()].some(x=>x.userId===row.userId)) { const e=new Error('unique');e.code='P2002';throw e; }
+          list.set(row.id,row);
+        } else if (key === 'presences') {
+          if (list.has(row.connectionId)) { const e=new Error('unique');e.code='P2002';throw e; }
+          list.set(row.connectionId,row);
+        } else if (key === 'reservations') {
+          if (list.has(row.userId)) { const e=new Error('unique');e.code='P2002';throw e; }
+          list.set(row.userId,row);
+        } else if (key === 'matches') {
+          row.id ||= 'match-' + (list.size+1);
+          const nested=row.players?.create || [];
+          delete row.players;
+          list.set(row.id,row);
+          for (const player of nested) snapshotState.matchPlayers.push({matchId:row.id,...clone(player)});
+          return {...clone(row), players:nested.map(clone)};
+        } else if (key === 'invites') list.push(row);
+        else list.push(row);
+        return clone(row);
+      },
+      update: async ({where,data}) => {
+        const row=[...list.values ? list.values() : list].find(x=>matcher(where,x));
+        if(!row) {const e=new Error('missing');e.code='P2025';throw e;}
+        Object.assign(row,clone(data)); return clone(row);
+      },
+      updateMany: async ({where,data}) => {
+        let count=0;
+        for(const row of [...list.values ? list.values() : list]) if(matcher(where,row)){Object.assign(row,clone(data));count++;}
+        return {count};
+      },
+      delete: async ({where}) => {
+        const row=[...list.values ? list.values() : list].find(x=>matcher(where,x));
+        if(!row){const e=new Error('missing');e.code='P2025';throw e;}
+        if(key==='tickets'){list.delete(row.id);for(const [id,p] of snapshotState.presences)if(p.ticketId===row.id)snapshotState.presences.delete(id);}
+        else if(key==='presences')list.delete(row.connectionId);
+        else if(key==='reservations')list.delete(row.userId);
+        else if(key==='matches')list.delete(row.id);
+        else {const i=list.indexOf(row);if(i>=0)list.splice(i,1);}
+        return clone(row);
+      },
+      deleteMany: async ({where} = {}) => {
+        let count=0;
+        for(const row of [...list.values ? list.values() : list]) if(matcher(where,row)){
+          if(key==='tickets'){list.delete(row.id);for(const [id,p] of snapshotState.presences)if(p.ticketId===row.id)snapshotState.presences.delete(id);}
+          else if(key==='presences')list.delete(row.connectionId);
+          else if(key==='reservations')list.delete(row.userId);
+          else {const i=list.indexOf(row);if(i>=0)list.splice(i,1);}
+          count++;
+        }
+        return {count};
+      },
+      upsert: async ({where,create,update}) => {
+        let row=rowsWithRelations().find(x=>matcher(where,x));
+        if(row){
+          const stored=[...list.values ? list.values() : list].find(x=>matcher(where,x));
+          Object.assign(stored,clone(update)); return clone(stored);
+        }
+        return api.create({data:create});
+      },
+      aggregate: async ({where}) => {
+        const rows=[...list.values ? list.values() : list].filter(row=>matcher(where,row));
+        const dates=rows.map(r=>r.expiresAt).filter(Boolean);
+        return {_max:{expiresAt:dates.length?new Date(Math.max(...dates.map(d=>d.getTime()))):null}};
       }
-    },
-    $transaction: async callback => callback({
-      rating: { upsert: async ({ where }) => ({ userId: where.userId, points: 1000 }) },
-      match: { create: async ({ data }) => ({ id: 'ranked-1', ...data }) }
-    })
-  };
-  const queue = new MatchmakingQueue(prisma);
-  await queue.join('player-1');
-  const pairing = queue.join('player-2');
-  await new Promise(resolve => setImmediate(resolve));
+    };
+    return api;
+  }
 
-  await assert.rejects(queue.join('player-2'), error => error.code === 'MATCHMAKING_IN_PROGRESS');
-  assert.throws(() => queue.leave('player-2'), error => error.code === 'MATCHMAKING_IN_PROGRESS');
+  function buildClient(snapshot) {
+    const methods={};
+    const client={
+      authSession: {
+        findFirst: async ({where}) => snapshot.sessions.find(row=>matcher(where,row)) || null,
+        findMany: async ({where}) => snapshot.sessions.filter(row=>matcher(where,row)).map(clone)
+      },
+      rating: {
+        findUnique: async ({where}) => snapshot.ratings.has(where.userId)?{userId:where.userId,points:snapshot.ratings.get(where.userId)}:null,
+        upsert: async ({where,create}) => { if(!snapshot.ratings.has(where.userId))snapshot.ratings.set(where.userId,create.points??1000); return {userId:where.userId,points:snapshot.ratings.get(where.userId)}; }
+      },
+      problem: { findMany: async ({where}) => snapshot.problems.filter(p=>p.isPublished && p.language===where.language && p.testCases?.length!==0 && (!where.topicSlug||p.topicSlug===where.topicSlug) && (!where.difficulty||p.difficulty===where.difficulty)).map(p=>({id:p.id})) },
+      matchQueueTicket: delegate(snapshot.tickets,'tickets',snapshot),
+      matchQueuePresence: delegate(snapshot.presences,'presences',snapshot),
+      matchReservation: delegate(snapshot.reservations,'reservations',snapshot),
+      matchPlayer: {
+        findFirst: async ({where}) => snapshot.matchPlayers.find(p=>matcher(where,{...p,match:snapshot.matches.get(p.matchId)})) || null
+      },
+      friendBattle: delegate(snapshot.invites,'invites',snapshot),
+      match: {
+        create: async ({data,select}) => {
+          const row={id:'match-'+(snapshot.matches.size+1),...clone(data)};
+          const players=row.players?.create||[]; delete row.players;
+          snapshot.matches.set(row.id,row);
+          for(const p of players)snapshot.matchPlayers.push({matchId:row.id,...clone(p)});
+          return {...clone(row),players:players.map(p=>({...clone(p),user:{nickname:p.userId,avatarUrl:null}}))};
+        },
+        findUnique: async ({where}) => snapshot.matches.get(where.id)||null,
+        updateMany: async ({where,data}) => {const row=snapshot.matches.get(where.id);if(row&&matcher(where,row)){Object.assign(row,clone(data));return {count:1};}return {count:0};}
+      },
+      $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }]
+    };
+    client.$transaction=async callback=>{
+      const working=clone(snapshot);
+      // Rehydrate maps/sets lost by plain-object cloning.
+      working.users=new Set(snapshot.users);
+      working.ratings=new Map(snapshot.ratings);
+      working.tickets=new Map([...snapshot.tickets].map(([k,v])=>[k,clone(v)]));
+      working.presences=new Map([...snapshot.presences].map(([k,v])=>[k,clone(v)]));
+      working.reservations=new Map([...snapshot.reservations].map(([k,v])=>[k,clone(v)]));
+      working.matches=new Map([...snapshot.matches].map(([k,v])=>[k,clone(v)]));
+      working.sessions=snapshot.sessions.map(clone);
+      working.matchPlayers=snapshot.matchPlayers.map(clone);
+      working.invites=snapshot.invites.map(clone);
+      const tx=buildClient(working);
+      const value=await callback(tx);
+      snapshot.users.clear(); for (const value of working.users) snapshot.users.add(value);
+      for (const key of ['ratings','tickets','presences','reservations','matches']) {
+        snapshot[key].clear(); for (const [id,value] of working[key]) snapshot[key].set(id,value);
+      }
+      for (const key of ['sessions','matchPlayers','invites']) snapshot[key].splice(0,snapshot[key].length,...working[key]);
+      return value;
+    };
+    return client;
+  }
+  const prisma=buildClient(state);
+  return {prisma,getState:()=>state};
+}
 
-  releaseProblem();
-  const result = await pairing;
-  assert.equal(result.status, 'MATCHED');
-  assert.equal(result.match.status, 'ACTIVE');
-  assert.equal(queue.pairingUsers.size, 0);
+function context(userId, connectionId, overrides={}) {
+  return {sessionId:'session-'+userId,connectionId,region:'eu-west',pingMs:32,
+    preferences:{language:'python',topicSlug:'arrays',difficulty:'EASY'},...overrides};
+}
+
+test('queue join persists a durable ticket that a new queue instance can recover', async () => {
+  const {prisma,getState}=createDatabase();
+  const first=new MatchmakingQueue(prisma);
+  const queued=await first.join('alice',context('alice','tab-a'));
+  assert.equal(queued.status,'QUEUED');
+  assert.equal(getState().tickets.size,1);
+  const recovered=new MatchmakingQueue(prisma);
+  const status=await recovered.getStatus('alice');
+  assert.equal(status.status,'QUEUED');
+  assert.equal(status.ticketId,queued.ticketId);
+  assert.ok(status.expiresAt);
 });
 
-
-test('ranked pairing drops a waiting ticket whose session is no longer valid', async () => {
-  const validUsers = new Set(['player-2']);
-  const prisma = {
-    problem: {
-      findMany: async () => [{ id: 'problem-1' }],
-      findFirst: async () => ({ id: 'problem-1', language: 'python', functionName: 'solve',
-        testCases: [{ argsJson: '[]', expectedJson: '0' }] })
-    },
-    $transaction: async callback => callback({
-      rating: { upsert: async ({ where }) => ({ userId: where.userId, points: 1000 }) },
-      match: { create: async ({ data }) => ({ id: 'ranked-valid', ...data }) }
-    })
-  };
-  const queue = new MatchmakingQueue(prisma, { validateUser: async userId => validUsers.has(userId) });
-  validUsers.add('player-1');
-  await queue.join('player-1');
-  validUsers.delete('player-1');
-  const result = await queue.join('player-2');
-  assert.equal(result.status, 'QUEUED');
-  assert.equal(queue.waiting.size, 1);
-  assert.equal([...queue.waiting.values()][0].userId, 'player-2');
+test('a second tab reuses the unique user ticket and gets an independent presence lease', async () => {
+  const {prisma,getState}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  const first=await queue.join('alice',context('alice','tab-a'));
+  const second=await queue.join('alice',context('alice','tab-b'));
+  assert.equal(second.ticketId,first.ticketId);
+  assert.equal(getState().tickets.size,1);
+  assert.equal(getState().presences.size,2);
 });
 
-test('search windows widen at 15, 30 and 60 seconds', () => {
-  assert.equal(searchWindow(0), 100);
-  assert.equal(searchWindow(14_999), 100);
-  assert.equal(searchWindow(15_000), 200);
-  assert.equal(searchWindow(29_999), 200);
-  assert.equal(searchWindow(30_000), 400);
-  assert.equal(searchWindow(59_999), 400);
-  assert.equal(searchWindow(60_000), Infinity);
-  assert.equal(searchWindow(600_000), Infinity);
+test('disconnecting one tab leaves the other tab present; final disconnect gets grace', async () => {
+  const {prisma,getState}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  const ticket=await queue.join('alice',context('alice','tab-a'));
+  await queue.join('alice',context('alice','tab-b'));
+  const one=await queue.disconnect('alice',{ticketId:ticket.ticketId,sessionId:'session-alice',connectionId:'tab-a'});
+  assert.equal(one.status,'OTHER_TAB_CONNECTED');
+  assert.equal(getState().tickets.get(ticket.ticketId).disconnectAt,null);
+  const last=await queue.disconnect('alice',{ticketId:ticket.ticketId,sessionId:'session-alice',connectionId:'tab-b'});
+  assert.equal(last.status,'DISCONNECT_GRACE');
+  assert.ok(getState().tickets.get(ticket.ticketId).disconnectAt instanceof Date);
 });
 
-test('both players windows must cover the rating gap', () => {
-  const now = 1_000_000;
-  const fresh = { userId: 'c', rating: 1000, joinedAt: now, ticketId: 'c' };
-  const waited20 = { userId: 'a', rating: 1200, joinedAt: now - 20_000, ticketId: 'a' };
-  assert.equal(pairWindow(waited20, fresh, now), 100);
-  assert.equal(canPair(waited20, fresh, now), false);
-  const bothWaited20 = { ...fresh, joinedAt: now - 20_000 };
-  assert.equal(canPair(waited20, bothWaited20, now), true);
-  const longA = { userId: 'a', rating: 1900, joinedAt: now - 70_000, ticketId: 'a' };
-  const longB = { userId: 'b', rating: 1000, joinedAt: now - 65_000, ticketId: 'b' };
-  assert.equal(canPair(longA, longB, now), true);
+test('heartbeat is bound to exact user, session and ticket identity', async () => {
+  const {prisma}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  const ticket=await queue.join('alice',context('alice','tab-a'));
+  await assert.rejects(queue.heartbeat('alice',{ticketId:ticket.ticketId,sessionId:'session-bob',connectionId:'tab-a'}),e=>e.code==='SESSION_INVALID');
+  const result=await queue.heartbeat('alice',{ticketId:ticket.ticketId,sessionId:'session-alice',connectionId:'tab-a'});
+  assert.equal(result.status,'QUEUED');
 });
 
-test('nearest rating wins and an equal gap goes to the longest wait', () => {
-  const now = 1_000_000;
-  const candidate = { userId: 'me', rating: 1000, joinedAt: now, ticketId: 'me' };
-  const tickets = [
-    { userId: 'far', rating: 1040, joinedAt: now - 1_000, ticketId: 'far' },
-    { userId: 'recent-near', rating: 1030, joinedAt: now - 20_000, ticketId: 'recent-near' },
-    { userId: 'waiting-near', rating: 1030, joinedAt: now - 40_000, ticketId: 'waiting-near' },
-    { userId: 'elite', rating: 1400, joinedAt: now - 70_000, ticketId: 'elite' },
-  ];
-  assert.equal(bestOpponent(tickets, candidate, now).userId, 'waiting-near');
+test('leave requires session identity and cannot remove another session ticket', async () => {
+  const {prisma,getState}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  const ticket=await queue.join('alice',context('alice','tab-a'));
+  await assert.rejects(queue.leave('alice'),e=>e.code==='SESSION_ID_REQUIRED');
+  await assert.rejects(queue.leave('alice',{sessionId:'session-bob'}),e=>e.code==='TICKET_ID_REQUIRED');
+  const stale=await queue.leave('alice',{sessionId:'session-bob',ticketId:ticket.ticketId});
+  assert.equal(stale.removed,false);
+  assert.equal(getState().tickets.size,1);
+  const removed=await queue.leave('alice',{sessionId:'session-alice',ticketId:ticket.ticketId});
+  assert.equal(removed.removed,true);
+  assert.equal(getState().tickets.size,0);
 });
 
-test('a 150-point gap pairs at 15 seconds without a third player joining', async () => {
-  const ratings = { 'player-a': 1000, 'player-b': 1150 };
-  const prisma = {
-    rating: { findUnique: async ({ where }) => ({ points: ratings[where.userId] }) },
-    problem: {
-      findMany: async () => [{ id: 'problem-1' }],
-      findFirst: async () => ({ id: 'problem-1', language: 'python', functionName: 'solve',
-        testCases: [{ argsJson: '[]', expectedJson: '0' }] })
-    },
-    $transaction: async callback => callback({
-      rating: { upsert: async ({ where }) => ({ userId: where.userId, points: ratings[where.userId] }) },
-      match: { create: async ({ data }) => ({ id: 'ranked-sweep', ...data }) }
-    })
-  };
-  const queue = new MatchmakingQueue(prisma);
-  assert.equal((await queue.join('player-a')).status, 'QUEUED');
-  assert.equal((await queue.join('player-b')).status, 'QUEUED');
-  assert.equal(queue.waiting.size, 2);
-
-  const now = Date.now();
-  for (const ticket of queue.waiting.values()) ticket.joinedAt = now - 14_999;
-  assert.deepEqual(await queue.sweep(now), []);
-  assert.equal(queue.waiting.size, 2);
-
-  for (const ticket of queue.waiting.values()) ticket.joinedAt = now - 15_000;
-  const matches = await queue.sweep(now);
-  assert.equal(matches.length, 1);
-  assert.equal(matches[0].status, 'ACTIVE');
-  assert.deepEqual(matches[0].players.create.map(player => player.userId).sort(), ['player-a', 'player-b']);
-  assert.equal(queue.waiting.size, 0);
-  assert.deepEqual(await queue.sweep(now), []);
+test('revoked exact AuthSession is removed during queue sweep', async () => {
+  const {prisma,getState}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  await queue.join('alice',context('alice','tab-a'));
+  getState().sessions[0].revokedAt=new Date();
+  await queue.sweep();
+  assert.equal(getState().tickets.size,0);
 });
 
-test('pairing prefers the closest eligible rating over a distant ticket', async () => {
-  const ratings = { elite: 1300, close: 1040, joining: 1000 };
-  const prisma = {
-    rating: { findUnique: async ({ where }) => ({ points: ratings[where.userId] }) },
-    problem: {
-      findMany: async () => [{ id: 'problem-1' }],
-      findFirst: async () => ({ id: 'problem-1', language: 'python', functionName: 'solve',
-        testCases: [{ argsJson: '[]', expectedJson: '0' }] })
-    },
-    $transaction: async callback => callback({
-      rating: { upsert: async ({ where }) => ({ userId: where.userId, points: ratings[where.userId] }) },
-      match: { create: async ({ data }) => ({ id: 'ranked-near', ...data }) }
-    })
-  };
-  const queue = new MatchmakingQueue(prisma);
-  assert.equal((await queue.join('elite')).status, 'QUEUED');
-  assert.equal((await queue.join('close')).status, 'QUEUED');
-  const result = await queue.join('joining');
-  assert.equal(result.status, 'MATCHED');
-  assert.deepEqual(result.match.players.create.map(player => player.userId), ['close', 'joining']);
-  assert.equal(queue.waiting.size, 1);
-  assert.equal([...queue.waiting.values()][0].userId, 'elite');
+test('queue policy chooses only compatible tickets and respects both preferences', () => {
+  const now=Date.now();
+  const base={userId:'a',ticketId:'a',rating:1000,joinedAt:now-65_000,language:'python',topicSlug:'arrays',
+    difficulty:'EASY',region:'eu-west',pingMs:32};
+  const compatible={...base,userId:'b',ticketId:'b',pingMs:70};
+  const wrongRegion={...compatible,userId:'c',ticketId:'c',region:'us-east'};
+  const wrongTopic={...compatible,userId:'d',ticketId:'d',topicSlug:'graphs'};
+  assert.ok(commonPreferences(base,compatible,now));
+  assert.equal(commonPreferences(base,wrongRegion,now),null);
+  assert.equal(commonPreferences(base,wrongTopic,now),null);
+  assert.equal(orderedOpponents([wrongRegion,wrongTopic,compatible],base,now)[0].userId,'b');
+});
+
+test('expired queue tickets are removed by the sweeper', async () => {
+  const {prisma,getState}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  const ticket=await queue.join('alice',context('alice','tab-a'));
+  const row=getState().tickets.get(ticket.ticketId);
+  row.expiresAt=new Date(Date.now()-1);
+  await queue.sweep();
+  assert.equal(getState().tickets.size,0);
+});
+
+test('queue sweep reports timed-out tickets so the socket can notify them', async () => {
+  const {prisma,getState}=createDatabase();
+  const queue=new MatchmakingQueue(prisma);
+  const ticket=await queue.join('alice',context('alice','tab-a'));
+  getState().tickets.get(ticket.ticketId).expiresAt=new Date(Date.now()-1);
+  const { matches, timedOut }=await queue.sweep();
+  assert.deepEqual(matches,[]);
+  assert.deepEqual(timedOut,['alice']);
+  assert.equal(getState().tickets.size,0);
 });

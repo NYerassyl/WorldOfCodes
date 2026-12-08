@@ -21,6 +21,14 @@ test('ranked match starts ACTIVE and initializes both ratings in one transaction
     $transaction: async (callback, options) => {
       calls.isolation = options?.isolationLevel;
       return callback({
+        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
+        matchQueueTicket: { findUnique: async () => null },
+        matchReservation: {
+          findMany: async () => [], findFirst: async () => null,
+          createMany: async args => { calls.reservations = args.data; return { count: args.data.length }; }
+        },
+        matchPlayer: { findFirst: async () => null },
+        friendBattle: { deleteMany: async () => ({count:0}) },
         rating: { upsert: async args => { calls.ratings.push(args.where.userId); return { userId: args.where.userId, points: 1000 }; } },
         match: { create: async args => { calls.match = args.data; return { id: 'ranked-1', ...args.data }; } }
       });
@@ -35,6 +43,7 @@ test('ranked match starts ACTIVE and initializes both ratings in one transaction
   assert.equal(calls.isolation, 'Serializable');
   assert.deepEqual(calls.match.players.create.map(p => p.seat), [0, 1]);
   assert.deepEqual(calls.match.players.create.map(p => p.ratingBefore), [1000, 1000]);
+  assert.deepEqual(calls.reservations.map(r=>r.userId).sort(), ['user-a','user-b']);
 });
 
 test('ranked match rejects duplicate players and non-ranked types', async () => {
@@ -56,8 +65,15 @@ test('friendly invite creates a PENDING one-player match', async () => {
     $transaction: async (callback, options) => {
       calls.isolation = options?.isolationLevel;
       return callback({
-        match: { create: async args => { calls.match = args.data; return { id: 'friendly-1' }; } },
-        friendBattle: { create: async args => { calls.invite = args.data; return args.data; } }
+        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
+        matchQueueTicket: { findUnique: async () => null },
+        matchReservation: {
+          findMany: async () => [], findFirst: async () => null,
+          create: async args => { calls.reservation = args.data; return args.data; }
+        },
+        matchPlayer: { findFirst: async () => null },
+        friendBattle: { create: async args => { calls.invite = args.data; return args.data; }, deleteMany: async()=>({count:0}) },
+        match: { create: async args => { calls.match = args.data; return { id: 'friendly-1' }; } }
       });
     }
   };
@@ -68,6 +84,8 @@ test('friendly invite creates a PENDING one-player match', async () => {
   assert.equal(calls.match.startedAt, null);
   assert.deepEqual(calls.match.players.create, [{ userId: 'creator', seat: 0 }]);
   assert.equal(calls.invite.matchId, result.matchId);
+  assert.equal(calls.reservation.matchId, result.matchId);
+  assert.equal(calls.reservation.expiresAt.getTime(), calls.invite.expiresAt.getTime());
   assert.equal(calls.isolation, 'Serializable');
   assert.equal(result.expiresInSeconds, 1800);
 });
@@ -83,11 +101,20 @@ test('joining a friendly invite adds seat 1 and atomically activates the match',
     $transaction: async (callback, options) => {
       calls.isolation = options?.isolationLevel;
       return callback({
+        $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
+        matchQueueTicket: { findUnique: async () => null },
+        matchReservation: {
+          findMany: async()=>[], findUnique: async()=>null, findFirst: async()=>null,
+          create: async args=>{calls.guestReservation=args.data;return args.data;},
+          updateMany: async args=>{calls.reservationUpdate=args;return {count:1};},
+          deleteMany: async()=>({count:0})
+        },
         friendBattle: {
           findUnique: async () => invite,
-          delete: async args => { calls.deletedInvite = args.where.id; }
+          delete: async args => { calls.deletedInvite = args.where.id; },
+          deleteMany: async()=>({count:0})
         },
-        matchPlayer: { create: async args => { calls.player = args.data; } },
+        matchPlayer: { findFirst: async()=>null, create: async args => { calls.player = args.data; } },
         match: {
           updateMany: async args => { calls.matchUpdate = args; return { count: 1 }; },
           findUnique: async () => ({ id: 'friendly-1', status: 'ACTIVE', type: 'FRIENDLY' })
@@ -102,6 +129,8 @@ test('joining a friendly invite adds seat 1 and atomically activates the match',
   assert.equal(calls.matchUpdate.data.status, 'ACTIVE');
   assert.ok(calls.matchUpdate.data.startedAt instanceof Date);
   assert.equal(calls.deletedInvite, 'invite-1');
+  assert.deepEqual(calls.guestReservation,{userId:'guest',matchId:'friendly-1',kind:'FRIENDLY'});
+  assert.equal(calls.reservationUpdate.data.expiresAt,null);
   assert.equal(calls.isolation, 'Serializable');
   assert.equal(match.status, 'ACTIVE');
 });
@@ -114,8 +143,11 @@ test('friendly invite cannot be joined by its creator or after expiry', async ()
   };
   const makePrisma = invite => ({
     $transaction: callback => callback({
-      friendBattle: { findUnique: async () => invite, delete: async () => ({}) },
-      matchPlayer: { create: async () => assert.fail('must not add player') },
+      $queryRaw: async (_strings, id) => [{ id: id ?? 'row-lock' }],
+      matchQueueTicket: { findUnique: async()=>null },
+      matchReservation: { deleteMany: async()=>({count:1}), findMany:async()=>[] },
+      friendBattle: { findUnique: async () => invite, delete: async () => ({}), deleteMany:async()=>({count:1}) },
+      matchPlayer: { findFirst:async()=>null, create: async () => assert.fail('must not add player') },
       match: { updateMany: async args => {
         assert.equal(args.where.status, 'PENDING');
         assert.equal(args.data.status, 'EXPIRED');

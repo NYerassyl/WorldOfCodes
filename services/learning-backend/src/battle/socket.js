@@ -1,5 +1,8 @@
+import { performance } from 'node:perf_hooks';
 import { resolveAuthSession } from '../auth/session.js';
 import { MatchmakingQueue } from './matchmaking.js';
+import { MATCHMAKING_POLICY } from './matchmaking-policy.js';
+import { AppError } from '../lib/errors.js';
 import { getMatchForUser, submitBattleSolution } from './service.js';
 
 const USER_ROOM = userId => 'user:' + userId;
@@ -31,11 +34,11 @@ function publicMatch(match) {
 export async function attachBattleSocket(server, prisma, {
   queue = new MatchmakingQueue(prisma), cors = {},
   allowedOrigins = Array.isArray(cors.origin) ? cors.origin : [],
-  ServerClass, submissionCooldownMs = 1500, judge, notifier, sweepIntervalMs = 1000
+  ServerClass, submissionCooldownMs = 1500, judge, notifier, sweepIntervalMs = 1000, region = 'primary'
 } = {}) {
   const SocketServer = ServerClass || (await import('socket.io')).Server;
   const io = new SocketServer(server, {
-    cors, serveClient: false, maxHttpBufferSize: 32 * 1024,
+    cors, serveClient: true, maxHttpBufferSize: 32 * 1024,
     allowRequest: (request, callback) => callback(null, originAllowed(request.headers?.origin, allowedOrigins))
   });
 
@@ -61,6 +64,7 @@ export async function attachBattleSocket(server, prisma, {
       const session = await readSession(socket.handshake.auth?.token);
       if (!session) return next(new Error('UNAUTHORIZED'));
       socket.data.userId = session.userId;
+      socket.data.sessionId = session.sessionId;
       socket.data.sessionToken = socket.handshake.auth.token;
       return next();
     } catch { return next(new Error('UNAUTHORIZED')); }
@@ -80,6 +84,8 @@ export async function attachBattleSocket(server, prisma, {
       });
     } else if (event.type === 'battle:completed') {
       io.to(MATCH_ROOM(event.matchId)).emit('battle:completed', { matchId: event.matchId, winnerId: event.winnerId || null });
+    } else if (event.type === 'ranked:timeout') {
+      io.to(USER_ROOM(event.userId)).emit('ranked:timeout', { reason: 'QUEUE_TIMEOUT' });
     }
   });
 
@@ -89,12 +95,41 @@ export async function attachBattleSocket(server, prisma, {
     socket.join(USER_ROOM(userId));
     register(userId, socket);
 
-    const disconnectInvalidSession = () => {
-      socket.disconnect(true);
-      if (unregister(userId, socket) === 0) {
-        try { queue.leave(userId); } catch { /* Pairing owns its in-flight lock. */ }
+    const sessionId = socket.data.sessionId;
+    const connectionId = 'socket:' + socket.id;
+    let ticketId = null;
+    let measured = false;
+    let closed = false;
+    let pingMs = null;
+    let pingStarted = null;
+    const onPing = packet => { if (packet.type === 'ping') pingStarted = performance.now(); };
+    const onPong = packet => {
+      if (packet.type === 'pong' && pingStarted !== null) {
+        pingMs = Math.max(0, Math.round(performance.now() - pingStarted));
+        pingStarted = null;
       }
     };
+    socket.conn?.on('packetCreate', onPing);
+    socket.conn?.on('packet', onPong);
+    const context = () => ({ sessionId, connectionId, ticketId, region, pingMs: measured ? pingMs : null });
+    const probe = async () => {
+      const start = performance.now();
+      try { await socket.timeout(1500).emitWithAck('ranked:probe'); }
+      catch { throw new AppError(503, 'PING_UNAVAILABLE', 'Unable to measure connection latency'); }
+      if (closed) throw new AppError(409, 'QUEUE_CONNECTION_CLOSED', 'Socket disconnected');
+      pingMs = Math.round(performance.now() - start);
+      if (pingMs > MATCHMAKING_POLICY.maxPingMs)
+        throw new AppError(409, 'PING_TOO_HIGH', 'Connection latency is above the matchmaking limit');
+    };
+    const attachTicket = async result => {
+      ticketId = result.status === 'QUEUED' ? result.ticketId : null;
+      if (closed && ticketId) {
+        await queue.disconnect(userId, context());
+        ticketId = null;
+        throw new AppError(409, 'QUEUE_CONNECTION_CLOSED', 'Socket disconnected');
+      }
+    };
+    const disconnectInvalidSession = () => socket.disconnect(true);
 
     const guard = handler => async (...args) => {
       const ack = args[args.length - 1];
@@ -106,7 +141,7 @@ export async function attachBattleSocket(server, prisma, {
         disconnectInvalidSession();
         return;
       }
-      if (!session || session.userId !== userId) {
+      if (!session || session.userId !== userId || session.sessionId !== sessionId) {
         safeAck(ack, { ok: false, code: 'SESSION_INVALID', message: 'Session expired or revoked' });
         disconnectInvalidSession();
         return;
@@ -118,8 +153,18 @@ export async function attachBattleSocket(server, prisma, {
       }
     };
 
-    socket.on('ranked:join', guard(async (_payload, ack) => {
-      const result = await queue.join(userId);
+    socket.on('ranked:join', guard(async (payload = {}, ack) => {
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+          Object.keys(payload).some(key => !['language','topicSlug','difficulty','measured'].includes(key))) {
+        return safeAck(ack, { ok: false, code: 'INVALID_INPUT' });
+      }
+      const { measured: requested = false, ...preferences } = payload;
+      if (typeof requested !== 'boolean') return safeAck(ack, { ok: false, code: 'INVALID_INPUT' });
+      measured = requested;
+      if (measured) await probe();
+      if (closed) throw new AppError(409, 'QUEUE_CONNECTION_CLOSED', 'Socket disconnected');
+      const result = await queue.join(userId, { ...context(), preferences });
+      await attachTicket(result);
       if (result.status === 'MATCHED') {
         const match = publicMatch(result.match);
         if (notifier) notifier.publish({ type: 'battle:matched', match });
@@ -127,8 +172,49 @@ export async function attachBattleSocket(server, prisma, {
       }
       safeAck(ack, { ok: true, ...result });
     }));
-    socket.on('ranked:leave', guard(async (_payload, ack) =>
-      safeAck(ack, { ok: true, ...queue.leave(userId) })));
+    socket.on('ranked:leave', guard(async (payload = {}, ack) => {
+      const id = payload?.ticketId;
+      // A delayed or missing payload must never fall back to a newer ticket.
+      if (typeof id !== 'string' || !id.trim() || id.length > 128)
+        return safeAck(ack, { ok: false, code: 'TICKET_ID_REQUIRED', message: 'The exact queue ticket identity is required' });
+      const result = await queue.leave(userId, { sessionId, ticketId: id });
+      if (id === ticketId) ticketId = null;
+      safeAck(ack, { ok: true, ...result });
+    }));
+    socket.on('ranked:resume', guard(async (payload = {}, ack) => {
+      if (typeof payload?.ticketId !== 'string' || !payload.ticketId || payload.ticketId.length > 128 ||
+          (payload.measured !== undefined && typeof payload.measured !== 'boolean'))
+        return safeAck(ack, { ok: false, code: 'INVALID_INPUT' });
+      measured = payload.measured === true;
+      if (measured) await probe();
+      const result = await queue.heartbeat(userId, { ...context(), ticketId: payload.ticketId });
+      await attachTicket(result);
+      safeAck(ack, { ok: true, ...result });
+    }));
+    let refreshing = false;
+    const heartbeat = setInterval(async () => {
+      if (!ticketId || refreshing) return;
+      refreshing = true;
+      const id = ticketId;
+      try {
+        const session = await readSession(token);
+        if (!session || session.sessionId !== sessionId || session.userId !== userId) { disconnectInvalidSession(); return; }
+        if (measured) await probe();
+        if (closed || ticketId !== id) return;
+        const result = await queue.heartbeat(userId, { ...context(), ticketId: id });
+        if (ticketId === id && result.status !== 'QUEUED') ticketId = null;
+        if (closed && result.status === 'QUEUED') await queue.disconnect(userId, { ...context(), ticketId: id });
+      } catch (error) {
+        if (ticketId === id && ['QUEUE_TICKET_STALE','SESSION_INVALID','QUEUE_CONNECTION_CLOSED'].includes(error?.code)) ticketId = null;
+        if (ticketId === id && ['PING_UNAVAILABLE','PING_TOO_HIGH'].includes(error?.code)) {
+          // Remove just this presence, not another tab or an active match.
+          await queue.disconnect(userId, { ...context(), ticketId: id }).catch(() => {});
+          ticketId = null;
+          socket.emit('ranked:connection-lost', { code: error.code, ticketId: id });
+        }
+      } finally { refreshing = false; }
+    }, 10_000);
+    heartbeat.unref?.();
 
     socket.on('match:watch', guard(async (payload = {}, ack) => {
       const matchId = payload?.matchId;
@@ -176,9 +262,12 @@ export async function attachBattleSocket(server, prisma, {
     }));
 
     socket.on('disconnect', () => {
-      if (unregister(userId, socket) === 0) {
-        try { queue.leave(userId); } catch { /* Do not interfere with in-flight pairing. */ }
-      }
+      closed = true;
+      clearInterval(heartbeat);
+      socket.conn?.off('packetCreate', onPing);
+      socket.conn?.off('packet', onPong);
+      unregister(userId, socket);
+      if (ticketId) Promise.resolve(queue.disconnect(userId, context())).catch(() => {});
     });
   });
 
@@ -190,10 +279,27 @@ export async function attachBattleSocket(server, prisma, {
       else for (const player of payload.players) io.to(USER_ROOM(player.userId)).emit('battle:matched', payload);
     }
   };
+  // Tell players whose queue ticket expired without a match that they timed out.
+  const announceTimeouts = userIds => {
+    for (const userId of userIds || []) {
+      if (notifier) notifier.publish({ type: 'ranked:timeout', userId });
+      else io.to(USER_ROOM(userId)).emit('ranked:timeout', { reason: 'QUEUE_TIMEOUT' });
+    }
+  };
   let sweepTimer = null;
   if (sweepIntervalMs > 0 && typeof queue.sweep === 'function') {
-    sweepTimer = setInterval(() => {
-      queue.sweep().then(announceMatches, () => {});
+    let sweeping = false;
+    sweepTimer = setInterval(async () => {
+      if (sweeping) return;
+      sweeping = true;
+      try {
+        const swept = await queue.sweep();
+        const matches = Array.isArray(swept) ? swept : swept.matches;
+        announceMatches(matches);
+        if (!Array.isArray(swept)) announceTimeouts(swept.timedOut);
+      }
+      catch (error) { console.error('Battle sweep failed', error?.code || 'INTERNAL_ERROR'); }
+      finally { sweeping = false; }
     }, sweepIntervalMs);
     if (typeof sweepTimer.unref === 'function') sweepTimer.unref();
   }

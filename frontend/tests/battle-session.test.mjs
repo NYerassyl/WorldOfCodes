@@ -68,7 +68,8 @@ function setup(t, overrides = {}) {
     createBattleInvite: async () => ({ matchId: "f1", inviteCode: "ABC12345", expiresInSeconds: 1800 }),
     joinBattleInvite: async () => clone(pendingMatch),
     joinRankedQueue: async () => ({ status: "QUEUED", ticketId: "ticket-1" }),
-    leaveRankedQueue: async () => ({ status: "LEFT_QUEUE" }),
+    heartbeatRankedQueue: async () => ({ status: "QUEUED", ticketId: "ticket-1" }),
+    leaveRankedQueue: async () => ({ status: "LEFT_QUEUE", removed: true }),
     submitBattleCode: async () => ({ status: "WRONG_ANSWER", passedCases: 0, totalCases: 3, matchCompleted: false, winnerId: null }),
     ...overrides,
   };
@@ -250,4 +251,54 @@ test("friendly error messages stay readable for unknown codes", () => {
   assert.match(battleErrorMessage(new ApiError(409, "CANNOT_JOIN_OWN_INVITE", "raw")), /share the code/i);
   assert.match(battleErrorMessage(new ApiError(404, "INVITE_NOT_FOUND", "raw")), /invalid, expired/i);
   assert.match(battleErrorMessage(new Error("boom")), /boom/);
+});
+
+test("recovered queue cancels its exact ticket", async (t) => {
+  let requested;
+  const { session } = setup(t, {
+    getBattleState: async () => ({ match: null, queue: { status: "QUEUED", ticketId: "restored-ticket", position: 1, joinedAt: "2026-12-07T00:00:00Z" } }),
+    leaveRankedQueue: async (_signal, ticketId) => { requested = ticketId; return { status: "LEFT_QUEUE", removed: true }; },
+  });
+  session.start();
+  await flush();
+  await session.leaveRanked();
+  assert.equal(requested, "restored-ticket");
+  assert.equal(session.getSnapshot().queue, "idle");
+});
+
+test("stale cancellation does not delete replacement ticket or report success", async (t) => {
+  const calls = [];
+  let snapshot = { match: null, queue: { status: "NOT_QUEUED" } };
+  const { session } = setup(t, {
+    getBattleState: async () => clone(snapshot),
+    leaveRankedQueue: async (_signal, ticketId) => { calls.push(ticketId); return { status: "LEFT_QUEUE", removed: false }; },
+  });
+  session.start();
+  await flush();
+  await session.joinRanked();
+  snapshot = { match: null, queue: { status: "QUEUED", ticketId: "replacement", position: 1, joinedAt: "2026-12-07T00:00:00Z" } };
+  await session.leaveRanked();
+  assert.deepEqual(calls, ["ticket-1"]);
+  assert.equal(session.getSnapshot().queue, "queued");
+  assert.match(session.getSnapshot().notice, /not removed/i);
+});
+
+test("lost join response recovers ticket before cancel; never sends undefined", async (t) => {
+  const calls = [];
+  let snapshot = { match: null, queue: { status: "NOT_QUEUED" } };
+  const { session } = setup(t, {
+    getBattleState: async () => clone(snapshot),
+    joinRankedQueue: async () => {
+      snapshot = { match: null, queue: { status: "QUEUED", ticketId: "lost-response", position: 1, joinedAt: "2026-12-07T00:00:00Z" } };
+      throw new ApiError(0, "NETWORK_ERROR", "lost");
+    },
+    leaveRankedQueue: async (_signal, id) => { calls.push(id); return { status: "LEFT_QUEUE", removed: true }; },
+  });
+  session.start();
+  await flush();
+  await session.joinRanked();
+  assert.equal(session.getSnapshot().queue, "uncertain");
+  await session.leaveRanked();
+  assert.deepEqual(calls, ["lost-response"]);
+  assert.equal(session.getSnapshot().queue, "idle");
 });

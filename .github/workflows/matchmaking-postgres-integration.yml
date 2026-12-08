@@ -1,0 +1,53 @@
+name: Matchmaking PostgreSQL integration
+on:
+  push:
+    branches:
+      - feat/matchmaking-storage-hardening-gpt2
+  pull_request:
+    paths:
+      - 'services/learning-backend/src/battle/matchmaking.js'
+      - 'services/learning-backend/src/battle/service.js'
+      - 'services/learning-backend/prisma/**'
+      - 'services/learning-backend/integration/matchmaking-persistence.integration.test.js'
+      - '.github/workflows/matchmaking-postgres-integration.yml'
+permissions:
+  contents: read
+jobs:
+  matchmaking-postgres:
+    name: Real PostgreSQL matchmaking lifecycle and concurrency
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: matchmaking_ci
+          POSTGRES_PASSWORD: matchmaking_ci_only
+          POSTGRES_DB: worldofcodes_integration_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U matchmaking_ci -d worldofcodes_integration_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://matchmaking_ci:matchmaking_ci_only@127.0.0.1:5432/worldofcodes_integration_test?schema=public
+    defaults:
+      run:
+        working-directory: services/learning-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install learning backend dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Validate Prisma schema and generate client
+        run: |
+          npx prisma validate
+          npx prisma generate
+      - name: Apply the complete additive migration history to isolated PostgreSQL
+        run: npx prisma migrate deploy
+      - name: Verify migration deploy is idempotent
+        run: npx prisma migrate deploy
+      - name: Run PostgreSQL-backed matchmaking integration tests
+        run: npm run test:matchmaking:integration

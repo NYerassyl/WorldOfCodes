@@ -1,5 +1,6 @@
 import { ApiError } from "./api";
 import * as api from "./battle-api";
+import type { RankedSocketTransport } from "./battle-socket";
 import type {
   BattleMatch,
   BattleStateSnapshot,
@@ -34,6 +35,7 @@ type Options = {
   api?: BattleApi;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
   pollMs?: number;
+  rankedSocket?: RankedSocketTransport;
 };
 
 const terminal = (match: BattleMatch | null) =>
@@ -92,6 +94,31 @@ export class BattleSession {
   private abort = new AbortController();
   private timer?: ReturnType<typeof setInterval>;
   private refreshing = false;
+  private queueTicket: string | undefined;
+  private lastHeartbeat = 0;
+  private resumedTicket: string | undefined;
+  private queueRevision = 0;
+  private async maintainQueue(snapshot: BattleStateSnapshot) {
+    if (snapshot.queue.status !== "QUEUED") { this.queueTicket = undefined; this.resumedTicket = undefined; return; }
+    this.queueTicket = snapshot.queue.ticketId;
+    if (this.options.rankedSocket && snapshot.queue.pingMs != null) {
+      const socket = this.options.rankedSocket;
+      if (this.resumedTicket === this.queueTicket && socket.connected()) return;
+      try {
+        const result = await socket.resume(this.queueTicket, this.abort.signal);
+        if (result.status === "QUEUED") this.resumedTicket = result.ticketId;
+      } catch (error) {
+        if (!(error instanceof ApiError && ["QUEUE_TICKET_STALE", "QUEUE_CONNECTION_CLOSED"].includes(error.code))) throw error;
+      }
+      return;
+    }
+    if (Date.now() - this.lastHeartbeat < 10_000) return;
+    this.lastHeartbeat = Date.now();
+    try { await this.api.heartbeatRankedQueue(this.queueTicket, this.abort.signal); }
+    catch (error) {
+      if (!(error instanceof ApiError && error.code === "QUEUE_TICKET_STALE")) throw error;
+    }
+  }
   private problemId: string | null = null;
   private matchId: string | null = null;
   private key: string;
@@ -119,7 +146,12 @@ export class BattleSession {
     if (this.active) return;
     this.active = true;
     this.abort = new AbortController();
-    void this.restore();
+    this.options.rankedSocket?.onChange(() => {
+      this.resumedTicket = undefined;
+      if (this.active && !this.state.busy) void this.refresh();
+    });
+    this.refreshing = true;
+    void this.restore().finally(() => { this.refreshing = false; });
     this.timer = setInterval(() => void this.refresh(), this.options.pollMs ?? 2500);
   }
 
@@ -127,6 +159,7 @@ export class BattleSession {
     this.active = false;
     this.abort.abort();
     clearInterval(this.timer);
+    this.options.rankedSocket?.close();
   }
 
   private readHint(): { matchId: string; invite?: Invite } | null {
@@ -178,7 +211,7 @@ export class BattleSession {
   }
 
   private applyQueue(snapshot: BattleStateSnapshot) {
-    if (this.state.queue === "uncertain" || this.matchId) return;
+    if (this.matchId) return;
     if (snapshot.queue?.status === "QUEUED") this.update({ queue: "queued" });
     else if (snapshot.queue?.status === "NOT_QUEUED") this.update({ queue: "idle" });
   }
@@ -229,6 +262,7 @@ export class BattleSession {
       const snapshot = await this.api.getBattleState(this.abort.signal);
       if (!this.active) return;
       this.applyQueue(snapshot);
+      await this.maintainQueue(snapshot);
       if (snapshot.match) await this.loadMatch(snapshot.match.id, snapshot.match);
       else await this.restoreInviteHint();
       const rating = await this.api.getBattleRating(this.abort.signal);
@@ -264,13 +298,15 @@ export class BattleSession {
   }
 
   refresh = async () => {
-    if (!this.active || this.refreshing || this.abort.signal.aborted) return;
+    if (!this.active || this.refreshing || this.abort.signal.aborted || ["queue", "leave"].includes(this.state.busy ?? "")) return;
     this.refreshing = true;
     const signal = this.abort.signal;
+    const revision = this.queueRevision;
     try {
       const snapshot = await this.api.getBattleState(signal);
-      if (!this.active) return;
+      if (!this.active || revision !== this.queueRevision) return;
       this.applyQueue(snapshot);
+      await this.maintainQueue(snapshot);
       const activeId = snapshot.match?.id ?? null;
       if (activeId && activeId !== this.matchId) {
         await this.loadMatch(activeId, snapshot.match ?? undefined);
@@ -303,6 +339,7 @@ export class BattleSession {
 
   private async action(name: string, run: () => Promise<void>) {
     if (!this.active || this.state.busy || this.abort.signal.aborted) return;
+    if (name === "queue" || name === "leave") this.queueRevision++;
     this.update({ busy: name, error: null, notice: null });
     try {
       await run();
@@ -313,13 +350,15 @@ export class BattleSession {
     }
   }
 
-  joinRanked = () =>
+  joinRanked = (preferences: api.MatchmakingPreferences = {}) =>
     this.action("queue", async () => {
       if (this.matchId || this.state.queue !== "idle")
         throw new Error("Finish your current match or cancel the queue first.");
       let result;
       try {
-        result = await this.api.joinRankedQueue(this.abort.signal);
+        result = this.options.rankedSocket
+          ? await this.options.rankedSocket.join(preferences, this.abort.signal)
+          : await this.api.joinRankedQueue(this.abort.signal, preferences);
       } catch (error) {
         if (error instanceof ApiError && error.status === 0) {
           this.update({
@@ -334,18 +373,55 @@ export class BattleSession {
       if (result.status === "MATCHED") {
         await this.loadMatch(result.match.id, result.match);
       } else {
+        this.queueTicket = result.ticketId;
+        this.resumedTicket = this.options.rankedSocket ? result.ticketId : undefined;
+        this.lastHeartbeat = Date.now();
         this.update({
           queue: "queued",
-          notice: "Waiting for an opponent. Queue tickets expire after about a minute.",
+          notice: "Waiting for an opponent. Queue tickets expire after ten minutes.",
         });
       }
     });
 
   leaveRanked = () =>
     this.action("leave", async () => {
-      await this.api.leaveRankedQueue(this.abort.signal);
+      let id = this.queueTicket;
+      // A lost join response cannot authorize a blind DELETE. Recover the
+      // authoritative ticket (or match) first; do not cancel any other ticket.
+      if (!id) {
+        const snapshot = await this.api.getBattleState(this.abort.signal);
+        if (!this.active) return;
+        if (snapshot.match) { await this.loadMatch(snapshot.match.id, snapshot.match); return; }
+        if (snapshot.queue.status !== "QUEUED") {
+          this.applyQueue(snapshot);
+          this.update({ queue: "idle", notice: "No waiting ticket was found." });
+          return;
+        }
+        id = snapshot.queue.ticketId;
+        this.queueTicket = id;
+      }
+      // If the socket is unavailable, exact-ticket REST cancellation is safe;
+      // never retry a lost socket acknowledgement automatically.
+      const result = this.options.rankedSocket?.connected()
+        ? await this.options.rankedSocket.leave(id, this.abort.signal)
+        : await this.api.leaveRankedQueue(this.abort.signal, id);
       if (!this.active) return;
-      this.update({ queue: "idle", notice: "You have left the ranked queue." });
+      if (result.removed) {
+        if (this.queueTicket === id) {
+          this.queueTicket = undefined;
+          this.resumedTicket = undefined;
+          this.update({ queue: "idle", notice: "You have left the ranked queue." });
+        }
+        return;
+      }
+      // A stale DELETE may return 200/removed=false. Never retry against a
+      // replacement ticket or claim it was removed.
+      const snapshot = await this.api.getBattleState(this.abort.signal);
+      if (!this.active) return;
+      this.queueTicket = snapshot.queue.status === "QUEUED" ? snapshot.queue.ticketId : undefined;
+      this.applyQueue(snapshot);
+      if (snapshot.match) await this.loadMatch(snapshot.match.id, snapshot.match);
+      this.update({ notice: "The requested ticket was not removed. Server state has been refreshed." });
     });
 
   createInvite = () =>
