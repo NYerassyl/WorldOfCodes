@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError } from '../lib/errors.js';
 import { classifyDockerFailure, memoryFlags, reapContainer } from './dockerSandbox.js';
+import { buildCase, finalizeVerdict, skippedCases } from './judgeMetrics.js';
 
 // Runs user JavaScript the same way the Python judge runs user Python: load the
 // solution, call the named function with JSON args, print {ok,value} as JSON. The
@@ -92,6 +93,7 @@ export async function judgeJavascript({ sourceCode, functionName, cases, image =
       const expected = JSON.parse(c.expectedJson);
       const run = await runNodeOnce(directory, image, functionName, args, timeoutMs, executionTimeoutMs);
       if (run.status !== 'EXECUTED') {
+        results.push(buildCase(position, run.status, run));
         return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
       }
       if (!isDeepStrictEqual(run.value, expected)) {

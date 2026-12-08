@@ -90,13 +90,17 @@ test('Accepted re-submission awards once; lesson completes only after both probl
  assert.equal(f.state.users.u1.xp,55);assert.equal(f.state.users.u1.coins,14);
  assert.ok(f.state.progress[0].completedAt);assert.equal(f.state.rewards.length,2);
 });
-test('identical practice code inside the cooldown is rejected without judging again',async()=>{
+test('identical practice code inside the cooldown returns the prior result without judging again',async()=>{
  const f=fixture();let judged=0;
  const judge=async()=>{judged++;return accepted();};
  const input={userId:'u1',problemId:'p1',sourceCode:'def solve(n): return n*2',judge};
  const first=await submitProblem(f.prisma,input);
  assert.equal(first.rewarded,true);
- await assert.rejects(submitProblem(f.prisma,input),e=>e.code==='SUBMISSION_COOLDOWN'&&e.status===429);
+ const repeated=await submitProblem(f.prisma,input);
+ assert.equal(repeated.status,'ACCEPTED');
+ assert.equal(repeated.rewarded,false);
+ assert.equal(repeated.submissionId,first.submissionId);
+ assert.equal(repeated.earnedXp,0);
  assert.equal(judged,1);
  assert.equal(f.state.submissions.length,1);
 });

@@ -116,16 +116,19 @@ test('python: a memory bomb is MEMORY_LIMIT', { skip: skipPy }, async () => {
 `;
   const result = await judgePython({ sourceCode, functionName: 'solve', cases: oneCase([], 0), ...FAST });
   assertUserFault(result, ['MEMORY_LIMIT']);
+  assert.equal(result.cases[0].status, 'MEMORY_LIMIT', 'the failed case keeps its own status');
 });
 
 test('python: a huge return value is OUTPUT_LIMIT', { skip: skipPy }, async () => {
   const result = await judgePython({ sourceCode: "def solve():\n    return 'a' * 200000\n", functionName: 'solve', cases: oneCase([], 'x'), ...FAST });
   assertUserFault(result, ['OUTPUT_LIMIT']);
+  assert.equal(result.cases[0].status, 'OUTPUT_LIMIT');
 });
 
 test('python: os._exit(137) is RUNTIME_ERROR, not an outage', { skip: skipPy }, async () => {
   const result = await judgePython({ sourceCode: 'import os\ndef solve():\n    os._exit(137)\n', functionName: 'solve', cases: oneCase([], 0), ...FAST });
   assertUserFault(result, ['RUNTIME_ERROR']);
+  assert.equal(result.cases[0].status, 'RUNTIME_ERROR');
 });
 
 test('python: os._exit with Docker-ish codes 125/126/127 is still RUNTIME_ERROR', { skip: skipPy }, async () => {
@@ -140,6 +143,7 @@ test('python: os._exit with Docker-ish codes 125/126/127 is still RUNTIME_ERROR'
 test('python: an endless loop is TIME_LIMIT', { skip: skipPy }, async () => {
   const result = await judgePython({ sourceCode: 'def solve():\n    while True:\n        pass\n', functionName: 'solve', cases: oneCase([], 0), ...FAST });
   assertUserFault(result, ['TIME_LIMIT']);
+  assert.equal(result.cases[0].status, 'TIME_LIMIT');
 });
 
 test('python: a fork bomb is stopped by the pids limit', { skip: skipPy }, async () => {
@@ -286,6 +290,7 @@ test('cpp: a memory bomb is MEMORY_LIMIT', { skip: skipCpp }, async () => {
   const sourceCode = '#include <cstring>\nint main(){ for(;;){ char* p=new char[8*1024*1024]; memset(p, 1, 8*1024*1024); } }';
   const result = await judgeCpp({ sourceCode, cases: oneCase('', ''), timeoutMs: 8000 });
   assertUserFault(result, ['MEMORY_LIMIT']);
+  assert.equal(result.cases[0].status, 'MEMORY_LIMIT');
 });
 
 test('cpp: endless output is OUTPUT_LIMIT', { skip: skipCpp }, async () => {
@@ -297,6 +302,7 @@ test('cpp: endless output is OUTPUT_LIMIT', { skip: skipCpp }, async () => {
 test('cpp: an endless loop is TIME_LIMIT', { skip: skipCpp }, async () => {
   const result = await judgeCpp({ sourceCode: 'int main(){ for(;;); }', cases: oneCase('', ''), timeoutMs: 2000 });
   assertUserFault(result, ['TIME_LIMIT']);
+  assert.equal(result.cases[0].status, 'TIME_LIMIT');
 });
 
 test('cpp: return 127 from the program is RUNTIME_ERROR, not an outage', { skip: skipCpp }, async () => {
@@ -344,6 +350,7 @@ const sqlCase = expected => [{ argsJson: JSON.stringify([sqlFixture]), expectedJ
 test('sql: an endless query is TIME_LIMIT', { skip: skipSql }, async () => {
   const result = await judgeSql({ sourceCode: 'SELECT pg_sleep(600)', cases: sqlCase([]), timeoutMs: 15000 });
   assertUserFault(result, ['TIME_LIMIT']);
+  assert.equal(result.cases[0].status, 'TIME_LIMIT');
 });
 
 test('sql: endless output is OUTPUT_LIMIT', { skip: skipSql }, async () => {

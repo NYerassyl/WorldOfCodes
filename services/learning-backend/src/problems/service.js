@@ -32,18 +32,18 @@ export async function getJudgableProblem(prisma,problemId) {
 }
 // Same-code cooldown for practice submissions. It is enforced against stored
 // Submission rows (not process memory), so it holds across instances and
-// restarts. Judged-but-identical code never reaches the judge again.
+// restarts. Judged-but-identical code never reaches the judge again; the stored
+// result is returned instead, preserving the successful prior response.
 const PRACTICE_COOLDOWN_MS = (() => {
   const raw = Number(process.env.PRACTICE_SUBMISSION_COOLDOWN_MS);
   return Number.isFinite(raw) && raw >= 0 ? raw : 5000;
 })();
-async function assertPracticeCooldown(prisma, { userId, problemId, sourceCode }) {
-  if (!PRACTICE_COOLDOWN_MS) return;
-  const recent = await prisma.submission.findFirst({
+async function recentPracticeSubmission(prisma, { userId, problemId, sourceCode }) {
+  if (!PRACTICE_COOLDOWN_MS) return null;
+  return prisma.submission.findFirst({
     where: { userId, problemId, sourceCode, createdAt: { gte: new Date(Date.now() - PRACTICE_COOLDOWN_MS) } },
-    select: { id: true }
+    select: { id: true, status: true, passedCases: true, totalCases: true }
   });
-  if (recent) throw new AppError(429, 'SUBMISSION_COOLDOWN', 'The same code was just submitted; wait before resubmitting');
 }
 
 export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=judgeLearning}) {
@@ -51,7 +51,12 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=ju
     include:{testCases:{orderBy:{position:'asc'}},lesson:{include:{topic:{include:{course:true}}}}}});
   if(!problem || (problem.lesson && !problem.lesson.topic.course.isPublished))throw notFound();
   if(!['python','sql','javascript','java','cpp'].includes(problem.language))throw new AppError(503,'JUDGE_UNAVAILABLE','No judge for language');
-  await assertPracticeCooldown(prisma,{userId,problemId,sourceCode});
+  // A repeated identical submission returns the stored result, so the client
+  // still sees the same 200 response without another judge run or a second row.
+  const recent = await recentPracticeSubmission(prisma,{userId,problemId,sourceCode});
+  if (recent) return {submissionId:recent.id,status:recent.status,passedCases:recent.passedCases,
+    totalCases:recent.totalCases,rewarded:false,earnedXp:0,earnedCoins:0,
+    ...(recent.status==='ACCEPTED'&&problem.editorial?{explanation:problem.editorial}:{})};
   await ensurePrerequisite(prisma,userId,problem.lesson);
   const verdict=await judge({language:problem.language,sourceCode,functionName:problem.functionName,cases:problem.testCases});
   if(!JUDGE_VERDICTS.includes(verdict?.status))

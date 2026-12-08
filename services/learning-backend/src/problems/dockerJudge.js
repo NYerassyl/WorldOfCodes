@@ -95,6 +95,7 @@ export async function judgePython({ sourceCode, functionName, cases, image = pro
       const expected = JSON.parse(c.expectedJson);
       const run = await runDockerOnce(directory, image, functionName, args, timeoutMs, executionTimeoutMs);
       if (run.status !== 'EXECUTED') {
+        results.push(buildCase(position, run.status, run));
         return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
       }
       if (!isDeepStrictEqual(run.value, expected)) {

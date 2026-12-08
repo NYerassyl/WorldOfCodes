@@ -15,9 +15,9 @@ initdb -D /tmp/db -U admin -A trust --no-locale -E UTF8 -c shared_buffers=8MB -c
 pg_ctl -D /tmp/db -l /tmp/postgres.log -o "-c listen_addresses='' -c unix_socket_directories=/tmp -c shared_buffers=8MB -c max_connections=10" -w start >/dev/null
 psql -X -h /tmp -U admin -d postgres -v ON_ERROR_STOP=1 -f /workspace/fixture.sql >/dev/null
 psql -X -h /tmp -U admin -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE judge LOGIN; REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO judge; GRANT SELECT ON ALL TABLES IN SCHEMA public TO judge; REVOKE TEMP ON DATABASE postgres FROM PUBLIC; ALTER ROLE judge SET default_transaction_read_only=on; ALTER ROLE judge SET statement_timeout='1500ms';" >/dev/null
-// The measured window covers only the player's psql query (client connect +
-// server execution); initdb, fixture loading and container startup are outside
-// it. Server memory is not attributable to one query, so memory is null.
+# The measured window covers only the player query (client connect + server
+# execution); initdb, fixture loading and container startup are outside it.
+# Server memory is not attributable to one query, so memory is null.
 if START=$(date +%s%N) && result=$(psql -X -q -t -A -h /tmp -U judge -d postgres -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -c "$(cat /workspace/query.sql)" 2>/tmp/query.err); then
   RC=0
 else
@@ -83,7 +83,10 @@ export async function judgeSql({sourceCode,cases,...options}) {
   for(const [position,test] of cases.entries()) {
     const fixture=JSON.parse(test.argsJson)[0];
     const result=await runSqlQuery({sourceCode,fixture,...options});
-    if(result.status!=='EXECUTED')return finalizeVerdict(result.status,skippedCases(results,cases.length),cases.length);
+    if(result.status!=='EXECUTED') {
+      results.push(buildCase(position,result.status,result));
+      return finalizeVerdict(result.status,skippedCases(results,cases.length),cases.length);
+    }
     if(!isDeepStrictEqual(result.value,JSON.parse(test.expectedJson))) {
       results.push(buildCase(position,'WRONG_ANSWER',result));
       return finalizeVerdict('WRONG_ANSWER',skippedCases(results,cases.length),cases.length);

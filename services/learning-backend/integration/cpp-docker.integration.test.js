@@ -24,7 +24,12 @@ int main(){ int n; if(!(cin>>n)) return 0; long long s=0,x; for(int i=0;i<n;i++)
 
 test('accepts a correct stdin/stdout program (trailing whitespace ignored)', { skip }, async () => {
   const r = await judgeCpp({ sourceCode: correct, cases });
-  assert.deepEqual(r, { status: 'ACCEPTED', passedCases: 3, totalCases: 3 });
+  assert.equal(r.status, 'ACCEPTED');
+  assert.equal(r.passedCases, 3);
+  assert.equal(r.totalCases, 3);
+  assert.ok(Number.isInteger(r.runtimeMs) && r.runtimeMs >= 0, 'runtime is measured in ms');
+  assert.ok(r.memoryBytes === null || Number.isInteger(r.memoryBytes), 'memory is measured or null');
+  assert.deepEqual(r.cases.map(item => item.status), ['PASSED', 'PASSED', 'PASSED']);
 });
 
 test('reports a wrong answer', { skip }, async () => {
@@ -40,11 +45,13 @@ test('a compile error is a RUNTIME_ERROR, not a judge failure', { skip }, async 
 test('a crashing program is a RUNTIME_ERROR', { skip }, async () => {
   const r = await judgeCpp({ sourceCode: '#include <iostream>\nint main(){ int*p=nullptr; std::cout<<*p; }', cases });
   assert.equal(r.status, 'RUNTIME_ERROR');
+  assert.deepEqual(r.cases.map(item => item.status), ['RUNTIME_ERROR', 'NOT_RUN', 'NOT_RUN']);
 });
 
 test('an endless loop is bounded by the time limit', { skip }, async () => {
   const r = await judgeCpp({ sourceCode: 'int main(){ while(true){} }', cases, timeoutMs: 1500 });
   assert.equal(r.status, 'TIME_LIMIT');
+  assert.deepEqual(r.cases.map(item => item.status), ['TIME_LIMIT', 'NOT_RUN', 'NOT_RUN']);
 });
 
 test('runCppExample runs the program on provided stdin', { skip }, async () => {

@@ -128,6 +128,7 @@ export async function judgeCpp({ sourceCode, cases, image = process.env.CPP_JUDG
       const expected = JSON.parse(c.expectedJson);
       const run = await runCase(directory, image, stdin, timeoutMs);
       if (run.status !== 'EXECUTED') {
+        results.push(buildCase(position, run.status, run));
         return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
       }
       if (normalizeOutput(run.value) !== normalizeOutput(expected)) {

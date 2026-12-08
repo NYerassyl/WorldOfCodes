@@ -56,8 +56,14 @@ export function serializeMatch(match) {
 }
 
 function retryableConflict(error) {
-  return ['P2034', '40P01'].includes(error?.code) ||
-    /deadlock detected|serialization failure|could not serialize access/i.test(String(error?.message || ''));
+  // A raw `$queryRaw` (FOR UPDATE locks) surfaces Postgres 40001/40P01 as P2010
+  // with the DB code in meta, not as Prisma's P2034. Detect every form.
+  const code = error?.code;
+  const metaCode = error?.meta?.code;
+  const text = `${error?.message || ''} ${error?.meta?.message || ''}`;
+  return ['P2034', '40001', '40P01'].includes(code) ||
+    ['40001', '40P01'].includes(metaCode) ||
+    /deadlock detected|serialization failure|could not serialize access/i.test(text);
 }
 
 function assertCode(code) {
@@ -626,7 +632,11 @@ export async function forfeitBattleMatch(prisma, { matchId, userId }) {
     });
   } catch (error) {
     if (error instanceof AppError) throw error;
-    if (['P2002','P2034','23505','40001','40P01'].includes(error?.code)) {
+    // A serialization conflict that survived retries (including P2010 meta
+    // 40001/40P01 from the FOR UPDATE lock) means the concurrent submit already
+    // settled the match; surface the domain error, never a raw Prisma failure.
+    if (['P2002','P2034','23505','40001','40P01'].includes(error?.code) ||
+        ['40001','40P01'].includes(error?.meta?.code)) {
       throw new AppError(409, 'MATCH_ALREADY_SETTLED', 'The battle has already been settled');
     }
     throw error;

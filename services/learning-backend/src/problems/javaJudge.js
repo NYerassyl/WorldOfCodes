@@ -80,6 +80,7 @@ export async function judgeJava({ sourceCode, functionName, cases, image = proce
       const expected = JSON.parse(c.expectedJson);
       const run = await runJavaOnce(directory, image, functionName, args, timeoutMs, executionTimeoutMs);
       if (run.status !== 'EXECUTED') {
+        results.push(buildCase(position, run.status, run));
         return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
       }
       if (!isDeepStrictEqual(run.value, expected)) {
