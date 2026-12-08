@@ -38,6 +38,10 @@ function publicMatch(match) {
       verdict: player.verdict || null, submissionsUsed: player.submissionsUsed ?? 0,
       ready: Boolean(player.ready ?? player.readyAt),
       disconnected: Boolean(player.disconnectedAt),
+      // Rating snapshot and last activity let the Arena show the opponent's
+      // rating and presence; both are already public (leaderboard, match).
+      ratingBefore: player.ratingBefore ?? null,
+      lastActiveAt: player.lastActiveAt || null,
       ratingDelta: player.ratingDelta ?? null,
       user: player.user ? { nickname: player.user.nickname, avatarUrl: player.user.avatarUrl } : undefined
     }))

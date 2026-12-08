@@ -388,3 +388,25 @@ test("a ranked:timeout event leaves the queue and tells the player", async (t) =
   assert.equal(session.getSnapshot().queue, "idle");
   assert.match(session.getSnapshot().notice ?? "", /no opponent was found/i);
 });
+
+test("a rejected action keeps the connection synced; only a lost request marks it offline", async (t) => {
+  let failure = new ApiError(409, "SUBMISSION_LIMIT_REACHED", "All 3 submissions are used");
+  const { session } = setup(t, {
+    getBattleState: async () => ({ match: clone(activeMatch), queue: { status: "NOT_QUEUED" } }),
+    submitBattleCode: async () => { throw failure; },
+  });
+  session.start();
+  await flush();
+  session.setCode("def double(n):\n    return n * 2\n");
+  await session.submit();
+  await flush();
+  let state = session.getSnapshot();
+  assert.equal(state.connection, "synced");
+  assert.equal(state.error, "You have used all your submissions in this match.");
+  failure = new ApiError(0, "NETWORK_ERROR", "Cannot reach the server");
+  session.dismissError();
+  await session.submit();
+  await flush();
+  state = session.getSnapshot();
+  assert.equal(state.connection, "offline");
+});

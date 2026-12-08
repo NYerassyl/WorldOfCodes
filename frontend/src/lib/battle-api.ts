@@ -23,6 +23,12 @@ export type BattlePlayer = {
   ready?: boolean;
   disconnected?: boolean;
   ratingDelta: number | null;
+  /** Rating snapshot taken when a ranked match was created; null for friendly matches. */
+  ratingBefore?: number | null;
+  /** Server time of the player's last activity (state read, heartbeat, Ready, submit). */
+  lastActiveAt?: string | null;
+  /** While a disconnected player may still return, the server deadline for reconnecting. */
+  reconnectDeadline?: string | null;
   user: { nickname: string; avatarUrl: string | null };
 };
 export type BattleLobby = { readySeconds: number; deadline: string | null };
@@ -98,6 +104,9 @@ export type LeaderboardEntry = {
 export type LeaderboardSeason = { id: string; name: string; startsAt: string; endsAt: string };
 export type Leaderboard = { season: "all" | LeaderboardSeason; items: LeaderboardEntry[] };
 export type Invite = { matchId: string; inviteCode: string; expiresInSeconds: number; rules?: MatchRules | null };
+export type CaseStatus = "PASSED" | "NOT_RUN" | "WRONG_ANSWER" | "RUNTIME_ERROR" | "TIME_LIMIT" | "MEMORY_LIMIT" | "OUTPUT_LIMIT";
+/** One hidden test as the judge reports it: position, status and time only, never its data. */
+export type CaseResult = { position: number; status: CaseStatus; timeMs: number | null };
 export type Verdict = {
   status: VerdictStatus;
   passedCases: number;
@@ -107,6 +116,25 @@ export type Verdict = {
   settled?: boolean;
   submissionsUsed?: number;
   submissionsRemaining?: number;
+  runtimeMs?: number | null;
+  memoryBytes?: number | null;
+  cases?: CaseResult[];
+  /** The exact same code was already judged in this match; no attempt was used. */
+  duplicate?: boolean;
+};
+/** The caller's own judged attempts in one match, oldest first. */
+export type OwnSubmission = {
+  id: string;
+  language: string;
+  sourceCode: string;
+  verdict: VerdictStatus | null;
+  runtimeMs: number | null;
+  memoryBytes: number | null;
+  passedCases: number | null;
+  totalCases: number | null;
+  submittedAt: string;
+  judgedAt: string | null;
+  cases: CaseResult[];
 };
 export type MatchmakingPreferences = { language?: "python" | "javascript" | "java" | "cpp"; topicSlug?: string | null; difficulty?: "EASY" | "MEDIUM" | "HARD" | null };
 export type RankedQueueResult =
@@ -165,6 +193,10 @@ async function request<T>(
 
 export function getBattleMatch(id: string, signal?: AbortSignal) {
   return request<BattleMatch>(`/battle/matches/${encodeURIComponent(id)}`, { signal });
+}
+/** Own submission history for a match: the opponent's code is never included. */
+export function getOwnBattleSubmissions(id: string, signal?: AbortSignal) {
+  return request<{ submissions: OwnSubmission[] }>(`/battle/matches/${encodeURIComponent(id)}/submissions`, { signal });
 }
 /** Press Ready in the pre-match lobby. Idempotent; the match starts when both players press. */
 export function markBattleReady(id: string, signal?: AbortSignal) {
