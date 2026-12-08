@@ -57,6 +57,33 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
     },
     update: async ({ where, data }) => { state.ratingDeltas.push({ userId: where.matchId_userId.userId, data }); return data; }
   };
+  const ratings = new Map();
+  const ratingRow = userId => {
+    if (!ratings.has(userId)) {
+      ratings.set(userId, {
+        userId, points: 1000, wins: 0, losses: 0, draws: 0, matchesPlayed: 0,
+        winStreak: 0, bestStreak: 0, abandons: 0
+      });
+    }
+    return ratings.get(userId);
+  };
+  const applyData = (row, data) => {
+    for (const [key, value] of Object.entries(data)) {
+      if (value !== undefined) row[key] = value;
+    }
+    return row;
+  };
+  const seasonRatings = new Map();
+  const seasonRow = (seasonId, userId) => {
+    const key = seasonId + ':' + userId;
+    if (!seasonRatings.has(key)) {
+      seasonRatings.set(key, {
+        userId, points: 1000, wins: 0, losses: 0, draws: 0, matchesPlayed: 0,
+        winStreak: 0, bestStreak: 0, abandons: 0
+      });
+    }
+    return seasonRatings.get(key);
+  };
   const tx = {
     $queryRaw: async () => [{ id: 'match-1' }],
     match: {
@@ -70,9 +97,18 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
     },
     matchPlayer,
     matchReservation: { deleteMany: async () => { state.reservations++; return { count: 2 }; } },
+    season: { upsert: async ({ where }) => ({ id: where.id }) },
+    seasonRating: {
+      upsert: async ({ where }) => seasonRow(where.seasonId_userId.seasonId, where.seasonId_userId.userId),
+      update: async ({ where, data }) =>
+        applyData(seasonRow(where.seasonId_userId.seasonId, where.seasonId_userId.userId), data)
+    },
     rating: {
-      upsert: async ({ where }) => ({ userId: where.userId, points: 1000 }),
-      update: async ({ where, data }) => { state.draws.push({ userId: where.userId, data }); return {}; }
+      upsert: async ({ where }) => ratingRow(where.userId),
+      update: async ({ where, data }) => {
+        state.draws.push({ userId: where.userId, data });
+        return applyData(ratingRow(where.userId), data);
+      }
     }
   };
   const prisma = {

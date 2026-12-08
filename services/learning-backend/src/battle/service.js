@@ -410,26 +410,20 @@ export async function getMatchForUser(prisma, matchId, userId) {
 
 // A socket is one live client. The last socket leaving marks the player as
 // disconnected for the current ACTIVE match; reconnecting clears the mark.
-async function activeMatchIdForUser(prisma, userId) {
-  const match = await prisma.match.findFirst({
-    where: { status: 'ACTIVE', players: { some: { userId } } },
-    select: { id: true }
-  });
-  return match?.id ?? null;
-}
-
 export async function markMatchDisconnected(prisma, userId, now = new Date()) {
-  const matchId = await activeMatchIdForUser(prisma, userId);
-  if (!matchId) return false;
-  await prisma.matchPlayer.updateMany({ where: { matchId, userId }, data: { disconnectedAt: now } });
-  return true;
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { userId, match: { status: 'ACTIVE' } },
+    data: { disconnectedAt: now }
+  });
+  return count > 0;
 }
 
 export async function markMatchConnected(prisma, userId) {
-  const matchId = await activeMatchIdForUser(prisma, userId);
-  if (!matchId) return false;
-  await prisma.matchPlayer.updateMany({ where: { matchId, userId }, data: { disconnectedAt: null } });
-  return true;
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { userId, match: { status: 'ACTIVE' }, disconnectedAt: { not: null } },
+    data: { disconnectedAt: null }
+  });
+  return count > 0;
 }
 
 async function settleRankedMatch(tx, matchId, winnerId) {
@@ -546,7 +540,7 @@ export async function settleExpiredMatch(prisma, matchId, now = new Date()) {
   return withSerializableRetry(prisma, async tx => {
     await lockMatch(tx, matchId);
     const match = await loadActiveMatch(tx, matchId);
-    if (!match || !isMatchExpired(match, now)) return false;
+    if (!match) return false;
     const inactive = match.players.filter(player =>
       (player.submissionsUsed ?? 0) === 0 && Boolean(player.disconnectedAt));
     if (inactive.length === 2) return settleDoubleAbandon(tx, matchId, now);
