@@ -42,7 +42,7 @@ export function createLearningRouter(prisma, requireAuth, { runExample = judgeLe
     const args=req.body.args??example.args??[];
     if(!Array.isArray(args)||args.length>10||JSON.stringify(args).length>8000)throw badRequest('Example arguments must be a JSON array of up to 8000 characters.');
     const result=await runExample({kind:'example',language:example.language,sourceCode,functionName:example.functionName||'experiment',args,fixture:example.fixture});
-    if(!['EXECUTED','RUNTIME_ERROR','TIME_LIMIT'].includes(result?.status))throw new AppError(503,'JUDGE_UNAVAILABLE','The example worker did not return a valid result.');
+    if(!['EXECUTED','RUNTIME_ERROR','TIME_LIMIT','MEMORY_LIMIT','OUTPUT_LIMIT'].includes(result?.status))throw new AppError(503,'JUDGE_UNAVAILABLE','The example worker did not return a valid result.');
     // Deliberately no Submission, Completion or RewardLedger writes here.
     res.json(result);
   }));

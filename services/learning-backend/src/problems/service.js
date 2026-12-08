@@ -1,6 +1,13 @@
 import { AppError, isUniqueError, notFound } from '../lib/errors.js';
 import { judgeLearning } from './learningJudge.js';
 import { ensurePrerequisite } from '../learning/prerequisites.js';
+import { logLimitViolation } from './limitAudit.js';
+
+// MEMORY_LIMIT and OUTPUT_LIMIT are faults of the submitted code, so they count
+// as an attempt; the database enum only stores RUNTIME_ERROR for them, and the
+// precise limit is audit-logged instead.
+const JUDGE_VERDICTS = ['ACCEPTED', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT', 'MEMORY_LIMIT', 'OUTPUT_LIMIT'];
+const STORED_VERDICT = { MEMORY_LIMIT: 'RUNTIME_ERROR', OUTPUT_LIMIT: 'RUNTIME_ERROR' };
 
 export const publicProblemSelect = {
   id:true, lessonId:true, title:true, statement:true, language:true, topicSlug:true, difficulty:true, practiceLevel:true,
@@ -30,10 +37,12 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=ju
   if(!['python','sql','javascript','java','cpp'].includes(problem.language))throw new AppError(503,'JUDGE_UNAVAILABLE','No judge for language');
   await ensurePrerequisite(prisma,userId,problem.lesson);
   const verdict=await judge({language:problem.language,sourceCode,functionName:problem.functionName,cases:problem.testCases});
-  if(!['ACCEPTED','WRONG_ANSWER','RUNTIME_ERROR','TIME_LIMIT'].includes(verdict?.status))
+  if(!JUDGE_VERDICTS.includes(verdict?.status))
     throw new AppError(503,'JUDGE_UNAVAILABLE','Judge did not return a trustworthy verdict');
+  logLimitViolation(verdict.status,{userId,problemId,language:problem.language});
+  const status=STORED_VERDICT[verdict.status]??verdict.status;
   const record=async(tx,rewarding)=>{
-    const submission=await tx.submission.create({data:{userId,problemId,sourceCode,status:verdict.status,
+    const submission=await tx.submission.create({data:{userId,problemId,sourceCode,status,
       passedCases:verdict.passedCases,totalCases:verdict.totalCases}});
     if(rewarding) {
       await tx.problemCompletion.create({data:{userId,problemId}});
@@ -48,7 +57,7 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=ju
           update:completed===total?{completedAt:new Date()}:{}});
       }
     }
-    return {submissionId:submission.id,status:verdict.status,passedCases:verdict.passedCases,
+    return {submissionId:submission.id,status,passedCases:verdict.passedCases,
       totalCases:verdict.totalCases,rewarded:rewarding,earnedXp:rewarding?problem.rewardXp:0,
       earnedCoins:rewarding?problem.rewardCoins:0,
       ...(verdict.status==='ACCEPTED'&&problem.editorial?{explanation:problem.editorial}:{})};

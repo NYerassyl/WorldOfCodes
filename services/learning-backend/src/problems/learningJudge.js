@@ -4,8 +4,20 @@ import { judgeJavascript, runJavascriptExample } from './jsJudge.js';
 import { judgeJava, runJavaExample } from './javaJudge.js';
 import { judgeCpp, runCppExample } from './cppJudge.js';
 import { AppError } from '../lib/errors.js';
+import { sweepStaleJudgeContainers } from './dockerSandbox.js';
+
+// Containers are not started with --rm (their OOM flag must survive), so a
+// crashed API process can leave woc-* containers behind. Sweep them once per
+// process, in the background, without delaying or failing the first verdict.
+let staleContainersSwept = false;
+function sweepStaleContainersOnce() {
+  if (staleContainersSwept) return;
+  staleContainersSwept = true;
+  sweepStaleJudgeContainers().catch(() => {});
+}
 
 export async function judgeLearning(job) {
+  sweepStaleContainersOnce();
   const language = job.language || 'python';
   if(job.kind==='example') {
     if(language==='sql')return runSqlQuery({sourceCode:job.sourceCode,fixture:job.fixture});

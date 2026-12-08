@@ -4,6 +4,13 @@ import { rankForPoints, rankedDeltas } from './ranks.js';
 import { BATTLE_LANGUAGES, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
 import { getJudgableProblem } from '../problems/service.js';
 import { judgeLearning } from '../problems/learningJudge.js';
+import { logLimitViolation } from '../problems/limitAudit.js';
+
+// MEMORY_LIMIT/OUTPUT_LIMIT are faults of the submitted code and must consume
+// an attempt. The database enum stores them as RUNTIME_ERROR; the precise limit
+// is audit-logged instead of failing the judge as infrastructure.
+const JUDGE_VERDICTS = ['ACCEPTED', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT', 'MEMORY_LIMIT', 'OUTPUT_LIMIT'];
+const STORED_VERDICT = { MEMORY_LIMIT: 'RUNTIME_ERROR', OUTPUT_LIMIT: 'RUNTIME_ERROR' };
 
 const publicMatchSelect = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
@@ -498,16 +505,18 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
   try {
     // Judge failures propagate. They never become a win or a stored ACCEPTED verdict.
     verdict = await judge({ language: problem.language, sourceCode, functionName: problem.functionName, cases: problem.testCases });
-    if (!['ACCEPTED', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT'].includes(verdict?.status)) {
+    if (!JUDGE_VERDICTS.includes(verdict?.status)) {
       throw new AppError(503, 'JUDGE_UNAVAILABLE', 'Judge returned an untrusted verdict');
     }
   } catch (error) {
     await releaseSubmissionAttempt(prisma, { matchId, userId });
     throw error;
   }
-  if (verdict.status !== 'ACCEPTED') {
-    const outcome = await recordRejectedSubmission(prisma, { matchId, userId, status: verdict.status });
-    return { ...verdict, matchCompleted: outcome.completed, winnerId: null, settled: outcome.completed,
+  logLimitViolation(verdict.status, { userId, matchId, language: problem.language });
+  const status = STORED_VERDICT[verdict.status] ?? verdict.status;
+  if (status !== 'ACCEPTED') {
+    const outcome = await recordRejectedSubmission(prisma, { matchId, userId, status });
+    return { ...verdict, status, matchCompleted: outcome.completed, winnerId: null, settled: outcome.completed,
       submissionsUsed: outcome.submissionsUsed,
       submissionsRemaining: Math.max(0, MATCH_RULES.submissionLimit - outcome.submissionsUsed) };
   }
