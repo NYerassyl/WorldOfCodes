@@ -26,7 +26,7 @@ function runJavaOnce(directory, image, functionName, args, timeoutMs, executionT
   return new Promise((resolve, reject) => {
     const containerName = `woc-java-judge-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--pull=never', '--network=none', '--read-only',
+      'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none', '--read-only',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
       '--pids-limit=256', ...memoryFlags('512m'), '--cpus=1',
       '--user=65534:65534', '--ulimit=nofile=256:256',

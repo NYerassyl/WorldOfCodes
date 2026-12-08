@@ -454,7 +454,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
           if(previousPath===undefined)delete process.env.PATH;else process.env.PATH=previousPath;
         }
         const logged=(await readFile(argLog,'utf8')).split('\n');
-        for(const opt of ['--network=none','--read-only','--cap-drop=ALL','--memory=128m','--memory-swap=128m','--cpus=0.5','--pids-limit=32'])
+        for(const opt of ['--network=none','--read-only','--cap-drop=ALL','--memory=128m','--memory-swap=128m','--cpus=0.5','--pids-limit=32','--label','woc.judge=1'])
           assert.ok(logged.includes(opt),'missing isolation flag '+opt);
       }
     });

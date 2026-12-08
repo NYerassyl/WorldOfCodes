@@ -7,6 +7,7 @@ import { judgeJavascript } from '../src/problems/jsJudge.js';
 import { judgeJava } from '../src/problems/javaJudge.js';
 import { judgeCpp } from '../src/problems/cppJudge.js';
 import { judgeSql } from '../src/problems/sqlJudge.js';
+import { sweepStaleJudgeContainers } from '../src/problems/dockerSandbox.js';
 
 // Real Docker adversarial tests for all five judges. Every case asserts the
 // verdict is a fault of the submitted code (MEMORY_LIMIT / OUTPUT_LIMIT /
@@ -74,6 +75,35 @@ test('the SQL judge reports an unreachable daemon as JUDGE_UNAVAILABLE too', { s
   await withDeadDockerHost(async () => {
     await assert.rejects(judgeSql({ sourceCode: 'SELECT * FROM items', cases }), error => error.code === 'JUDGE_UNAVAILABLE');
   });
+});
+
+test('the sweep removes only old labeled judge containers', { skip: skipPy }, async () => {
+  // Containers are no longer --rm, so a crashed API process can leak them. The
+  // sweep must use the woc.judge label (a name filter would also match a woc-pg
+  // database) and must judge age from CreatedAt.
+  const tag = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const oldName = `woc-judge-sweep-old-${tag}`;
+  const freshName = `woc-judge-sweep-fresh-${tag}`;
+  const otherName = `woc-pg-sweep-${tag}`;
+  const create = (name, extra = []) => exec('docker', ['run', '--name', name, ...extra, '--entrypoint', 'python3', PY_IMAGE, '-c', 'pass']);
+  const remove = name => exec('docker', ['rm', '-f', name]).catch(() => {});
+  const created = async name => Date.parse((await exec('docker', ['inspect', '--format', '{{.Created}}', name]))
+    .stdout.trim().replace(/(\.\d{3})\d+/, '$1'));
+  try {
+    await create(oldName, ['--label', 'woc.judge=1']);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    await create(freshName, ['--label', 'woc.judge=1']);
+    await create(otherName);
+    const oldAt = await created(oldName);
+    const freshAt = await created(freshName);
+    assert.ok(oldAt < freshAt, 'the first container must be older');
+    assert.ok(await sweepStaleJudgeContainers({ createdBefore: new Date((oldAt + freshAt) / 2) }) >= 1);
+    await assert.rejects(exec('docker', ['inspect', oldName]), 'the old labeled judge must be swept');
+    await exec('docker', ['inspect', freshName]);   // a fresh labeled judge survives
+    await exec('docker', ['inspect', otherName]);   // an unlabeled woc-* container survives
+  } finally {
+    await Promise.all([oldName, freshName, otherName].map(remove));
+  }
 });
 
 // ---- Python ----------------------------------------------------------------

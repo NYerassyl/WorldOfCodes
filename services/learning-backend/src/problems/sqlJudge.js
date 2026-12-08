@@ -39,7 +39,7 @@ export async function runSqlQuery({ sourceCode, fixture, image = process.env.SQL
     await writeFile(join(directory, 'query.sql'), `SELECT COALESCE(json_agg(row_to_json(result)), '[]'::json) FROM (\n${query}\n) AS result;`, {mode:0o644});
     await writeFile(join(directory, 'fixture.sql'), fixture.setupSQL, {mode:0o644});
     await chmod(directory, 0o755);
-    const args = ['run','--name',name,'--pull=never','--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges',
+    const args = ['run','--name',name,'--label','woc.judge=1','--pull=never','--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges',
       '--pids-limit=64',...memoryFlags('256m'),'--cpus=1','--user=postgres','--tmpfs=/tmp:rw,nosuid,nodev,size=128m,mode=1777',
       '--mount',`type=bind,src=${directory},dst=/workspace,readonly`,'--entrypoint','sh',image,'-c',WORKER];
     return await new Promise((resolve, reject) => {

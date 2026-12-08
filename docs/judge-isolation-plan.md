@@ -50,11 +50,14 @@ API (Express) ──enqueue──▶ job queue ◀──lease── Judge worker
 - Egress rules: the judge host may reach the database only; containers keep
   `--network=none`. No inbound access except from the API/queue.
 - Ephemeral disk for the working directory. Containers are not started with
-  `--rm` (their OOM flag must survive for `docker inspect`), so
-  `sweepStaleJudgeContainers()` removes `woc-*` containers older than 10
-  minutes on the first judge call of each process. Limitation: containers left
-  running by a crashed API process keep running until that process (or the
-  worker host) restarts and sweeps them.
+  `--rm` (their OOM flag must survive for `docker inspect`), so every judge
+  container carries the `woc.judge=1` label and
+  `sweepStaleJudgeContainers()` removes labeled containers whose `CreatedAt` is
+  older than 10 minutes on the first judge call of each process. The label
+  matters: a name filter would also match unrelated containers such as a
+  `woc-pg` database. Limitation: containers left running by a crashed API
+  process keep running until that process (or the worker host) restarts and
+  sweeps them.
 
 ## Failure semantics (must stay identical)
 

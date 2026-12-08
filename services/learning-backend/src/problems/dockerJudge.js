@@ -39,7 +39,7 @@ function runDockerOnce(directory, image, functionName, args, timeoutMs, executio
   return new Promise((resolve, reject) => {
     const containerName = `woc-judge-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--pull=never', '--network=none', '--read-only',
+      'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none', '--read-only',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
       '--pids-limit=32', ...memoryFlags('128m'), '--cpus=0.5',
       '--user=65534:65534', '--ulimit=nofile=64:64',

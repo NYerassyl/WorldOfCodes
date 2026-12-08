@@ -76,5 +76,5 @@ test('non-limit verdicts are not logged', () => {
 });
 
 test('the stale-container sweep never throws without a Docker daemon', async () => {
-  assert.equal(typeof await sweepStaleJudgeContainers({ olderThan: '10m' }), 'number');
+  assert.equal(typeof await sweepStaleJudgeContainers(), 'number');
 });

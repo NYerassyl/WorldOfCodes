@@ -21,7 +21,7 @@ function compileOnce(directory, image, timeoutMs) {
   return new Promise((resolve, reject) => {
     const containerName = `woc-cpp-compile-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--pull=never', '--network=none',
+      'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
       '--pids-limit=256', ...memoryFlags('512m'), '--cpus=1',
       '--user=65534:65534', '--ulimit=nofile=256:256',
@@ -51,7 +51,7 @@ function runCase(directory, image, stdin, timeoutMs) {
   return new Promise((resolve, reject) => {
     const containerName = `woc-cpp-run-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--pull=never', '--network=none', '--read-only',
+      'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none', '--read-only',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
       '--pids-limit=32', ...memoryFlags('256m'), '--cpus=0.5',
       '--user=65534:65534', '--ulimit=nofile=64:64',

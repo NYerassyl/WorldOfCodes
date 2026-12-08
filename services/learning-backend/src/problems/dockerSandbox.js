@@ -52,22 +52,37 @@ export function isUserFault(status) {
   return status === 'MEMORY_LIMIT' || status === 'OUTPUT_LIMIT' || status === 'RUNTIME_ERROR' || status === 'TIME_LIMIT';
 }
 
+function dockerOutput(args) {
+  return new Promise(resolve => {
+    execFile('docker', args, { timeout: 10000, killSignal: 'SIGKILL', windowsHide: true }, (error, stdout) => {
+      resolve(error ? '' : String(stdout).trim());
+    });
+  });
+}
+
 /**
- * Remove containers leaked when the API process died mid-judge. Normal
- * containers live a few seconds, so anything older than `olderThan` is stale.
- * Best effort: an unavailable Docker daemon must never fail a submission.
+ * Remove containers leaked when the API process died mid-judge. Only containers
+ * carrying the woc.judge=1 label are considered (a name filter would also match
+ * unrelated containers such as a woc-pg database), and only those created
+ * before `createdBefore`. Best effort: an unavailable Docker daemon must never
+ * fail a submission.
  */
-export async function sweepStaleJudgeContainers({ olderThan = '10m' } = {}) {
-  const ids = await new Promise(resolve => {
-    execFile('docker', ['ps', '-aq', '--filter', 'name=woc-', '--filter', `until=${olderThan}`],
-      { timeout: 10000, killSignal: 'SIGKILL', windowsHide: true }, (error, stdout) => {
-        resolve(error ? '' : String(stdout).trim());
-      });
-  });
-  if (!ids) return 0;
-  const names = ids.split('\n').filter(Boolean);
+export async function sweepStaleJudgeContainers({ createdBefore = new Date(Date.now() - 10 * 60_000) } = {}) {
+  const ids = (await dockerOutput(['ps', '-aq', '--filter', 'label=woc.judge=1'])).split('\n').filter(Boolean);
+  if (!ids.length) return 0;
+  const lines = (await dockerOutput(['inspect', '--format', '{{.Id}} {{.Created}}', ...ids])).split('\n').filter(Boolean);
+  const cutoff = createdBefore.getTime();
+  const stale = [];
+  for (const line of lines) {
+    const space = line.indexOf(' ');
+    if (space < 0) continue;
+    // Go prints nanosecond precision; Date.parse only wants milliseconds.
+    const at = Date.parse(line.slice(space + 1).replace(/(\.\d{3})\d+/, '$1'));
+    if (Number.isFinite(at) && at < cutoff) stale.push(line.slice(0, space));
+  }
+  if (!stale.length) return 0;
   await new Promise(done => {
-    execFile('docker', ['rm', '-f', ...names], { timeout: 15000, killSignal: 'SIGKILL', windowsHide: true }, () => done());
+    execFile('docker', ['rm', '-f', ...stale], { timeout: 15000, killSignal: 'SIGKILL', windowsHide: true }, () => done());
   });
-  return names.length;
+  return stale.length;
 }
