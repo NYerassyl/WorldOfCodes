@@ -15,6 +15,9 @@ npm run db:generate
 npm run db:migrate
 npm run db:seed
 docker pull python:3.12-alpine
+docker pull node:20-alpine
+docker pull eclipse-temurin:21-jdk-alpine
+docker pull gcc:14.2.0
 npm test
 npm start
 ```
@@ -94,6 +97,9 @@ npm run db:migrate
 npm run db:seed
 npm run db:seed
 docker pull python:3.12-alpine
+docker pull node:20-alpine
+docker pull eclipse-temurin:21-jdk-alpine
+docker pull gcc:14.2.0
 npm run test:integration
 ```
 

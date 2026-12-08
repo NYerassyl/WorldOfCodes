@@ -86,8 +86,8 @@ test(
             m.checksum,
           );
         }
-        assert.equal(await prisma.problem.count(), 31);
-        assert.equal(await prisma.lesson.count(), 12);
+        assert.equal(await prisma.problem.count(), 46);
+        assert.equal(await prisma.lesson.count(), 15);
         assert.equal(await prisma.copyExercise.count(), 3);
       });
       await t.test(

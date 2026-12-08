@@ -324,15 +324,15 @@ function ProblemWorkspace({
         <h3>Example</h3>
         {p.examples.map((e, i) => (
           <pre key={i}>
-            <code>{p.language === "sql" ? `Sample data:\n${(e.args[0] as {setupSQL?:string})?.setupSQL ?? ""}\nExpected rows: ${JSON.stringify(e.expected)}` : `${p.functionName}(${e.args.map((a) => JSON.stringify(a)).join(", ")})\nExpected: ${JSON.stringify(e.expected)}`}</code>
+            <code>{p.language === "sql" ? `Sample data:\n${(e.args[0] as {setupSQL?:string})?.setupSQL ?? ""}\nExpected rows: ${JSON.stringify(e.expected)}` : p.language === "cpp" ? `Input:\n${String(e.args)}\nExpected output:\n${String(e.expected)}` : `${p.functionName}(${e.args.map((a) => JSON.stringify(a)).join(", ")})\nExpected: ${JSON.stringify(e.expected)}`}</code>
           </pre>
         ))}
         <Notice>
-          {p.language === "sql" ? "Write a SELECT or WITH query with the required column names and row order." : "Return the result from your function."} All sample and hidden tests must pass. First completion: {p.rewardXp} XP and {p.rewardCoins} coins.
+          {p.language === "sql" ? "Write a SELECT or WITH query with the required column names and row order." : p.language === "cpp" ? "Write a complete program that reads input from stdin and prints the answer to stdout." : "Return the result from your function."} All sample and hidden tests must pass. First completion: {p.rewardXp} XP and {p.rewardCoins} coins.
         </Notice>
       </div>
       <div>
-        <Editor title={p.language === "sql" ? "solution.sql" : "solution.py"} value={code} onChange={setCode} smartEditing language={p.language} />
+        <Editor title={`solution.${({ python: "py", sql: "sql", javascript: "js", java: "java", cpp: "cpp" } as Record<string, string>)[p.language] ?? "txt"}`} value={code} onChange={setCode} smartEditing language={p.language} />
         {!user ? (
           <Gate />
         ) : (
@@ -341,7 +341,7 @@ function ProblemWorkspace({
             disabled={busy || !code.trim()}
             onClick={() => void submit()}
           >
-            {busy ? "Running tests…" : p.language === "sql" ? "Submit SQL query" : "Submit Python solution"}
+            {busy ? "Running tests…" : ({ sql: "Submit SQL query", python: "Submit Python solution", javascript: "Submit JavaScript solution", java: "Submit Java solution", cpp: "Submit C++ solution" } as Record<string, string>)[p.language] ?? "Submit solution"}
           </button>
         )}
         {busy && (

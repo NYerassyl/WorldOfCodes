@@ -48,12 +48,12 @@ def verify():
                 expect(page.locator('[data-lang="python"]')).to_contain_text('11 lessons')
                 expect(page.locator('[data-lang="sql"]')).to_contain_text('1 lessons')
                 page.goto(BASE+'/#algorithms')
-                expect(page.locator('.server-card-grid > a')).to_have_count(31)
+                expect(page.locator('.server-card-grid > a')).to_have_count(46)
                 page.screenshot(path=str(ARTIFACTS/'learning-catalog.png'),full_page=True)
                 page.get_by_label('Difficulty',exact=True).select_option('4')
                 expect(page.locator('.server-card-grid > a')).to_have_count(3)
                 page.screenshot(path=str(ARTIFACTS/'learning-five-levels.png'),full_page=True)
-                print('PASS: 31 challenges, three new Medium-Hard challenges, Python 11 lessons and SQL 1 lesson.',flush=True)
+                print('PASS: 46 challenges, three new Medium-Hard challenges, Python 11 lessons and SQL 1 lesson.',flush=True)
 
                 page.goto(BASE+'/#learn/sql/sql-lab-lesson')
                 example=page.get_by_role('region',name='Editable lesson example')
@@ -93,7 +93,7 @@ def verify():
                 expect(page.locator('[data-lang="sql"]')).to_contain_text('1 of 1 lessons passed')
                 expect(page.locator('[data-lang="python"]')).to_contain_text('0 of 11 lessons passed')
                 print('PASS: completed lesson reopened after reload; progress is separated by course.',flush=True)
-                (ARTIFACTS/'learning-result.json').write_text(json.dumps({'status':'passed','challenges':31,'newProblems':15,'newLessons':6,'sqlSubmissions':4,'solvedSqlProblems':3},indent=2))
+                (ARTIFACTS/'learning-result.json').write_text(json.dumps({'status':'passed','challenges':46,'newProblems':15,'newLessons':6,'sqlSubmissions':4,'solvedSqlProblems':3},indent=2))
                 browser.close()
         finally:
             for child in (python,node):
