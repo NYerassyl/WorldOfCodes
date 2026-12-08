@@ -245,10 +245,13 @@ async function settleRankedMatch(tx, matchId, winnerId) {
   return true;
 }
 
-// A draw keeps both ratings untouched and is recorded in Rating.draws.
+// A draw keeps both ratings untouched and is recorded in Rating.draws. It must
+// wait for in-flight attempts: their verdict can still win the match, so a
+// submission that was sent before the deadline is judged even after it.
 async function settleDrawMatch(tx, matchId) {
   const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
   if (!match || match.status !== 'ACTIVE' || !['RANKED', 'FRIENDLY'].includes(match.type) || match.players.length !== 2) return false;
+  if (match.players.some(player => (player.pendingAttempts ?? 0) > 0)) return false;
   await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
   const claimed = await tx.match.updateMany({
     where: { id: matchId, status: 'ACTIVE' },
@@ -300,11 +303,12 @@ export async function sweepExpiredMatches(prisma, now = new Date()) {
 
 // The cap is enforced by this atomic claim, not by the earlier read: parallel
 // requests either win the increment or see the limit already reached, so the
-// judge is never called for more attempts than the limit allows.
+// judge is never called for more attempts than the limit allows. pendingAttempts
+// marks the attempt as still being judged so it cannot trigger an exhaustion draw.
 async function reserveSubmissionAttempt(prisma, { matchId, userId }) {
   const reserved = await prisma.matchPlayer.updateMany({
     where: { matchId, userId, submittedAt: null, submissionsUsed: { lt: MATCH_RULES.submissionLimit } },
-    data: { submissionsUsed: { increment: 1 } }
+    data: { submissionsUsed: { increment: 1 }, pendingAttempts: { increment: 1 } }
   });
   if (reserved.count === 1) return;
   const current = await prisma.match.findUnique({ where: { id: matchId }, include: { players: true } });
@@ -315,23 +319,37 @@ async function reserveSubmissionAttempt(prisma, { matchId, userId }) {
   throw new AppError(409, 'SUBMISSION_LIMIT_REACHED', `All ${MATCH_RULES.submissionLimit} submissions are used`);
 }
 
-// Judge infrastructure failures are not attempts, so their reservation is returned.
+// Judge infrastructure failures are not attempts, so both counters are returned.
 async function releaseSubmissionAttempt(prisma, { matchId, userId }) {
   await prisma.matchPlayer.updateMany({
-    where: { matchId, userId, submissionsUsed: { gt: 0 } },
-    data: { submissionsUsed: { decrement: 1 } }
+    where: { matchId, userId, pendingAttempts: { gt: 0 } },
+    data: { submissionsUsed: { decrement: 1 }, pendingAttempts: { decrement: 1 } }
+  });
+}
+
+// The attempt was judged and counts as used; only its in-flight marker is cleared.
+async function clearPendingAttempt(prisma, { matchId, userId }) {
+  await prisma.matchPlayer.updateMany({
+    where: { matchId, userId, pendingAttempts: { gt: 0 } },
+    data: { pendingAttempts: { decrement: 1 } }
   });
 }
 
 // Every judged attempt counts, including compile/runtime errors and case
 // timeouts. The attempt was already reserved before judging, so this only
-// records the verdict. When both players have spent all submissions without an
-// accepted solution the match is settled as a draw.
+// clears the in-flight marker and records the verdict. When both players have
+// spent all submissions, none is still being judged, and no accepted solution
+// arrived, the match is settled as a draw.
 async function recordRejectedSubmission(prisma, { matchId, userId, status }) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       return await prisma.$transaction(async tx => {
         const lock = await tx.match.updateMany({ where: { id: matchId, status: 'ACTIVE' }, data: { status: 'ACTIVE' } });
+        // The attempt counts even if the match was already settled while judging.
+        await tx.matchPlayer.updateMany({
+          where: { matchId, userId, pendingAttempts: { gt: 0 } },
+          data: { pendingAttempts: { decrement: 1 } }
+        });
         if (lock.count !== 1) return { completed: false, submissionsUsed: 0 };
         const updated = await tx.matchPlayer.updateMany({
           where: { matchId, userId, submittedAt: null },
@@ -342,7 +360,8 @@ async function recordRejectedSubmission(prisma, { matchId, userId, status }) {
         const me = current.players.find(p => p.userId === userId);
         const submissionsUsed = Math.min(me?.submissionsUsed ?? MATCH_RULES.submissionLimit, MATCH_RULES.submissionLimit);
         const bothExhausted = current.players.every(player =>
-          !player.submittedAt && (player.submissionsUsed ?? 0) >= MATCH_RULES.submissionLimit);
+          !player.submittedAt && (player.submissionsUsed ?? 0) >= MATCH_RULES.submissionLimit &&
+          (player.pendingAttempts ?? 0) === 0);
         const completed = updated?.count === 1 && bothExhausted ? await settleDrawMatch(tx, matchId) : false;
         return { completed, submissionsUsed };
       }, { isolationLevel: 'Serializable' });
@@ -362,7 +381,7 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
   if (player.submittedAt) throw new AppError(409, 'ALREADY_SOLVED', 'You have already submitted an accepted solution');
   if (isMatchExpired(match)) {
     await expireMatchAsDraw(prisma, matchId);
-    throw new AppError(409, 'MATCH_EXPIRED', `The ${MATCH_RULES.timeLimitMinutes}-minute match limit has ended; the match was settled as a draw`);
+    throw new AppError(409, 'MATCH_EXPIRED', `The ${MATCH_RULES.timeLimitMinutes}-minute match limit has ended; this submission was not accepted`);
   }
   if ((player.submissionsUsed ?? 0) >= MATCH_RULES.submissionLimit) {
     throw new AppError(409, 'SUBMISSION_LIMIT_REACHED', `All ${MATCH_RULES.submissionLimit} submissions are used`);
@@ -390,7 +409,8 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
       submissionsRemaining: Math.max(0, MATCH_RULES.submissionLimit - outcome.submissionsUsed) };
   }
   let claimed = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
     try {
       claimed = await prisma.$transaction(async tx => {
     // Serialize accepted submissions on the match row before either transaction
@@ -409,7 +429,7 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
     // this claims only the accepted verdict.
     const update = await tx.matchPlayer.updateMany({
       where: { matchId, userId, submittedAt: null },
-      data: { submittedAt: new Date(), verdict: 'ACCEPTED' }
+      data: { submittedAt: new Date(), verdict: 'ACCEPTED', pendingAttempts: { decrement: 1 } }
     });
     if (update.count !== 1) return null;
     const me = current.players.find(p => p.userId === userId);
@@ -442,6 +462,11 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
       }
       if (!retryableConflict(error) || attempt === 2) throw error;
     }
+  }
+  } finally {
+    // A judged accepted attempt that lost settlement still used its submission;
+    // only the in-flight marker is released.
+    if (claimed === null) await clearPendingAttempt(prisma, { matchId, userId });
   }
   const latest = await prisma.match.findUnique({ where: { id: matchId }, select: { status: true, winnerId: true } });
   if (!claimed && latest?.status === 'ACTIVE') {

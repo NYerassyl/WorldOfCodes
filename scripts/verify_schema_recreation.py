@@ -46,6 +46,8 @@ EXPECTED_PRISMA_MIGRATIONS = [
     "20261117160000_content_authors",
     "20261207190000_matchmaking_storage",
     "20261207200000_presence_disconnect_tombstone",
+    "20261208120000_match_player_submission_limit",
+    "20261208130000_match_player_pending_attempts",
 ]
 
 

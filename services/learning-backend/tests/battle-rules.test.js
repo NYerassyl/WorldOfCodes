@@ -21,9 +21,9 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
   const state = {
     status: 'ACTIVE', winnerId: null, type,
     players: (players ?? [
-      { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 0 },
-      { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0 }
-    ]).map(player => ({ ...player })),
+      { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 },
+      { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
+    ]).map(player => ({ pendingAttempts: 0, ...player })),
     draws: [], ratingDeltas: [], reservations: 0, findManyArgs: null
   };
   const snapshot = () => ({
@@ -37,8 +37,11 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
       if (where.submittedAt === null && player.submittedAt) return { count: 0 };
       if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) return { count: 0 };
       if (where.submissionsUsed?.gt !== undefined && !(player.submissionsUsed > where.submissionsUsed.gt)) return { count: 0 };
+      if (where.pendingAttempts?.gt !== undefined && !(player.pendingAttempts > where.pendingAttempts.gt)) return { count: 0 };
       if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
       if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
+      if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
+      if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
       if (data.verdict) player.verdict = data.verdict;
       if (data.submittedAt) player.submittedAt = data.submittedAt;
       return { count: 1 };
@@ -202,6 +205,67 @@ test('parallel accepted solutions settle once and the judge is capped', async ()
   assert.equal(prisma.state.winnerId, 'player-a');
   const settled = results.filter(result => result.status === 'fulfilled' && result.value.settled);
   assert.equal(settled.length, 1);
+});
+
+test('an in-flight attempt blocks the exhaustion draw and its verdict still wins', async () => {
+  const prisma = createMatchPrisma({ players: [
+    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 2, pendingAttempts: 0 },
+    { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 2, pendingAttempts: 0 }
+  ] });
+  let releaseJudge;
+  const judgeGate = new Promise(resolve => { releaseJudge = resolve; });
+  let judgingStarted;
+  const started = new Promise(resolve => { judgingStarted = resolve; });
+  const pendingWinner = submitBattleSolution(prisma, {
+    matchId: 'match-1', userId: 'player-b', sourceCode: 'solution',
+    judge: async () => { judgingStarted(); await judgeGate; return { status: 'ACCEPTED', passedCases: 1, totalCases: 1 }; }
+  });
+  await started;
+  const rejected = await submitBattleSolution(prisma, {
+    matchId: 'match-1', userId: 'player-a', sourceCode: 'wrong',
+    judge: async () => ({ status: 'WRONG_ANSWER', passedCases: 0, totalCases: 1 })
+  });
+  assert.equal(rejected.matchCompleted, false);
+  assert.equal(prisma.state.status, 'ACTIVE');
+  assert.equal(prisma.state.draws.length, 0);
+  assert.equal(prisma.state.players.find(player => player.userId === 'player-b').pendingAttempts, 1);
+  releaseJudge();
+  const winner = await pendingWinner;
+  assert.equal(winner.settled, true);
+  assert.equal(winner.winnerId, 'player-b');
+  assert.equal(prisma.state.status, 'COMPLETED');
+  assert.equal(prisma.state.winnerId, 'player-b');
+  assert.ok(prisma.state.draws.every(row => !row.data.draws));
+});
+
+test('the expiry sweep waits for an attempt that is still being judged', async () => {
+  const prisma = createMatchPrisma({ startedAt: new Date(Date.now() - 31 * 60_000), players: [
+    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 1, pendingAttempts: 1 },
+    { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
+  ] });
+  assert.deepEqual(await sweepExpiredMatches(prisma, new Date()), []);
+  assert.equal(prisma.state.status, 'ACTIVE');
+  prisma.state.players.find(player => player.userId === 'player-a').pendingAttempts = 0;
+  assert.deepEqual(await sweepExpiredMatches(prisma, new Date()), ['match-1']);
+  assert.equal(prisma.state.status, 'COMPLETED');
+});
+
+test('a submission after the deadline does not cut off an in-flight attempt', async () => {
+  const prisma = createMatchPrisma({ startedAt: new Date(Date.now() - 31 * 60_000), players: [
+    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 1, pendingAttempts: 1 },
+    { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
+  ] });
+  let judged = false;
+  await assert.rejects(
+    submitBattleSolution(prisma, {
+      matchId: 'match-1', userId: 'player-b', sourceCode: 'solution',
+      judge: async () => { judged = true; return { status: 'ACCEPTED', passedCases: 1, totalCases: 1 }; }
+    }),
+    error => error.code === 'MATCH_EXPIRED'
+  );
+  assert.equal(judged, false);
+  assert.equal(prisma.state.status, 'ACTIVE');
+  assert.equal(prisma.state.draws.length, 0);
 });
 
 test('when both players have used all submissions the rejected attempt settles a draw', async () => {

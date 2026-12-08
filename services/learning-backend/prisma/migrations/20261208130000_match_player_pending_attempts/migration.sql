@@ -1,0 +1,1 @@
+ALTER TABLE "MatchPlayer" ADD COLUMN "pendingAttempts" INTEGER NOT NULL DEFAULT 0;
