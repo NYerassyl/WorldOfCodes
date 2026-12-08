@@ -439,11 +439,11 @@ export class BattleSession {
       this.update({ notice: "The requested ticket was not removed. Server state has been refreshed." });
     });
 
-  createInvite = () =>
+  createInvite = (language?: api.MatchmakingPreferences["language"]) =>
     this.action("invite", async () => {
       if (this.matchId || this.state.queue !== "idle")
         throw new Error("Clear your current match or cancel the queue before creating an invitation.");
-      const invite = await this.api.createBattleInvite(this.abort.signal);
+      const invite = await this.api.createBattleInvite(this.abort.signal, language);
       if (!this.active) return;
       this.update({ invite });
       await this.loadMatch(invite.matchId);

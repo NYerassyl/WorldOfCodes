@@ -20,17 +20,17 @@ function assertCode(code) {
   }
 }
 
-async function pickProblem(prisma) {
+async function pickProblem(prisma, language = 'python') {
   const choices = await prisma.problem.findMany({
-    where: { isPublished: true, language: 'python', OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] },
+    where: { isPublished: true, language, OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] },
     select: { id: true }, orderBy: { id: 'asc' }, take: 100
   });
-  if (!choices.length) throw new AppError(503, 'NO_BATTLE_PROBLEMS', 'No published Python problems are available');
+  if (!choices.length) throw new AppError(503, 'NO_BATTLE_PROBLEMS', `No published ${language} problems are available`);
   return choices[Math.floor(Math.random() * choices.length)].id;
 }
 
-async function getBattleProblem(prisma, problemId) {
-  const selectedProblemId = problemId || await pickProblem(prisma);
+async function getBattleProblem(prisma, problemId, language) {
+  const selectedProblemId = problemId || await pickProblem(prisma, language);
   const problem = await getJudgableProblem(prisma, selectedProblemId);
   if (!BATTLE_LANGUAGES.includes(problem.language) || !Array.isArray(problem.testCases) || !problem.testCases.length) {
     throw new AppError(503, 'BATTLE_PROBLEM_UNAVAILABLE', 'Selected problem cannot be judged');
@@ -106,8 +106,11 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
   }
 }
 
-export async function createFriendlyInvite(prisma, userId) {
-  const problemId = await getBattleProblem(prisma);
+export async function createFriendlyInvite(prisma, userId, { language = 'python' } = {}) {
+  if (!BATTLE_LANGUAGES.includes(language)) {
+    throw new AppError(400, 'UNSUPPORTED_LANGUAGE', `Supported battle languages: ${BATTLE_LANGUAGES.join(', ')}`);
+  }
+  const problemId = await getBattleProblem(prisma, undefined, language);
   const inviteCode = randomBytes(6).toString('base64url').toUpperCase();
   try {
     const result = await prisma.$transaction(async tx => {

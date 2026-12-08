@@ -113,8 +113,8 @@ export async function getBattleProblem(id: string, signal?: AbortSignal) {
 export function getBattleRating(signal?: AbortSignal) {
   return request<Rating>("/battle/rating/me", { signal });
 }
-export function createBattleInvite(signal?: AbortSignal) {
-  return request<Invite>("/battle/friendly", { method: "POST", signal });
+export function createBattleInvite(signal?: AbortSignal, language?: MatchmakingPreferences["language"]) {
+  return request<Invite>("/battle/friendly", { method: "POST", signal, body: language && { language } });
 }
 export function joinBattleInvite(code: string, signal?: AbortSignal) {
   return request<BattleMatch>(`/battle/friendly/${encodeURIComponent(code)}/join`, { method: "POST", signal });

@@ -52,8 +52,8 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
   }));
 
   router.post('/battle/friendly', auth, asyncRoute(async (req, res) => {
-    ensureKeys(req.body || {}, []);
-    const invite = await createFriendlyInvite(prisma, req.auth.userId);
+    ensureKeys(req.body || {}, ['language']);
+    const invite = await createFriendlyInvite(prisma, req.auth.userId, { language: req.body?.language });
     publish({ type: 'battle:invite-created', userId: req.auth.userId, matchId: invite.matchId });
     res.status(201).json(invite);
   }));

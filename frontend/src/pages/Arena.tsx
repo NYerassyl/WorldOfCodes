@@ -441,8 +441,7 @@ Returns: ${JSON.stringify(sample.expected)}`}
             </div>
             <Notice>
               Ranked points come from the rank each player held when the match
-              started. Novice players keep their points on a loss. Friendly
-              invitations use Python.
+              started. Novice players keep their points on a loss.
             </Notice>
           </section>
           <section className="panel battle-controls">
@@ -471,10 +470,14 @@ Returns: ${JSON.stringify(sample.expected)}`}
               <>
                 <h2>Invite or join.</h2>
                 <p>Create a one-use code for a private match.</p>
+                <label htmlFor="friendly-language">Language</label>
+                <select id="friendly-language" value={language} onChange={event => setLanguage(event.target.value as typeof language)}>
+                  {Object.entries(BATTLE_LANGUAGES).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}
+                </select>
                 <button
                   className="btn"
                   disabled={locked}
-                  onClick={() => void session.createInvite()}
+                  onClick={() => void session.createInvite(language)}
                 >
                   {busy === "invite" ? "Creating invitation…" : "Create invitation"}
                 </button>
