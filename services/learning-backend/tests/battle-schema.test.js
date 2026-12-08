@@ -48,9 +48,13 @@ test('MatchPlayer has composite PK, unique seat, and nullable result', () => {
 
 test('in-flight submission tracking is additive and defaults to none pending', () => {
   assert.match(model('MatchPlayer'), /pendingAttempts\s+Int\s+@default\(0\)/);
+  assert.match(model('MatchPlayer'), /pendingSince\s+DateTime\?/);
   const pending = read('../prisma/migrations/20261208130000_match_player_pending_attempts/migration.sql');
   assert.match(pending, /ALTER TABLE "MatchPlayer" ADD COLUMN "pendingAttempts" INTEGER NOT NULL DEFAULT 0/);
   assert.doesNotMatch(pending, /DROP|UPDATE |DELETE /);
+  const lease = read('../prisma/migrations/20261208140000_match_player_pending_since/migration.sql');
+  assert.match(lease, /ALTER TABLE "MatchPlayer" ADD COLUMN "pendingSince" TIMESTAMP\(3\)/);
+  assert.doesNotMatch(lease, /DROP|UPDATE |DELETE /);
 });
 
 test('Rating is separate from learning XP and starts at 1000', () => {

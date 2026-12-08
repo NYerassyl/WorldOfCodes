@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { rankForPoints, rankedDeltas } from './ranks.js';
-import { BATTLE_LANGUAGES, MATCH_RULES, isMatchExpired, publicMatchRules } from './rules.js';
+import { BATTLE_LANGUAGES, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
 import { getJudgableProblem } from '../problems/service.js';
 import { judgeLearning } from '../problems/learningJudge.js';
 
@@ -284,6 +284,13 @@ async function expireMatchAsDraw(prisma, matchId) {
  * concurrent accepted solution still wins exactly once.
  */
 export async function sweepExpiredMatches(prisma, now = new Date()) {
+  // A process killed while judging never clears its marker. Treat pending as a
+  // lease: markers older than the judge's worst-case run are released here so
+  // the match can settle and both players can start a new battle.
+  await prisma.matchPlayer.updateMany({
+    where: { pendingAttempts: { gt: 0 }, pendingSince: { lte: new Date(now.getTime() - PENDING_ATTEMPT_TTL_MS) } },
+    data: { pendingAttempts: 0, pendingSince: null }
+  });
   const cutoff = new Date(now.getTime() - MATCH_RULES.timeLimitMinutes * 60_000);
   const expired = await prisma.match.findMany({
     where: { status: 'ACTIVE', startedAt: { not: null, lte: cutoff } },
@@ -308,7 +315,7 @@ export async function sweepExpiredMatches(prisma, now = new Date()) {
 async function reserveSubmissionAttempt(prisma, { matchId, userId }) {
   const reserved = await prisma.matchPlayer.updateMany({
     where: { matchId, userId, submittedAt: null, submissionsUsed: { lt: MATCH_RULES.submissionLimit } },
-    data: { submissionsUsed: { increment: 1 }, pendingAttempts: { increment: 1 } }
+    data: { submissionsUsed: { increment: 1 }, pendingAttempts: { increment: 1 }, pendingSince: new Date() }
   });
   if (reserved.count === 1) return;
   const current = await prisma.match.findUnique({ where: { id: matchId }, include: { players: true } });

@@ -301,6 +301,7 @@ model MatchPlayer {
   verdict      SubmissionStatus?
   submissionsUsed Int @default(0)
   pendingAttempts Int @default(0)
+  pendingSince DateTime?
   ratingBefore Int?
   ratingDelta  Int?
   match        Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)

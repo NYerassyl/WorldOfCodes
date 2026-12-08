@@ -25,6 +25,11 @@ export const MATCH_RULES = Object.freeze({
 // fixture-based query exercise, not a function/stdin duel.
 export const BATTLE_LANGUAGES = Object.freeze(['python', 'javascript', 'java', 'cpp']);
 
+// A pending attempt is a lease, not a permanent marker: if the judging process
+// dies, its marker expires after this budget and the sweep releases it. Must be
+// longer than the judge's worst case (Java allows 20 s per case, up to 40 cases).
+export const PENDING_ATTEMPT_TTL_MS = envInt('BATTLE_PENDING_ATTEMPT_TTL_MINUTES', 20, 1, 120) * 60_000;
+
 
 export function matchDeadline(startedAt) {
   if (!startedAt) return null;

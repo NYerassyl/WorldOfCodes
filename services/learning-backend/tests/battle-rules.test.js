@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { MATCH_RULES, isMatchExpired, publicMatchRules, matchDeadline } from '../src/battle/rules.js';
+import { MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules, matchDeadline } from '../src/battle/rules.js';
 import { serializeMatch, submitBattleSolution, sweepExpiredMatches } from '../src/battle/service.js';
 import { createBattleRouter } from '../src/battle/router.js';
 
@@ -32,19 +32,28 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
   });
   const matchPlayer = {
     updateMany: async ({ where, data }) => {
-      const player = state.players.find(item => item.userId === where.userId);
-      if (!player) return { count: 0 };
-      if (where.submittedAt === null && player.submittedAt) return { count: 0 };
-      if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) return { count: 0 };
-      if (where.submissionsUsed?.gt !== undefined && !(player.submissionsUsed > where.submissionsUsed.gt)) return { count: 0 };
-      if (where.pendingAttempts?.gt !== undefined && !(player.pendingAttempts > where.pendingAttempts.gt)) return { count: 0 };
-      if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
-      if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
-      if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
-      if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
-      if (data.verdict) player.verdict = data.verdict;
-      if (data.submittedAt) player.submittedAt = data.submittedAt;
-      return { count: 1 };
+      const targets = where.userId
+        ? state.players.filter(item => item.userId === where.userId)
+        : state.players;
+      let count = 0;
+      for (const player of targets) {
+        if (where.submittedAt === null && player.submittedAt) continue;
+        if (where.submissionsUsed?.lt !== undefined && !(player.submissionsUsed < where.submissionsUsed.lt)) continue;
+        if (where.submissionsUsed?.gt !== undefined && !(player.submissionsUsed > where.submissionsUsed.gt)) continue;
+        if (where.pendingAttempts?.gt !== undefined && !(player.pendingAttempts > where.pendingAttempts.gt)) continue;
+        if (where.pendingSince?.lte !== undefined &&
+            !(player.pendingSince && player.pendingSince.getTime() <= where.pendingSince.lte.getTime())) continue;
+        if (data.submissionsUsed?.increment) player.submissionsUsed += data.submissionsUsed.increment;
+        if (data.submissionsUsed?.decrement) player.submissionsUsed -= data.submissionsUsed.decrement;
+        if (data.pendingAttempts === 0) player.pendingAttempts = 0;
+        if (data.pendingAttempts?.increment) player.pendingAttempts += data.pendingAttempts.increment;
+        if (data.pendingAttempts?.decrement) player.pendingAttempts -= data.pendingAttempts.decrement;
+        if (data.pendingSince !== undefined) player.pendingSince = data.pendingSince;
+        if (data.verdict) player.verdict = data.verdict;
+        if (data.submittedAt) player.submittedAt = data.submittedAt;
+        count += 1;
+      }
+      return { count };
     },
     update: async ({ where, data }) => { state.ratingDeltas.push({ userId: where.matchId_userId.userId, data }); return data; }
   };
@@ -240,7 +249,7 @@ test('an in-flight attempt blocks the exhaustion draw and its verdict still wins
 
 test('the expiry sweep waits for an attempt that is still being judged', async () => {
   const prisma = createMatchPrisma({ startedAt: new Date(Date.now() - 31 * 60_000), players: [
-    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 1, pendingAttempts: 1 },
+    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 1, pendingAttempts: 1, pendingSince: new Date() },
     { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
   ] });
   assert.deepEqual(await sweepExpiredMatches(prisma, new Date()), []);
@@ -250,9 +259,24 @@ test('the expiry sweep waits for an attempt that is still being judged', async (
   assert.equal(prisma.state.status, 'COMPLETED');
 });
 
+test('the sweep releases a pending marker left by a dead judging process', async () => {
+  const prisma = createMatchPrisma({ startedAt: new Date(Date.now() - 31 * 60_000), players: [
+    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 1, pendingAttempts: 1,
+      pendingSince: new Date(Date.now() - PENDING_ATTEMPT_TTL_MS - 60_000) },
+    { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0, pendingSince: null }
+  ] });
+  assert.deepEqual(await sweepExpiredMatches(prisma, new Date()), ['match-1']);
+  assert.equal(prisma.state.status, 'COMPLETED');
+  assert.equal(prisma.state.winnerId, null);
+  assert.equal(prisma.state.draws.length, 2);
+  const drained = prisma.state.players.find(player => player.userId === 'player-a');
+  assert.equal(drained.pendingAttempts, 0);
+  assert.equal(drained.pendingSince, null);
+});
+
 test('a submission after the deadline does not cut off an in-flight attempt', async () => {
   const prisma = createMatchPrisma({ startedAt: new Date(Date.now() - 31 * 60_000), players: [
-    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 1, pendingAttempts: 1 },
+    { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 1, pendingAttempts: 1, pendingSince: new Date() },
     { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
   ] });
   let judged = false;
