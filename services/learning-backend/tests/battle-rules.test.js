@@ -95,6 +95,7 @@ test('public rules expose every advertised match term', () => {
   const rules = publicMatchRules();
   assert.equal(rules.timeLimitMinutes, 30);
   assert.equal(rules.submissionLimit, 3);
+  assert.equal(rules.readySeconds, 60);
   assert.equal(rules.winnerRule, 'FASTEST_ACCEPTED');
   assert.equal(rules.errorRule, 'COMPILE_RUNTIME_ERROR_COUNTS');
   assert.equal(rules.timeoutRule, 'CASE_TIMEOUT_COUNTS');

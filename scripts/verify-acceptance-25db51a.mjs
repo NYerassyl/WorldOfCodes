@@ -78,15 +78,40 @@ function lessonEntry(progress, lessonId) {
   return progress.lessons.find((entry) => entry.lessonId === lessonId);
 }
 
-async function pollActiveMatch(account, timeoutMs = 12000) {
+async function pollState(account, predicate, label, timeoutMs = 12000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const { status, json } = await request(EXPRESS, "/api/battle/state", { token: account.token });
     assert.equal(status, 200, "battle state");
-    if (json.match?.status === "ACTIVE") return json.match;
+    if (json.match && predicate(json.match)) return json.match;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error("ranked match did not become active");
+  throw new Error(label);
+}
+
+async function pressReady(account, matchId) {
+  const { status, json } = await request(EXPRESS, `/api/battle/matches/${matchId}/ready`, {
+    token: account.token, method: "POST", body: {},
+  });
+  assert.equal(status, 200, `ready press ${matchId}`);
+  return json.match;
+}
+
+async function readyAndActivate(first, second) {
+  const firstLobby = await pollState(first, (match) => match.status === "PENDING", "alice ready lobby did not open");
+  const secondLobby = await pollState(second, (match) => match.status === "PENDING", "bob ready lobby did not open");
+  assert.equal(firstLobby.id, secondLobby.id, "both accounts hold the same lobby");
+  assert.equal(firstLobby.problemId, undefined, "the lobby hides the problem id");
+  const firstReady = await pressReady(first, firstLobby.id);
+  assert.equal(firstReady.status, "PENDING", "one ready press keeps the lobby pending");
+  const secondReady = await pressReady(second, firstLobby.id);
+  assert.equal(secondReady.status, "ACTIVE", "the second ready press starts the match");
+  const match = await pollState(first, (current) => current.id === firstLobby.id && current.status === "ACTIVE",
+    "ranked match did not become active");
+  const opponent = await pollState(second, (current) => current.id === firstLobby.id && current.status === "ACTIVE",
+    "ranked match did not become active for the opponent");
+  assert.equal(opponent.id, match.id);
+  return match;
 }
 
 async function snapshot() {
@@ -177,9 +202,10 @@ async function snapshot() {
   const queueBob = await request(EXPRESS, "/api/battle/ranked/queue", { token: bob.token, method: "POST", body: {} });
   assert.ok([201, 202].includes(queueAlice.status), "alice queue");
   assert.ok([201, 202].includes(queueBob.status), "bob queue");
-  const match = await pollActiveMatch(alice);
-  assert.equal((await pollActiveMatch(bob)).id, match.id);
+  const match = await readyAndActivate(alice, bob);
   assert.equal(match.players.length, 2);
+  assert.ok(match.problemId, "the active match exposes the problem id");
+  pass("ranked: both accounts meet in the lobby and press Ready", match.id);
   const duelSolution = solutions[match.problemId];
   assert.ok(duelSolution, `fixture for ranked problem ${match.problemId}`);
   const win = await request(EXPRESS, `/api/battle/matches/${match.id}/submit`, {

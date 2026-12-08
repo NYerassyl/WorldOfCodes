@@ -59,14 +59,34 @@ async function state(account) {
   return json;
 }
 
-async function pollActiveMatch(account, timeoutMs = 8000) {
+async function pollLobby(account, timeoutMs = 8000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const current = await state(account);
-    if (current.match?.status === "ACTIVE") return current.match;
+    if (current.match?.status === "PENDING") return current.match;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error("match did not become active");
+  throw new Error("match did not open a ready lobby");
+}
+
+async function pollMatch(account, matchId, statuses, timeoutMs = 8000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const current = await state(account);
+    if (current.match?.id === matchId && statuses.includes(current.match.status)) {
+      return current.match;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`match ${matchId} did not reach ${statuses.join(" or ")}`);
+}
+
+async function pressReady(account, matchId) {
+  const { status, json } = await request(`/battle/matches/${matchId}/ready`, {
+    token: account.token, method: "POST", body: {},
+  });
+  assert.equal(status, 200, `ready press ${matchId}: ${JSON.stringify(json)}`);
+  return json.match;
 }
 
 async function rating(account) {
@@ -87,12 +107,24 @@ async function playMatch(first, second, label) {
   const queuedSecond = await request("/battle/ranked/queue", { token: second.token, method: "POST", body: {} });
   assert.ok([201, 202].includes(queuedFirst.status), `${label}: first queue accepted`);
   assert.ok([201, 202].includes(queuedSecond.status), `${label}: second queue accepted`);
-  const matchFirst = await pollActiveMatch(first);
-  const matchSecond = await pollActiveMatch(second);
+  const lobbyFirst = await pollLobby(first);
+  const lobbySecond = await pollLobby(second);
+  assert.equal(lobbyFirst.id, lobbySecond.id, `${label}: both accounts hold the same lobby`);
+  assert.equal(lobbyFirst.type, "RANKED");
+  assert.equal(lobbyFirst.players.length, 2);
+  assert.equal(lobbyFirst.problemId, undefined, `${label}: the lobby hides the problem id`);
+  assert.equal(lobbyFirst.problem, undefined, `${label}: the lobby hides the problem`);
+  pass(`${label}: two queued accounts pair into a ready lobby`, lobbyFirst.id);
+
+  const firstReady = await pressReady(first, lobbyFirst.id);
+  assert.equal(firstReady.status, "PENDING", `${label}: one ready press keeps the lobby pending`);
+  const secondReady = await pressReady(second, lobbyFirst.id);
+  assert.equal(secondReady.status, "ACTIVE", `${label}: the second ready press starts the match`);
+  const matchFirst = await pollMatch(first, lobbyFirst.id, ["ACTIVE"]);
+  const matchSecond = await pollMatch(second, lobbyFirst.id, ["ACTIVE"]);
   assert.equal(matchFirst.id, matchSecond.id, `${label}: both accounts hold the same match`);
-  assert.equal(matchFirst.type, "RANKED");
-  assert.equal(matchFirst.players.length, 2);
-  pass(`${label}: two queued accounts pair without a third player`, matchFirst.id);
+  assert.ok(matchFirst.problemId, `${label}: the active match exposes the problem id`);
+  pass(`${label}: both players pressed Ready and the match is ACTIVE`, matchFirst.id);
   return matchFirst;
 }
 
@@ -113,20 +145,41 @@ try {
   assert.equal(invite.status, 201);
   const joined = await request(`/battle/friendly/${invite.json.inviteCode}/join`, { token: bob.token, method: "POST" });
   assert.equal(joined.status, 200);
-  assert.equal(joined.json.status, "ACTIVE");
+  assert.equal(joined.json.status, "PENDING");
   assert.equal(joined.json.type, "FRIENDLY");
-  pass("friendly: invite joined and becomes an active match", joined.json.id);
+  assert.equal(joined.json.problemId, undefined, "joining opens a lobby without the problem id");
+  pass("friendly: invite joined into a PENDING ready lobby", joined.json.id);
+
+  const earlySubmit = await request(`/battle/matches/${joined.json.id}/submit`, {
+    token: bob.token, method: "POST", body: { code: "def solve(): return None" },
+  });
+  assert.equal(earlySubmit.status, 409);
+  assert.equal(earlySubmit.json.code, "MATCH_NOT_READY");
+  pass("friendly: submissions are rejected until both players press Ready");
 
   const beforeRestore = await state(alice);
+  assert.equal(beforeRestore.match?.id, joined.json.id);
+  assert.equal(beforeRestore.match.status, "PENDING");
   const afterReload = await state(alice);
-  assert.equal(afterReload.match?.id, joined.json.id, "friendly: active match survives a fresh state read");
-  assert.equal(afterReload.match.status, beforeRestore.match.status);
-  pass("friendly: reload restores the same active match", afterReload.match.id);
+  assert.equal(afterReload.match?.id, joined.json.id, "friendly: ready lobby survives a fresh state read");
+  assert.equal(afterReload.match.status, "PENDING");
+  assert.equal(afterReload.match.problemId, undefined, "the restored lobby still hides the problem id");
+  assert.ok(afterReload.match.lobby?.deadline, "the lobby exposes its server-side deadline");
+  pass("friendly: reload restores the same ready lobby", afterReload.match.id);
 
-  const friendlyProblem = await request(`/problems/${joined.json.problemId}`);
+  const aliceReady = await pressReady(alice, joined.json.id);
+  assert.equal(aliceReady.status, "PENDING", "the creator's ready press alone keeps the lobby pending");
+  const bobReady = await pressReady(bob, joined.json.id);
+  assert.equal(bobReady.status, "ACTIVE", "the guest's ready press starts the friendly match");
+  const activeFriendly = await pollMatch(alice, joined.json.id, ["ACTIVE"]);
+  const friendlyProblemId = activeFriendly.problemId;
+  assert.ok(friendlyProblemId, "the active friendly match exposes the problem id");
+  pass("friendly: both players ready and the match is ACTIVE", joined.json.id);
+
+  const friendlyProblem = await request(`/problems/${friendlyProblemId}`);
   assert.equal(friendlyProblem.status, 200);
-  const correctFriendly = solutionFor(joined.json.problemId);
-  assert.ok(correctFriendly, `solution fixture exists for ${joined.json.problemId}`);
+  const correctFriendly = solutionFor(friendlyProblemId);
+  assert.ok(correctFriendly, `solution fixture exists for ${friendlyProblemId}`);
   const wrongFriendly = friendlyProblem.json.problem.starterCode.replace(/\n\s*pass\s*$/, "\n    return None");
 
   const bobWrong = await request(`/battle/matches/${joined.json.id}/submit`, {

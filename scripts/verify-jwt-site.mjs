@@ -139,7 +139,13 @@ try{
   const socketB=new SocketConnection(bob.token);sockets.push(socketB);await socketB.connect();
   const invite=expectStatus(await call(BASE,'/battle/friendly',{method:'POST',token:alice.token,body:{}}),201);
   const joined=expectStatus(await call(BASE,'/battle/friendly/'+invite.inviteCode+'/join',{method:'POST',token:bob.token}),200);
-  assert.equal(joined.status,'ACTIVE');assert.equal(joined.type,'FRIENDLY');
+  assert.equal(joined.status,'PENDING');assert.equal(joined.type,'FRIENDLY');
+  assert.equal(joined.problemId,undefined,'the ready lobby hides the problem id');
+  const aliceReady=await socketA.event('match:ready',{matchId:joined.id},4);
+  assert.equal(aliceReady.ok,true);assert.equal(aliceReady.activated,false);
+  const bobReady=await socketB.event('match:ready',{matchId:joined.id},5);
+  assert.equal(bobReady.ok,true);assert.equal(bobReady.activated,true);
+  assert.equal(bobReady.match.status,'ACTIVE');assert.ok(bobReady.match.problemId);
   const watched=await socketA.event('match:watch',{matchId:joined.id},1);
   assert.equal(watched.ok,true);assert.equal(watched.match.id,joined.id);
   const recovered=new SocketConnection(alice.token);sockets.push(recovered);await recovered.connect();

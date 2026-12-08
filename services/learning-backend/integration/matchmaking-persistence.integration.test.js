@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { MatchmakingQueue } from '../src/battle/matchmaking.js';
-import { createMatch, createFriendlyInvite, joinFriendlyInvite, submitBattleSolution } from '../src/battle/service.js';
+import { createMatch, createFriendlyInvite, joinFriendlyInvite, markMatchReady, submitBattleSolution } from '../src/battle/service.js';
 
 const database = new URL(process.env.DATABASE_URL || 'http://missing');
 if (!['localhost','127.0.0.1'].includes(database.hostname)
@@ -255,8 +255,14 @@ test('PostgreSQL matchmaking persistence, concurrency, session lifecycle and res
       const invite = await createFriendlyInvite(prisma, alice.user.id);
       const joined = await joinFriendlyInvite(prisma, bob.user.id, invite.inviteCode);
       assert.equal(joined.id, invite.matchId);
-      assert.equal(joined.status, 'ACTIVE');
+      assert.equal(joined.status, 'PENDING');
+      assert.equal(joined.problemId, undefined);
       assert.equal(await prisma.matchReservation.count({ where: { userId: { in: [alice.user.id,bob.user.id] } } }), 2);
+      const creatorReady = await markMatchReady(prisma, { matchId: invite.matchId, userId: alice.user.id });
+      assert.equal(creatorReady.activated, false);
+      const guestReady = await markMatchReady(prisma, { matchId: invite.matchId, userId: bob.user.id });
+      assert.equal(guestReady.activated, true);
+      assert.equal(guestReady.match.status, 'ACTIVE');
       const result = await submitBattleSolution(prisma, {
         matchId: invite.matchId, userId: bob.user.id, sourceCode: 'def solve(): return 1',
         judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }),

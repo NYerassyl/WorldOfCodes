@@ -3,7 +3,8 @@ import { resolveAuthSession } from '../auth/session.js';
 import { MatchmakingQueue } from './matchmaking.js';
 import { MATCHMAKING_POLICY } from './matchmaking-policy.js';
 import { AppError } from '../lib/errors.js';
-import { getMatchForUser, submitBattleSolution, sweepExpiredMatches } from './service.js';
+import { getMatchForUser, markMatchReady, submitBattleSolution, sweepExpiredLobbies, sweepExpiredMatches } from './service.js';
+import { MATCH_RULES } from './rules.js';
 
 const USER_ROOM = userId => 'user:' + userId;
 const MATCH_ROOM = matchId => 'match:' + matchId;
@@ -20,13 +21,22 @@ function originAllowed(origin, allowlist) {
 }
 function publicMatch(match) {
   if (!match || typeof match !== 'object') return null;
+  const pending = match.status === 'PENDING';
   return {
-    id: match.id, type: match.type, status: match.status, problemId: match.problemId,
+    id: match.id, type: match.type, status: match.status,
+    // A pending lobby exposes the rule card but never the problem id: the
+    // public problem endpoint would reveal the exercise before both are ready.
+    ...(pending ? {} : { problemId: match.problemId }),
     winnerId: match.winnerId || null, startedAt: match.startedAt || null, completedAt: match.completedAt || null,
+    lobbyDeadline: match.lobbyDeadline || null,
+    lobby: match.lobby ?? (pending
+      ? { readySeconds: match.rules?.readySeconds ?? MATCH_RULES.readySeconds, deadline: match.lobbyDeadline || null }
+      : null),
     rules: match.rules || null,
     players: (match.players || []).map(player => ({
       userId: player.userId, seat: player.seat, submittedAt: player.submittedAt || null,
       verdict: player.verdict || null, submissionsUsed: player.submissionsUsed ?? 0,
+      ready: Boolean(player.ready ?? player.readyAt),
       ratingDelta: player.ratingDelta ?? null,
       user: player.user ? { nickname: player.user.nickname, avatarUrl: player.user.avatarUrl } : undefined
     }))
@@ -79,6 +89,15 @@ export async function attachBattleSocket(server, prisma, {
       if (!match) return;
       for (const player of match.players) io.to(USER_ROOM(player.userId)).emit('battle:matched', match);
       io.to(MATCH_ROOM(match.id)).emit('match:updated', { matchId: match.id, status: match.status });
+    } else if (event.type === 'battle:lobby') {
+      const match = publicMatch(event.match);
+      if (!match) return;
+      for (const player of match.players) io.to(USER_ROOM(player.userId)).emit('battle:lobby', match);
+      io.to(MATCH_ROOM(match.id)).emit('battle:lobby', match);
+    } else if (event.type === 'battle:cancelled') {
+      const payload = { matchId: event.matchId, reason: event.reason || 'LOBBY_EXPIRED' };
+      for (const userId of event.userIds || []) io.to(USER_ROOM(userId)).emit('battle:cancelled', payload);
+      io.to(MATCH_ROOM(event.matchId)).emit('battle:cancelled', payload);
     } else if (event.type === 'match:updated') {
       io.to(MATCH_ROOM(event.matchId)).emit('match:updated', {
         matchId: event.matchId, matchCompleted: Boolean(event.matchCompleted),
@@ -228,6 +247,19 @@ export async function attachBattleSocket(server, prisma, {
       safeAck(ack, { ok: true, match: publicMatch(match) });
     }));
 
+    socket.on('match:ready', guard(async (payload = {}, ack) => {
+      const matchId = payload?.matchId;
+      if (typeof matchId !== 'string' || !matchId || matchId.length > 128) {
+        safeAck(ack, { ok: false, code: 'INVALID_MATCH_ID' }); return;
+      }
+      const { match, activated } = await markMatchReady(prisma, { matchId, userId });
+      const lobby = publicMatch(match);
+      await socket.join(MATCH_ROOM(matchId));
+      if (notifier) notifier.publish({ type: 'battle:lobby', match: lobby });
+      else for (const player of lobby.players) io.to(USER_ROOM(player.userId)).emit('battle:lobby', lobby);
+      safeAck(ack, { ok: true, match: lobby, activated });
+    }));
+
     socket.on('match:submit', guard(async (payload = {}, ack) => {
       const { matchId, code } = payload || {};
       if (typeof matchId !== 'string' || !matchId || matchId.length > 128 ||
@@ -301,6 +333,20 @@ export async function attachBattleSocket(server, prisma, {
         if (!Array.isArray(swept)) announceTimeouts(swept.timedOut);
       } catch (error) {
         console.error('Battle sweep failed', error?.code || 'INTERNAL_ERROR');
+      }
+      // Ready lobbies whose 60-second window ended are cancelled without a
+      // rating change. Runs on every instance; the conditional PENDING ->
+      // CANCELLED update makes duplicate sweeps harmless. The persisted
+      // deadline means a restart resumes the same window.
+      try {
+        const cancelledLobbies = await sweepExpiredLobbies(prisma);
+        for (const lobby of cancelledLobbies) {
+          if (notifier) notifier.publish({ type: 'battle:cancelled', matchId: lobby.matchId, userIds: lobby.userIds });
+          else for (const userId of lobby.userIds) io.to(USER_ROOM(userId)).emit('battle:cancelled',
+            { matchId: lobby.matchId, reason: 'LOBBY_EXPIRED' });
+        }
+      } catch (error) {
+        console.error('Battle lobby sweep failed', error?.code || 'INTERNAL_ERROR');
       }
       // Matches past the advertised time limit settle as a draw. Isolated from
       // the queue sweep so neither failure silences the other.

@@ -180,6 +180,63 @@ test("a matched ranked ticket transitions into the shared match on refresh", asy
   assert.equal(joinReply.status, "QUEUED");
 });
 
+test("a two-player ready lobby hides the problem until both players are ready", async (t) => {
+  const lobby = {
+    ...clone(pendingMatch), id: "lobby-1", type: "RANKED", problemId: undefined,
+    lobbyDeadline: "2026-11-10T00:01:00Z",
+    lobby: { readySeconds: 60, deadline: "2026-11-10T00:01:00Z" },
+    players: [player("u1", 0, { ready: false }), player("u2", 1, { ready: false })],
+  };
+  let problemCalls = 0;
+  let readyCalls = 0;
+  let stateReply = { match: clone(lobby), queue: { status: "NOT_QUEUED" } };
+  const { session } = setup(t, {
+    getBattleState: async () => clone(stateReply),
+    getBattleProblem: async () => { problemCalls += 1; return clone(problem); },
+    markBattleReady: async () => {
+      readyCalls += 1;
+      const active = { ...clone(activeMatch), id: "lobby-1" };
+      stateReply = { match: clone(active), queue: { status: "NOT_QUEUED" } };
+      return { match: active, activated: true };
+    },
+  });
+  session.start();
+  await flush();
+  let state = session.getSnapshot();
+  assert.equal(state.match?.status, "PENDING");
+  assert.equal(state.matchId, "lobby-1");
+  assert.equal(state.problem, null);
+  assert.equal(problemCalls, 0, "the lobby never fetches the hidden problem");
+  assert.equal(state.code, "");
+  assert.ok(state.match?.players.every((entry) => entry.ready === false));
+
+  await session.ready();
+  await flush();
+  state = session.getSnapshot();
+  assert.equal(readyCalls, 1);
+  assert.equal(state.match?.status, "ACTIVE");
+  assert.equal(problemCalls, 1);
+  assert.equal(state.problem?.title, "Double");
+});
+
+test("the ready action is rejected while the lobby still waits for an opponent", async (t) => {
+  const lobby = {
+    ...clone(pendingMatch), id: "lobby-1", status: "PENDING", problemId: undefined,
+    players: [player("u1", 0, { ready: false })],
+  };
+  const { session } = setup(t, {
+    getBattleState: async () => ({ match: clone(lobby), queue: { status: "NOT_QUEUED" } }),
+    markBattleReady: async () => assert.fail("a one-player lobby must not send a ready press"),
+  });
+  session.start();
+  await flush();
+  await session.ready();
+  await flush();
+  const state = session.getSnapshot();
+  assert.match(state.error ?? "", /ready lobby is not open/i);
+  assert.equal(state.match?.status, "PENDING");
+});
+
 test("queue recovery after a reload reads the server queue", async (t) => {
   const { session } = setup(t, {
     getBattleState: async () => ({ match: null, queue: { status: "QUEUED", ticketId: "ticket-9", position: 1, joinedAt: "2026-11-10T00:00:00Z" } }),

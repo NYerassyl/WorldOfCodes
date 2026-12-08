@@ -1,30 +1,41 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { AppError } from '../lib/errors.js';
 import { rankForPoints, rankedDeltas } from './ranks.js';
-import { BATTLE_LANGUAGES, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
+import { BATTLE_LANGUAGES, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
 import { getJudgableProblem } from '../problems/service.js';
 import { judgeLearning } from '../problems/learningJudge.js';
 
 const publicMatchSelect = {
   id: true, type: true, status: true, problemId: true, winnerId: true,
-  startedAt: true, completedAt: true,
+  startedAt: true, completedAt: true, lobbyDeadline: true,
   problem: { select: { language: true, difficulty: true, _count: { select: { testCases: true } } } },
-  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, ratingDelta: true,
+  players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true,
     user: { select: { nickname: true, avatarUrl: true } } }, orderBy: { seat: 'asc' } }
 };
 
 // Attach the rules players saw before the match so REST, Socket.IO and the UI
-// all speak from one server-owned payload.
+// all speak from one server-owned payload. Until both players are ready the
+// match is a PENDING lobby: it may show the rule card (language, difficulty,
+// test count) but never the problem id, because GET /problems/:id is public and
+// would let a lobby player pre-read the exercise.
 export function serializeMatch(match) {
   if (!match) return match;
-  const { problem, ...rest } = match;
+  const { problem, problemId, players, ...rest } = match;
+  const pending = match.status === 'PENDING';
   return {
     ...rest,
+    ...(pending ? {} : { problemId }),
     rules: publicMatchRules({
       language: problem?.language,
       difficulty: problem?.difficulty ?? null,
       testCaseCount: problem?._count?.testCases ?? null
-    })
+    }),
+    lobby: pending
+      ? { readySeconds: MATCH_RULES.readySeconds, deadline: match.lobbyDeadline ?? null }
+      : null,
+    players: Array.isArray(players)
+      ? players.map(player => ({ ...player, ready: Boolean(player.readyAt) }))
+      : players
   };
 }
 
@@ -70,8 +81,11 @@ async function lockBattleUsers(tx, userIds) {
   }
 }
 async function expirePendingInvitesForUser(tx, userId, now = new Date()) {
+  // Only unaccepted invitations expire here. A joined friendly match has a
+  // lobbyDeadline instead: its 60-second ready window is closed by the lobby
+  // sweep as CANCELLED, not misreported as an expired invitation.
   const rows = await tx.matchReservation.findMany({
-    where: { userId, kind: 'FRIENDLY', expiresAt: { lte: now }, match: { status: 'PENDING' } },
+    where: { userId, kind: 'FRIENDLY', expiresAt: { lte: now }, match: { status: 'PENDING', lobbyDeadline: null } },
     select: { matchId: true }
   });
   for (const row of rows) {
@@ -194,10 +208,15 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
       if (existing || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
       await tx.matchReservation.create({ data: { userId, matchId: invite.matchId, kind: 'FRIENDLY' } });
       await tx.matchPlayer.create({ data: { matchId: invite.matchId, userId, seat: 1 } });
-      const activated = await tx.match.updateMany({ where: { id: invite.matchId, type: 'FRIENDLY', status: 'PENDING' },
-        data: { status: 'ACTIVE', startedAt: new Date() } });
-      if (activated.count !== 1) throw new AppError(409, 'INVITE_ALREADY_USED', 'This invite is no longer available');
-      await tx.matchReservation.updateMany({ where: { matchId: invite.matchId }, data: { expiresAt: null } });
+      // The friend accepted the invite: the match becomes a ready lobby. It
+      // stays PENDING until both players press Ready; the 60-second window
+      // starts now and is persisted for restart recovery.
+      const now = new Date();
+      const lobbyDeadline = new Date(now.getTime() + LOBBY_READY_TTL_MS);
+      await tx.matchReservation.updateMany({ where: { matchId: invite.matchId }, data: { expiresAt: lobbyDeadline } });
+      const opened = await tx.match.updateMany({ where: { id: invite.matchId, type: 'FRIENDLY', status: 'PENDING', lobbyDeadline: null },
+        data: { lobbyDeadline } });
+      if (opened.count !== 1) throw new AppError(409, 'INVITE_ALREADY_USED', 'This invite is no longer available');
       await tx.friendBattle.delete({ where: { id: invite.id } });
       return { match: serializeMatch(await tx.match.findUnique({ where: { id: invite.matchId }, select: publicMatchSelect })) };
     }, { isolationLevel: 'Serializable' });
@@ -210,6 +229,79 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
     }
     throw error;
   }
+}
+
+const publicMatchById = (tx, matchId) =>
+  tx.match.findUnique({ where: { id: matchId }, select: publicMatchSelect });
+
+// One Ready press per player. The match starts exactly once: the transition is
+// a conditional PENDING -> ACTIVE under a Match row lock, so simultaneous
+// presses activate at most one time and a repeated press after activation is an
+// idempotent success.
+export async function markMatchReady(prisma, { matchId, userId }) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await prisma.$transaction(async tx => {
+        const locked = await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
+        if (!locked.length) throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
+        const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
+        if (!match || !match.players.some(player => player.userId === userId)) {
+          throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
+        }
+        if (match.status === 'ACTIVE') {
+          return { match: serializeMatch(await publicMatchById(tx, matchId)), activated: false };
+        }
+        if (match.status !== 'PENDING') throw new AppError(409, 'LOBBY_CLOSED', 'This ready lobby is no longer open');
+        if (match.players.length !== 2) throw new AppError(409, 'MATCH_NOT_READY', 'Battle is waiting for the second player');
+        const now = new Date();
+        if (match.lobbyDeadline && match.lobbyDeadline <= now) {
+          throw new AppError(409, 'LOBBY_EXPIRED', 'The ready lobby has expired; join matchmaking again');
+        }
+        await tx.matchPlayer.updateMany({ where: { matchId, userId, readyAt: null }, data: { readyAt: now } });
+        const fresh = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
+        let activated = false;
+        if (fresh?.status === 'PENDING' && fresh.players.length === 2 && fresh.players.every(player => player.readyAt)) {
+          const started = await tx.match.updateMany({
+            where: { id: matchId, status: 'PENDING' },
+            data: { status: 'ACTIVE', startedAt: now, lobbyDeadline: null }
+          });
+          activated = started.count === 1;
+          if (activated) await tx.matchReservation.updateMany({ where: { matchId }, data: { expiresAt: null } });
+        }
+        return { match: serializeMatch(await publicMatchById(tx, matchId)), activated };
+      }, { isolationLevel: 'Serializable' });
+    } catch (error) {
+      if (!retryableConflict(error) || attempt === 2) throw error;
+    }
+  }
+}
+
+// A lobby whose ready window ended without both presses is CANCELLED: no
+// rating change, no penalty, reservations released. The deadline is persisted,
+// so a restarted or additional server instance sweeps the same lobby exactly.
+export async function sweepExpiredLobbies(prisma, now = new Date()) {
+  const rows = await prisma.match.findMany({
+    where: { status: 'PENDING', lobbyDeadline: { lte: now } },
+    select: { id: true, players: { select: { userId: true } } }
+  });
+  const cancelled = [];
+  for (const row of rows) {
+    try {
+      const done = await prisma.$transaction(async tx => {
+        const claimed = await tx.match.updateMany({
+          where: { id: row.id, status: 'PENDING', lobbyDeadline: { lte: now } },
+          data: { status: 'CANCELLED', completedAt: now, lobbyDeadline: null }
+        });
+        if (claimed.count !== 1) return false;
+        await releaseReservations(tx, row.id);
+        return true;
+      }, { isolationLevel: 'Serializable' });
+      if (done) cancelled.push({ matchId: row.id, userIds: row.players.map(player => player.userId) });
+    } catch (error) {
+      if (!retryableConflict(error)) throw error;
+    }
+  }
+  return cancelled;
 }
 
 export async function getMatchForUser(prisma, matchId, userId) {
@@ -380,8 +472,12 @@ async function recordRejectedSubmission(prisma, { matchId, userId, status }) {
 
 export async function submitBattleSolution(prisma, { matchId, userId, sourceCode, judge = judgeLearning }) {
   assertCode(sourceCode);
-  const match = await prisma.match.findFirst({ where: { id: matchId, status: 'ACTIVE', players: { some: { userId } } }, include: { players: true } });
+  const match = await prisma.match.findFirst({ where: { id: matchId, players: { some: { userId } } }, include: { players: true } });
   if (!match) throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
+  if (match.status === 'PENDING') {
+    throw new AppError(409, 'MATCH_NOT_READY', 'Both players must press Ready before submissions open');
+  }
+  if (match.status !== 'ACTIVE') throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
   if (match.players.length !== 2) throw new AppError(409, 'MATCH_NOT_READY', 'Battle is waiting for the second player');
   const player = match.players.find(p => p.userId === userId);
   if (!player) throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
@@ -485,8 +581,10 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
 }
 
 export async function getActiveMatchForUser(prisma, userId) {
+  // PENDING is included so a page refresh restores the ready lobby, not just a
+  // started match. The lobby payload withholds the problem id (see serializeMatch).
   const match = await prisma.match.findFirst({
-    where: { status: 'ACTIVE', players: { some: { userId } } },
+    where: { status: { in: ['PENDING', 'ACTIVE'] }, players: { some: { userId } } },
     orderBy: { startedAt: 'desc' },
     select: publicMatchSelect
   });

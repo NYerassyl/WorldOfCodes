@@ -5,6 +5,7 @@ export type VerdictStatus = "ACCEPTED" | "WRONG_ANSWER" | "RUNTIME_ERROR" | "TIM
 export type MatchRules = {
   timeLimitMinutes: number;
   submissionLimit: number;
+  readySeconds?: number;
   winnerRule: string;
   errorRule: string;
   timeoutRule: string;
@@ -19,17 +20,22 @@ export type BattlePlayer = {
   submittedAt: string | null;
   verdict: VerdictStatus | null;
   submissionsUsed?: number;
+  ready?: boolean;
   ratingDelta: number | null;
   user: { nickname: string; avatarUrl: string | null };
 };
+export type BattleLobby = { readySeconds: number; deadline: string | null };
 export type BattleMatch = {
   id: string;
   type: "RANKED" | "FRIENDLY";
   status: "PENDING" | "ACTIVE" | "COMPLETED" | "CANCELLED" | "EXPIRED";
-  problemId: string;
+  /** Absent while the match is a PENDING lobby: the server withholds it until both are ready. */
+  problemId?: string | null;
   winnerId: string | null;
   startedAt: string | null;
   completedAt: string | null;
+  lobbyDeadline?: string | null;
+  lobby?: BattleLobby | null;
   rules?: MatchRules | null;
   players: BattlePlayer[];
 };
@@ -117,6 +123,12 @@ async function request<T>(
 
 export function getBattleMatch(id: string, signal?: AbortSignal) {
   return request<BattleMatch>(`/battle/matches/${encodeURIComponent(id)}`, { signal });
+}
+/** Press Ready in the pre-match lobby. Idempotent; the match starts when both players press. */
+export function markBattleReady(id: string, signal?: AbortSignal) {
+  return request<{ match: BattleMatch; activated: boolean }>(`/battle/matches/${encodeURIComponent(id)}/ready`, {
+    method: "POST", signal,
+  });
 }
 /** Authoritative recovery snapshot: the active match and queue ticket for this account. */
 export function getBattleState(signal?: AbortSignal) {
