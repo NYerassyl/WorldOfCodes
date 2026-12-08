@@ -313,8 +313,11 @@ model MatchPlayer {
   ratingDelta  Int?
   matchesBefore Int?
   streakBefore  Int?
-  // Set when the last socket of this player disconnects during an ACTIVE
-  // match; cleared on reconnect. At expiry, zero submissions + disconnect is AFK.
+  // Last evidence that this player was present: a state read, heartbeat,
+  // socket connection, Ready press or submission. At expiry, zero submissions
+  // AND no activity for the AFK window is a forfeit.
+  lastActiveAt DateTime?
+  // UI badge only: the last socket left. AFK settlement does not depend on it.
   disconnectedAt DateTime?
   match        Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
   user         User              @relation(fields: [userId], references: [id], onDelete: Restrict)

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  submitBattleSolution, forfeitBattleMatch, settleExpiredMatch, sweepExpiredMatches,
+  getActiveMatchForUser, submitBattleSolution, forfeitBattleMatch, settleExpiredMatch, sweepExpiredMatches,
 } from '../src/battle/service.js';
 
 const MINUTE = 60_000;
@@ -20,6 +20,7 @@ function createBattlePrisma({
   stats = {}, snapshot = {},
   submissions = { 'player-a': 0, 'player-b': 0 },
   disconnected = { 'player-a': null, 'player-b': null },
+  activity = { 'player-a': new Date(), 'player-b': new Date() },
   startedAt = new Date(Date.now() - 1 * MINUTE),
 } = {}) {
   const state = {
@@ -42,6 +43,7 @@ function createBattlePrisma({
     matchesBefore: snapshot.matchesBefore?.[userId] ?? null,
     streakBefore: snapshot.streakBefore?.[userId] ?? null,
     disconnectedAt: disconnected[userId] ?? null,
+    lastActiveAt: activity[userId] ?? null,
     ratingDelta: null,
   }));
   const matchSnapshot = () => ({
@@ -92,6 +94,7 @@ function createBattlePrisma({
     if (data.submittedAt !== undefined) player.submittedAt = data.submittedAt;
     if (data.verdict !== undefined) player.verdict = data.verdict;
     if (data.disconnectedAt !== undefined) player.disconnectedAt = data.disconnectedAt;
+    if (data.lastActiveAt !== undefined) player.lastActiveAt = data.lastActiveAt;
     return { count: 1 };
   };
 
@@ -269,10 +272,13 @@ test('an expired match where both players submitted settles as a zero-rating dra
   assert.deepEqual(prisma.state.playerUpdates.map(item => item.ratingDelta), [0, 0]);
 });
 
-test('zero submissions with a live connection is a draw, not AFK', async () => {
+test('a reload that leaves the socket badge set is not a false AFK when activity is recent', async () => {
   const prisma = createBattlePrisma({
     submissions: { 'player-a': 0, 'player-b': 0 },
-    disconnected: { 'player-a': null, 'player-b': null },
+    // A refresh closes the socket and sets disconnectedAt, but REST state reads
+    // and the page heartbeat keep lastActiveAt fresh.
+    disconnected: { 'player-a': new Date(Date.now() - 20 * MINUTE), 'player-b': null },
+    activity: { 'player-a': new Date(), 'player-b': new Date() },
   });
   const settled = await settleExpiredMatch(prisma, 'match-1');
   assert.equal(settled, true);
@@ -281,10 +287,13 @@ test('zero submissions with a live connection is a draw, not AFK', async () => {
   assert.deepEqual(prisma.state.ratingUpdates.map(item => item.points), [1200, 1200]);
 });
 
-test('expired match with zero submissions AND a disconnect awards an AFK forfeit', async () => {
+test('a player who readied and left before activation is AFK at expiry', async () => {
   const prisma = createBattlePrisma({
     submissions: { 'player-a': 0, 'player-b': 1 },
-    disconnected: { 'player-a': new Date(), 'player-b': null },
+    // No socket disconnect was recorded while the lobby was PENDING; the last
+    // activity is the Ready press from before the match started.
+    disconnected: { 'player-a': null, 'player-b': null },
+    activity: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': new Date() },
   });
   const settled = await settleExpiredMatch(prisma, 'match-1');
   assert.equal(settled, true);
@@ -295,10 +304,25 @@ test('expired match with zero submissions AND a disconnect awards an AFK forfeit
   assert.equal(prisma.state.ratingUpdates[1].abandons, 1);
 });
 
-test('a player with submissions but a disconnect is not AFK', async () => {
+test('returning to the arena refreshes activity and prevents AFK', async () => {
+  const prisma = createBattlePrisma({
+    submissions: { 'player-a': 0, 'player-b': 0 },
+    disconnected: { 'player-a': new Date(Date.now() - 15 * MINUTE), 'player-b': null },
+    activity: { 'player-a': new Date(Date.now() - 15 * MINUTE), 'player-b': new Date() },
+  });
+  const restored = await getActiveMatchForUser(prisma, 'player-a');
+  assert.equal(restored.status, 'ACTIVE');
+  const settled = await settleExpiredMatch(prisma, 'match-1');
+  assert.equal(settled, true);
+  assert.equal(prisma.state.winnerId, null);
+  assert.equal(prisma.state.endReason, 'DRAW');
+});
+
+test('a player with submissions but stale activity is not AFK', async () => {
   const prisma = createBattlePrisma({
     submissions: { 'player-a': 1, 'player-b': 2 },
-    disconnected: { 'player-a': new Date(), 'player-b': null },
+    disconnected: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': null },
+    activity: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': new Date() },
   });
   const settled = await settleExpiredMatch(prisma, 'match-1');
   assert.equal(settled, true);
@@ -306,10 +330,11 @@ test('a player with submissions but a disconnect is not AFK', async () => {
   assert.equal(prisma.state.endReason, 'DRAW');
 });
 
-test('two AFK players are penalised without a winner', async () => {
+test('two inactive players are penalised without a winner', async () => {
   const prisma = createBattlePrisma({
     submissions: { 'player-a': 0, 'player-b': 0 },
-    disconnected: { 'player-a': new Date(), 'player-b': new Date() },
+    disconnected: { 'player-a': null, 'player-b': null },
+    activity: { 'player-a': new Date(Date.now() - 30 * MINUTE), 'player-b': new Date(Date.now() - 30 * MINUTE) },
   });
   const settled = await settleExpiredMatch(prisma, 'match-1');
   assert.equal(settled, true);

@@ -308,7 +308,8 @@ export async function attachBattleSocket(server, prisma, {
       socket.conn?.off('packet', onPong);
       unregister(userId, socket);
       // Only the last socket counts as disconnected; another tab keeps the
-      // player present. AFK at expiry requires zero submissions + disconnect.
+      // player present in the UI. AFK settlement uses persisted activity, so
+      // this badge alone never causes a forfeit.
       if (!socketsByUser.has(userId)) {
         Promise.resolve(markMatchDisconnected(prisma, userId)).catch(() => {});
       }

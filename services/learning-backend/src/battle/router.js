@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { asyncRoute, ensureKeys, AppError } from '../lib/errors.js';
-import { createFriendlyInvite, forfeitBattleMatch, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, markMatchReady, submitBattleSolution } from './service.js';
+import { createFriendlyInvite, forfeitBattleMatch, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, markMatchReady, submitBattleSolution, touchActiveMatch } from './service.js';
 import { BATTLE_LANGUAGES, publicMatchRules } from './rules.js';
 import { MatchmakingQueue } from './matchmaking.js';
 
@@ -41,6 +41,13 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
       Promise.resolve(queue.getStatus(userId))
     ]);
     res.json({ match, queue: queueState });
+  }));
+  // Stable presence heartbeat while the player is on the site. It makes the
+  // match clock's AFK rule independent of whether a Socket.IO connection is
+  // open, so a reload or another page is not a forfeit.
+  router.post('/battle/activity', auth, asyncRoute(async (req, res) => {
+    ensureKeys(req.body || {}, []);
+    res.json({ active: await touchActiveMatch(prisma, req.auth.userId) });
   }));
 
   router.post('/battle/ranked/queue', auth, asyncRoute(async (req, res) => {

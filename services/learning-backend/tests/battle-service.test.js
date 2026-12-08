@@ -83,7 +83,10 @@ test('friendly invite creates a PENDING one-player match', async () => {
   assert.equal(calls.match.type, 'FRIENDLY');
   assert.equal(calls.match.status, 'PENDING');
   assert.equal(calls.match.startedAt, null);
-  assert.deepEqual(calls.match.players.create, [{ userId: 'creator', seat: 0 }]);
+  assert.equal(calls.match.players.create.length, 1);
+  assert.equal(calls.match.players.create[0].userId, 'creator');
+  assert.equal(calls.match.players.create[0].seat, 0);
+  assert.ok(calls.match.players.create[0].lastActiveAt instanceof Date);
   assert.equal(calls.invite.matchId, result.matchId);
   assert.equal(calls.reservation.matchId, result.matchId);
   assert.equal(calls.reservation.expiresAt.getTime(), calls.invite.expiresAt.getTime());
@@ -129,7 +132,10 @@ test('joining a friendly invite opens a PENDING ready lobby for seat 1', async (
   };
 
   const match = await joinFriendlyInvite(prisma, 'guest', 'abc123');
-  assert.deepEqual(calls.player, { matchId: 'friendly-1', userId: 'guest', seat: 1 });
+  assert.equal(calls.player.matchId, 'friendly-1');
+  assert.equal(calls.player.userId, 'guest');
+  assert.equal(calls.player.seat, 1);
+  assert.ok(calls.player.lastActiveAt instanceof Date);
   assert.deepEqual(calls.matchUpdate.where, { id: 'friendly-1', type: 'FRIENDLY', status: 'PENDING', lobbyDeadline: null });
   assert.ok(calls.matchUpdate.data.lobbyDeadline instanceof Date);
   assert.equal('status' in calls.matchUpdate.data, false, 'joining does not start the match');

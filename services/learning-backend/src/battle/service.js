@@ -4,7 +4,7 @@ import { rankForPoints } from './ranks.js';
 import {
   rankedWin, rankedAbandon, doubleAbandonPenalty, seasonWindow, seasonWindowFromId,
 } from './rating.js';
-import { BATTLE_LANGUAGES, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
+import { AFK_INACTIVITY_MS, BATTLE_LANGUAGES, LOBBY_READY_TTL_MS, MATCH_RULES, PENDING_ATTEMPT_TTL_MS, isMatchExpired, publicMatchRules } from './rules.js';
 import { getJudgableProblem } from '../problems/service.js';
 import { judgeLearning } from '../problems/learningJudge.js';
 
@@ -222,7 +222,8 @@ export async function createMatch(prisma, { userIds, type = 'RANKED', problemId 
           const rating = ratingsById.get(userId);
           return {
             userId, seat, ratingBefore: rating.points,
-            matchesBefore: rating.matchesPlayed, streakBefore: rating.winStreak
+            matchesBefore: rating.matchesPlayed, streakBefore: rating.winStreak,
+            lastActiveAt: now
           };
         }) }
       }, select: publicMatchSelect });
@@ -259,7 +260,7 @@ export async function createFriendlyInvite(prisma, userId, { language = 'python'
       if (live || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
       const created = await tx.match.create({ data: {
         type: 'FRIENDLY', status: 'PENDING', problemId: problem.id, startedAt: null,
-        players: { create: [{ userId, seat: 0 }] }
+        players: { create: [{ userId, seat: 0, lastActiveAt: now }] }
       }, select: { id: true } });
       const expiresAt = new Date(now.getTime() + 30 * 60_000);
       await tx.matchReservation.create({ data: { userId, matchId: created.id, kind: 'FRIENDLY', expiresAt } });
@@ -305,11 +306,11 @@ export async function joinFriendlyInvite(prisma, userId, inviteCode) {
       const legacy = await tx.matchPlayer.findFirst({ where: { userId, match: { status: { in: ['PENDING','ACTIVE'] } } }, select: { userId: true } });
       if (existing || legacy) throw new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have an active or pending match');
       await tx.matchReservation.create({ data: { userId, matchId: invite.matchId, kind: 'FRIENDLY' } });
-      await tx.matchPlayer.create({ data: { matchId: invite.matchId, userId, seat: 1 } });
       // The friend accepted the invite: the match becomes a ready lobby. It
       // stays PENDING until both players press Ready; the 60-second window
       // starts now and is persisted for restart recovery.
       const now = new Date();
+      await tx.matchPlayer.create({ data: { matchId: invite.matchId, userId, seat: 1, lastActiveAt: now } });
       const lobbyDeadline = new Date(now.getTime() + LOBBY_READY_TTL_MS);
       await tx.matchReservation.updateMany({ where: { matchId: invite.matchId }, data: { expiresAt: lobbyDeadline } });
       const opened = await tx.match.updateMany({ where: { id: invite.matchId, type: 'FRIENDLY', status: 'PENDING', lobbyDeadline: null },
@@ -343,7 +344,8 @@ export async function markMatchReady(prisma, { matchId, userId }) {
         const locked = await tx.$queryRaw`SELECT "id" FROM "Match" WHERE "id" = ${matchId} FOR UPDATE`;
         if (!locked.length) throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
         const match = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
-        if (!match || !match.players.some(player => player.userId === userId)) {
+        const me = match?.players.find(player => player.userId === userId);
+        if (!match || !me) {
           throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
         }
         if (match.status === 'ACTIVE') {
@@ -355,7 +357,9 @@ export async function markMatchReady(prisma, { matchId, userId }) {
         if (match.lobbyDeadline && match.lobbyDeadline <= now) {
           throw new AppError(409, 'LOBBY_EXPIRED', 'The ready lobby has expired; join matchmaking again');
         }
-        await tx.matchPlayer.updateMany({ where: { matchId, userId, readyAt: null }, data: { readyAt: now } });
+        await tx.matchPlayer.updateMany({ where: { matchId, userId }, data: {
+          readyAt: me.readyAt ?? now, lastActiveAt: now, disconnectedAt: null
+        } });
         const fresh = await tx.match.findUnique({ where: { id: matchId }, include: { players: true } });
         let activated = false;
         if (fresh?.status === 'PENDING' && fresh.players.length === 2 && fresh.players.every(player => player.readyAt)) {
@@ -402,14 +406,38 @@ export async function sweepExpiredLobbies(prisma, now = new Date()) {
   return cancelled;
 }
 
+// Reading a match or its state is itself evidence that the player is present:
+// a reload restores over REST without ever opening a match socket. Persist that
+// activity and clear a stale socket-disconnect badge.
+async function touchMatchActivity(prisma, { matchId, userId }, now = new Date()) {
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { matchId, userId, match: { status: { in: ['PENDING', 'ACTIVE'] } } },
+    data: { lastActiveAt: now, disconnectedAt: null }
+  });
+  return count > 0;
+}
+
+export async function touchActiveMatch(prisma, userId, now = new Date()) {
+  const { count } = await prisma.matchPlayer.updateMany({
+    where: { userId, match: { status: 'ACTIVE' } },
+    data: { lastActiveAt: now, disconnectedAt: null }
+  });
+  return count > 0;
+}
+
 export async function getMatchForUser(prisma, matchId, userId) {
   const match = await prisma.match.findFirst({ where: { id: matchId, players: { some: { userId } } }, select: publicMatchSelect });
   if (!match) throw new AppError(404, 'BATTLE_NOT_FOUND', 'Battle not found');
+  if (await touchMatchActivity(prisma, { matchId, userId })) {
+    const me = match.players?.find(player => player.userId === userId);
+    if (me) me.disconnectedAt = null;
+  }
   return serializeMatch(match);
 }
 
 // A socket is one live client. The last socket leaving marks the player as
-// disconnected for the current ACTIVE match; reconnecting clears the mark.
+// disconnected for the current ACTIVE match; any activity clears the badge.
+// AFK settlement uses lastActiveAt, not this flag.
 export async function markMatchDisconnected(prisma, userId, now = new Date()) {
   const { count } = await prisma.matchPlayer.updateMany({
     where: { userId, match: { status: 'ACTIVE' } },
@@ -418,12 +446,8 @@ export async function markMatchDisconnected(prisma, userId, now = new Date()) {
   return count > 0;
 }
 
-export async function markMatchConnected(prisma, userId) {
-  const { count } = await prisma.matchPlayer.updateMany({
-    where: { userId, match: { status: 'ACTIVE' }, disconnectedAt: { not: null } },
-    data: { disconnectedAt: null }
-  });
-  return count > 0;
+export async function markMatchConnected(prisma, userId, now = new Date()) {
+  return touchActiveMatch(prisma, userId, now);
 }
 
 async function settleRankedMatch(tx, matchId, winnerId) {
@@ -532,17 +556,25 @@ async function settleDoubleAbandon(tx, matchId, now = new Date()) {
 }
 
 /**
- * The 30-minute limit is settled lazily by the sweep:
- * no submission AND disconnected -> AFK forfeit,
- * both AFK -> double abandon, otherwise a draw with no rating change.
+ * The 30-minute limit is settled lazily by the sweep: zero submissions AND no
+ * recorded activity for the AFK window is an AFK forfeit; both AFK is a double
+ * abandon, otherwise a draw with no rating change. Socket disconnect alone is
+ * not enough, so a reload or a short navigation cannot cause a false forfeit.
  */
 export async function settleExpiredMatch(prisma, matchId, now = new Date()) {
   return withSerializableRetry(prisma, async tx => {
     await lockMatch(tx, matchId);
     const match = await loadActiveMatch(tx, matchId);
     if (!match) return false;
-    const inactive = match.players.filter(player =>
-      (player.submissionsUsed ?? 0) === 0 && Boolean(player.disconnectedAt));
+    // A verdict still being judged can change the result, so neither an AFK
+    // forfeit nor a draw may settle around it.
+    if (match.players.some(player => (player.pendingAttempts ?? 0) > 0)) return false;
+    const cutoff = now.getTime() - AFK_INACTIVITY_MS;
+    const inactive = match.players.filter(player => {
+      if ((player.submissionsUsed ?? 0) > 0) return false;
+      const lastActive = player.lastActiveAt ?? match.startedAt ?? match.createdAt;
+      return Boolean(lastActive) && new Date(lastActive).getTime() <= cutoff;
+    });
     if (inactive.length === 2) return settleDoubleAbandon(tx, matchId, now);
     if (inactive.length === 1) {
       const winner = match.players.find(player => player.userId !== inactive[0].userId);
@@ -708,6 +740,7 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
     await settleExpiredMatch(prisma, matchId);
     throw new AppError(409, 'MATCH_EXPIRED', `The ${MATCH_RULES.timeLimitMinutes}-minute match limit has ended; this submission was not accepted`);
   }
+  await touchMatchActivity(prisma, { matchId, userId });
   if ((player.submissionsUsed ?? 0) >= MATCH_RULES.submissionLimit) {
     throw new AppError(409, 'SUBMISSION_LIMIT_REACHED', `All ${MATCH_RULES.submissionLimit} submissions are used`);
   }
@@ -810,6 +843,10 @@ export async function getActiveMatchForUser(prisma, userId) {
     orderBy: { startedAt: 'desc' },
     select: publicMatchSelect
   });
+  if (match && await touchMatchActivity(prisma, { matchId: match.id, userId })) {
+    const me = match.players?.find(player => player.userId === userId);
+    if (me) me.disconnectedAt = null;
+  }
   return serializeMatch(match);
 }
 

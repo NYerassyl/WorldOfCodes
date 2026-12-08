@@ -176,6 +176,13 @@ export function markBattleReady(id: string, signal?: AbortSignal) {
 export function getBattleState(signal?: AbortSignal) {
   return request<BattleStateSnapshot>("/battle/state", { signal });
 }
+/**
+ * Presence heartbeat. Safe to call on any authenticated page: the server
+ * refreshes the activity timestamp of this account's ACTIVE match, if any.
+ */
+export function heartbeatBattleActivity(signal?: AbortSignal) {
+  return request<{ active: boolean }>("/battle/activity", { method: "POST", signal });
+}
 export async function getBattleProblem(id: string, signal?: AbortSignal) {
   const result = await request<{ problem: PublicBattleProblem }>(`/problems/${encodeURIComponent(id)}`, { signal });
   return result.problem;
