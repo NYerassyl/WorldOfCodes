@@ -408,7 +408,9 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       await assert.rejects(
         submitBattleSolution(prisma, { matchId: match.id, userId: solver.id, sourceCode: 'solve-twice',
           judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }) }),
-        error => error.code === 'ALREADY_SOLVED'
+        // The accepted solution completed the match, so the re-submit is
+        // rejected before any per-player submittedAt check.
+        error => error.code === 'ACTIVE_MATCH_NOT_FOUND'
       );
       await assert.rejects(
         submitBattleSolution(prisma, { matchId: match.id, userId: rival.id, sourceCode: 'solve-late',

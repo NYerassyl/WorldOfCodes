@@ -37,7 +37,11 @@ def verify():
     test_url=make_url(os.environ['SHARED_DATABASE_TEST_URL'])
     assert test_url.host in {'127.0.0.1','localhost'} and test_url.database.endswith('_test')
     ART.mkdir(exist_ok=True)
-    env={**os.environ,'PORT':'4001','HOST':'127.0.0.1','FASTAPI_INTERNAL_URL':FAST,'EXPRESS_INTERNAL_URL':EXPRESS}
+    env={**os.environ,'PORT':'4001','HOST':'127.0.0.1','FASTAPI_INTERNAL_URL':FAST,'EXPRESS_INTERNAL_URL':EXPRESS,
+         # Keep the same-code practice cooldown active for the whole run so the
+         # repeated py-double submission deterministically returns the stored
+         # result instead of being judged and stored a second time.
+         'PRACTICE_SUBMISSION_COOLDOWN_MS':'600000'}
     logs=[];children=[];events=[]
     def start():
         for filename,command in [('shared-fastapi.log',[sys.executable,'-m','uvicorn','main:app','--app-dir','services/fastapi-backend','--host','127.0.0.1','--port','8000']),('shared-express.log',['node','server/index.js'])]:
@@ -149,7 +153,10 @@ def verify():
                 history=call('GET','/api/problems/my-submissions',token=token)
                 activity=call('GET','/api/players/'+uid+'/activity',token=token)
                 assert before['xp']==75 and before['coins']==19,before
-                assert activity['year']['submissions']==6 and activity['year']['solved']==3,activity
+                # A repeated identical code inside the cooldown returns the stored
+                # result and writes no new Submission row, so the ledger holds 5
+                # rows here (wrong, accepted, area, two concurrent py-even), not 6.
+                assert activity['year']['submissions']==5 and activity['year']['solved']==3,activity
                 assert call('GET','/api/users/me',token=token,origin=EXPRESS)['xp']==75
                 # Grant authoring to A and B through server configuration only.
                 env['FASTAPI_CONTENT_ADMIN_IDS']=uid+','+bid
@@ -197,7 +204,7 @@ def verify():
                 call('POST','/api/auth/logout',204,token=new['token'])
                 call('GET','/api/users/me',401,token=new['token'])
                 call('GET','/api/users/'+uid+'/progress',401,token=new['token'])
-                (ART/'shared-fastapi-result.json').write_text(json.dumps({'status':'passed','swaggerOperations':events,'concurrentRewardCount':1,'xpAfterRestart':75,'canonicalSubmissions':6,'restartPreserved':['account','profile','progress','submissions','analytics','comments'],'contentOwnership':'passed','credentialCrossRuntime':'passed'},indent=2))
+                (ART/'shared-fastapi-result.json').write_text(json.dumps({'status':'passed','swaggerOperations':events,'concurrentRewardCount':1,'xpAfterRestart':75,'canonicalSubmissions':5,'restartPreserved':['account','profile','progress','submissions','analytics','comments'],'contentOwnership':'passed','credentialCrossRuntime':'passed'},indent=2))
                 print('PASS: real Swagger, canonical account/content/learning/Trace, concurrent reward, credential compatibility, logout and full restart.',flush=True)
             except BaseException:
                 page.screenshot(path=str(ART/'shared-swagger-failure.png'),full_page=True)
