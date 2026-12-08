@@ -29,9 +29,15 @@ var sandbox = { __args: Array.isArray(payload.args) ? payload.args : [], __out: 
 vm.createContext(sandbox);
 var trailer = '\\n;__out = JSON.stringify({ ok:true, value: (' + fn + ')(...__args) });';
 try {
+  var startedAt = process.hrtime.bigint();
   vm.runInContext(code + trailer, sandbox, { timeout: payload.execution_ms || undefined });
+  var elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1000000;
   if (typeof sandbox.__out !== 'string') return out({ok:false});
-  process.stdout.write(sandbox.__out);
+  var parsed = JSON.parse(sandbox.__out);
+  if (!parsed || parsed.ok !== true) return out({ok:false});
+  var memory = null;
+  try { memory = process.resourceUsage().maxRSS * 1024; } catch(e) {}
+  process.stdout.write(JSON.stringify({ ok:true, value:parsed.value, ms:elapsedMs, memory:memory }));
 } catch(e) {
   if (e && e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return out({ok:false, timedOut:true});
   return out({ok:false});
@@ -63,7 +69,7 @@ function runNodeOnce(directory, image, functionName, args, timeoutMs, executionT
       try { payload = JSON.parse(stdout); } catch { return resolve({ status: 'RUNTIME_ERROR' }); }
       if (payload?.timedOut) return resolve({ status: 'TIME_LIMIT' });
       if (payload?.ok !== true) return resolve({ status: 'RUNTIME_ERROR' });
-      return resolve({ status: 'EXECUTED', value: payload.value });
+      return resolve({ status: 'EXECUTED', value: payload.value, timeMs: payload.ms, memoryBytes: payload.memory });
     });
     child.stdin.on('error', () => {});
     child.stdin.end(JSON.stringify({ fn: functionName, args, ...(executionTimeoutMs ? {execution_ms:executionTimeoutMs} : {}) }) + '\n');
@@ -80,16 +86,21 @@ export async function judgeJavascript({ sourceCode, functionName, cases, image =
   try {
     await writeFile(join(directory, 'solution.js'), sourceCode, { encoding: 'utf8', mode: 0o644 });
     await chmod(directory, 0o755);
-    let passedCases = 0;
-    for (const c of cases) {
+    const results = [];
+    for (const [position, c] of cases.entries()) {
       const args = JSON.parse(c.argsJson);
       const expected = JSON.parse(c.expectedJson);
       const run = await runNodeOnce(directory, image, functionName, args, timeoutMs, executionTimeoutMs);
-      if (run.status !== 'EXECUTED') return { status: run.status, passedCases, totalCases: cases.length };
-      if (!isDeepStrictEqual(run.value, expected)) return { status: 'WRONG_ANSWER', passedCases, totalCases: cases.length };
-      passedCases++;
+      if (run.status !== 'EXECUTED') {
+        return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
+      }
+      if (!isDeepStrictEqual(run.value, expected)) {
+        results.push(buildCase(position, 'WRONG_ANSWER', run));
+        return finalizeVerdict('WRONG_ANSWER', skippedCases(results, cases.length), cases.length);
+      }
+      results.push(buildCase(position, 'PASSED', run));
     }
-    return { status: 'ACCEPTED', passedCases, totalCases: cases.length };
+    return finalizeVerdict('ACCEPTED', results, cases.length);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

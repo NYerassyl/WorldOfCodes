@@ -6,11 +6,21 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError } from '../lib/errors.js';
 import { classifyDockerFailure, memoryFlags, reapContainer } from './dockerSandbox.js';
+import { buildCase, finalizeVerdict, skippedCases } from './judgeMetrics.js';
 
-const PYTHON_RUNNER = `import sys, json, runpy, contextlib, io, signal
+const PYTHON_RUNNER = `import sys, json, runpy, contextlib, io, signal, time
 class ExecutionTimeout(BaseException):
     pass
 execution_ms = None
+def peak_bytes():
+    try:
+        with open('/proc/self/status') as stream:
+            for line in stream:
+                if line.startswith('VmHWM:'):
+                    return int(line.split()[1]) * 1024
+    except Exception:
+        return None
+    return None
 def deadline(signum, frame):
     raise ExecutionTimeout()
 try:
@@ -19,13 +29,15 @@ try:
     if execution_ms is not None:
         signal.signal(signal.SIGALRM, deadline)
         signal.setitimer(signal.ITIMER_REAL, execution_ms / 1000)
+    started = time.perf_counter()
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         ns = runpy.run_path('/workspace/solution.py')
         fn = ns[payload['fn']]
         if not callable(fn):
             raise TypeError('Expected a callable function')
         result = fn(*payload['args'])
-    sys.stdout.write(json.dumps({'ok':True, 'value':result}, allow_nan=False))
+    elapsed_ms = (time.perf_counter() - started) * 1000
+    sys.stdout.write(json.dumps({'ok':True, 'value':result, 'ms':elapsed_ms, 'memory':peak_bytes()}, allow_nan=False))
 except ExecutionTimeout:
     sys.stdout.write(json.dumps({'ok':False, 'timedOut':True}))
 except BaseException:
@@ -60,7 +72,7 @@ function runDockerOnce(directory, image, functionName, args, timeoutMs, executio
       try { payload = JSON.parse(stdout); } catch { return resolve({ status: 'RUNTIME_ERROR' }); }
       if (payload?.timedOut) return resolve({ status: 'TIME_LIMIT' });
       if (payload?.ok !== true) return resolve({ status: 'RUNTIME_ERROR' });
-      return resolve({ status: 'EXECUTED', value: payload.value });
+      return resolve({ status: 'EXECUTED', value: payload.value, timeMs: payload.ms, memoryBytes: payload.memory });
     });
     child.stdin.on('error', () => {});
     child.stdin.end(JSON.stringify({ fn: functionName, args, ...(executionTimeoutMs ? {execution_ms:executionTimeoutMs} : {}) }) + '\n');
@@ -77,16 +89,21 @@ export async function judgePython({ sourceCode, functionName, cases, image = pro
   try {
     await writeFile(join(directory, 'solution.py'), sourceCode, { encoding: 'utf8', mode: 0o644 });
     await chmod(directory, 0o755);
-    let passedCases = 0;
-    for (const c of cases) {
+    const results = [];
+    for (const [position, c] of cases.entries()) {
       const args = JSON.parse(c.argsJson);
       const expected = JSON.parse(c.expectedJson);
       const run = await runDockerOnce(directory, image, functionName, args, timeoutMs, executionTimeoutMs);
-      if (run.status !== 'EXECUTED') return { status: run.status, passedCases, totalCases: cases.length };
-      if (!isDeepStrictEqual(run.value, expected)) return { status: 'WRONG_ANSWER', passedCases, totalCases: cases.length };
-      passedCases++;
+      if (run.status !== 'EXECUTED') {
+        return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
+      }
+      if (!isDeepStrictEqual(run.value, expected)) {
+        results.push(buildCase(position, 'WRONG_ANSWER', run));
+        return finalizeVerdict('WRONG_ANSWER', skippedCases(results, cases.length), cases.length);
+      }
+      results.push(buildCase(position, 'PASSED', run));
     }
-    return { status: 'ACCEPTED', passedCases, totalCases: cases.length };
+    return finalizeVerdict('ACCEPTED', results, cases.length);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
