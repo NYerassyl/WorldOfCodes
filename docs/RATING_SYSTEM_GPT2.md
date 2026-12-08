@@ -69,4 +69,4 @@ their first ranked settlement.
 - `disconnectedAt` is per player, not per browser tab; a backgrounded tab with
   a live socket is treated as connected.
 - Integration suites that need real PostgreSQL/Docker are separate from the
-  81 unit tests and are not executed by `node --test`.
+  unit suite and are not executed by `node --test tests/*.test.js`.
