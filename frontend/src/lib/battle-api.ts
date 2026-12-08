@@ -44,7 +44,7 @@ export type Verdict = {
   winnerId: string | null;
   settled?: boolean;
 };
-export type MatchmakingPreferences = { language?: "python"; topicSlug?: string | null; difficulty?: "EASY" | "MEDIUM" | "HARD" | null };
+export type MatchmakingPreferences = { language?: "python" | "javascript" | "java" | "cpp"; topicSlug?: string | null; difficulty?: "EASY" | "MEDIUM" | "HARD" | null };
 export type RankedQueueResult =
   | { status: "QUEUED"; ticketId: string; pingMs?: number | null; region?: string }
   | { status: "MATCHED"; match: BattleMatch };

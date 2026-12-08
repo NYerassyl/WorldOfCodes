@@ -135,6 +135,7 @@ function BattleView({
   const [inviteCode, setInviteCode] = useState("");
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState<"" | "EASY" | "MEDIUM" | "HARD">("");
+  const [language, setLanguage] = useState<"python" | "javascript" | "java" | "cpp">("python");
   const [restoreId, setRestoreId] = useState("");
   const [copied, setCopied] = useState("");
   const { match, problem, busy } = state;
@@ -496,7 +497,9 @@ function BattleView({
                   server-selected problem.
                 </p>
                 <label htmlFor="ranked-language">Language</label>
-                <select id="ranked-language" value="python" disabled><option value="python">Python</option></select>
+                <select id="ranked-language" value={language} onChange={event => setLanguage(event.target.value as typeof language)}>
+                  <option value="python">Python</option><option value="javascript">JavaScript</option><option value="java">Java</option><option value="cpp">C++</option>
+                </select>
                 <label htmlFor="ranked-topic">Topic slug (optional)</label>
                 <input id="ranked-topic" placeholder="Any topic" maxLength={64} value={topic} onChange={event => setTopic(event.target.value)} />
                 <label htmlFor="ranked-difficulty">Difficulty</label>
@@ -506,7 +509,7 @@ function BattleView({
                 <button
                   className="btn"
                   disabled={locked || state.connection === "offline"}
-                  onClick={() => void session.joinRanked({ language: "python", topicSlug: topic.trim() || null, difficulty: difficulty || null })}
+                  onClick={() => void session.joinRanked({ language, topicSlug: topic.trim() || null, difficulty: difficulty || null })}
                 >
                   {busy === "queue" ? "Joining queue…" : "Find ranked opponent"}
                 </button>
