@@ -131,13 +131,13 @@ function MatchRulesCard({
   const rows: [string, string][] = [
     [t("Time limit"), t("{0} minutes", rules.timeLimitMinutes)],
     [t("Language"), battleLanguage(rules.language ?? language).name],
-    [t("Problem difficulty"), rules.difficulty ?? difficulty ?? t("Selected by the server")],
-    [t("Test cases"), rules.testCaseCount != null ? String(rules.testCaseCount) : t("Set by the problem")],
+    [t("Problem difficulty"), rules.difficulty ?? difficulty ?? t("Fixed when the match starts")],
+    [t("Test cases"), rules.testCaseCount != null ? String(rules.testCaseCount) : t("Fixed when the match starts")],
     [t("Submissions"), t("{0} per player", rules.submissionLimit)],
     [t("Winner"), t("Fastest accepted solution")],
     [t("Compile/runtime errors"), t("Count as one submission")],
     [t("Case timeout"), t("Counts as one submission")],
-    [t("Draw"), t("If both players fail or time runs out")],
+    [t("Draw"), t("If both players use all submissions or time runs out")],
   ];
   return (
     <section className="panel battle-rules" aria-label={t("Match rules")}>
@@ -266,14 +266,7 @@ function BattleView({
           {match.type === "FRIENDLY" && (<Notice>
               {t("Friendly match: no rating changes. Battle results do not award learning XP or coins.")}
             </Notice>)}
-          {match.status === "ACTIVE" && rules && (<div className="battle-rules-bar" role="status" aria-label={t("Match rules")}>
-              <span>{t("{0} minutes", rules.timeLimitMinutes)}</span>
-              <span>{battleLanguage(rules.language ?? problem?.language).name}</span>
-              {rules.difficulty && <span>{rules.difficulty}</span>}
-              {rules.testCaseCount != null && <span>{t("{0} test cases", rules.testCaseCount)}</span>}
-              <span>{t("Submissions {0}/{1}", submissionsUsed, submissionLimit)}</span>
-              <span>{t("Fastest accepted wins; draw if both fail or time runs out.")}</span>
-            </div>)}
+          {match.status === "ACTIVE" && (<MatchRulesCard rules={rules} language={language} />)}
           {match.status === "PENDING" && (<MatchRulesCard rules={rules} language={language} />)}
           {match.status === "PENDING" && (<section className="panel battle-invite-panel">
               <span className="eyebrow">{t("WAITING FOR PLAYER TWO")}</span>

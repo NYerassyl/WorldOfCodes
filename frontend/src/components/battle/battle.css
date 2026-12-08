@@ -66,4 +66,3 @@
 .battle-rule-list > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .battle-rule-list dt { color: var(--muted); font-size: 13px; margin: 0; }
 .battle-rule-list dd { margin: 0; font-weight: 600; text-align: right; }
-.battle-rules-bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 13px; }
