@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import * as api from "../lib/api";
 import type { Notification } from "../lib/api";
@@ -5,7 +6,7 @@ import { useAuth, authErrorMessage } from "../lib/auth";
 import { Heading, Notice, Icon } from "../components/UI";
 
 function formatMoment(value: string) {
-  return new Date(value).toLocaleString("en-US", {
+  return new Date(value).toLocaleString(uiLanguage === "en" ? "en-US" : uiLanguage, {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -22,8 +23,8 @@ function notificationLink(item: Notification) {
 function notificationText(item: Notification) {
   const name = item.actor.displayName || item.actor.nickname;
   return item.type === "FOLLOW"
-    ? `${name} followed you.`
-    : `${name} sent you a message.`;
+    ? t("{0} followed you.", name)
+    : t("{0} sent you a message.", name);
 }
 
 export function NotificationsBell() {
@@ -54,10 +55,10 @@ export function NotificationsBell() {
 
   return (
     <a className="notification-bell" href="#notifications" aria-label={
-      unread > 0 ? `Notifications, ${unread} unread` : "Notifications"
+      unread > 0 ? t("Notifications, {0} unread", unread) : t("Notifications")
     }>
       <Icon name="bolt" />
-      <span>Alerts</span>
+      <span>{t("Alerts")}</span>
       {unread > 0 && <span className="unread-badge">{unread > 99 ? "99+" : unread}</span>}
     </a>
   );
@@ -137,11 +138,10 @@ export default function Notifications() {
     return (
       <>
         <Heading
-          title="Notifications"
-          description="Sign in to see follows and messages waiting for you."
+          title={t("Notifications")}
+          description={t("Sign in to see follows and messages waiting for you.")}
         />
-        <a className="btn" href="#profile">
-          Sign in to continue <Icon name="arrow" />
+        <a className="btn" href="#profile">{t("Sign in to continue")}{" "}<Icon name="arrow" />
         </a>
       </>
     );
@@ -150,30 +150,26 @@ export default function Notifications() {
   return (
     <>
       <Heading
-        title="Notifications"
-        description="Follows and new messages. Opening an alert marks it as read."
+        title={t("Notifications")}
+        description={t("Follows and new messages. Opening an alert marks it as read.")}
       >
-        <span className="tag">{unreadCount > 0 ? `${unreadCount} UNREAD` : "ALL CAUGHT UP"}</span>
+        <span className="tag">{unreadCount > 0 ? t("{0} UNREAD", unreadCount) : t("ALL CAUGHT UP")}</span>
       </Heading>
       {error && <Notice>{error}</Notice>}
       <section className="panel notification-panel" aria-live="polite">
         <div className="section-head">
-          <h2>Inbox</h2>
+          <h2>{t("Inbox")}</h2>
           <button
             type="button"
             className="btn secondary"
             disabled={unreadCount === 0}
             onClick={() => void markAll()}
-          >
-            Mark all read
-          </button>
+          >{t("Mark all read")}</button>
         </div>
-        {loading && <p className="chat-empty">Loading notifications…</p>}
-        {!loading && items.length === 0 && (
-          <p className="chat-empty">
-            Nothing here yet. Follows and messages will appear in this inbox.
-          </p>
-        )}
+        {loading && <p className="chat-empty">{t("Loading notifications…")}</p>}
+        {!loading && items.length === 0 && (<p className="chat-empty">
+            {t("Nothing here yet. Follows and messages will appear in this inbox.")}
+          </p>)}
         <div className="notification-list">
           {items.map((item) => (
             <a
@@ -191,11 +187,9 @@ export default function Notifications() {
             </a>
           ))}
         </div>
-        {nextCursor && (
-          <button type="button" className="btn secondary" onClick={() => void loadMore()}>
-            Load older
-          </button>
-        )}
+        {nextCursor && (<button type="button" className="btn secondary" onClick={() => void loadMore()}>
+            {t("Load older")}
+          </button>)}
       </section>
     </>
   );

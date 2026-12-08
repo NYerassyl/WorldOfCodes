@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { handleEditorKeyDown } from "../lib/editor-keys";
 import * as learningApi from "../lib/learning-api";
@@ -27,8 +28,7 @@ function Missing({ title, body }: { title: string; body: string }) {
   return (
     <>
       <Heading title={title} description={body} />
-      <a href="#learn" className="btn">
-        Back to lessons <Icon name="arrow" />
+      <a href="#learn" className="btn">{t("Back to lessons")}{" "}<Icon name="arrow" />
       </a>
     </>
   );
@@ -46,7 +46,7 @@ function LanguagePicker() {
     setCatalogError("");
     Promise.all([learningApi.courses(), user ? learningApi.progress() : Promise.resolve({lessons: [], completedProblems: []})])
       .then(([catalog, progress]) => { if (active) { setCourses(catalog.courses); setCompleted(new Set(progress.lessons.filter(item => item.state === "COMPLETED").map(item => item.lessonId))); } })
-      .catch(() => { if (active) setCatalogError("The saved lesson catalog is unavailable. Try again."); });
+      .catch(() => { if (active) setCatalogError(t("The saved lesson catalog is unavailable. Try again.")); });
     return () => { active = false; };
   }, [user?.id, catalogVersion]);
   const serverLessons = (language: string) => courses?.filter(course => course.language === language).flatMap(course => course.topics).flatMap(topic => topic.lessons);
@@ -54,10 +54,10 @@ function LanguagePicker() {
   return (
     <>
       <Heading
-        title="Choose your language."
-        description="Python and SQL with saved progress, plus five tracks for local practice."
+        title={t("Choose your language.")}
+        description={t("Python and SQL with saved progress, plus five tracks for local practice.")}
       >
-        <span className="lesson-summary">Python and SQL sync with your account</span>
+        <span className="lesson-summary">{t("Python and SQL sync with your account")}</span>
       </Heading>
       <div className="language-grid">
         {languages.map((language) => {
@@ -77,7 +77,7 @@ function LanguagePicker() {
             >
               <div className="language-card-top">
                 <span className="language-badge">{language.badge}</span>
-                <span className="tag">{count ?? "…"} lessons</span>
+                <span className="tag">{count ?? "…"}{" "}{t("lessons")}</span>
               </div>
               <h2>{language.name}</h2>
               <p>{language.tagline}</p>
@@ -89,17 +89,11 @@ function LanguagePicker() {
                     }}
                   />
                 </div>
-                <small>
-                  {done} of {count ?? "…"} lessons passed
-                </small>
+                <small>{t("{0} of", done)}{" "}{count ?? "…"}{" "}{t("lessons passed")}</small>
               </div>
               <div className="language-card-foot">
                 <span>
-                  {isPython
-                    ? "Open Python foundations"
-                    : done
-                      ? `Continue: ${next.title}`
-                      : `Start with ${language.lessons[0].title}`}
+                  {isPython ? t("Open Python foundations") : done ? t("Continue: {0}", next.title) : t("Start with {0}", language.lessons[0].title)}
                 </span>
                 <span className="round-arrow">
                   <Icon name="arrow" />
@@ -109,18 +103,14 @@ function LanguagePicker() {
           );
         })}
         {sqlLessons && sqlLessons.length > 0 && <a className="language-card" data-lang="sql" href="#learn/sql">
-          <div className="language-card-top"><span className="language-badge">SQL</span><span className="tag">{sqlLessons.length} lessons</span></div>
-          <h2>SQL</h2><p>Explore joins, aggregation and window queries with real test data.</p>
-          <div className="language-progress"><small>{sqlLessons.filter(lesson => completed.has(lesson.id)).length} of {sqlLessons.length} lessons passed</small></div>
-          <div className="language-card-foot"><span>Open SQL workshop</span><span className="round-arrow"><Icon name="arrow" /></span></div>
+          <div className="language-card-top"><span className="language-badge">{t("SQL")}</span><span className="tag">{t("{0} lessons", sqlLessons.length)}</span></div>
+          <h2>{t("SQL")}</h2><p>{t("Explore joins, aggregation and window queries with real test data.")}</p>
+          <div className="language-progress"><small>{t("{0} of {1} lessons passed", sqlLessons.filter(lesson => completed.has(lesson.id)).length, sqlLessons.length)}</small></div>
+          <div className="language-card-foot"><span>{t("Open SQL workshop")}</span><span className="round-arrow"><Icon name="arrow" /></span></div>
         </a>}
       </div>
-      {catalogError && <div className="result error" role="alert">{catalogError} <button className="btn secondary" onClick={() => setCatalogVersion(value => value + 1)}>Retry lesson catalog</button></div>}
-      <Notice>
-        Pick any language at any time. Quiz answers and code-lab drafts are
-        saved in this browser. Only verified Python, SQL and typing exercises earn
-        account XP and coins.
-      </Notice>
+      {catalogError && <div className="result error" role="alert">{catalogError} <button className="btn secondary" onClick={() => setCatalogVersion(value => value + 1)}>{t("Retry lesson catalog")}</button></div>}
+      <Notice>{t("Pick any language at any time. Quiz answers and code-lab drafts are saved in this browser. Only verified Python, SQL and typing exercises earn account XP and coins.")}</Notice>
     </>
   );
 }
@@ -132,12 +122,10 @@ function LanguageTrack({ language }: { language: Language }) {
   return (
     <>
       <Heading
-        title={`${language.name} lessons.`}
+        title={t("{0} lessons.", language.name)}
         description={language.description}
       >
-        <a href="#learn" className="btn secondary">
-          ← All languages
-        </a>
+        <a href="#learn" className="btn secondary">{t("← All languages")}</a>
       </Heading>
       <div className="learning-intro">
         <span className="language-icon" data-lang={language.id}>
@@ -145,15 +133,11 @@ function LanguageTrack({ language }: { language: Language }) {
         </span>
         <div className="learning-intro-copy">
           <h2>{language.name}</h2>
-          <p>
-            {language.lessons.length} lessons · 10 quiz tasks + 1 code lab each
-            · {PASS_MARK} correct quiz tasks needed
-          </p>
+          <p>{t("{0} lessons · 10 quiz tasks + 1 code lab each · {1} correct quiz tasks needed", language.lessons.length, PASS_MARK)}</p>
         </div>
         <div className="course-progress">
           <span>
-            <b>{done}</b> of {language.lessons.length} lessons passed
-          </span>
+            <b>{done}</b>{" "}{t("of {0} lessons passed", language.lessons.length)}</span>
           <div className="progress">
             <span
               style={{ width: `${(done / language.lessons.length) * 100}%` }}
@@ -161,7 +145,7 @@ function LanguageTrack({ language }: { language: Language }) {
           </div>
         </div>
         <a className="btn" href={`#learn/${language.id}/${next.id}`}>
-          {done ? "Continue" : "Start"} <Icon name="arrow" />
+          {done ? t("Continue") : t("Start")} <Icon name="arrow" />
         </a>
       </div>
       <div className="lesson-list">
@@ -186,65 +170,45 @@ function LanguageTrack({ language }: { language: Language }) {
               <div className="lesson-copy">
                 <h3>{lesson.title}</h3>
                 <p>{lesson.summary}</p>
-                <span className="lesson-task-count">
-                  {correct} of {lesson.tasks.length} quiz tasks correct
-                  {passed
-                    ? " · Passed"
-                    : locked
-                      ? ""
-                      : ` · ${Math.max(0, PASS_MARK - correct)} more to pass`}
+                <span className="lesson-task-count">{t("{0} of {1} quiz tasks correct", correct, lesson.tasks.length)}{passed ? t(" · Passed") : locked ? "" : t(" · {0} more to pass", Math.max(0, PASS_MARK - correct))}
                 </span>
-                {locked && (
-                  <span className="lesson-locked-note">
-                    Pass the previous lesson to unlock
-                  </span>
-                )}
+                {locked && (<span className="lesson-locked-note">
+                    {t("Pass the previous lesson to unlock")}
+                  </span>)}
               </div>
-              {locked ? (
-                <span className="lesson-status locked">Locked</span>
-              ) : passed ? (
-                <a
+              {locked ? (<span className="lesson-status locked">{t("Locked")}</span>) : passed ? (<a
                   className="lesson-status done"
                   href={`#learn/${language.id}/${lesson.id}`}
                 >
                   Passed · Review
-                </a>
-              ) : (
-                <a
+                </a>) : (<a
                   className="btn secondary"
                   href={`#learn/${language.id}/${lesson.id}`}
                 >
-                  {correct ? "Continue" : "Start"} <Icon name="arrow" />
-                </a>
-              )}
+                  {correct ? t("Continue") : t("Start")} <Icon name="arrow" />
+                </a>)}
             </article>
           );
         })}
       </div>
       <div className="learning-extra">
-        {["javascript", "java", "cpp"].includes(language.id) && (
-          <a className="practice-card" href={`#learn/${language.id}/server`}>
+        {["javascript", "java", "cpp"].includes(language.id) && (<a className="practice-card" href={`#learn/${language.id}/server`}>
             <span>⌘</span>
             <div>
-              <h3>Judged {language.name} practice</h3>
-              <p>Server-checked problems that save account progress</p>
+              <h3>{t("Judged {0} practice", language.name)}</h3>
+              <p>{t("Server-checked problems that save account progress")}</p>
             </div>
             <b>↗</b>
-          </a>
-        )}
+          </a>)}
         <a className="practice-card" href="#algorithms">
           <span>&lt;/&gt;</span>
           <div>
-            <h3>Apply what you learned</h3>
-            <p>Open the challenge catalog</p>
+            <h3>{t("Apply what you learned")}</h3>
+            <p>{t("Open the challenge catalog")}</p>
           </div>
           <b>↗</b>
         </a>
-        <Notice>
-          Each lesson has a lecture, ten quiz tasks and one code lab. Five
-          correct quiz answers unlock the next lesson; the lab is extra practice
-          you can finish at your own pace.
-        </Notice>
+        <Notice>{t("Each lesson has a lecture, ten quiz tasks and one code lab. Five correct quiz answers unlock the next lesson; the lab is extra practice you can finish at your own pace.")}</Notice>
       </div>
     </>
   );
@@ -313,8 +277,8 @@ function LessonView({
   if (previous && !isLessonPassed(state.practice, language.id, previous)) {
     return (
       <Missing
-        title="Lesson locked."
-        body={`Pass ${previous.title} with at least ${PASS_MARK} correct tasks to open this lesson.`}
+        title={t("Lesson locked.")}
+        body={t("Pass {0} with at least {1} correct tasks to open this lesson.", previous.title, PASS_MARK)}
       />
     );
   }
@@ -394,67 +358,54 @@ function LessonView({
     <>
       <Heading
         title={lesson.title}
-        description={`${language.name} / Lesson ${index + 1} of ${language.lessons.length}`}
+        description={t("{0} / Lesson {1} of {2}", language.name, index + 1, language.lessons.length)}
       >
-        <a href={`#learn/${language.id}`} className="btn secondary">
-          ← {language.name} lessons
-        </a>
+        <a href={`#learn/${language.id}`} className="btn secondary">{t("← {0} lessons", language.name)}</a>
       </Heading>
       <div className="lesson-progress-strip">
         <span>
-          {passed
-            ? "Lesson passed"
-            : `${correct} of ${PASS_MARK} required quiz tasks correct`}
+          {passed ? t("Lesson passed") : t("{0} of {1} required quiz tasks correct", correct, PASS_MARK)}
         </span>
         <div className="progress">
           <span
             style={{ width: `${Math.min(100, (correct / PASS_MARK) * 100)}%` }}
           />
         </div>
-        <small>{correct} / 10 quiz tasks correct</small>
+        <small>{t("{0} / 10 quiz tasks correct", correct)}</small>
       </div>
       <div className="two-cols">
         <section className="panel">
-          <div className="tabbar" role="tablist" aria-label="Lesson section">
+          <div className="tabbar" role="tablist" aria-label={t("Lesson section")}>
             <button
               role="tab"
               aria-selected={tab === "theory"}
               className={tab === "theory" ? "selected" : ""}
               onClick={() => setTab("theory")}
-            >
-              01 Theory
-            </button>
+            >{t("01 Theory")}</button>
             <button
               role="tab"
               aria-selected={tab === "practice"}
               className={tab === "practice" ? "selected" : ""}
               onClick={() => setTab("practice")}
-            >
-              02 Quiz · {correct}/10
-            </button>
-            {lab && (
-              <button
+            >{t("02 Quiz · {0}/10", correct)}</button>
+            {lab && (<button
                 role="tab"
                 aria-selected={tab === "lab"}
                 className={tab === "lab" ? "selected" : ""}
                 onClick={() => setTab("lab")}
               >
-                03 Code lab{labDone ? " ✓" : ""}
-              </button>
-            )}
+                {t("03 Code lab")}{labDone ? " ✓" : ""}
+              </button>)}
           </div>
-          {tab === "theory" ? (
-            <>
-              <span className="eyebrow">UNDERSTAND THE CONCEPT</span>
+          {tab === "theory" ? (<>
+              <span className="eyebrow">{t("UNDERSTAND THE CONCEPT")}</span>
               <h2>{lesson.title}</h2>
               <p className="theory-text">{lesson.summary}</p>
-              {lesson.objectives && (
-                <ul className="lesson-objectives">
+              {lesson.objectives && (<ul className="lesson-objectives">
                   {lesson.objectives.map((objective) => (
                     <li key={objective}>{objective}</li>
                   ))}
-                </ul>
-              )}
+                </ul>)}
               <div className="theory-blocks">
                 {lesson.theory.map((block) => (
                   <article className="theory-block" key={block.title}>
@@ -464,9 +415,8 @@ function LessonView({
                   </article>
                 ))}
               </div>
-              {lesson.terms && (
-                <section className="term-list">
-                  <h3>Key terms</h3>
+              {lesson.terms && (<section className="term-list">
+                  <h3>{t("Key terms")}</h3>
                   <dl>
                     {lesson.terms.map((term) => (
                       <div key={term.term}>
@@ -475,34 +425,24 @@ function LessonView({
                       </div>
                     ))}
                   </dl>
-                </section>
-              )}
-              {lesson.pitfall && (
-                <div className="pitfall">
-                  <strong>Common mistake</strong>
+                </section>)}
+              {lesson.pitfall && (<div className="pitfall">
+                  <strong>{t("Common mistake")}</strong>
                   <p>{lesson.pitfall}</p>
-                </div>
-              )}
+                </div>)}
               <div className="inline-actions">
-                <button className="btn" onClick={() => setTab("practice")}>
-                  Start quiz <Icon name="arrow" />
+                <button className="btn" onClick={() => setTab("practice")}>{t("Start quiz")}{" "}<Icon name="arrow" />
                 </button>
-                {lab && (
-                  <button
+                {lab && (<button
                     className="btn secondary"
                     onClick={() => setTab("lab")}
                   >
-                    Open code lab
-                  </button>
-                )}
+                    {t("Open code lab")}
+                  </button>)}
               </div>
-            </>
-          ) : tab === "practice" ? (
-            <>
+            </>) : tab === "practice" ? (<>
               <div className="task-head">
-                <span className="eyebrow">
-                  TASK {String(current + 1).padStart(2, "0")} / 10
-                </span>
+                <span className="eyebrow">{t("TASK {0} / 10", String(current + 1).padStart(2, "0"))}</span>
                 <span className="task-level">{difficultyFor(current)}</span>
               </div>
               <h2 className="task-question">{task.prompt}</h2>
@@ -510,7 +450,7 @@ function LessonView({
               <div
                 className="choices"
                 role="radiogroup"
-                aria-label="Answer options"
+                aria-label={t("Answer options")}
               >
                 {task.options.map((option, optionIndex) => {
                   const correctOption =
@@ -545,64 +485,44 @@ function LessonView({
                   className="btn"
                   disabled={selected === null || taskDone}
                   onClick={check}
-                >
-                  Check answer
-                </button>
-                {taskDone && current < lesson.tasks.length - 1 && (
-                  <button
+                >{t("Check answer")}</button>
+                {taskDone && current < lesson.tasks.length - 1 && (<button
                     className="btn secondary"
                     onClick={() => goToTask(current + 1)}
                   >
-                    Next task <Icon name="arrow" />
-                  </button>
-                )}
-                {taskDone && current === lesson.tasks.length - 1 && !passed && (
-                  <span className="muted">
-                    Open any task and answer more to reach {PASS_MARK} correct.
-                  </span>
-                )}
+                    {t("Next task")}{" "}<Icon name="arrow" />
+                  </button>)}
+                {taskDone && current === lesson.tasks.length - 1 && !passed && (<span className="muted">
+                    {t("Open any task and answer more to reach")}{" "}{PASS_MARK} correct.
+                  </span>)}
               </div>
-              {showResult && (
-                <div
+              {showResult && (<div
                   role="status"
                   className={`result${taskDone ? "" : " error"}`}
                 >
-                  {taskDone
-                    ? `Correct. ${task.explanation}`
-                    : `Not quite. ${task.explanation} Try again.`}
-                </div>
-              )}
-              {passed && (
-                <div className="lesson-pass">
-                  <span className="tag">Lesson passed ✓</span>
-                  <p>
-                    Local practice completed.{" "}
-                    {nextLesson
-                      ? "The next lesson is now unlocked."
-                      : "You finished this language track."}
+                  {taskDone ? t("Correct. {0}", task.explanation) : t("Not quite. {0} Try again.", task.explanation)}
+                </div>)}
+              {passed && (<div className="lesson-pass">
+                  <span className="tag">{t("Lesson passed ✓")}</span>
+                  <p>{t("Local practice completed.")}{" "}{nextLesson ? t("The next lesson is now unlocked.") : t("You finished this language track.")}
                   </p>
-                  {nextLesson ? (
-                    <a
+                  {nextLesson ? (<a
                       className="btn"
                       href={`#learn/${language.id}/${nextLesson.id}`}
                     >
-                      Next lesson <Icon name="arrow" />
-                    </a>
-                  ) : (
-                    <a className="btn" href="#learn">
-                      Choose another language <Icon name="arrow" />
-                    </a>
-                  )}
-                </div>
-              )}
-              <div className="task-dots" aria-label="Task navigator">
+                      {t("Next lesson")}{" "}<Icon name="arrow" />
+                    </a>) : (<a className="btn" href="#learn">
+                      {t("Choose another language")}{" "}<Icon name="arrow" />
+                    </a>)}
+                </div>)}
+              <div className="task-dots" aria-label={t("Task navigator")}>
                 {lesson.tasks.map((_, taskIndex) => {
                   const done = stored.includes(taskIndex);
                   return (
                     <button
                       key={taskIndex}
                       className={`task-dot${done ? " correct" : ""}${taskIndex === current ? " current" : ""}`}
-                      aria-label={`Task ${taskIndex + 1}${done ? ", correct" : ""}`}
+                      aria-label={t("Task {0}{1}", taskIndex + 1, done ? t(", correct") : "")}
                       aria-current={taskIndex === current ? "step" : undefined}
                       onClick={() => goToTask(taskIndex)}
                     >
@@ -611,20 +531,17 @@ function LessonView({
                   );
                 })}
               </div>
-            </>
-          ) : (
-            lab && (
-              <>
-                <span className="eyebrow">HANDS-ON PRACTICE</span>
+            </>) : (lab && (<>
+                <span className="eyebrow">{t("HANDS-ON PRACTICE")}</span>
                 <h2>{lab.title}</h2>
                 <p className="theory-text">{lab.brief}</p>
                 <div className="lab-meta">
                   <span className="tag">{lab.file}</span>
                   <span className="tag">
                     {labChecks.length}{" "}
-                    {labIsRender ? "layout tests" : "automated tests"}
+                    {labIsRender ? t("layout tests") : t("automated tests")}
                   </span>
-                  {labDone && <span className="tag">Lab complete ✓</span>}
+                  {labDone && <span className="tag">{t("Lab complete ✓")}</span>}
                 </div>
                 <div className="lab-checks">
                   {labChecks.map((labCheck, checkIndex) => {
@@ -645,20 +562,16 @@ function LessonView({
                         <span>{mark}</span>
                         <div>
                           {labCheck.label}
-                          {result?.detail && (
-                            <small className="lab-check-detail">
+                          {result?.detail && (<small className="lab-check-detail">
                               {result.detail}
-                            </small>
-                          )}
+                            </small>)}
                         </div>
                       </div>
                     );
                   })}
                 </div>
                 <label className="lab-editor-label" htmlFor="lab-editor">
-                  {labIsRender
-                    ? "Your HTML / CSS"
-                    : `Your ${language.name} code`}
+                  {labIsRender ? t("Your HTML / CSS") : t("Your {0} code", language.name)}
                 </label>
                 <textarea
                   id="lab-editor"
@@ -670,28 +583,22 @@ function LessonView({
                   onChange={(event) => editLab(event.target.value)}
                   onKeyDown={(event) => handleEditorKeyDown(event, labDraft, editLab, {language: language.id})}
                 />
-                <small id="lab-editor-help">Tab indents or skips a closing bracket. Press Esc then Tab to move focus.</small>
-                {labIsRender && (
-                  <div className="lab-preview">
-                    <span className="lab-editor-label">Live preview</span>
+                <small id="lab-editor-help">{t("Tab indents or skips a closing bracket. Press Esc then Tab to move focus.")}</small>
+                {labIsRender && (<div className="lab-preview">
+                    <span className="lab-editor-label">{t("Live preview")}</span>
                     <iframe
-                      title="Lab preview"
+                      title={t("Lab preview")}
                       sandbox="allow-same-origin"
                       srcDoc={labPreview}
                     />
-                  </div>
-                )}
+                  </div>)}
                 <div className="inline-actions">
                   <button
                     className="btn"
                     onClick={checkLab}
                     disabled={labStatus === "running"}
                   >
-                    {labStatus === "running"
-                      ? "Running…"
-                      : labIsRender
-                        ? "Run layout tests"
-                        : "Run & check"}
+                    {labStatus === "running" ? t("Running…") : labIsRender ? t("Run layout tests") : t("Run & check")}
                   </button>
                   <button
                     className="btn secondary"
@@ -699,136 +606,88 @@ function LessonView({
                       draft(labKeyValue, lab.starter);
                       resetLabOutput();
                     }}
-                  >
-                    Reset to starter
-                  </button>
+                  >{t("Reset to starter")}</button>
                 </div>
-                {labStatus === "unavailable" && (
-                  <div role="status" className="lab-result error">
-                    <strong>Execution is unavailable right now.</strong>{" "}
-                    {labMessage} Your code draft is saved, and no reward is
-                    granted until a real run passes.
-                  </div>
-                )}
-                {labStatus === "running" && (
-                  <div role="status" className="lab-result">
-                    {labIsRender
-                      ? "Measuring the rendered page…"
-                      : "Running your code in an isolated sandbox…"}
-                  </div>
-                )}
-                {labStatus === "done" && (
-                  <div role="status" className="lab-result pass">
-                    <strong>
-                      Accepted — all {labChecks.length} tests passed.
-                    </strong>{" "}
-                    {labAwarded
-                      ? "Practice saved on this device."
-                      : labDone
-                        ? "This lab was already completed."
-                        : ""}{" "}
+                {labStatus === "unavailable" && (<div role="status" className="lab-result error">
+                    <strong>{t("Execution is unavailable right now.")}</strong>{" "}
+                    {labMessage}{" "}{t("Your code draft is saved, and no reward is granted until a real run passes.")}
+                  </div>)}
+                {labStatus === "running" && (<div role="status" className="lab-result">
+                    {labIsRender ? t("Measuring the rendered page…") : t("Running your code in an isolated sandbox…")}
+                  </div>)}
+                {labStatus === "done" && (<div role="status" className="lab-result pass">
+                    <strong>{t("Accepted — all {0} tests passed.", labChecks.length)}</strong>{" "}
+                    {labAwarded ? t("Practice saved on this device.") : labDone ? t("This lab was already completed.") : ""}{" "}
                     {lab.explanation}
-                  </div>
-                )}
-                {labStatus === "failed" && (
-                  <div role="status" className="lab-result error">
-                    <strong>Not accepted yet.</strong> Review the failing tests
-                    and the output below, fix your code and run again.
-                  </div>
-                )}
-                {labStatus === "idle" && labDone && (
-                  <div role="status" className="lab-result pass">
-                    You already completed this lab. {lab.explanation}
-                  </div>
-                )}
+                  </div>)}
+                {labStatus === "failed" && (<div role="status" className="lab-result error">
+                    <strong>{t("Not accepted yet.")}</strong>{" "}{t("Review the failing tests and the output below, fix your code and run again.")}
+                  </div>)}
+                {labStatus === "idle" && labDone && (<div role="status" className="lab-result pass">
+                    {t("You already completed this lab.")}{" "}{lab.explanation}
+                  </div>)}
                 {!labIsRender &&
                   labOutput &&
                   (labOutput.compileError ||
                     labOutput.stderr ||
                     labOutput.stdout ||
-                    labOutput.verdict) && (
-                    <div className="lab-output">
+                    labOutput.verdict) && (<div className="lab-output">
                       <div className="lab-output-head">
                         <span>
-                          {labStatus === "done" && labChecks.length > 1
-                            ? "Runner output · final test"
-                            : "Runner output"}
+                          {labStatus === "done" && labChecks.length > 1 ? t("Runner output · final test") : t("Runner output")}
                         </span>
                         <span>{labOutput.verdict}</span>
                       </div>
-                      {labOutput.compileError && (
-                        <pre className="compile">{labOutput.compileError}</pre>
-                      )}
-                      {labOutput.stderr && (
-                        <pre className="stderr">{labOutput.stderr}</pre>
-                      )}
+                      {labOutput.compileError && (<pre className="compile">{labOutput.compileError}</pre>)}
+                      {labOutput.stderr && (<pre className="stderr">{labOutput.stderr}</pre>)}
                       {labOutput.stdout && <pre>{labOutput.stdout}</pre>}
                       {!labOutput.compileError &&
                         !labOutput.stderr &&
-                        !labOutput.stdout && (
-                          <pre className="muted">No output was produced.</pre>
-                        )}
-                    </div>
-                  )}
+                        !labOutput.stdout && (<pre className="muted">{t("No output was produced.")}</pre>)}
+                    </div>)}
                 <details className="lab-hint">
-                  <summary>Need a hint?</summary>
+                  <summary>{t("Need a hint?")}</summary>
                   <p>{lab.hint}</p>
                 </details>
                 <p className="muted">
-                  {labIsRender
-                    ? "Layout tests inspect a real sandboxed rendering of your page in this browser. Scripts are blocked."
-                    : "Your code and test input are sent to the public Judge0 CE sandbox at ce.judge0.com for real compilation and execution. Do not paste passwords, keys or private data."}
+                  {labIsRender ? t("Layout tests inspect a real sandboxed rendering of your page in this browser. Scripts are blocked.") : t("Your code and test input are sent to the public Judge0 CE sandbox at ce.judge0.com for real compilation and execution. Do not paste passwords, keys or private data.")}
                 </p>
-              </>
-            )
-          )}
+              </>))}
         </section>
         <aside className="panel lesson-aside">
           <div className="section-head">
-            <h2>Quiz target</h2>
+            <h2>{t("Quiz target")}</h2>
             <span className="tag">{language.name}</span>
           </div>
           <div className="practice-target">
             <strong>{correct} / 10</strong>
-            <p>correct tasks</p>
+            <p>{t("correct tasks")}</p>
             <div className="progress">
               <span style={{ width: `${(correct / 10) * 100}%` }} />
             </div>
             <small>
-              {passed
-                ? "Lesson passed"
-                : `${Math.max(0, PASS_MARK - correct)} more correct to pass`}
+              {passed ? t("Lesson passed") : t("{0} more correct to pass", Math.max(0, PASS_MARK - correct))}
             </small>
           </div>
           <div className="lesson-reward">
             <span>◈</span>
             <div>
-              <strong>Local quiz progress</strong>
+              <strong>{t("Local quiz progress")}</strong>
               <p>
-                {state.completed.includes(key)
-                  ? "You have completed this local lesson."
-                  : `Complete ${PASS_MARK} of 10 quiz tasks to complete this lesson.`}
+                {state.completed.includes(key) ? t("You have completed this local lesson.") : t("Complete {0} of 10 quiz tasks to complete this lesson.", PASS_MARK)}
               </p>
             </div>
           </div>
-          {lab && (
-            <div className="lesson-reward">
+          {lab && (<div className="lesson-reward">
               <span>⌘</span>
               <div>
-                <strong>Local lab progress</strong>
+                <strong>{t("Local lab progress")}</strong>
                 <p>
-                  {labDone
-                    ? "Code lab completed."
-                    : "Pass every lab test to complete this practice."}
+                  {labDone ? t("Code lab completed.") : t("Pass every lab test to complete this practice.")}
                 </p>
               </div>
-            </div>
-          )}
-          <Notice>
-            Quiz answers and progress are saved in this browser. Only verified
-            Python and typing exercises earn account XP and coins. Code-lab runs
-            are sent to an external sandbox; account sync is coming later.
-          </Notice>
+            </div>)}
+          <Notice>{t("Quiz answers and progress are saved in this browser. Only verified Python and typing exercises earn account XP and coins. Code-lab runs are sent to an external sandbox; account sync is coming later.")}</Notice>
         </aside>
       </div>
     </>
@@ -847,8 +706,8 @@ export default function Learn({
   if (!language) {
     return (
       <Missing
-        title="Language not found."
-        body="Choose one of the six available tracks to keep learning."
+        title={t("Language not found.")}
+        body={t("Choose one of the six available tracks to keep learning.")}
       />
     );
   }
@@ -857,8 +716,8 @@ export default function Learn({
   if (!lesson) {
     return (
       <Missing
-        title="Lesson not found."
-        body={`Choose a lesson from the ${language.name} track.`}
+        title={t("Lesson not found.")}
+        body={t("Choose a lesson from the {0} track.", language.name)}
       />
     );
   }

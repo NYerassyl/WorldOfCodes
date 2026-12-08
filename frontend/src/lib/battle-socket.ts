@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { t } from "./i18n";
 import { ApiError, getToken } from "./api";
 import type { MatchmakingPreferences, QueueState, RankedQueueResult } from "./battle-api";
 
@@ -28,7 +29,7 @@ export function battleServerOrigin() {
   const url = new URL(raw, window.location.origin);
   if (url.username || url.password || url.pathname !== "/" || url.search || url.hash ||
       (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))))
-    throw new Error("Invalid Battle server origin: use an HTTPS origin (HTTP only on localhost)");
+    throw new Error(t("Invalid Battle server origin: use an HTTPS origin (HTTP only on localhost)"));
   return url.origin;
 }
 
@@ -42,7 +43,7 @@ function loadFactory(origin: string): Promise<SocketFactory> {
     const script = document.createElement("script");
     script.src = origin + "/socket.io/socket.io.js";
     script.async = true;
-    const fail = () => { clearTimeout(timer); script.remove(); reject(new ApiError(0, "SOCKET_UNAVAILABLE", "The persistent Battle server is unavailable.")); };
+    const fail = () => { clearTimeout(timer); script.remove(); reject(new ApiError(0, "SOCKET_UNAVAILABLE", t("The persistent Battle server is unavailable."))); };
     const timer = setTimeout(fail, 6000);
     script.onerror = fail;
     script.onload = () => {
@@ -58,8 +59,8 @@ function loadFactory(origin: string): Promise<SocketFactory> {
   return pending;
 }
 
-const cancelled = () => new ApiError(0, "REQUEST_CANCELLED", "The request was cancelled.");
-const unavailable = () => new ApiError(0, "SOCKET_UNAVAILABLE", "Connect to the persistent Battle server before joining ranked matchmaking.");
+const cancelled = () => new ApiError(0, "REQUEST_CANCELLED", t("The request was cancelled."));
+const unavailable = () => new ApiError(0, "SOCKET_UNAVAILABLE", t("Connect to the persistent Battle server before joining ranked matchmaking."));
 
 export function createRankedSocket(origin: string, factoryLoader = loadFactory): RankedSocketTransport {
   let socket: Socket | undefined;
@@ -75,7 +76,7 @@ export function createRankedSocket(origin: string, factoryLoader = loadFactory):
         const factory = await factoryLoader(origin);
         if (closed || signal.aborted) throw cancelled();
         const token = getToken();
-        if (!token) throw new ApiError(401, "SESSION_INVALID", "Sign in before joining ranked matchmaking.");
+        if (!token) throw new ApiError(401, "SESSION_INVALID", t("Sign in before joining ranked matchmaking."));
         socket = factory(origin, { auth: { token }, autoConnect: false, transports: ["websocket"], reconnection: true, timeout: 5000 });
         socket.on("ranked:probe", (ack: () => void) => { if (typeof ack === "function") ack(); });
         for (const name of ["connect", "disconnect", "battle:matched", "ranked:connection-lost", "ranked:timeout"]) socket.on(name, () => change(name));
@@ -108,8 +109,8 @@ export function createRankedSocket(origin: string, factoryLoader = loadFactory):
       current.timeout(6000).emit(name, payload, (error, ack) => {
         signal.removeEventListener("abort", aborted);
         if (closed || signal.aborted) { reject(cancelled()); return; }
-        if (error || !ack) { reject(new ApiError(0, "NETWORK_TIMEOUT", "The matchmaking response was lost. Recover server state before retrying.")); return; }
-        if (!ack.ok) { reject(new ApiError(ack.code === "SESSION_INVALID" ? 401 : 409, ack.code || "SOCKET_ERROR", ack.message || "Matchmaking failed.")); return; }
+        if (error || !ack) { reject(new ApiError(0, "NETWORK_TIMEOUT", t("The matchmaking response was lost. Recover server state before retrying."))); return; }
+        if (!ack.ok) { reject(new ApiError(ack.code === "SESSION_INVALID" ? 401 : 409, ack.code || "SOCKET_ERROR", ack.message || t("Matchmaking failed."))); return; }
         const { ok: _ok, ...result } = ack;
         resolve(result as T);
       });

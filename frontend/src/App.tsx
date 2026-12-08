@@ -1,3 +1,4 @@
+import { t } from "./lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Provider, useStore } from "./lib/store";
 import { Provider as AuthProvider, useAuth } from "./lib/auth";
@@ -21,17 +22,17 @@ import Notifications, { NotificationsBell } from "./pages/Notifications";
 import Trace from "./pages/Trace";
 import Arena from "./pages/Arena";
 const routes: { id: string; name: string; icon: string; hidden?: boolean }[] = [
-  { id: "home", name: "Overview", icon: "home" },
-  { id: "learn", name: "Lessons", icon: "learn" },
-  { id: "algorithms", name: "Challenges", icon: "code" },
-  { id: "copy", name: "Typing Lab", icon: "copy" },
-  { id: "trace", name: "Trace Practice", icon: "code" },
-  { id: "duel", name: "Duel Arena", icon: "duel" },
-  { id: "friends", name: "Friendly Battle", icon: "friends" },
-  { id: "chat", name: "Messages", icon: "friends" },
-  { id: "profile", name: "My Profile", icon: "profile" },
-  { id: "notifications", name: "Notifications", icon: "profile", hidden: true },
-  { id: "players", name: "Find Players", icon: "profile", hidden: true },
+  { id: "home", name: t("Overview"), icon: "home" },
+  { id: "learn", name: t("Lessons"), icon: "learn" },
+  { id: "algorithms", name: t("Challenges"), icon: "code" },
+  { id: "copy", name: t("Typing Lab"), icon: "copy" },
+  { id: "trace", name: t("Trace Practice"), icon: "code" },
+  { id: "duel", name: t("Duel Arena"), icon: "duel" },
+  { id: "friends", name: t("Friendly Battle"), icon: "friends" },
+  { id: "chat", name: t("Messages"), icon: "friends" },
+  { id: "profile", name: t("My Profile"), icon: "profile" },
+  { id: "notifications", name: t("Notifications"), icon: "profile", hidden: true },
+  { id: "players", name: t("Find Players"), icon: "profile", hidden: true },
 ];
 function Shell() {
   const { state, storageError, update } = useStore();
@@ -73,7 +74,7 @@ function Shell() {
   const [page, id, sub] = route.split("/");
   const current = routes.find((r) => r.id === page);
   useEffect(() => {
-    document.title = `${current?.name || "Page not found"} · WorldOfCodes`;
+    document.title = `${current?.name || t("Page not found")} · WorldOfCodes`;
   }, [current]);
   return (
     <>
@@ -84,18 +85,13 @@ function Shell() {
           e.preventDefault();
           mainRef.current?.focus();
         }}
-      >
-        Skip to content
-      </a>
+      >{t("Skip to content")}</a>
       <aside className={`sidebar${menuOpen ? " mobile-open" : ""}`}>
-        <a className="brand" href="#home" aria-label="WorldOfCodes home">
+        <a className="brand" href="#home" aria-label={t("WorldOfCodes home")}>
           <span className="brandmark">
             <Icon name="logo" />
           </span>
-          <span>
-            WorldOf
-            <span>
-              Codes<span className="brand-period">.</span>
+          <span>{t("WorldOf")}<span>{t("Codes")}<span className="brand-period">.</span>
             </span>
           </span>
         </a>
@@ -105,7 +101,7 @@ function Shell() {
             {coins}
           </span>
           <button
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-label={menuOpen ? t("Close navigation") : t("Open navigation")}
             aria-expanded={menuOpen}
             aria-controls="main-navigation"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -118,23 +114,16 @@ function Shell() {
             <span className="workspace-icon">
               <Icon name="planet" />
             </span>
-            <div>
-              Your workspace<small>A world of possibilities</small>
+            <div>{t("Your workspace")}<small>{t("A world of possibilities")}</small>
             </div>
             <span className="workspace-chapter">01</span>
           </div>
-          <nav aria-label="Main navigation">
+          <nav aria-label={t("Main navigation")}>
             {routes.filter((r) => !r.hidden).map((r, i) => (
               <div key={r.id}>
-                {i === 0 || r.id === "duel" || r.id === "profile" ? (
-                  <div className="navlabel">
-                    {i === 0
-                      ? "WORKSPACE"
-                      : r.id === "duel"
-                        ? "PLAY & COMPETE"
-                        : "PERSONAL"}
-                  </div>
-                ) : null}
+                {i === 0 || r.id === "duel" || r.id === "profile" ? (<div className="navlabel">
+                    {i === 0 ? t("WORKSPACE") : r.id === "duel" ? t("PLAY & COMPETE") : t("PERSONAL")}
+                  </div>) : null}
                 <a
                   className={`navitem${page === r.id ? " active" : ""}`}
                   href={`#${r.id}`}
@@ -154,14 +143,14 @@ function Shell() {
                 <span className="mini-bolt">
                   <Icon name="bolt" />
                 </span>
-                <span>YOUR NEXT LEVEL</span>
+                <span>{t("YOUR NEXT LEVEL")}</span>
                 <strong>{String(identityLevel + 1).padStart(2, "0")}</strong>
               </div>
               <div className="journey-progress">
                 <span style={{ width: `${(xpInLevel / xpSpan) * 100}%` }} />
               </div>
               <p>
-                <b>{xpInLevel}</b> / {xpSpan} XP <span>Keep building.</span>
+                <b>{xpInLevel}</b>{" "}{t("/ {0} XP", xpSpan)}{" "}<span>{t("Keep building.")}</span>
               </p>
             </div>
             <a href="#profile" className="account">
@@ -170,7 +159,7 @@ function Shell() {
               </span>
               <span>
                 {state.name}
-                <small>Level {identityLevel} · Explorer</small>
+                <small>{t("Level {0} · Explorer", identityLevel)}</small>
               </span>
               <Icon name="settings" />
             </a>
@@ -186,17 +175,17 @@ function Shell() {
           </div>
           <div className="header-right">
             <span className="demo">
-              <i /> {user ? "Account connected" : "Sign in to save progress"}
+              <i /> {user ? t("Account connected") : t("Sign in to save progress")}
             </span>
             <NotificationsBell />
             <span className="balance">
               <Icon name="coin" />
               <b>{coins}</b>
-              <span>coins</span>
+              <span>{t("coins")}</span>
             </span>
             <a
               href="#profile"
-              aria-label="Open profile"
+              aria-label={t("Open profile")}
               className={`avatar small frame-${state.frame}`}
             >
               <AvatarFace url={serverAvatar} name={state.name} />
@@ -204,54 +193,23 @@ function Shell() {
           </div>
         </header>
         <main ref={mainRef} id="content" tabIndex={-1}>
-          {storageError && (
-            <div className="result error" role="alert">
-              Browser storage is unavailable. Changes may be lost when you close
-              this page.
-            </div>
-          )}
-          {page === "home" ? (
-            <Home />
-          ) : page === "learn" ? (
-            id === "python" || id === "sql" || sub?.endsWith("-lesson") || (id && sub === "server") ? (
-              <ServerLearning key={route} lessonId={sub} languageId={id} />
-            ) : (
-              <Learn key={route} languageId={id} lessonId={sub} />
-            )
-          ) : page === "algorithms" ? (
-            <ServerProblems key={route} id={id} />
-          ) : page === "trace" ? (
-            <Trace key={id} id={id} />
-          ) : page === "copy" ? (
-            <ServerCopy />
-          ) : page === "chat" ? (
-            <Chat key={route} peerId={id} />
-          ) : page === "notifications" ? (
-            <Notifications />
-          ) : page === "players" ? (
-            account ? <Players me={account.id} /> : <a href="#profile">Sign in to find players</a>
-          ) : page === "profile" ? (
-            id && account && id!==account.id ? <PlayerProfile key={id} id={id} me={account.id}/> : <Profile />
-          ) : page === "duel" || page === "friends" ? (
-            <Arena key={page} friendly={page === "friends"} />
-          ) : (
-            <>
+          {storageError && (<div className="result error" role="alert">
+              {t("Browser storage is unavailable. Changes may be lost when you close this page.")}
+            </div>)}
+          {page === "home" ? (<Home />) : page === "learn" ? (id === "python" || id === "sql" || sub?.endsWith("-lesson") || (id && sub === "server") ? (<ServerLearning key={route} lessonId={sub} languageId={id} />) : (<Learn key={route} languageId={id} lessonId={sub} />)) : page === "algorithms" ? (<ServerProblems key={route} id={id} />) : page === "trace" ? (<Trace key={id} id={id} />) : page === "copy" ? (<ServerCopy />) : page === "chat" ? (<Chat key={route} peerId={id} />) : page === "notifications" ? (<Notifications />) : page === "players" ? (account ? <Players me={account.id} /> : <a href="#profile">{t("Sign in to find players")}</a>) : page === "profile" ? (id && account && id!==account.id ? <PlayerProfile key={id} id={id} me={account.id}/> : <Profile />) : page === "duel" || page === "friends" ? (<Arena key={page} friendly={page === "friends"} />) : (<>
               <Heading
-                title="A little off the path."
-                description="That page does not exist. Your next step is waiting at home."
+                title={t("A little off the path.")}
+                description={t("That page does not exist. Your next step is waiting at home.")}
               />
-              <a className="btn" href="#home">
-                Back to overview <Icon name="arrow" />
+              <a className="btn" href="#home">{t("Back to overview")}{" "}<Icon name="arrow" />
               </a>
-            </>
-          )}
+            </>)}
         </main>
         <footer>
-          <span>© 2026 WorldOfCodes</span>
-          <span>Built, one line at a time.</span>
+          <span>{t("© 2026 WorldOfCodes")}</span>
+          <span>{t("Built, one line at a time.")}</span>
           <span className="footer-status">
-            <i /> Chapter 01
-          </span>
+            <i />{" "}{t("Chapter 01")}</span>
         </footer>
       </div>
     </>

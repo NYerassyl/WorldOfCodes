@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAuth, getToken, setToken } from "../lib/auth";
 import { BattleSession } from "../lib/battle-session";
@@ -10,29 +11,22 @@ import "../components/battle/battle.css";
 export default function Arena({ friendly = false }: { friendly?: boolean }) {
   const auth = useAuth();
   const token = getToken();
-  if (auth.status === "loading") return <Notice>Restoring your session…</Notice>;
+  if (auth.status === "loading") return <Notice>{t("Restoring your session…")}</Notice>;
   if (auth.status !== "authenticated" || !auth.user || !token)
     return (
       <>
         <Heading
-          title={friendly ? "Bring a friend." : "Meet your next challenge."}
-          description="Real opponents. One coding problem. Results recorded by the server."
+          title={friendly ? t("Bring a friend.") : t("Meet your next challenge.")}
+          description={t("Real opponents. One coding problem. Results recorded by the server.")}
         />
         <section className="panel battle-signin">
           <Icon name={friendly ? "friends" : "duel"} />
-          <h2>Sign in to enter the arena.</h2>
-          <p>
-            Your account connects you to live matchmaking and your saved battle
-            results. Learning XP and coins stay separate from battle rating.
-          </p>
-          <a className="btn" href="#profile">
-            Go to account
-          </a>
-          {auth.status === "unavailable" && (
-            <button className="btn secondary" onClick={() => void auth.retry()}>
-              Retry session
-            </button>
-          )}
+          <h2>{t("Sign in to enter the arena.")}</h2>
+          <p>{t("Your account connects you to live matchmaking and your saved battle results. Learning XP and coins stay separate from battle rating.")}</p>
+          <a className="btn" href="#profile">{t("Go to account")}</a>
+          {auth.status === "unavailable" && (<button className="btn secondary" onClick={() => void auth.retry()}>
+              {t("Retry session")}
+            </button>)}
         </section>
       </>
     );
@@ -46,9 +40,9 @@ export default function Arena({ friendly = false }: { friendly?: boolean }) {
 }
 
 const BATTLE_LANGUAGES: Record<string, { name: string; file: string }> = {
-  python: { name: "Python", file: "solution.py" },
+  python: { name: t("Python"), file: "solution.py" },
   javascript: { name: "JavaScript", file: "solution.js" },
-  java: { name: "Java", file: "Solution.java" },
+  java: { name: t("Java"), file: "Solution.java" },
   cpp: { name: "C++", file: "solution.cpp" },
 };
 const battleLanguage = (id = "python") => BATTLE_LANGUAGES[id] ?? BATTLE_LANGUAGES.python;
@@ -87,13 +81,13 @@ function BattleRuntime({
   return session ? (
     <BattleView session={session} friendly={friendly} userId={userId} />
   ) : (
-    <Notice>Connecting to the arena…</Notice>
+    <Notice>{t("Connecting to the arena…")}</Notice>
   );
 }
 
 function Players({ match, userId }: { match: BattleMatch; userId: string }) {
   return (
-    <div className="battle-players" aria-label="Match participants">
+    <div className="battle-players" aria-label={t("Match participants")}>
       {match.players.map((player) => (
         <div className="battle-player" key={player.userId}>
           <span className="avatar small" aria-hidden="true">
@@ -101,31 +95,25 @@ function Players({ match, userId }: { match: BattleMatch; userId: string }) {
           </span>
           <div>
             <strong>{player.user.nickname}</strong>
-            <small>{player.userId === userId ? "You" : "Opponent"}</small>
+            <small>{player.userId === userId ? t("You") : t("Opponent")}</small>
           </div>
           <div className="battle-player-result">
             <span>
-              {player.verdict?.replaceAll("_", " ") ?? "No accepted submission"}
+              {player.verdict?.replaceAll("_", " ") ?? t("No accepted submission")}
             </span>
-            {match.type === "RANKED" && match.status === "COMPLETED" && (
-              <strong>
-                {player.ratingDelta === null || player.ratingDelta === undefined
-                  ? "Rating pending"
-                  : `${player.ratingDelta > 0 ? "+" : ""}${player.ratingDelta} rating`}
-              </strong>
-            )}
+            {match.type === "RANKED" && match.status === "COMPLETED" && (<strong>
+                {player.ratingDelta === null || player.ratingDelta === undefined ? t("Rating pending") : t("{0}{1} rating", player.ratingDelta > 0 ? "+" : "", player.ratingDelta)}
+              </strong>)}
           </div>
         </div>
       ))}
-      {match.players.length < 2 && (
-        <div className="battle-player">
+      {match.players.length < 2 && (<div className="battle-player">
           <span className="avatar small ghost">?</span>
           <div>
-            <strong>Waiting for your friend</strong>
-            <small>Share your invitation code</small>
+            <strong>{t("Waiting for your friend")}</strong>
+            <small>{t("Share your invitation code")}</small>
           </div>
-        </div>
-      )}
+        </div>)}
     </div>
   );
 }
@@ -162,37 +150,27 @@ function BattleView({
   const copyInvite = async () => {
     try {
       await navigator.clipboard.writeText(state.invite!.inviteCode);
-      setCopied("Invitation code copied.");
+      setCopied(t("Invitation code copied."));
     } catch {
-      setCopied("Clipboard unavailable. Select the invitation code and copy it manually.");
+      setCopied(t("Clipboard unavailable. Select the invitation code and copy it manually."));
     }
   };
   const resultHeading =
     match?.status === "COMPLETED"
       ? match.winnerId
         ? `${match.players.find((player) => player.userId === match.winnerId)?.user.nickname ?? "A player"} won.`
-        : "Match completed. No winner recorded."
+        : t("Match completed. No winner recorded.")
       : match?.status === "EXPIRED"
-        ? "This invitation has expired."
-        : "This match was cancelled.";
+        ? t("This invitation has expired.")
+        : t("This match was cancelled.");
   return (
     <div className="battle-page">
       <Heading
         title={
-          match
-            ? match.type === "FRIENDLY"
-              ? "A friendly rivalry."
-              : "The arena is yours."
-            : friendly
-              ? "Better with a rival."
-              : "Meet your next challenge."
+          match ? match.type === "FRIENDLY" ? t("A friendly rivalry.") : t("The arena is yours.") : friendly ? t("Better with a rival.") : t("Meet your next challenge.")
         }
         description={
-          match
-            ? "Server-verified battles. No client-calculated results."
-            : friendly
-              ? "Invite a friend. Same problem, no rating at stake."
-              : "One opponent. One problem. Your best thinking."
+          match ? t("Server-verified battles. No client-calculated results.") : friendly ? t("Invite a friend. Same problem, no rating at stake.") : t("One opponent. One problem. Your best thinking.")
         }
       >
         <div className="battle-connection" role="status">
@@ -205,78 +183,49 @@ function BattleView({
                   : ""
             }`}
           />
-          {state.connection === "synced"
-            ? "Synced with server"
-            : state.connection === "connecting"
-              ? "Syncing…"
-              : "Server connection lost"}
-          {state.connection !== "synced" && (
-            <button className="battle-text-button" onClick={session.reload}>
-              Retry
-            </button>
-          )}
+          {state.connection === "synced" ? t("Synced with server") : state.connection === "connecting" ? t("Syncing…") : t("Server connection lost")}
+          {state.connection !== "synced" && (<button className="battle-text-button" onClick={session.reload}>
+              {t("Retry")}
+            </button>)}
         </div>
       </Heading>
-      {state.error && (
-        <div className="battle-error" role="alert">
+      {state.error && (<div className="battle-error" role="alert">
           <span>{state.error}</span>
-          <button onClick={session.dismissError} aria-label="Dismiss battle error">
+          <button onClick={session.dismissError} aria-label={t("Dismiss battle error")}>
             ×
           </button>
-        </div>
-      )}
-      {state.notice && (
-        <div className="notice" role="status">
+        </div>)}
+      {state.notice && (<div className="notice" role="status">
           {state.notice}
-        </div>
-      )}
-      {state.matchId && !match && (
-        <section className="panel" aria-busy="true">
-          <h2>Restoring the server match…</h2>
-          <p>
-            Match ID: <code className="battle-id">{state.matchId}</code>
+        </div>)}
+      {state.matchId && !match && (<section className="panel" aria-busy="true">
+          <h2>{t("Restoring the server match…")}</h2>
+          <p>{t("Match ID:")}{" "}<code className="battle-id">{state.matchId}</code>
           </p>
           <div className="inline-actions">
-            <button className="btn secondary" onClick={session.reload}>
-              Retry match
-            </button>
-            <button className="battle-text-button" disabled={locked} onClick={session.clearMatch}>
-              Clear unavailable saved reference
-            </button>
+            <button className="btn secondary" onClick={session.reload}>{t("Retry match")}</button>
+            <button className="battle-text-button" disabled={locked} onClick={session.clearMatch}>{t("Clear unavailable saved reference")}</button>
           </div>
-        </section>
-      )}
-      {match && (
-        <>
+        </section>)}
+      {match && (<>
           <div className="battle-match-meta">
             <span className="eyebrow">
               {match.type} · {match.status}
             </span>
-            <span>
-              Match ID: <code className="battle-id">{match.id}</code>
+            <span>{t("Match ID:")}{" "}<code className="battle-id">{match.id}</code>
             </span>
-            <button className="battle-text-button" onClick={session.reload}>
-              Refresh server state
-            </button>
+            <button className="battle-text-button" onClick={session.reload}>{t("Refresh server state")}</button>
           </div>
           <Players match={match} userId={userId} />
-          {match.type === "FRIENDLY" && (
-            <Notice>
-              Friendly match: no rating changes. Battle results do not award
-              learning XP or coins.
-            </Notice>
-          )}
-          {match.status === "PENDING" && (
-            <section className="panel battle-invite-panel">
-              <span className="eyebrow">WAITING FOR PLAYER TWO</span>
-              <h2>Your friend has a seat.</h2>
-              {state.invite ? (
-                <>
-                  <p>
-                    Share this private invitation. Invitations last 30 minutes
-                    from creation and can only be used once.
-                  </p>
-                  <label htmlFor="battle-share-code">Invitation code</label>
+          {match.type === "FRIENDLY" && (<Notice>
+              {t("Friendly match: no rating changes. Battle results do not award learning XP or coins.")}
+            </Notice>)}
+          {match.status === "PENDING" && (<section className="panel battle-invite-panel">
+              <span className="eyebrow">{t("WAITING FOR PLAYER TWO")}</span>
+              <h2>{t("Your friend has a seat.")}</h2>
+              {state.invite ? (<>
+                  <p>{t("Share this private invitation. Invitations last 30 minutes from creation and can only be used once.")}</p>
+                  <label htmlFor="battle-share-code">{t("Invitation code")}</label>
                   <div className="battle-input-row">
                     <input
                       id="battle-share-code"
@@ -284,85 +233,55 @@ function BattleView({
                       value={state.invite.inviteCode}
                       onFocus={(event) => event.currentTarget.select()}
                     />
-                    <button className="btn secondary" onClick={() => void copyInvite()}>
-                      Copy code
-                    </button>
+                    <button className="btn secondary" onClick={() => void copyInvite()}>{t("Copy code")}</button>
                   </div>
                   <p role="status" className="muted">
-                    {copied || "The match starts when your friend joins."}
+                    {copied || t("The match starts when your friend joins.")}
                   </p>
-                </>
-              ) : (
-                <p>
-                  Waiting for the second player. The match starts as soon as the
-                  invitation is accepted.
-                </p>
-              )}
-              <Notice>
-                Closing or refreshing this page does not cancel the invitation;
-                the server restores it when you come back.
-              </Notice>
-            </section>
-          )}
-          {terminal && (
-            <section className="battle-result" role="status">
-              <span className="eyebrow">SERVER RESULT</span>
+                </>) : (<p>
+                  {t("Waiting for the second player. The match starts as soon as the invitation is accepted.")}
+                </p>)}
+              <Notice>{t("Closing or refreshing this page does not cancel the invitation; the server restores it when you come back.")}</Notice>
+            </section>)}
+          {terminal && (<section className="battle-result" role="status">
+              <span className="eyebrow">{t("SERVER RESULT")}</span>
               <h2>{resultHeading}</h2>
               <p>
-                {match.type === "FRIENDLY"
-                  ? "Your rating is unchanged."
-                  : "Rating changes above are read from the settled match."}
+                {match.type === "FRIENDLY" ? t("Your rating is unchanged.") : t("Rating changes above are read from the settled match.")}
               </p>
-              <button className="btn" disabled={locked} onClick={session.clearMatch}>
-                Back to matchmaking
-              </button>
-            </section>
-          )}
-          {match.status === "ACTIVE" && (
-            <div className="two-cols battle-workspace">
+              <button className="btn" disabled={locked} onClick={session.clearMatch}>{t("Back to matchmaking")}</button>
+            </section>)}
+          {match.status === "ACTIVE" && (<div className="two-cols battle-workspace">
               <section className="panel" aria-busy={!problem}>
-                {problem ? (
-                  <>
+                {problem ? (<>
                     <span className={`difficulty ${problem.difficulty.toLowerCase()}`}>
                       {problem.difficulty}
                     </span>
                     <h2>{problem.title}</h2>
                     <p className="battle-statement">{problem.statement}</p>
-                    <h3>Public examples</h3>
+                    <h3>{t("Public examples")}</h3>
                     {problem.examples.map((sample, index) => (
                       <pre className="code" key={index}>
                         {problem.language === "cpp"
-                          ? `Input:
-${String(sample.args)}
-Expected output:
-${String(sample.expected)}`
+                          ? t("Input:\n{0}\nExpected output:\n{1}", String(sample.args), String(sample.expected))
                           : `Arguments: ${JSON.stringify(sample.args)}
 Returns: ${JSON.stringify(sample.expected)}`}
                       </pre>
                     ))}
                     <Notice>
-                      {problem.language === "cpp"
-                        ? "Write a complete C++ program: read from stdin and print the answer to stdout."
-                        : <>Write the complete <code>{problem.functionName}</code> {battleLanguage(problem.language).name} {problem.language === "java" ? "method inside class Solution" : "function"}. Return the result, do not read stdin.</>}{" "}
-                      Hidden tests stay on the server.
-                    </Notice>
-                  </>
-                ) : (
-                  <>
-                    <h2>Loading the problem…</h2>
-                    <p>The starter function comes from the public problem API.</p>
-                    <button className="btn secondary" onClick={session.reload}>
-                      Retry problem
-                    </button>
-                  </>
-                )}
+                      {problem.language === "cpp" ? t("Write a complete C++ program: read from stdin and print the answer to stdout.") : <>{t("Write the complete")}{" "}<code>{problem.functionName}</code> {battleLanguage(problem.language).name} {problem.language === "java" ? t("method inside class Solution") : "function"}{t(". Return the result, do not read stdin.")}</>}{" "}{t("Hidden tests stay on the server.")}</Notice>
+                  </>) : (<>
+                    <h2>{t("Loading the problem…")}</h2>
+                    <p>{t("The starter function comes from the public problem API.")}</p>
+                    <button className="btn secondary" onClick={session.reload}>{t("Retry problem")}</button>
+                  </>)}
               </section>
-              <section className="battle-solution" aria-label={`${battleLanguage(problem?.language).name} solution`}>
+              <section className="battle-solution" aria-label={t("{0} solution", battleLanguage(problem?.language).name)}>
                 <Editor
                   title={`${battleLanguage(problem?.language).file} · ${battleLanguage(problem?.language).name}`}
                   value={state.code}
                   onChange={session.setCode}
-                  placeholder="Loading the server starter function…"
+                  placeholder={t("Loading the server starter function…")}
                   smartEditing
                   language={problem?.language ?? "python"}
                 />
@@ -372,105 +291,69 @@ Returns: ${JSON.stringify(sample.expected)}`}
                     disabled={!canSubmit}
                     onClick={() => void session.submit()}
                   >
-                    {busy === "submit" ? "Judging…" : problem?.language === "cpp" ? "Submit program" : "Submit solution"}
+                    {busy === "submit" ? t("Judging…") : problem?.language === "cpp" ? t("Submit program") : t("Submit solution")}
                   </button>
-                  <small className="muted">
-                    {state.code.length.toLocaleString()} / 20,000 characters
-                  </small>
+                  <small className="muted">{t("{0} / 20,000 characters", state.code.length.toLocaleString())}</small>
                 </div>
-                {state.verdict && (
-                  <div className="battle-verdict" role="status">
+                {state.verdict && (<div className="battle-verdict" role="status">
                     <strong>{state.verdict.status.replaceAll("_", " ")}</strong>
-                    <span>
-                      {state.verdict.passedCases} / {state.verdict.totalCases} tests
-                      passed
-                    </span>
+                    <span>{t("{0} / {1} tests passed", state.verdict.passedCases, state.verdict.totalCases)}</span>
                     <p>
-                      {state.verdict.status === "ACCEPTED"
-                        ? "The server checks the authoritative match result after every accepted solution."
-                        : "Edit your function and try again while this match is active."}
+                      {state.verdict.status === "ACCEPTED" ? t("The server checks the authoritative match result after every accepted solution.") : t("Edit your function and try again while this match is active.")}
                     </p>
-                  </div>
-                )}
-                <p className="muted battle-presence">
-                  Opponent presence is not reported by this server. The match only
-                  ends when the server records a result.
-                </p>
+                  </div>)}
+                <p className="muted battle-presence">{t("Opponent presence is not reported by this server. The match only ends when the server records a result.")}</p>
               </section>
-            </div>
-          )}
-          {state.syncedAt && (
-            <p className="muted battle-sync">
-              Last server check:{" "}
-              {new Date(state.syncedAt).toLocaleTimeString("en-GB")}. Active matches
-              refresh every 2.5 seconds.
-            </p>
-          )}
-        </>
-      )}
-      {!state.matchId && (
-        <div className="two-cols">
+            </div>)}
+          {state.syncedAt && (<p className="muted battle-sync">
+              {t("Last server check:")}{" "}
+              {new Date(state.syncedAt).toLocaleTimeString("en-GB")}{t(". Active matches refresh every 2.5 seconds.")}
+            </p>)}
+        </>)}
+      {!state.matchId && (<div className="two-cols">
           <section className="panel">
-            <span className="eyebrow">{friendly ? "FRIENDLY MATCH" : "RANKED · 1 VS 1"}</span>
+            <span className="eyebrow">{friendly ? t("FRIENDLY MATCH") : t("RANKED · 1 VS 1")}</span>
             <div className="arena-stage">
               <div className="arena-symbol">
                 <Icon name={friendly ? "friends" : "duel"} />
               </div>
               <h2>
-                {friendly
-                  ? "A little friendly competition."
-                  : "One problem. Your best thinking."}
+                {friendly ? t("A little friendly competition.") : t("One problem. Your best thinking.")}
               </h2>
               <p className="muted">
-                {friendly
-                  ? "Bring someone who makes you think."
-                  : "The first accepted solution wins. The server settles the rating."}
+                {friendly ? t("Bring someone who makes you think.") : t("The first accepted solution wins. The server settles the rating.")}
               </p>
             </div>
             <div className="battle-rating">
-              <span>
-                Your server rating
-                {state.rating?.rank ? ` · ${state.rating.rank}` : ""}
+              <span>{t("Your server rating")}{state.rating?.rank ? ` · ${state.rating.rank}` : ""}
               </span>
               <strong>{state.rating?.points ?? "…"}</strong>
               <small>
-                {state.rating
-                  ? `${state.rating.wins} wins · ${state.rating.losses} losses · ${state.rating.draws} draws`
-                  : "Loading from your account"}
+                {state.rating ? t("{0} wins · {1} losses · {2} draws", state.rating.wins, state.rating.losses, state.rating.draws) : t("Loading from your account")}
               </small>
             </div>
-            <Notice>
-              Ranked points come from the rank each player held when the match
-              started. Novice players keep their points on a loss.
-            </Notice>
+            <Notice>{t("Ranked points come from the rank each player held when the match started. Novice players keep their points on a loss.")}</Notice>
           </section>
           <section className="panel battle-controls">
-            {state.queue !== "idle" ? (
-              <>
+            {state.queue !== "idle" ? (<>
                 <span className="eyebrow">
-                  {state.queue === "queued" ? "MATCHMAKING" : "QUEUE UNCONFIRMED"}
+                  {state.queue === "queued" ? "MATCHMAKING" : t("QUEUE UNCONFIRMED")}
                 </span>
                 <h2>
-                  {state.queue === "queued"
-                    ? "Finding your next rival…"
-                    : "Check your queue connection."}
+                  {state.queue === "queued" ? t("Finding your next rival…") : t("Check your queue connection.")}
                 </h2>
-                <p>
-                  Keep this page open. Ranked matchmaking measures your connection latency. Cancel before switching modes or trying again.
-                </p>
+                <p>{t("Keep this page open. Ranked matchmaking measures your connection latency. Cancel before switching modes or trying again.")}</p>
                 <button
                   className="btn secondary"
                   disabled={locked}
                   onClick={() => void session.leaveRanked()}
                 >
-                  {busy === "leave" ? "Cancelling…" : "Cancel queue"}
+                  {busy === "leave" ? t("Cancelling…") : t("Cancel queue")}
                 </button>
-              </>
-            ) : friendly ? (
-              <>
-                <h2>Invite or join.</h2>
-                <p>Create a one-use code for a private match.</p>
-                <label htmlFor="friendly-language">Language</label>
+              </>) : friendly ? (<>
+                <h2>{t("Invite or join.")}</h2>
+                <p>{t("Create a one-use code for a private match.")}</p>
+                <label htmlFor="friendly-language">{t("Language")}</label>
                 <select id="friendly-language" value={language} onChange={event => setLanguage(event.target.value as typeof language)}>
                   {Object.entries(BATTLE_LANGUAGES).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}
                 </select>
@@ -479,16 +362,16 @@ Returns: ${JSON.stringify(sample.expected)}`}
                   disabled={locked}
                   onClick={() => void session.createInvite(language)}
                 >
-                  {busy === "invite" ? "Creating invitation…" : "Create invitation"}
+                  {busy === "invite" ? t("Creating invitation…") : t("Create invitation")}
                 </button>
-                <div className="battle-divider">or join a friend</div>
+                <div className="battle-divider">{t("or join a friend")}</div>
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
                     void session.joinInvite(inviteCode);
                   }}
                 >
-                  <label htmlFor="battle-invite-code">Invitation code</label>
+                  <label htmlFor="battle-invite-code">{t("Invitation code")}</label>
                   <input
                     id="battle-invite-code"
                     value={inviteCode}
@@ -502,58 +385,45 @@ Returns: ${JSON.stringify(sample.expected)}`}
                     className="btn secondary"
                     disabled={locked || !inviteCode.trim()}
                   >
-                    {busy === "join" ? "Joining…" : "Join invitation"}
+                    {busy === "join" ? t("Joining…") : t("Join invitation")}
                   </button>
                 </form>
-              </>
-            ) : (
-              <>
-                <h2>Ready when you are.</h2>
-                <p>
-                  Join the shared queue. Both players receive the same
-                  server-selected problem.
-                </p>
-                <label htmlFor="ranked-language">Language</label>
+              </>) : (<>
+                <h2>{t("Ready when you are.")}</h2>
+                <p>{t("Join the shared queue. Both players receive the same server-selected problem.")}</p>
+                <label htmlFor="ranked-language">{t("Language")}</label>
                 <select id="ranked-language" value={language} onChange={event => setLanguage(event.target.value as typeof language)}>
-                  <option value="python">Python</option><option value="javascript">JavaScript</option><option value="java">Java</option><option value="cpp">C++</option>
+                  <option value="python">{t("Python")}</option><option value="javascript">{t("JavaScript")}</option><option value="java">{t("Java")}</option><option value="cpp">C++</option>
                 </select>
-                <label htmlFor="ranked-topic">Topic slug (optional)</label>
-                <input id="ranked-topic" placeholder="Any topic" maxLength={64} value={topic} onChange={event => setTopic(event.target.value)} />
-                <label htmlFor="ranked-difficulty">Difficulty</label>
+                <label htmlFor="ranked-topic">{t("Topic slug (optional)")}</label>
+                <input id="ranked-topic" placeholder={t("Any topic")} maxLength={64} value={topic} onChange={event => setTopic(event.target.value)} />
+                <label htmlFor="ranked-difficulty">{t("Difficulty")}</label>
                 <select id="ranked-difficulty" value={difficulty} onChange={event => setDifficulty(event.target.value as typeof difficulty)}>
-                  <option value="">Any</option><option value="EASY">Easy</option><option value="MEDIUM">Medium</option><option value="HARD">Hard</option>
+                  <option value="">{t("Any")}</option><option value="EASY">{t("Easy")}</option><option value="MEDIUM">{t("Medium")}</option><option value="HARD">{t("Hard")}</option>
                 </select>
                 <button
                   className="btn"
                   disabled={locked || state.connection === "offline"}
                   onClick={() => void session.joinRanked({ language, topicSlug: topic.trim() || null, difficulty: difficulty || null })}
                 >
-                  {busy === "queue" ? "Joining queue…" : "Find ranked opponent"}
+                  {busy === "queue" ? t("Joining queue…") : t("Find ranked opponent")}
                 </button>
-                <p className="muted">
-                  Queue tickets expire after ten minutes. A lost answer is
-                  never treated as a confirmed match.
-                </p>
-              </>
-            )}
+                <p className="muted">{t("Queue tickets expire after ten minutes. A lost answer is never treated as a confirmed match.")}</p>
+              </>)}
             <a className="battle-mode-link" href={friendly ? "#duel" : "#friends"}>
-              {friendly ? "Go to ranked arena" : "Play a friendly match"}{" "}
+              {friendly ? t("Go to ranked arena") : t("Play a friendly match")}{" "}
               <Icon name="arrow" />
             </a>
             <details className="battle-recovery">
-              <summary>Restore a match by ID</summary>
-              <p>
-                An active match and your queue ticket recover automatically from
-                the server when this page loads. If you saved a match ID from
-                another browser, paste it here.
-              </p>
+              <summary>{t("Restore a match by ID")}</summary>
+              <p>{t("An active match and your queue ticket recover automatically from the server when this page loads. If you saved a match ID from another browser, paste it here.")}</p>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
                   void session.recoverMatch(restoreId);
                 }}
               >
-                <label htmlFor="battle-restore-id">Match ID</label>
+                <label htmlFor="battle-restore-id">{t("Match ID")}</label>
                 <input
                   id="battle-restore-id"
                   value={restoreId}
@@ -564,14 +434,11 @@ Returns: ${JSON.stringify(sample.expected)}`}
                 <button
                   className="btn secondary"
                   disabled={locked || !restoreId.trim() || state.queue !== "idle"}
-                >
-                  Restore match
-                </button>
+                >{t("Restore match")}</button>
               </form>
             </details>
           </section>
-        </div>
-      )}
+        </div>)}
     </div>
   );
 }

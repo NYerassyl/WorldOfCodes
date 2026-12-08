@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useRef, useState, type FormEvent } from "react";
 import { useAuth, authErrorMessage } from "../lib/auth";
 import { ApiError } from "../lib/api";
@@ -11,7 +12,7 @@ function profileErrorMessage(caught: unknown) {
     caught instanceof ApiError &&
     caught.code === "NICKNAME_CHANGE_PAYMENT_REQUIRED"
   ) {
-    return "This account already used its free nickname change. Paid changes are not available yet.";
+    return t("This account already used its free nickname change. Paid changes are not available yet.");
   }
   return authErrorMessage(caught);
 }
@@ -39,9 +40,7 @@ function SignedOut() {
 
   if (status === "loading") {
     return (
-      <p className="muted" role="status">
-        Checking your session…
-      </p>
+      <p className="muted" role="status">{t("Checking your session…")}</p>
     );
   }
 
@@ -49,19 +48,15 @@ function SignedOut() {
     return (
       <>
         <div className="result error" role="alert">
-          {error ?? "Cannot reach the WorldOfCodes server."}
+          {error ?? t("Cannot reach the WorldOfCodes server.")}
         </div>
         <div className="account-actions">
-          <button className="btn" type="button" onClick={() => void retry()}>
-            Retry connection
-          </button>
+          <button className="btn" type="button" onClick={() => void retry()}>{t("Retry connection")}</button>
           <button
             className="btn secondary"
             type="button"
             onClick={() => void logout().catch(() => {})}
-          >
-            Revoke session and sign out
-          </button>
+          >{t("Revoke session and sign out")}</button>
         </div>
       </>
     );
@@ -92,7 +87,7 @@ function SignedOut() {
   return (
     <>
       {error && <div className="result error" role="alert">{error}</div>}
-      <div className="account-tabs" role="group" aria-label="Account access">
+      <div className="account-tabs" role="group" aria-label={t("Account access")}>
         <button
           type="button"
           className={`account-tab${mode === "login" ? " active" : ""}`}
@@ -101,9 +96,7 @@ function SignedOut() {
             setMode("login");
             setNotice(null);
           }}
-        >
-          Sign in
-        </button>
+        >{t("Sign in")}</button>
         <button
           type="button"
           className={`account-tab${mode === "register" ? " active" : ""}`}
@@ -112,20 +105,11 @@ function SignedOut() {
             setMode("register");
             setNotice(null);
           }}
-        >
-          Create account
-        </button>
+        >{t("Create account")}</button>
       </div>
-      <p className="account-note">
-        An account keeps your nickname, level, XP and coins on the WorldOfCodes
-        server. Python lessons, challenges and typing exercises sync with your
-        account. Other language tracks are local practice without account
-        rewards.
-      </p>
+      <p className="account-note">{t("An account keeps your nickname, level, XP and coins on the WorldOfCodes server. Python lessons, challenges and typing exercises sync with your account. Other language tracks are local practice without account rewards.")}</p>
       <form className="account-form" onSubmit={submit}>
-        <label>
-          Email
-          <input
+        <label>{t("Email")}<input
             type="email"
             autoComplete="email"
             required
@@ -134,9 +118,7 @@ function SignedOut() {
             onChange={(event) => setEmail(event.target.value)}
           />
         </label>
-        <label>
-          Password
-          <input
+        <label>{t("Password")}<input
             type="password"
             autoComplete={
               mode === "login" ? "current-password" : "new-password"
@@ -148,9 +130,8 @@ function SignedOut() {
             onChange={(event) => setPassword(event.target.value)}
           />
         </label>
-        {mode === "register" && (
-          <label>
-            Username
+        {mode === "register" && (<label>
+            {t("Username")}
             <input
               required
               minLength={3}
@@ -160,20 +141,11 @@ function SignedOut() {
               value={nickname}
               onChange={(event) => setNickname(event.target.value)}
             />
-            <small className="account-hint">
-              3–24 lowercase letters.
-            </small>
-          </label>
-        )}
+            <small className="account-hint">{t("3–24 lowercase letters.")}</small>
+          </label>)}
         <div className="account-actions">
           <button className="btn" type="submit" disabled={busy}>
-            {busy
-              ? mode === "login"
-                ? "Signing in…"
-                : "Creating account…"
-              : mode === "login"
-                ? "Sign in"
-                : "Create account"}
+            {busy ? mode === "login" ? t("Signing in…") : t("Creating account…") : mode === "login" ? t("Sign in") : t("Create account")}
             {!busy && <Icon name="arrow" />}
           </button>
         </div>
@@ -207,7 +179,7 @@ function SignedIn() {
       dialog.current?.close();
       setName(next.displayName ?? next.nickname);
       setAvatarUrl(next.avatarUrl ?? "");
-      setNotice({ tone: "ok", text: "Your server profile has been updated." });
+      setNotice({ tone: "ok", text: t("Your server profile has been updated.") });
     } catch (caught) {
       setNotice({ tone: "error", text: profileErrorMessage(caught) });
     } finally {
@@ -239,40 +211,38 @@ function SignedIn() {
       </div>
       <dl className="account-facts">
         <div>
-          <dt>Level</dt>
+          <dt>{t("Level")}</dt>
           <dd>{user.level}</dd>
         </div>
         <div>
-          <dt>Server XP</dt>
+          <dt>{t("Server XP")}</dt>
           <dd>{user.xp}</dd>
         </div>
         <div>
-          <dt>Coins</dt>
+          <dt>{t("Coins")}</dt>
           <dd>{user.coins}</dd>
         </div>
-        {typeof user.completedLessons === "number" && (
-          <div>
-            <dt>Lessons completed</dt>
+        {typeof user.completedLessons === "number" && (<div>
+            <dt>{t("Lessons completed")}</dt>
             <dd>{user.completedLessons}</dd>
-          </div>
-        )}
+          </div>)}
       </dl>
       <div className="account-actions"><button className="btn" onClick={()=>{
         setHandle(user.nickname); setName(user.displayName ?? user.nickname); setBio(user.bio ?? ""); setAvatarUrl(user.avatarUrl ?? "");
         setNotice(null); dialog.current?.showModal();
-      }}>Edit profile</button><button className="btn secondary" disabled={busy} onClick={signOut}>Sign out</button></div>
+      }}>{t("Edit profile")}</button><button className="btn secondary" disabled={busy} onClick={signOut}>{t("Sign out")}</button></div>
       <NoticeLine notice={notice?.tone === "ok" ? notice : null}/>
       <dialog ref={dialog} className="identity-editor" aria-labelledby="edit-title">
         <form onSubmit={save}>
-          <header><h2 id="edit-title">Edit profile</h2><button className="btn secondary" type="button" aria-label="Close editor" onClick={()=>dialog.current?.close()}>×</button></header>
+          <header><h2 id="edit-title">{t("Edit profile")}</h2><button className="btn secondary" type="button" aria-label={t("Close editor")} onClick={()=>dialog.current?.close()}>×</button></header>
           <div className="edit-avatar"><span className="account-avatar"><AvatarFace url={avatarUrl || null} name={name || user.nickname}/></span><div><strong>{name || user.nickname}</strong><small>@{user.nickname}</small></div></div>
-          <label>Profile photo link<input type="url" pattern="https://.+" placeholder="https://example.com/photo.jpg" maxLength={512} value={avatarUrl.startsWith("data:")?"":avatarUrl} onChange={e=>setAvatarUrl(e.target.value)}/></label>
-          {avatarUrl && <button type="button" className="remove-photo" onClick={()=>setAvatarUrl("")}>Remove photo</button>}
-          <label>Username<input required maxLength={24} minLength={3} pattern={handle===user.nickname?undefined:"[a-z]+"} value={handle} onChange={e=>setHandle(e.target.value)}/><small>3–24 lowercase letters.</small></label>
-          <label>Display name<input required maxLength={40} value={name} onChange={e=>setName(e.target.value)}/><small>Change once every 14 days.</small></label>
-          <label>Bio<textarea rows={3} maxLength={300} value={bio} onChange={e=>setBio(e.target.value)}/><small>{bio.length}/300</small></label>
+          <label>{t("Profile photo link")}<input type="url" pattern="https://.+" placeholder="https://example.com/photo.jpg" maxLength={512} value={avatarUrl.startsWith("data:")?"":avatarUrl} onChange={e=>setAvatarUrl(e.target.value)}/></label>
+          {avatarUrl && <button type="button" className="remove-photo" onClick={()=>setAvatarUrl("")}>{t("Remove photo")}</button>}
+          <label>{t("Username")}<input required maxLength={24} minLength={3} pattern={handle===user.nickname?undefined:"[a-z]+"} value={handle} onChange={e=>setHandle(e.target.value)}/><small>{t("3–24 lowercase letters.")}</small></label>
+          <label>{t("Display name")}<input required maxLength={40} value={name} onChange={e=>setName(e.target.value)}/><small>{t("Change once every 14 days.")}</small></label>
+          <label>{t("Bio")}<textarea rows={3} maxLength={300} value={bio} onChange={e=>setBio(e.target.value)}/><small>{bio.length}/300</small></label>
           <NoticeLine notice={notice?.tone === "error" ? notice : null}/>
-          <footer><button className="btn secondary" type="button" onClick={()=>dialog.current?.close()}>Cancel</button><button className="btn" disabled={busy}>{busy?"Saving…":"Save changes"}</button></footer>
+          <footer><button className="btn secondary" type="button" onClick={()=>dialog.current?.close()}>{t("Cancel")}</button><button className="btn" disabled={busy}>{busy ? t("Saving…") : t("Save changes")}</button></footer>
         </form>
       </dialog>
     </>
@@ -284,9 +254,9 @@ export default function AccountPanel() {
   return (
     <section className="panel account-panel" aria-labelledby="account-title">
       <div className="section-head">
-        <h2 id="account-title">Account</h2>
+        <h2 id="account-title">{t("Account")}</h2>
         <span className="tag">
-          {status === "authenticated" ? "SERVER SESSION" : "OPTIONAL"}
+          {status === "authenticated" ? t("SERVER SESSION") : "OPTIONAL"}
         </span>
       </div>
       {status === "authenticated" ? <SignedIn /> : <SignedOut />}

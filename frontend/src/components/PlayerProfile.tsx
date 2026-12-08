@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "../lib/i18n";
 import { useEffect, useState } from 'react';
 import { request } from '../lib/api';
 import Avatar from './Avatar';
@@ -19,22 +20,22 @@ function Practice({activity}:{activity:Activity}) {
     if (!months.has(month)) months.set(month, []);
     months.get(month)!.push(entry);
   }
-  return <section className="panel practice-history"><h2>Practice activity</h2>
+  return <section className="panel practice-history"><h2>{t("Practice activity")}</h2>
     <dl className="practice-totals">{Object.entries({'Submissions':activity.year.submissions,'Problems solved':activity.year.solved,
-      'Current streak':activity.current_streak,'Longest streak':activity.longest_streak}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}{k.includes('streak')?' days':''}</dd></div>)}</dl>
+      'Current streak':activity.current_streak,'Longest streak':activity.longest_streak}).map(([k,v])=><div key={k}><dt>{t(k)}</dt><dd>{v}{k.includes('streak') ? ' '+t('days') : ''}</dd></div>)}</dl>
     <div className="practice-months">{Array.from(months,([month,days])=><div key={month}>
-      <small>{new Date(month+'-01T12:00:00Z').toLocaleDateString('en',{month:'short',year:'2-digit',timeZone:'UTC'})}</small>
+      <small>{new Date(month+'-01T12:00:00Z').toLocaleDateString(uiLanguage,{month:'short',year:'2-digit',timeZone:'UTC'})}</small>
       <div className="practice-days">{days.map(([day,count],i)=>{
-        const label=day+' · '+count.submissions+' submissions · '+count.solved+' solved';
+        const label=day+' · '+count.submissions+' '+t('submissions')+' · '+count.solved+' '+t('solved');
         return <button key={day} title={label} aria-label={label} data-busy={Math.min(count.submissions,3)}
           style={i===0?{gridRowStart:(new Date(day+'T12:00:00Z').getUTCDay()+6)%7+1}:undefined}
           onFocus={()=>select(label)} onMouseEnter={()=>select(label)} onClick={()=>select(label)} />;
       })}</div></div>)}</div>
-    <p aria-live="polite">{selected || 'Select a day to view activity (UTC).'}</p>
-    <table><caption>Monthly comparison</caption><thead><tr><th>Period</th><th>Submissions</th><th>Solved</th></tr></thead>
-      <tbody>{([['Last 30 days',activity.recent],['Previous 30 days',activity.previous]] as const).map(([title,c])=><tr key={title}><th>{title}</th><td>{c.submissions}</td><td>{c.solved}</td></tr>)}</tbody></table>
-    <div className="practice-breakdown">{([['By topic',activity.topics],['By difficulty',activity.difficulties]] as const).map(([title,items])=><section key={title}><h3>{title}</h3>
-      {Object.entries(items).length? <ul>{Object.entries(items).sort((a,b)=>b[1]-a[1]).map(([name,n])=><li key={name}>{name} · {n}</li>)}</ul>:<p>No problems solved yet.</p>}</section>)}</div>
+    <p aria-live="polite">{selected || t("Select a day to view activity (UTC).")}</p>
+    <table><caption>{t("Monthly comparison")}</caption><thead><tr><th>{t("Period")}</th><th>{t("Submissions")}</th><th>{t("Solved")}</th></tr></thead>
+      <tbody>{([['Last 30 days',activity.recent],['Previous 30 days',activity.previous]] as const).map(([title,c])=><tr key={title}><th>{t(title)}</th><td>{c.submissions}</td><td>{c.solved}</td></tr>)}</tbody></table>
+    <div className="practice-breakdown">{([[t("By topic"),activity.topics],[t("By difficulty"),activity.difficulties]] as const).map(([title,items])=><section key={title}><h3>{title}</h3>
+      {Object.entries(items).length ? <ul>{Object.entries(items).sort((a,b)=>b[1]-a[1]).map(([name,n])=><li key={name}>{name} · {n}</li>)}</ul> : <p>{t("No problems solved yet.")}</p>}</section>)}</div>
   </section>;
 }
 
@@ -68,9 +69,9 @@ export default function PlayerProfile({id,me}:{id:string;me:string}) {
     {id!==me && <div className="account-identity"><span className="account-avatar"><Avatar url={profile.avatarUrl} name={profile.nickname}/></span>
       <div><h2>{profile.displayName || profile.nickname}</h2><p>@{profile.nickname}</p><p>{profile.bio}</p></div></div>}
     <div className="account-actions">{(['followers','following'] as const).map(group=><button className="btn secondary" disabled={busy} key={group} aria-expanded={direction===group}
-      onClick={()=>direction===group?open(null):load(group)}>{profile.counts[group]} {group}</button>)}
-      {id!==me && <><button className="btn" disabled={busy} onClick={follow}>{profile.following?'Unfollow':'Follow'}</button><a className="btn secondary" href={'#chat/'+id}>Message</a></>}</div>
-    {direction && list && <div><h3>{direction==='followers'?'Followers':'Following'}</h3>{list.players.map(p=><p key={p.id}><a href={p.id===me?'#profile':'#profile/'+p.id}>{p.displayName || p.nickname} · @{p.nickname}</a></p>)}
-      {!list.players.length && <p>No players yet.</p>}{list.next && <button disabled={busy} onClick={()=>load(direction,list.next!)}>Load more</button>}</div>}
-    </section>}{activity?<Practice activity={activity}/>:<p role="status">{activityError || 'Loading practice activity…'}</p>}</>;
+      onClick={()=>direction===group?open(null):load(group)}>{profile.counts[group]} {t(group)}</button>)}
+      {id!==me && <><button className="btn" disabled={busy} onClick={follow}>{profile.following ? t("Unfollow") : t("Follow")}</button><a className="btn secondary" href={'#chat/'+id}>{t("Message")}</a></>}</div>
+    {direction && list && <div><h3>{direction==='followers' ? t("Followers") : t("Following")}</h3>{list.players.map(p=><p key={p.id}><a href={p.id===me?'#profile':'#profile/'+p.id}>{p.displayName || p.nickname} · @{p.nickname}</a></p>)}
+      {!list.players.length && <p>{t("No players yet.")}</p>}{list.next && <button disabled={busy} onClick={()=>load(direction,list.next!)}>{t("Load more")}</button>}</div>}
+    </section>}{activity ? <Practice activity={activity}/> : <p role="status">{activityError || t("Loading practice activity…")}</p>}</>;
 }

@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useState } from "react";
 import { problems, difficultyNames } from "../lib/data";
 import { useStore } from "../lib/store";
@@ -12,12 +13,10 @@ export default function Algorithms({ id }: { id?: string }) {
     return (
       <>
         <Heading
-          title="Challenge not found"
-          description="Pick a challenge from the library."
+          title={t("Challenge not found")}
+          description={t("Pick a challenge from the library.")}
         />
-        <a href="#algorithms" className="btn">
-          Back to challenges
-        </a>
+        <a href="#algorithms" className="btn">{t("Back to challenges")}</a>
       </>
     );
   if (problem)
@@ -27,25 +26,20 @@ export default function Algorithms({ id }: { id?: string }) {
           title={problem.title}
           description={`${problem.topic} / ${difficultyNames[problem.difficulty]}`}
         >
-          <a className="btn secondary" href="#algorithms">
-            ← Challenges
-          </a>
+          <a className="btn secondary" href="#algorithms">{t("← Challenges")}</a>
         </Heading>
         <div className="two-cols">
           <section className="panel">
             <span className={`difficulty ${problem.difficulty}`}>
               {difficultyNames[problem.difficulty]}
             </span>
-            <h2 style={{ marginTop: 18 }}>The challenge</h2>
+            <h2 style={{ marginTop: 18 }}>{t("The challenge")}</h2>
             <p className="theory-text">{problem.description}</p>
-            <h3>Input</h3>
+            <h3>{t("Input")}</h3>
             <pre className="code">{problem.input}</pre>
-            <h3>Expected output</h3>
+            <h3>{t("Expected output")}</h3>
             <pre className="code">{problem.output}</pre>
-            <Notice>
-              Use this example to understand the problem. Full test evaluation
-              is coming soon.
-            </Notice>
+            <Notice>{t("Use this example to understand the problem. Full test evaluation is coming soon.")}</Notice>
           </section>
           <section>
             <Editor
@@ -58,16 +52,11 @@ export default function Algorithms({ id }: { id?: string }) {
               <button
                 className="btn"
                 disabled
-                title="Code evaluation is not available yet"
-              >
-                Submit solution
-              </button>
-              <span className="muted">Draft saved on this device</span>
+                title={t("Code evaluation is not available yet")}
+              >{t("Submit solution")}</button>
+              <span className="muted">{t("Draft saved on this device")}</span>
             </div>
-            <p className="screen-label">
-              Write and save your solution. Running tests and submitting for
-              evaluation are not available in this preview.
-            </p>
+            <p className="screen-label">{t("Write and save your solution. Running tests and submitting for evaluation are not available in this preview.")}</p>
           </section>
         </div>
       </>
@@ -81,35 +70,35 @@ export default function Algorithms({ id }: { id?: string }) {
   return (
     <>
       <Heading
-        title="A new way to think."
-        description="Build your problem-solving instincts, one challenge at a time."
+        title={t("A new way to think.")}
+        description={t("Build your problem-solving instincts, one challenge at a time.")}
       >
-        <span className="date-pill">{problems.length} practice problems</span>
+        <span className="date-pill">{t("{0} practice problems", problems.length)}</span>
       </Heading>
       <div className="panel">
         <div className="filters">
           <input
-            aria-label="Search challenges"
-            placeholder="Search challenges…"
+            aria-label={t("Search challenges")}
+            placeholder={t("Search challenges…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select
-            aria-label="Topic"
+            aria-label={t("Topic")}
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
           >
-            <option value="all">All topics</option>
-            {[...new Set(problems.map((p) => p.topic))].map((t) => (
-              <option key={t}>{t}</option>
+            <option value="all">{t("All topics")}</option>
+            {[...new Set(problems.map((p) => p.topic))].map((topicName) => (
+              <option key={topicName}>{topicName}</option>
             ))}
           </select>
           <select
-            aria-label="Difficulty"
+            aria-label={t("Difficulty")}
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value)}
           >
-            <option value="all">All difficulties</option>
+            <option value="all">{t("All difficulties")}</option>
             {Object.entries(difficultyNames).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
@@ -120,11 +109,11 @@ export default function Algorithms({ id }: { id?: string }) {
         <table className="problem-list">
           <thead>
             <tr>
-              <th>CHALLENGE</th>
-              <th>TOPIC</th>
-              <th>DIFFICULTY</th>
+              <th>{t("CHALLENGE")}</th>
+              <th>{t("TOPIC")}</th>
+              <th>{t("DIFFICULTY")}</th>
               <th>
-                <span className="sr-only">Action</span>
+                <span className="sr-only">{t("Action")}</span>
               </th>
             </tr>
           </thead>
@@ -149,18 +138,16 @@ export default function Algorithms({ id }: { id?: string }) {
                   <a
                     className="problem-open"
                     href={`#algorithms/${p.id}`}
-                    aria-label={`${p.title} — open`}
-                  >
-                    Open <Icon name="arrow" />
+                    aria-label={t("{0} — open", p.title)}
+                  >{t("Open")}{" "}<Icon name="arrow" />
                   </a>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!filtered.length && (
-          <div className="empty">
-            No challenges match these filters.
+        {!filtered.length && (<div className="empty">
+            {t("No challenges match these filters.")}
             <br />
             <button
               className="btn secondary"
@@ -169,11 +156,8 @@ export default function Algorithms({ id }: { id?: string }) {
                 setTopic("all");
                 setDifficulty("all");
               }}
-            >
-              Clear filters
-            </button>
-          </div>
-        )}
+            >{t("Clear filters")}</button>
+          </div>)}
       </div>
     </>
   );

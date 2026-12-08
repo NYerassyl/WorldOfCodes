@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useState } from "react";
 import { Icon } from "./UI";
 export default function WorldArt() {
@@ -12,8 +13,7 @@ export default function WorldArt() {
         <span className="note-icon">
           <Icon name="sparkle" />
         </span>
-        <div>
-          A little practice.<strong>A lot of possibility.</strong>
+        <div>{t("A little practice.")}<strong>{t("A lot of possibility.")}</strong>
         </div>
       </div>
       <div className="workbench-window">
@@ -23,13 +23,13 @@ export default function WorldArt() {
             <i />
             <i />
           </span>
-          <span>your-next-chapter</span>
+          <span>{t("your-next-chapter")}</span>
           <Icon name="code" />
         </div>
         <div
           className="workbench-tabs"
           role="tablist"
-          aria-label="Hero code example"
+          aria-label={t("Hero code example")}
         >
           <button
             role="tab"
@@ -37,25 +37,22 @@ export default function WorldArt() {
             onClick={() => setLanguage("js")}
             className={language === "js" ? "selected" : ""}
           >
-            <span className="file-icon js-file">JS</span>journey.js
-          </button>
+            <span className="file-icon js-file">{t("JS")}</span>{t("journey.js")}</button>
           <button
             role="tab"
             aria-selected={language === "css"}
             onClick={() => setLanguage("css")}
             className={language === "css" ? "selected" : ""}
           >
-            <span className="file-icon css-file">#</span>world.css
-          </button>
+            <span className="file-icon css-file">#</span>{t("world.css")}</button>
         </div>
         <div
           className="workbench-code"
           role="tabpanel"
-          aria-label={language === "js" ? "JavaScript example" : "CSS example"}
+          aria-label={language === "js" ? t("JavaScript example") : t("CSS example")}
           key={language}
         >
-          {language === "js" ? (
-            <>
+          {language === "js" ? (<>
               <div>
                 <i>01</i>
                 <code>
@@ -108,9 +105,7 @@ export default function WorldArt() {
                   <span className="code-cursor" />
                 </code>
               </div>
-            </>
-          ) : (
-            <>
+            </>) : (<>
               <div>
                 <i>01</i>
                 <code>
@@ -162,16 +157,13 @@ export default function WorldArt() {
                   </span>
                 </code>
               </div>
-            </>
-          )}
+            </>)}
         </div>
         <div className="workbench-status">
           <span>
-            <Icon name="branch" /> your-journey
-          </span>
+            <Icon name="branch" />{" "}{t("your-journey")}</span>
           <span>
-            <i /> Ready when you are
-          </span>
+            <i />{" "}{t("Ready when you are")}</span>
         </div>
       </div>
       <div className="achievement-note">
@@ -179,19 +171,19 @@ export default function WorldArt() {
           <Icon name="planet" />
         </span>
         <div>
-          <small>HELLO, NEW WORLD.</small>
-          <strong>Big things start small.</strong>
+          <small>{t("HELLO, NEW WORLD.")}</small>
+          <strong>{t("Big things start small.")}</strong>
         </div>
         <span className="achievement-arrow">
           <Icon name="arrow-up" />
         </span>
       </div>
       <div className="workbench-caption">
-        <span>LEARN</span>
+        <span>{t("LEARN")}</span>
         <i />
-        <span>PRACTICE</span>
+        <span>{t("PRACTICE")}</span>
         <i />
-        <span>LEVEL UP</span>
+        <span>{t("LEVEL UP")}</span>
       </div>
     </div>
   );
