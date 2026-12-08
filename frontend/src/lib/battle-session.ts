@@ -98,6 +98,7 @@ export class BattleSession {
   private lastHeartbeat = 0;
   private resumedTicket: string | undefined;
   private queueRevision = 0;
+  private queueExpiresAt: number | undefined;
   private async maintainQueue(snapshot: BattleStateSnapshot) {
     if (snapshot.queue.status !== "QUEUED") { this.queueTicket = undefined; this.resumedTicket = undefined; return; }
     this.queueTicket = snapshot.queue.ticketId;
@@ -146,8 +147,9 @@ export class BattleSession {
     if (this.active) return;
     this.active = true;
     this.abort = new AbortController();
-    this.options.rankedSocket?.onChange(() => {
+    this.options.rankedSocket?.onChange((event) => {
       this.resumedTicket = undefined;
+      if (event === "ranked:timeout" && this.active && !this.matchId) this.queueTimedOut();
       if (this.active && !this.state.busy) void this.refresh();
     });
     this.refreshing = true;
@@ -212,8 +214,20 @@ export class BattleSession {
 
   private applyQueue(snapshot: BattleStateSnapshot) {
     if (this.matchId) return;
-    if (snapshot.queue?.status === "QUEUED") this.update({ queue: "queued" });
-    else if (snapshot.queue?.status === "NOT_QUEUED") this.update({ queue: "idle" });
+    if (snapshot.queue?.status === "QUEUED") {
+      this.queueExpiresAt = snapshot.queue.expiresAt ? Date.parse(snapshot.queue.expiresAt) : undefined;
+      this.update({ queue: "queued" });
+    } else if (snapshot.queue?.status === "NOT_QUEUED") {
+      // The server may drop an expired ticket on a state read before the sweep emits.
+      if (this.queueExpiresAt !== undefined && Date.now() >= this.queueExpiresAt) this.queueTimedOut();
+      else this.update({ queue: "idle" });
+    }
+  }
+
+  private queueTimedOut() {
+    this.queueExpiresAt = undefined;
+    this.queueTicket = undefined;
+    this.update({ queue: "idle", notice: "No opponent was found in time. Join the queue again." });
   }
 
   private async applyMatch(match: BattleMatch) {
@@ -251,7 +265,7 @@ export class BattleSession {
   private async loadMatch(id: string, known?: BattleMatch) {
     this.matchId = id;
     this.problemId = null;
-    this.update({ matchId: id, match: known ?? null, problem: null, code: "", verdict: null, queue: "idle" });
+    this.update({ matchId: id, match: known ?? null, problem: null, code: "", verdict: null, queue: "idle", notice: null });
     const match = known ?? (await this.api.getBattleMatch(id, this.abort.signal));
     if (!this.active || this.matchId !== id) return;
     await this.applyMatch(match);
@@ -410,6 +424,7 @@ export class BattleSession {
         if (this.queueTicket === id) {
           this.queueTicket = undefined;
           this.resumedTicket = undefined;
+          this.queueExpiresAt = undefined;
           this.update({ queue: "idle", notice: "You have left the ranked queue." });
         }
         return;

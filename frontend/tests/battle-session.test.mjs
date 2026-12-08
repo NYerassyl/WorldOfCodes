@@ -302,3 +302,32 @@ test("lost join response recovers ticket before cancel; never sends undefined", 
   assert.deepEqual(calls, ["lost-response"]);
   assert.equal(session.getSnapshot().queue, "idle");
 });
+
+test("a ranked:timeout event leaves the queue and tells the player", async (t) => {
+  let change;
+  const rankedSocket = {
+    connected: () => true,
+    join: async () => ({ status: "QUEUED", ticketId: "ticket-1" }),
+    resume: async () => ({ status: "QUEUED", ticketId: "ticket-1" }),
+    leave: async () => ({ status: "LEFT_QUEUE", removed: true }),
+    onChange: (handler) => { change = handler; },
+    close: () => {},
+  };
+  const session = new BattleSession({
+    userId: "u1", storage: memoryStorage(), pollMs: 1_000_000, onExpired: () => {}, rankedSocket,
+    api: {
+      getBattleState: async () => ({ match: null, queue: { status: "NOT_QUEUED" } }),
+      getBattleRating: async () => clone(rating),
+    },
+  });
+  t.after(() => session.stop());
+  session.start();
+  await flush();
+  await session.joinRanked();
+  await flush();
+  assert.equal(session.getSnapshot().queue, "queued");
+  change("ranked:timeout");
+  await flush();
+  assert.equal(session.getSnapshot().queue, "idle");
+  assert.match(session.getSnapshot().notice ?? "", /no opponent was found/i);
+});

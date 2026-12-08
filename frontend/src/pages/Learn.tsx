@@ -222,6 +222,16 @@ function LanguageTrack({ language }: { language: Language }) {
         })}
       </div>
       <div className="learning-extra">
+        {["javascript", "java", "cpp"].includes(language.id) && (
+          <a className="practice-card" href={`#learn/${language.id}/server`}>
+            <span>⌘</span>
+            <div>
+              <h3>Judged {language.name} practice</h3>
+              <p>Server-checked problems that save account progress</p>
+            </div>
+            <b>↗</b>
+          </a>
+        )}
         <a className="practice-card" href="#algorithms">
           <span>&lt;/&gt;</span>
           <div>

@@ -16,7 +16,7 @@ export default function Arena({ friendly = false }: { friendly?: boolean }) {
       <>
         <Heading
           title={friendly ? "Bring a friend." : "Meet your next challenge."}
-          description="Real opponents. One Python problem. Results recorded by the server."
+          description="Real opponents. One coding problem. Results recorded by the server."
         />
         <section className="panel battle-signin">
           <Icon name={friendly ? "friends" : "duel"} />
@@ -44,6 +44,14 @@ export default function Arena({ friendly = false }: { friendly?: boolean }) {
     />
   );
 }
+
+const BATTLE_LANGUAGES: Record<string, { name: string; file: string }> = {
+  python: { name: "Python", file: "solution.py" },
+  javascript: { name: "JavaScript", file: "solution.js" },
+  java: { name: "Java", file: "Solution.java" },
+  cpp: { name: "C++", file: "solution.cpp" },
+};
+const battleLanguage = (id = "python") => BATTLE_LANGUAGES[id] ?? BATTLE_LANGUAGES.python;
 
 function BattleRuntime({
   friendly,
@@ -181,7 +189,7 @@ function BattleView({
         }
         description={
           match
-            ? "Server-verified Python battles. No client-calculated results."
+            ? "Server-verified battles. No client-calculated results."
             : friendly
               ? "Invite a friend. Same problem, no rating at stake."
               : "One opponent. One problem. Your best thinking."
@@ -323,14 +331,20 @@ function BattleView({
                     <h3>Public examples</h3>
                     {problem.examples.map((sample, index) => (
                       <pre className="code" key={index}>
-                        Arguments: {JSON.stringify(sample.args)}
-                        {"\n"}Returns: {JSON.stringify(sample.expected)}
+                        {problem.language === "cpp"
+                          ? `Input:
+${String(sample.args)}
+Expected output:
+${String(sample.expected)}`
+                          : `Arguments: ${JSON.stringify(sample.args)}
+Returns: ${JSON.stringify(sample.expected)}`}
                       </pre>
                     ))}
                     <Notice>
-                      Write the complete <code>{problem.functionName}</code> Python
-                      function. Return the result, do not read stdin. Hidden tests
-                      stay on the server.
+                      {problem.language === "cpp"
+                        ? "Write a complete C++ program: read from stdin and print the answer to stdout."
+                        : <>Write the complete <code>{problem.functionName}</code> {battleLanguage(problem.language).name} {problem.language === "java" ? "method inside class Solution" : "function"}. Return the result, do not read stdin.</>}{" "}
+                      Hidden tests stay on the server.
                     </Notice>
                   </>
                 ) : (
@@ -343,14 +357,14 @@ function BattleView({
                   </>
                 )}
               </section>
-              <section className="battle-solution" aria-label="Python solution">
+              <section className="battle-solution" aria-label={`${battleLanguage(problem?.language).name} solution`}>
                 <Editor
-                  title="solution.py · Python"
+                  title={`${battleLanguage(problem?.language).file} · ${battleLanguage(problem?.language).name}`}
                   value={state.code}
                   onChange={session.setCode}
                   placeholder="Loading the server starter function…"
                   smartEditing
-                  language="python"
+                  language={problem?.language ?? "python"}
                 />
                 <div className="inline-actions">
                   <button
@@ -358,7 +372,7 @@ function BattleView({
                     disabled={!canSubmit}
                     onClick={() => void session.submit()}
                   >
-                    {busy === "submit" ? "Judging…" : "Submit full function"}
+                    {busy === "submit" ? "Judging…" : problem?.language === "cpp" ? "Submit program" : "Submit solution"}
                   </button>
                   <small className="muted">
                     {state.code.length.toLocaleString()} / 20,000 characters
@@ -427,8 +441,8 @@ function BattleView({
             </div>
             <Notice>
               Ranked points come from the rank each player held when the match
-              started. Novice players keep their points on a loss. Python
-              functions only.
+              started. Novice players keep their points on a loss. Friendly
+              invitations use Python.
             </Notice>
           </section>
           <section className="panel battle-controls">

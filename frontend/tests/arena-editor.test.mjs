@@ -11,11 +11,11 @@ const arena = source("pages/Arena.tsx");
 const ui = source("components/UI.tsx");
 const style = source("style.css");
 
-test("the Arena solution editor opts into smart editing for Python", () => {
-  const battleEditor = /<Editor[\s\S]*?title="solution\.py · Python"[\s\S]*?\/>/.exec(arena)?.[0];
-  assert.ok(battleEditor, "Arena renders the Python solution editor");
+test("the Arena solution editor opts into smart editing for the problem language", () => {
+  const battleEditor = /<Editor[\s\S]*?title=\{`\$\{battleLanguage[\s\S]*?\/>/.exec(arena)?.[0];
+  assert.ok(battleEditor, "Arena renders the solution editor");
   assert.match(battleEditor, /^\s*smartEditing\s*$/m);
-  assert.match(battleEditor, /language="python"/);
+  assert.match(battleEditor, /language=\{problem\?\.language \?\? "python"\}/);
 });
 
 test("the shared Editor only intercepts keys when smart editing is enabled", () => {
