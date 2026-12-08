@@ -257,8 +257,8 @@ function BattleView({
                     <span className={`difficulty ${problem.difficulty.toLowerCase()}`}>
                       {problem.difficulty}
                     </span>
-                    <h2>{problem.title}</h2>
-                    <p className="battle-statement">{problem.statement}</p>
+                    <h2>{t(problem.title)}</h2>
+                    <p className="battle-statement">{t(problem.statement)}</p>
                     <h3>{t("Public examples")}</h3>
                     {problem.examples.map((sample, index) => (
                       <pre className="code" key={index}>

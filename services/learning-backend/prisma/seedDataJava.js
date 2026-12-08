@@ -4,15 +4,15 @@
 export const javaLessons = [
   {
     id: 'java-basics',
-    title: 'Java негіздері',
-    theory: '# Java негіздері\n\n`class Solution` ішінде методты жаз. Нәтижені `return` арқылы қайтар — `System.out.println` емес. Жасырын тесттер серверде орындалады.',
+    title: 'Java basics',
+    theory: '# Java basics\n\nWrite the method inside `class Solution` and `return` the result, not `System.out.println`. Hidden tests run on the server.',
     problems: [
       {
         id: 'java-sum-array',
-        title: 'Массив элементтерінің қосындысы',
-        statement: 'Бүтін сандар массивін қабылдап, барлық элементтердің қосындысын қайтар. Бос массив үшін 0 қайтар.',
+        title: 'Sum of array elements',
+        statement: 'Given an array of integers, return the sum of all elements. Return 0 for an empty array.',
         language: 'java', difficulty: 'EASY', functionName: 'sumArray',
-        starterCode: 'class Solution {\n    int sumArray(int[] nums) {\n        // Шешіміңді осында жаз\n    }\n}\n',
+        starterCode: 'class Solution {\n    int sumArray(int[] nums) {\n        // Write your solution here\n    }\n}\n',
         sampleCount: 1,
         cases: [
           [[[2, 4, 6]], 12],
@@ -23,10 +23,10 @@ export const javaLessons = [
       },
       {
         id: 'java-is-even',
-        title: 'Жұп сан',
-        statement: 'Бүтін сан берілген. Егер ол жұп болса true, әйтпесе false қайтар.',
+        title: 'Even number',
+        statement: 'Given an integer, return true if it is even and false otherwise.',
         language: 'java', difficulty: 'EASY', functionName: 'isEven',
-        starterCode: 'class Solution {\n    boolean isEven(int n) {\n        // Шешіміңді осында жаз\n    }\n}\n',
+        starterCode: 'class Solution {\n    boolean isEven(int n) {\n        // Write your solution here\n    }\n}\n',
         sampleCount: 1,
         cases: [
           [[4], true],
@@ -37,10 +37,10 @@ export const javaLessons = [
       },
       {
         id: 'java-reverse-string',
-        title: 'Жолды кері аудару',
-        statement: 'Жол берілген. Таңбаларының реті кері жолды қайтар.',
+        title: 'Reverse a string',
+        statement: 'Given a string, return it with its characters in reverse order.',
         language: 'java', difficulty: 'EASY', functionName: 'reverseString',
-        starterCode: 'class Solution {\n    String reverseString(String s) {\n        // Шешіміңді осында жаз\n    }\n}\n',
+        starterCode: 'class Solution {\n    String reverseString(String s) {\n        // Write your solution here\n    }\n}\n',
         sampleCount: 1,
         cases: [
           [['hello'], 'olleh'],
@@ -51,10 +51,10 @@ export const javaLessons = [
       },
       {
         id: 'java-max-of-three',
-        title: 'Үш санның үлкені',
-        statement: 'Үш бүтін сан берілген. Ең үлкенін қайтар.',
+        title: 'Largest of three',
+        statement: 'Given three integers, return the largest.',
         language: 'java', difficulty: 'EASY', functionName: 'maxOfThree',
-        starterCode: 'class Solution {\n    int maxOfThree(int a, int b, int c) {\n        // Шешіміңді осында жаз\n    }\n}\n',
+        starterCode: 'class Solution {\n    int maxOfThree(int a, int b, int c) {\n        // Write your solution here\n    }\n}\n',
         sampleCount: 1,
         cases: [
           [[1, 2, 3], 3],
@@ -65,10 +65,10 @@ export const javaLessons = [
       },
       {
         id: 'java-count-vowels',
-        title: 'Дауысты дыбыстарды санау',
-        statement: 'Кіші әріппен жазылған жол берілген. Ағылшын дауысты дыбыстарының (a, e, i, o, u) санын қайтар.',
+        title: 'Count vowels',
+        statement: 'Given a lowercase string, return the number of English vowels (a, e, i, o, u).',
         language: 'java', difficulty: 'MEDIUM', functionName: 'countVowels',
-        starterCode: 'class Solution {\n    int countVowels(String s) {\n        // Шешіміңді осында жаз\n    }\n}\n',
+        starterCode: 'class Solution {\n    int countVowels(String s) {\n        // Write your solution here\n    }\n}\n',
         sampleCount: 1,
         cases: [
           [['hello'], 2],

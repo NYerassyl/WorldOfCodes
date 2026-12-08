@@ -114,7 +114,7 @@ export function ServerLearning({ lessonId, languageId = "python" }: { lessonId?:
                 <Card
                   key={l.id}
                   href={`#learn/${languageId}/${l.id}`}
-                  title={topicItem.title}
+                  title={t(topicItem.title)}
                   detail={
                     state.data?.lessons.find((p) => p.lessonId === l.id)
                       ?.state === "COMPLETED" ? t("Completed") : t("{0} · Theory + practice", name)
@@ -147,15 +147,15 @@ function LessonWorkspace({ id }: { id: string }) {
     <>
       <a className="text-link" href={`#learn/${lesson.topic?.course.language ?? "python"}`}>{t("← Lesson catalog")}</a>
       <Heading
-        title={lesson.title}
+        title={t(lesson.title)}
         description={
           complete ? t("Lesson completed. Keep practicing whenever you like.") : t("Read the theory, then pass every problem. Rewards are verified by the server.")
         }
       />
       <section className="panel">
-        <Theory text={lesson.theoryMd} />
+        <Theory text={t(lesson.theoryMd)} />
       </section>
-      {lesson.prerequisite && <Notice>Prerequisite: <a href={`#learn/python/${lesson.prerequisite.id}`}>{lesson.prerequisite.title}</a></Notice>}
+      {lesson.prerequisite && <Notice>{t("Prerequisite:")}{" "}<a href={`#learn/python/${lesson.prerequisite.id}`}>{t(lesson.prerequisite.title)}</a></Notice>}
       {lesson.example && <LessonExample key={id} lessonId={id} example={lesson.example} />}
       <div
         className="server-problem-tabs"
@@ -170,7 +170,7 @@ function LessonWorkspace({ id }: { id: string }) {
             onClick={() => setSelected(p.id)}
           >
             {state.data?.completedProblems.some((c) => c.problemId === p.id) ? "✓ " : ""}
-            {p.title}
+            {t(p.title)}
           </button>
         ))}
       </div>
@@ -232,10 +232,10 @@ export function ServerProblems({ id }: { id?: string }) {
               <Card
                 key={p.id}
                 href={`#algorithms/${p.id}`}
-                title={p.title}
+                title={t(p.title)}
                 detail={`${api.PRACTICE_LEVELS[api.practiceLevel(p)-1]} · ${p.language.toUpperCase()} · ${p.topicSlug}`}
               >
-                <p className="server-statement">{p.statement}</p>
+                <p className="server-statement">{t(p.statement)}</p>
                 <p>{t("{0} XP · {1} coins on first completion", p.rewardXp, p.rewardCoins)}</p>
               </Card>
             ))}
@@ -291,8 +291,8 @@ function ProblemWorkspace({
     <section className="server-workspace">
       <div className="panel">
         <span className="tag">{api.PRACTICE_LEVELS[api.practiceLevel(p)-1]} · {p.language.toUpperCase()}</span>
-        <h2>{p.title}</h2>
-        <p className="server-statement">{p.statement}</p>
+        <h2>{t(p.title)}</h2>
+        <p className="server-statement">{t(p.statement)}</p>
         <h3>{t("Example")}</h3>
         {p.examples.map((e, i) => (
           <pre key={i}>
@@ -323,7 +323,7 @@ function ProblemWorkspace({
             {result.passedCases}/{result.totalCases}{" "}{t("tests passed.")}
             <br />
             {result.rewarded ? t("+{0} XP · +{1} coins", result.earnedXp, result.earnedCoins) : result.status === "ACCEPTED" ? t("Already completed. No duplicate rewards.") : t("No rewards awarded. Revise your solution and try again.")}
-            {result.explanation && <details><summary>{t("Why this approach works")}</summary><p className="server-statement">{result.explanation}</p></details>}
+            {result.explanation && <details><summary>{t("Why this approach works")}</summary><p className="server-statement">{t(result.explanation)}</p></details>}
           </div>)}
       </div>
     </section>
@@ -384,14 +384,14 @@ export function ServerCopy() {
               onClick={() => setSelected(e.id)}
             >
               {state.data?.completed.some((c) => c.exerciseId === e.id) ? "✓ " : ""}
-              {e.title}
+              {t(e.title)}
             </button>
           ))}
         </div>)}
       {!selected ? (<Notice>{t("Choose an exercise to begin.")}</Notice>) : !detail.data ? (<Load error={detail.error} retry={detail.reload} />) : (<section className="server-workspace">
           <div className="panel">
-            <h2>{detail.data.exercise.title}</h2>
-            <p>{detail.data.exercise.description}</p>
+            <h2>{t(detail.data.exercise.title)}</h2>
+            <p>{t(detail.data.exercise.description)}</p>
             <pre aria-label={t("Reference code")}>
               <code>{detail.data.exercise.templateCode}</code>
             </pre>

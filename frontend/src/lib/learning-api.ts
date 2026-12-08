@@ -119,4 +119,4 @@ export const runLessonExample = (id: string, code: string, args: unknown[]) =>
   });
 export const practiceLevel = (problem: Pick<Problem, 'difficulty' | 'practiceLevel'>) =>
   problem.practiceLevel ?? (problem.difficulty === "MEDIUM" ? 3 : problem.difficulty === "HARD" ? 5 : 1);
-export const PRACTICE_LEVELS = [t("Easy"), 'Easy–Medium', t("Medium"), 'Medium–Hard', t("Hard")];
+export const PRACTICE_LEVELS = [t("Easy"), t("Easy–Medium"), t("Medium"), t("Medium–Hard"), t("Hard")];

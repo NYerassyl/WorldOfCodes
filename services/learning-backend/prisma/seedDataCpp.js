@@ -5,7 +5,7 @@ const STARTER = `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
-    // Кірісті stdin-нен оқы, жауапты stdout-қа шығар
+    // Read input from stdin and print the answer to stdout
     return 0;
 }
 `;
@@ -13,13 +13,13 @@ int main() {
 export const cppLessons = [
   {
     id: 'cpp-basics',
-    title: 'C++ негіздері',
-    theory: '# C++ негіздері\n\nТолық бағдарлама жаз: кірісті `cin` арқылы оқып, жауапты `cout` арқылы шығар. Артық бос орын/жол еленбейді. Жасырын тесттер серверде орындалады.',
+    title: 'C++ basics',
+    theory: '# C++ basics\n\nWrite a complete program: read input with `cin` and print the answer with `cout`. Trailing spaces and newlines are ignored. Hidden tests run on the server.',
     problems: [
       {
         id: 'cpp-sum',
-        title: 'Сандардың қосындысы',
-        statement: 'Бірінші жолда n саны, екінші жолда n бүтін сан беріледі. Олардың қосындысын шығар. n = 0 болса, 0 шығар.',
+        title: 'Sum of numbers',
+        statement: 'The first line holds n, the second holds n integers. Print their sum. Print 0 when n = 0.',
         language: 'cpp', difficulty: 'EASY', functionName: 'main', starterCode: STARTER, sampleCount: 1,
         cases: [
           ['3\n2 4 6\n', '12'],
@@ -30,8 +30,8 @@ export const cppLessons = [
       },
       {
         id: 'cpp-max-of-three',
-        title: 'Үш санның үлкені',
-        statement: 'Бір жолда үш бүтін сан беріледі. Ең үлкенін шығар.',
+        title: 'Largest of three',
+        statement: 'One line holds three integers. Print the largest.',
         language: 'cpp', difficulty: 'EASY', functionName: 'main', starterCode: STARTER, sampleCount: 1,
         cases: [
           ['1 2 3\n', '3'],
@@ -42,8 +42,8 @@ export const cppLessons = [
       },
       {
         id: 'cpp-is-even',
-        title: 'Жұп сан',
-        statement: 'Бір бүтін сан беріледі. Жұп болса YES, әйтпесе NO шығар.',
+        title: 'Even number',
+        statement: 'You are given one integer. Print YES if it is even and NO otherwise.',
         language: 'cpp', difficulty: 'EASY', functionName: 'main', starterCode: STARTER, sampleCount: 1,
         cases: [
           ['4\n', 'YES'],
@@ -54,8 +54,8 @@ export const cppLessons = [
       },
       {
         id: 'cpp-reverse-word',
-        title: 'Сөзді кері шығару',
-        statement: 'Бір сөз беріледі. Таңбаларын кері ретпен шығар.',
+        title: 'Reverse a word',
+        statement: 'You are given one word. Print its characters in reverse order.',
         language: 'cpp', difficulty: 'EASY', functionName: 'main', starterCode: STARTER, sampleCount: 1,
         cases: [
           ['hello\n', 'olleh'],
@@ -66,8 +66,8 @@ export const cppLessons = [
       },
       {
         id: 'cpp-factorial',
-        title: 'Факториал',
-        statement: 'Бір бүтін сан n (0 ≤ n ≤ 12) беріледі. n! (факториалын) шығар.',
+        title: 'Factorial',
+        statement: 'You are given an integer n (0 ≤ n ≤ 12). Print n! (its factorial).',
         language: 'cpp', difficulty: 'MEDIUM', functionName: 'main', starterCode: STARTER, sampleCount: 1,
         cases: [
           ['5\n', '120'],
