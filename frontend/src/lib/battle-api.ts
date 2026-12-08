@@ -1,7 +1,7 @@
 import { t } from "./i18n";
 import { ApiError, getToken, setToken } from "./api";
 
-export type VerdictStatus = "ACCEPTED" | "WRONG_ANSWER" | "RUNTIME_ERROR" | "TIME_LIMIT";
+export type VerdictStatus = "ACCEPTED" | "WRONG_ANSWER" | "RUNTIME_ERROR" | "TIME_LIMIT" | "MEMORY_LIMIT" | "OUTPUT_LIMIT";
 export type MatchRules = {
   timeLimitMinutes: number;
   submissionLimit: number;

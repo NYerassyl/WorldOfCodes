@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError } from '../lib/errors.js';
 import { classifyDockerFailure, memoryFlags, reapContainer } from './dockerSandbox.js';
+import { buildCase, finalizeVerdict, skippedCases } from './judgeMetrics.js';
 
 // Reflection harness compiled next to the user's Solution. Loaded once; it reads
 // {fn,args,execution_ms} from stdin, coerces JSON args to the method's parameter
@@ -47,7 +48,7 @@ function runJavaOnce(directory, image, functionName, args, timeoutMs, executionT
       try { payload = JSON.parse(stdout); } catch { return resolve({ status: 'RUNTIME_ERROR' }); }
       if (payload?.timedOut) return resolve({ status: 'TIME_LIMIT' });
       if (payload?.ok !== true) return resolve({ status: 'RUNTIME_ERROR' });
-      return resolve({ status: 'EXECUTED', value: payload.value });
+      return resolve({ status: 'EXECUTED', value: payload.value, timeMs: payload.ms, memoryBytes: payload.memory });
     });
     child.stdin.on('error', () => {});
     child.stdin.end(JSON.stringify({ fn: functionName, args, ...(executionTimeoutMs ? {execution_ms:executionTimeoutMs} : {}) }) + '\n');
@@ -73,16 +74,21 @@ export async function judgeJava({ sourceCode, functionName, cases, image = proce
   if (typeof sourceCode !== 'string' || sourceCode.length > 20_000) throw new AppError(400, 'INVALID_INPUT', 'code must be up to 20000 characters');
   if (!/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(functionName)) throw new AppError(503, 'JUDGE_MISCONFIGURED', 'Invalid problem function name');
   return withSources(sourceCode, async directory => {
-    let passedCases = 0;
-    for (const c of cases) {
+    const results = [];
+    for (const [position, c] of cases.entries()) {
       const args = JSON.parse(c.argsJson);
       const expected = JSON.parse(c.expectedJson);
       const run = await runJavaOnce(directory, image, functionName, args, timeoutMs, executionTimeoutMs);
-      if (run.status !== 'EXECUTED') return { status: run.status, passedCases, totalCases: cases.length };
-      if (!isDeepStrictEqual(run.value, expected)) return { status: 'WRONG_ANSWER', passedCases, totalCases: cases.length };
-      passedCases++;
+      if (run.status !== 'EXECUTED') {
+        return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
+      }
+      if (!isDeepStrictEqual(run.value, expected)) {
+        results.push(buildCase(position, 'WRONG_ANSWER', run));
+        return finalizeVerdict('WRONG_ANSWER', skippedCases(results, cases.length), cases.length);
+      }
+      results.push(buildCase(position, 'PASSED', run));
     }
-    return { status: 'ACCEPTED', passedCases, totalCases: cases.length };
+    return finalizeVerdict('ACCEPTED', results, cases.length);
   });
 }
 

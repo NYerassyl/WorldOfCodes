@@ -158,6 +158,13 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
     id: 'friendly-1', type: 'FRIENDLY', status: 'ACTIVE', problemId: 'problem-1',
     players: [{ userId: 'player-1', seat: 0 }, { userId: 'player-2', seat: 1 }]
   };
+  const claim = { id: 'bs-1', matchId: 'friendly-1', userId: 'player-1', verdict: null, judgedAt: null, submittedAt: new Date() };
+  const battleSubmission = {
+    create: async ({ data }) => Object.assign(claim, data),
+    findUnique: async () => null,
+    updateMany: async ({ data }) => { Object.assign(claim, data); return { count: 1 }; },
+    deleteMany: async () => ({ count: 0 })
+  };
   const prisma = {
     authSession: { findUnique: async () => session },
     match: {
@@ -167,17 +174,20 @@ test('Socket.IO watches only participant matches and broadcasts friendly complet
         : { status, winnerId: 'player-1' }
     },
     matchPlayer: { updateMany: async () => ({ count: 1 }) },
+    battleSubmission,
     problem: { findFirst: async () => ({
       id: 'problem-1', language: 'python', functionName: 'solve',
       testCases: [{ argsJson: '[]', expectedJson: '1' }]
     }) },
-    matchPlayer: { updateMany: async () => ({ count: 1 }) },
     $transaction: async callback => callback({
       match: {
         findUnique: async () => ({ ...match, status }),
         updateMany: async () => { status = 'COMPLETED'; return { count: 1 }; }
       },
-      matchPlayer: { updateMany: async () => ({ count: 1 }) }
+      matchPlayer: { updateMany: async () => ({ count: 1 }) },
+      matchReservation: { deleteMany: async () => ({ count: 0 }) },
+      battleSubmission: { updateMany: async ({ data }) => { Object.assign(claim, data); return { count: 1 }; } },
+      battleSubmissionCase: { createMany: async () => ({ count: 0 }) }
     })
   };
   await attachBattleSocket({}, prisma, { ServerClass: FakeSocketServer, submissionCooldownMs: 0, judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }) });

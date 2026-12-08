@@ -30,11 +30,28 @@ export async function getJudgableProblem(prisma,problemId) {
   });
   if(!p)throw notFound();return p;
 }
+// Same-code cooldown for practice submissions. It is enforced against stored
+// Submission rows (not process memory), so it holds across instances and
+// restarts. Judged-but-identical code never reaches the judge again.
+const PRACTICE_COOLDOWN_MS = (() => {
+  const raw = Number(process.env.PRACTICE_SUBMISSION_COOLDOWN_MS);
+  return Number.isFinite(raw) && raw >= 0 ? raw : 5000;
+})();
+async function assertPracticeCooldown(prisma, { userId, problemId, sourceCode }) {
+  if (!PRACTICE_COOLDOWN_MS) return;
+  const recent = await prisma.submission.findFirst({
+    where: { userId, problemId, sourceCode, createdAt: { gte: new Date(Date.now() - PRACTICE_COOLDOWN_MS) } },
+    select: { id: true }
+  });
+  if (recent) throw new AppError(429, 'SUBMISSION_COOLDOWN', 'The same code was just submitted; wait before resubmitting');
+}
+
 export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=judgeLearning}) {
   const problem=await prisma.problem.findFirst({where:{id:problemId,isPublished:true},
     include:{testCases:{orderBy:{position:'asc'}},lesson:{include:{topic:{include:{course:true}}}}}});
   if(!problem || (problem.lesson && !problem.lesson.topic.course.isPublished))throw notFound();
   if(!['python','sql','javascript','java','cpp'].includes(problem.language))throw new AppError(503,'JUDGE_UNAVAILABLE','No judge for language');
+  await assertPracticeCooldown(prisma,{userId,problemId,sourceCode});
   await ensurePrerequisite(prisma,userId,problem.lesson);
   const verdict=await judge({language:problem.language,sourceCode,functionName:problem.functionName,cases:problem.testCases});
   if(!JUDGE_VERDICTS.includes(verdict?.status))

@@ -14,7 +14,7 @@ function fixture(){
  p5:{id:'p5',lessonId:'cpp-lesson',isPublished:true,language:'cpp',functionName:'main',rewardXp:20,rewardCoins:5,testCases:[{argsJson:'"3\\n2 4 6\\n"',expectedJson:'"12"'}],lesson:{topic:{course:{isPublished:true}}}}},
  submissions:[],completions:[],progress:[],rewards:[],copyAttempts:[],copyCompletions:[]};
  const txFor=d=>({
- submission:{create:async({data})=>{const row={...data,id:'s'+(d.submissions.length+1)};d.submissions.push(row);return row;}},
+ submission:{create:async({data})=>{const row={...data,id:'s'+(d.submissions.length+1),createdAt:new Date()};d.submissions.push(row);return row;}},
  problemCompletion:{
   create:async({data})=>{if(d.completions.some(v=>v.userId===data.userId&&v.problemId===data.problemId))throw unique();d.completions.push(data);},
   count:async({where})=>d.completions.filter(v=>v.userId===where.userId&&d.problems[v.problemId]?.lessonId===where.problem.lessonId).length
@@ -28,6 +28,7 @@ function fixture(){
  });
  const prisma={
  problem:{findFirst:async({where})=>state.problems[where.id]||null},
+ submission:{findFirst:async({where})=>state.submissions.find(v=>v.userId===where.userId&&v.problemId===where.problemId&&v.sourceCode===where.sourceCode)||null},
  problemCompletion:{findUnique:async({where})=>state.completions.find(v=>v.userId===where.userId_problemId.userId&&v.problemId===where.userId_problemId.problemId)||null},
  copyCompletion:{findUnique:async({where})=>state.copyCompletions.find(v=>v.userId===where.userId_exerciseId.userId&&v.exerciseId===where.userId_exerciseId.exerciseId)||null},
  $transaction:async(callback)=>{const working=structuredClone(state);const result=await callback(txFor(working));state=working;return result;}
@@ -83,11 +84,21 @@ test('Accepted re-submission awards once; lesson completes only after both probl
  const f=fixture();const a={userId:'u1',problemId:'p1',sourceCode:'def solve(n):return n*2',judge:accepted};
  const first=await submitProblem(f.prisma,a);assert.equal(first.rewarded,true);
  assert.equal(f.state.progress[0].completedAt,null);
- const repeated=await submitProblem(f.prisma,a);assert.equal(repeated.rewarded,false);
+ const repeated=await submitProblem(f.prisma,{...a,sourceCode:'def solve(n): return n*2 # second'});assert.equal(repeated.rewarded,false);
  assert.equal(f.state.users.u1.xp,20);
  const second=await submitProblem(f.prisma,{...a,problemId:'p2'});assert.equal(second.rewarded,true);
  assert.equal(f.state.users.u1.xp,55);assert.equal(f.state.users.u1.coins,14);
  assert.ok(f.state.progress[0].completedAt);assert.equal(f.state.rewards.length,2);
+});
+test('identical practice code inside the cooldown is rejected without judging again',async()=>{
+ const f=fixture();let judged=0;
+ const judge=async()=>{judged++;return accepted();};
+ const input={userId:'u1',problemId:'p1',sourceCode:'def solve(n): return n*2',judge};
+ const first=await submitProblem(f.prisma,input);
+ assert.equal(first.rewarded,true);
+ await assert.rejects(submitProblem(f.prisma,input),e=>e.code==='SUBMISSION_COOLDOWN'&&e.status===429);
+ assert.equal(judged,1);
+ assert.equal(f.state.submissions.length,1);
 });
 test('account rewards remain isolated',async()=>{
  const f=fixture();await submitProblem(f.prisma,{userId:'u2',problemId:'p1',sourceCode:'code',judge:accepted});
