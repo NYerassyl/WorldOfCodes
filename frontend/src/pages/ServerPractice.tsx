@@ -332,7 +332,7 @@ function ProblemWorkspace({
         </Notice>
       </div>
       <div>
-        <Editor title={p.language === "sql" ? "solution.sql" : "solution.py"} value={code} onChange={setCode} smartEditing language={p.language} />
+        <Editor title={`solution.${({ python: "py", sql: "sql", javascript: "js", java: "java" } as Record<string, string>)[p.language] ?? "txt"}`} value={code} onChange={setCode} smartEditing language={p.language} />
         {!user ? (
           <Gate />
         ) : (
@@ -341,7 +341,7 @@ function ProblemWorkspace({
             disabled={busy || !code.trim()}
             onClick={() => void submit()}
           >
-            {busy ? "Running tests…" : p.language === "sql" ? "Submit SQL query" : "Submit Python solution"}
+            {busy ? "Running tests…" : ({ sql: "Submit SQL query", python: "Submit Python solution", javascript: "Submit JavaScript solution", java: "Submit Java solution" } as Record<string, string>)[p.language] ?? "Submit solution"}
           </button>
         )}
         {busy && (

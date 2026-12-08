@@ -30,12 +30,12 @@ test('original learning pack: real isolated Python/SQL, shared history and saved
     assert.equal(account.status,201,JSON.stringify(account.body));user=account.body.user;token=account.body.token;
 
     await t.test('catalog contains 15 new problems, five levels and no leaked references/hidden cases',async()=>{
-      assert.equal(await prisma.problem.count(),31);assert.equal(await prisma.lesson.count(),12);assert.equal(await prisma.course.count(),2);
+      assert.equal(await prisma.problem.count(),41);assert.equal(await prisma.lesson.count(),14);assert.equal(await prisma.course.count(),4);
       const catalog=await request('/problems',{auth:null});assert.equal(catalog.status,200);
       const pack=catalog.body.problems.filter(p=>p.id.startsWith('pack-'));assert.equal(pack.length,15);
       for(let level=1;level<=5;level++)assert.equal(pack.filter(p=>p.practiceLevel===level).length,3);
       for(const problem of pack){assert.equal(problem.examples.length,2);assert.equal(problem.referenceCode,undefined);assert.equal(problem.testCases,undefined);}
-      const arena=await getPublicProblemBank(prisma);assert.equal(arena.length,28);assert.ok(arena.every(problem=>problem.language==='python'));
+      const arena=await getPublicProblemBank(prisma);assert.equal(arena.length,38);assert.ok(arena.every(problem=>['python','javascript','java'].includes(problem.language)));
       const publicLesson=await request('/learning/lessons/sql-lab-lesson',{auth:null});assert.equal(publicLesson.body.lesson.example.language,'sql');
       assert.equal(publicLesson.body.lesson.problems.length,3);
     });
