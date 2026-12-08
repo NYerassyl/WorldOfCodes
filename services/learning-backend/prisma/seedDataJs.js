@@ -3,15 +3,15 @@
 export const javascriptLessons = [
   {
     id: 'js-basics',
-    title: 'JavaScript негіздері',
-    theory: '# JavaScript негіздері\n\nФункция жаз, нәтижені `return` арқылы қайтар. `console.log` емес — тек `return`. Жасырын тесттер серверде орындалады.',
+    title: 'JavaScript basics',
+    theory: '# JavaScript basics\n\nWrite a function and `return` the result. Use `return`, not `console.log`. Hidden tests run on the server.',
     problems: [
       {
         id: 'js-sum-array',
-        title: 'Массив элементтерінің қосындысы',
-        statement: 'Сандар массивін қабылдап, барлық элементтердің қосындысын қайтар. Бос массив үшін 0 қайтар.',
+        title: 'Sum of array elements',
+        statement: 'Given an array of numbers, return the sum of all elements. Return 0 for an empty array.',
         language: 'javascript', difficulty: 'EASY', functionName: 'sumArray',
-        starterCode: 'function sumArray(nums) {\n  // Шешіміңді осында жаз\n}\n',
+        starterCode: 'function sumArray(nums) {\n  // Write your solution here\n}\n',
         sampleCount: 1,
         cases: [
           [[[2, 4, 6]], 12],
@@ -22,10 +22,10 @@ export const javascriptLessons = [
       },
       {
         id: 'js-is-even',
-        title: 'Жұп сан',
-        statement: 'Бүтін сан берілген. Егер ол жұп болса true, әйтпесе false қайтар.',
+        title: 'Even number',
+        statement: 'Given an integer, return true if it is even and false otherwise.',
         language: 'javascript', difficulty: 'EASY', functionName: 'isEven',
-        starterCode: 'function isEven(n) {\n  // Шешіміңді осында жаз\n}\n',
+        starterCode: 'function isEven(n) {\n  // Write your solution here\n}\n',
         sampleCount: 1,
         cases: [
           [[4], true],
@@ -36,10 +36,10 @@ export const javascriptLessons = [
       },
       {
         id: 'js-reverse-string',
-        title: 'Жолды кері аудару',
-        statement: 'Жол берілген. Таңбаларының реті кері жолды қайтар.',
+        title: 'Reverse a string',
+        statement: 'Given a string, return it with its characters in reverse order.',
         language: 'javascript', difficulty: 'EASY', functionName: 'reverseString',
-        starterCode: 'function reverseString(s) {\n  // Шешіміңді осында жаз\n}\n',
+        starterCode: 'function reverseString(s) {\n  // Write your solution here\n}\n',
         sampleCount: 1,
         cases: [
           [['hello'], 'olleh'],
@@ -50,10 +50,10 @@ export const javascriptLessons = [
       },
       {
         id: 'js-max-of-three',
-        title: 'Үш санның үлкені',
-        statement: 'Үш сан берілген. Ең үлкенін қайтар.',
+        title: 'Largest of three',
+        statement: 'Given three numbers, return the largest.',
         language: 'javascript', difficulty: 'EASY', functionName: 'maxOfThree',
-        starterCode: 'function maxOfThree(a, b, c) {\n  // Шешіміңді осында жаз\n}\n',
+        starterCode: 'function maxOfThree(a, b, c) {\n  // Write your solution here\n}\n',
         sampleCount: 1,
         cases: [
           [[1, 2, 3], 3],
@@ -64,10 +64,10 @@ export const javascriptLessons = [
       },
       {
         id: 'js-count-vowels',
-        title: 'Дауысты дыбыстарды санау',
-        statement: 'Кіші әріппен жазылған жол берілген. Ағылшын дауысты дыбыстарының (a, e, i, o, u) санын қайтар.',
+        title: 'Count vowels',
+        statement: 'Given a lowercase string, return the number of English vowels (a, e, i, o, u).',
         language: 'javascript', difficulty: 'MEDIUM', functionName: 'countVowels',
-        starterCode: 'function countVowels(s) {\n  // Шешіміңді осында жаз\n}\n',
+        starterCode: 'function countVowels(s) {\n  // Write your solution here\n}\n',
         sampleCount: 1,
         cases: [
           [['hello'], 2],

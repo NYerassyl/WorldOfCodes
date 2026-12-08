@@ -16,7 +16,7 @@ async function addProblem(p,lessonId,topicSlug) {
   }
 }
 async function main(){
-  await prisma.course.upsert({where:{id:'python-foundations'},create:{id:'python-foundations',title:'Python негіздері',language:'python',description:'6 topics: theory and progressive practice',isPublished:true},update:{}});
+  await prisma.course.upsert({where:{id:'python-foundations'},create:{id:'python-foundations',title:'Python foundations',language:'python',description:'6 topics: theory and progressive practice',isPublished:true},update:{}});
   for(let i=0;i<syllabus.length;i++){
     const s=syllabus[i],topicId='py-'+s.id,lessonId=topicId+'-lesson';
     await prisma.topic.upsert({where:{id:topicId},create:{id:topicId,courseId:'python-foundations',title:s.title,position:i+1},update:{title:s.title,position:i+1}});
@@ -35,21 +35,21 @@ async function main(){
     await prisma.lesson.upsert({where:{id:lessonId},create:{id:lessonId,topicId,position:1,...data},update:data});
     for(const problem of lesson.problems)await addProblem(problem,lessonId,lesson.id);
   }
-  await prisma.course.upsert({where:{id:'javascript-foundations'},create:{id:'javascript-foundations',title:'JavaScript негіздері',language:'javascript',description:'Pure-function practice judged in an isolated Node sandbox',isPublished:true},update:{}});
+  await prisma.course.upsert({where:{id:'javascript-foundations'},create:{id:'javascript-foundations',title:'JavaScript basics',language:'javascript',description:'Pure-function practice judged in an isolated Node sandbox',isPublished:true},update:{}});
   for(let i=0;i<javascriptLessons.length;i++){
     const s=javascriptLessons[i],topicId='js-'+s.id,lessonId=topicId+'-lesson';
     await prisma.topic.upsert({where:{id:topicId},create:{id:topicId,courseId:'javascript-foundations',title:s.title,position:i+1},update:{title:s.title,position:i+1}});
     await prisma.lesson.upsert({where:{id:lessonId},create:{id:lessonId,topicId,title:s.title,position:1,theoryMd:s.theory},update:{title:s.title,theoryMd:s.theory}});
     for(const p of s.problems)await addProblem(p,lessonId,s.id);
   }
-  await prisma.course.upsert({where:{id:'java-foundations'},create:{id:'java-foundations',title:'Java негіздері',language:'java',description:'Pure-method practice judged in an isolated JDK sandbox',isPublished:true},update:{}});
+  await prisma.course.upsert({where:{id:'java-foundations'},create:{id:'java-foundations',title:'Java basics',language:'java',description:'Pure-method practice judged in an isolated JDK sandbox',isPublished:true},update:{}});
   for(let i=0;i<javaLessons.length;i++){
     const s=javaLessons[i],topicId='java-'+s.id,lessonId=topicId+'-lesson';
     await prisma.topic.upsert({where:{id:topicId},create:{id:topicId,courseId:'java-foundations',title:s.title,position:i+1},update:{title:s.title,position:i+1}});
     await prisma.lesson.upsert({where:{id:lessonId},create:{id:lessonId,topicId,title:s.title,position:1,theoryMd:s.theory},update:{title:s.title,theoryMd:s.theory}});
     for(const p of s.problems)await addProblem(p,lessonId,s.id);
   }
-  await prisma.course.upsert({where:{id:'cpp-foundations'},create:{id:'cpp-foundations',title:'C++ негіздері',language:'cpp',description:'Classic stdin/stdout practice compiled and run in an isolated g++ sandbox',isPublished:true},update:{}});
+  await prisma.course.upsert({where:{id:'cpp-foundations'},create:{id:'cpp-foundations',title:'C++ basics',language:'cpp',description:'Classic stdin/stdout practice compiled and run in an isolated g++ sandbox',isPublished:true},update:{}});
   for(let i=0;i<cppLessons.length;i++){
     const s=cppLessons[i],topicId='cpp-'+s.id,lessonId=topicId+'-lesson';
     await prisma.topic.upsert({where:{id:topicId},create:{id:topicId,courseId:'cpp-foundations',title:s.title,position:i+1},update:{title:s.title,position:i+1}});
