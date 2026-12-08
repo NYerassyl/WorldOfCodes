@@ -65,10 +65,10 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
         const sql=readFileSync(new URL('../prisma/migrations/'+item.migration_name+'/migration.sql',import.meta.url));
         assert.equal(createHash('sha256').update(sql).digest('hex'),item.checksum);
       }
-      assert.equal(await prisma.course.count(),4);
-      assert.equal(await prisma.lesson.count(),14);
-      assert.equal(await prisma.problem.count(),41);
-      assert.equal(await prisma.testCase.count(),185);
+      assert.equal(await prisma.course.count(),5);
+      assert.equal(await prisma.lesson.count(),15);
+      assert.equal(await prisma.problem.count(),46);
+      assert.equal(await prisma.testCase.count(),205);
       assert.equal(await prisma.copyExercise.count(),3);
       for(const delegate of ['user','authSession','problem','testCase','submission','match','matchPlayer','rating','friendBattle','follow','directMessage','notification'])
         assert.equal(typeof prisma[delegate].findMany,'function',delegate);
@@ -340,12 +340,13 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
 
     await t.test('public API exposes starters and only sample cases; server can access hidden cases',async()=>{
       const all=await request('/problems',{auth:null});
-      assert.equal(all.status,200);assert.equal(all.body.problems.length,41);
+      assert.equal(all.status,200);assert.equal(all.body.problems.length,46);
       const starterMatches={
         sql:p=>p.starterCode.startsWith('SELECT'),
         python:p=>p.starterCode.startsWith('def '+p.functionName+'('),
         javascript:p=>p.starterCode.startsWith('function '+p.functionName+'('),
         java:p=>p.starterCode.startsWith('class Solution'),
+        cpp:p=>p.starterCode.startsWith('#include'),
       };
       for(const p of all.body.problems){
         assert.ok(starterMatches[p.language]?.(p),'starter for '+p.id+' ('+p.language+')');
