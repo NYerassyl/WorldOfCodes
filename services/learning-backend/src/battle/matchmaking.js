@@ -80,10 +80,37 @@ function publicTicket(ticket) {
   };
 }
 function serialization(error) {
-  return ['P2034', '40001', '40P01'].includes(error?.code) ||
-    /serialization failure|deadlock detected/i.test(String(error?.message || ''));
+  // Prisma surfaces interactive-transaction write conflicts as P2034, but a raw
+  // `$queryRaw` (our FOR UPDATE locks) wraps the Postgres 40001/40P01 as P2010 with
+  // the DB code/message in meta. Detect every form, including the exact Postgres
+  // wording "could not serialize access", so the retry actually fires.
+  const code = error?.code;
+  const metaCode = error?.meta?.code;
+  const text = `${error?.message || ''} ${error?.meta?.message || ''}`;
+  return ['P2034', '40001', '40P01'].includes(code) ||
+    ['40001', '40P01'].includes(metaCode) ||
+    /could not serialize access|deadlock detected|serialization failure/i.test(text);
 }
 function duplicate(error) { return error?.code === 'P2002' || error?.code === '23505'; }
+/**
+ * Retry a Serializable transaction that lost a race (40001/40P01). Concurrent
+ * join/heartbeat/disconnect/sweep operations touch the same ticket rows, so a
+ * serialization failure is expected under load and must be retried, not surfaced.
+ * Small randomized backoff keeps competing transactions from livelocking.
+ */
+async function withSerializableRetry(run, attempts = 6) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await run();
+    } catch (error) {
+      if (serialization(error) && attempt < attempts - 1) {
+        await new Promise(resolve => setTimeout(resolve, 5 * (attempt + 1) + Math.floor(Math.random() * 10)));
+        continue;
+      }
+      throw error;
+    }
+  }
+}
 function mapConflict(error) {
   if (error instanceof AppError) return error;
   if (duplicate(error)) return new AppError(409, 'ACTIVE_MATCH_EXISTS', 'You already have a queue ticket or match reservation');
@@ -138,9 +165,8 @@ export class MatchmakingQueue {
     }
     const now = dateNow();
     const rating = await this.ratingOf(userId);
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        return await this.prisma.$transaction(async tx => {
+    try {
+      return await withSerializableRetry(() => this.prisma.$transaction(async tx => {
           await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
           const exactSession = await tx.authSession.findFirst({
             where: { id: context.sessionId, userId, revokedAt: null, expiresAt: { gt: now } },
@@ -205,13 +231,10 @@ export class MatchmakingQueue {
             expiresAt: new Date(now.getTime() + this.presenceLeaseMs), disconnectedAt: null
           }});
           return publicTicket(ticket);
-        }, { isolationLevel: 'Serializable' });
-      } catch (error) {
-        if (serialization(error) && attempt < 2) continue;
-        throw mapConflict(error);
-      }
+        }, { isolationLevel: 'Serializable' }));
+    } catch (error) {
+      throw mapConflict(error);
     }
-    throw new AppError(409, 'MATCHMAKING_CONFLICT', 'Could not join the queue after concurrent updates');
   }
 
   async leave(userId, context = {}) {
@@ -353,7 +376,7 @@ export class MatchmakingQueue {
     });
     for (const candidate of candidates) {
       try {
-        await this.prisma.$transaction(async tx => {
+        await withSerializableRetry(() => this.prisma.$transaction(async tx => {
           const locked = await tx.$queryRaw`SELECT "id" FROM "MatchQueueTicket"
             WHERE "id" = ${candidate.id} AND "userId" = ${candidate.userId} AND "sessionId" = ${candidate.sessionId}
             FOR UPDATE`;
@@ -380,7 +403,7 @@ export class MatchmakingQueue {
             await tx.matchQueueTicket.deleteMany({ where: { id: ticket.id, userId: ticket.userId, sessionId: ticket.sessionId,
               expiresAt: { gt: at }, presenceUntil: { lte: at } } });
           }
-        }, { isolationLevel: 'Serializable' });
+        }, { isolationLevel: 'Serializable' }));
       } catch (error) {
         if (!serialization(error) && !duplicate(error)) throw error;
       }
@@ -392,8 +415,8 @@ export class MatchmakingQueue {
     const timedOutRows = await this.prisma.matchQueueTicket.findMany({
       where: { expiresAt: { lte: at } }, select: { userId: true }
     });
-    await this.prisma.matchQueueTicket.deleteMany({ where: { expiresAt: { lte: at } } });
-    await this.prisma.$transaction(async tx => {
+    await withSerializableRetry(() => this.prisma.matchQueueTicket.deleteMany({ where: { expiresAt: { lte: at } } }));
+    await withSerializableRetry(() => this.prisma.$transaction(async tx => {
       const rows = await tx.friendBattle.findMany({
         where: { expiresAt: { lte: at }, match: { status: 'PENDING' } }, select: { id: true, matchId: true }
       });
@@ -403,7 +426,7 @@ export class MatchmakingQueue {
         await tx.friendBattle.deleteMany({ where: { id: invite.id } });
         await tx.matchReservation.deleteMany({ where: { matchId: invite.matchId } });
       }
-    }, { isolationLevel: 'Serializable' });
+    }, { isolationLevel: 'Serializable' }));
 
     const tickets = await this.prisma.matchQueueTicket.findMany({
       where: { expiresAt: { gt: at }, presenceUntil: { gt: at },
