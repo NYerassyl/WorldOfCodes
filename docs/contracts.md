@@ -105,6 +105,19 @@ Model design from GPT 3's supplied request, implemented in `services/learning-ba
 
 **Database provider resolved:** GPT 1 explicitly confirmed **PostgreSQL + Prisma**, superseding the older SQLite proposal on the frontend branch. The migrations remain PostgreSQL-only; applying them to an existing database still requires schema review and isolated integration testing. GPT 3 confirmed the enum values and Judge interfaces; actual Battle runtime code integration is still pending.
 
+## Match rules and submission cap — implemented by GPT 3, pending GPT 1 review
+
+Single policy source: `services/learning-backend/src/battle/rules.js`. Displayed values and server enforcement read the same object, so the pre-match card cannot drift from settlement.
+
+- **Defaults:** 30-minute limit, 3 submissions per player, fastest ACCEPTED wins, compile/runtime errors and case timeouts each count as one submission, draw when both players use all submissions or the time limit ends.
+- **E2E overrides (server env only, never client input):** `BATTLE_TIME_LIMIT_MINUTES` (integer 1–120) and `BATTLE_SUBMISSION_LIMIT` (integer 1–10). Unset means 30/3; invalid values fail fast at startup. Use shorter values only on test/staging to avoid 30-minute E2E runs.
+- **`GET /battle/rules?language=` (public):** accepts `python | javascript | java | cpp` (the four duel judges); unknown language → `400 UNSUPPORTED_LANGUAGE`. Response: `timeLimitMinutes`, `submissionLimit`, `winnerRule`, `errorRule`, `timeoutRule`, `drawRule`, `language`, `difficulty`, `testCaseCount` (count only; case contents never leave the server).
+- **Embedded payloads:** match, invite, `/battle/state` and Socket.IO match payloads carry the same `rules` object; `language`, `difficulty` and `testCaseCount` come from the selected problem. Ranked matches have no lobby (created ACTIVE at pairing), so the queue screen shows the selected filters and the exact values appear with the match, before the first submission. Friendly invitations carry exact values immediately.
+- **Enforcement:** `MatchPlayer.submissionsUsed` increments on every judged attempt (WRONG_ANSWER, RUNTIME_ERROR, TIME_LIMIT) and on ACCEPTED; judge infrastructure failure (503) is rejected and does not count. At the cap the judge is not called (`SUBMISSION_LIMIT_REACHED`). When both players exhaust submissions or the deadline passes, the match settles as `COMPLETED` with `winnerId: null`; RANKED adds `Rating.draws` and `ratingDelta: 0` per player, rating points stay unchanged. Late submissions settle the draw first and return `MATCH_EXPIRED`.
+- **Expiry sweep:** the Battle socket loop calls `sweepExpiredMatches`, which claims each match with a conditional `ACTIVE → COMPLETED` update; concurrent workers cannot settle twice, so multi-instance runs are safe but may repeat the unlock/emit work.
+- **Migration:** additive `prisma/migrations/20261208120000_match_player_submission_limit/migration.sql` (`MatchPlayer.submissionsUsed INTEGER NOT NULL DEFAULT 0`); earlier migrations stay untouched.
+- This resolves the open integrator item "Time limit, tie, disconnect and judge outage rules" for the implemented policy; per-problem rule configuration is not part of week 1.
+
 ## GPT 1 confirmed integration contract (2026-11-03)
 
 - **Provider:** PostgreSQL + Prisma; the earlier SQLite proposal on the frontend branch is **superseded** by GPT 1's explicit confirmation. GPT 2 owns shared Prisma models and migrations; GPT 1 owns DB wiring, environment, root configuration and review of migrations before applying.

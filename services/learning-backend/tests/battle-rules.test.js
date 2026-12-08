@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { MATCH_RULES, isMatchExpired, publicMatchRules, matchDeadline } from '../src/battle/rules.js';
 import { serializeMatch, submitBattleSolution, sweepExpiredMatches } from '../src/battle/service.js';
 import { createBattleRouter } from '../src/battle/router.js';
@@ -117,6 +118,29 @@ test('match deadline and expiry follow the advertised time limit', () => {
   assert.equal(isMatchExpired({ startedAt: start }, new Date('2026-12-08T10:29:59Z')), false);
   assert.equal(isMatchExpired({ startedAt: start }, new Date('2026-12-08T10:30:00Z')), true);
   assert.equal(isMatchExpired({ startedAt: null }), false);
+});
+
+test('staging env overrides shorten limits and invalid values fail fast', () => {
+  const entry = new URL('../src/battle/rules.js', import.meta.url).href;
+  const read = env => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
+    `import(${JSON.stringify(entry)}).then(m => process.stdout.write(JSON.stringify(m.MATCH_RULES)))`,
+  ], { env: { ...process.env, ...env }, encoding: 'utf8' }));
+  const shortened = read({ BATTLE_TIME_LIMIT_MINUTES: '1', BATTLE_SUBMISSION_LIMIT: '2' });
+  assert.equal(shortened.timeLimitMinutes, 1);
+  assert.equal(shortened.submissionLimit, 2);
+  assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '-e',
+    `import(${JSON.stringify(entry)})`,
+  ], { env: { ...process.env, BATTLE_TIME_LIMIT_MINUTES: '0' }, stdio: 'pipe' }));
+});
+
+test('a judge infrastructure failure is rejected and never counts as a submission', async () => {
+  const prisma = createMatchPrisma();
+  await assert.rejects(submitBattleSolution(prisma, {
+    matchId: 'match-1', userId: 'player-a', sourceCode: 'solution',
+    judge: async () => { throw new Error('judge container unavailable'); }
+  }), /judge container unavailable/);
+  assert.equal(prisma.state.players.find(player => player.userId === 'player-a').submissionsUsed, 0);
+  assert.equal(prisma.state.status, 'ACTIVE');
 });
 
 test('an exhausted player cannot submit again and the judge is not called', async () => {

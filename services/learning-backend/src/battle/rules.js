@@ -1,9 +1,20 @@
 // Approved match rules. Every value shown to players before a match starts is
 // read from here; the server enforces the same numbers, so the display cannot
 // drift from the settlement behaviour.
+// Test/staging may shorten limits for E2E runs; production keeps 30/3.
+function envInt(name, fallback, min, max) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new Error(`${name} must be an integer between ${min} and ${max}`);
+  }
+  return value;
+}
+
 export const MATCH_RULES = Object.freeze({
-  timeLimitMinutes: 30,
-  submissionLimit: 3,
+  timeLimitMinutes: envInt('BATTLE_TIME_LIMIT_MINUTES', 30, 1, 120),
+  submissionLimit: envInt('BATTLE_SUBMISSION_LIMIT', 3, 1, 10),
   winnerRule: 'FASTEST_ACCEPTED',
   errorRule: 'COMPILE_RUNTIME_ERROR_COUNTS',
   timeoutRule: 'CASE_TIMEOUT_COUNTS',
