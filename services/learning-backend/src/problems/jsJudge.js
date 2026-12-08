@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError } from '../lib/errors.js';
+import { classifyDockerFailure, memoryFlags, reapContainer } from './dockerSandbox.js';
 
 // Runs user JavaScript the same way the Python judge runs user Python: load the
 // solution, call the named function with JSON args, print {ok,value} as JSON. The
@@ -41,20 +42,21 @@ function runNodeOnce(directory, image, functionName, args, timeoutMs, executionT
   return new Promise((resolve, reject) => {
     const containerName = `woc-js-judge-${randomUUID()}`;
     const dockerArgs = [
-      'run', '--name', containerName, '--rm', '--pull=never', '--network=none', '--read-only',
+      'run', '--name', containerName, '--pull=never', '--network=none', '--read-only',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
-      '--pids-limit=32', '--memory=256m', '--cpus=0.5',
+      '--pids-limit=32', ...memoryFlags('256m'), '--cpus=0.5',
       '--user=65534:65534', '--ulimit=nofile=64:64',
       '--tmpfs=/tmp:rw,nosuid,nodev,size=8m',
       '--mount', `type=bind,src=${directory},dst=/workspace,readonly`,
       '-i', image, 'node', '-e', NODE_RUNNER
     ];
     const child = execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 65_536, windowsHide: true }, async (err, stdout) => {
-      // Killing the Docker CLI does not stop its container. Always reap our own
-      // named container before releasing the queue slot or deleting its files.
-      await new Promise(done => execFile('docker', ['rm', '-f', containerName], {timeout: 5000, killSignal: 'SIGKILL'}, () => done()));
+      // Killing the Docker CLI does not stop its container. Read its OOM flag
+      // (only possible without --rm), then always reap our own named container.
+      const oomKilled = await reapContainer(containerName);
       if (err) {
-        if (err.killed || err.signal === 'SIGTERM') return resolve({ status: 'TIME_LIMIT' });
+        const status = classifyDockerFailure(err, { oomKilled });
+        if (status) return resolve({ status });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }
       let payload;
