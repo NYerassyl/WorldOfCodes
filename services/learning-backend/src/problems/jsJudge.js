@@ -51,11 +51,11 @@ function runNodeOnce(directory, image, functionName, args, timeoutMs, executionT
       '-i', image, 'node', '-e', NODE_RUNNER
     ];
     const child = execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 65_536, windowsHide: true }, async (err, stdout) => {
-      // Killing the Docker CLI does not stop its container. Read its OOM flag
+      // Killing the Docker CLI does not stop its container. Read its state
       // (only possible without --rm), then always reap our own named container.
-      const oomKilled = await reapContainer(containerName);
+      const state = await reapContainer(containerName);
       if (err) {
-        const status = classifyDockerFailure(err, { oomKilled });
+        const status = classifyDockerFailure(err, { state });
         if (status) return resolve({ status });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }

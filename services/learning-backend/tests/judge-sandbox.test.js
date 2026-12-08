@@ -1,35 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyDockerFailure, isUserFault, memoryFlags } from '../src/problems/dockerSandbox.js';
+import { classifyDockerFailure, isUserFault, memoryFlags, sweepStaleJudgeContainers } from '../src/problems/dockerSandbox.js';
 import { logLimitViolation } from '../src/problems/limitAudit.js';
 
 function failure(props) {
   return Object.assign(new Error('docker run failed'), props);
 }
 
+const exited = { status: 'exited', running: false, oomKilled: false };
+const running = { status: 'running', running: true, oomKilled: false };
+const created = { status: 'created', running: false, oomKilled: false };
+
 test('output overflow is OUTPUT_LIMIT even though the child was killed', () => {
-  assert.equal(classifyDockerFailure(failure({ code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER', killed: true })), 'OUTPUT_LIMIT');
+  assert.equal(classifyDockerFailure(failure({ code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER', killed: true }), { state: running }), 'OUTPUT_LIMIT');
 });
 
 test('an OOM-killed container is MEMORY_LIMIT', () => {
-  assert.equal(classifyDockerFailure(failure({ code: 137 }), { oomKilled: true }), 'MEMORY_LIMIT');
+  assert.equal(classifyDockerFailure(failure({ code: 137 }), { state: { ...exited, oomKilled: true } }), 'MEMORY_LIMIT');
 });
 
 test('a judge timeout is TIME_LIMIT', () => {
-  assert.equal(classifyDockerFailure(failure({ killed: true, signal: 'SIGKILL' })), 'TIME_LIMIT');
+  assert.equal(classifyDockerFailure(failure({ killed: true, signal: 'SIGKILL' }), { state: running }), 'TIME_LIMIT');
 });
 
-test('a non-zero user exit such as os._exit(137) is RUNTIME_ERROR', () => {
-  assert.equal(classifyDockerFailure(failure({ code: 137 }), { oomKilled: false }), 'RUNTIME_ERROR');
-  assert.equal(classifyDockerFailure(failure({ code: 1 })), 'RUNTIME_ERROR');
+test('any exit of a container that ran is RUNTIME_ERROR, including 125-127 and 137', () => {
+  for (const code of [1, 2, 125, 126, 127, 137]) {
+    assert.equal(classifyDockerFailure(failure({ code }), { state: exited }), 'RUNTIME_ERROR', `exit ${code}`);
+  }
 });
 
-test('docker CLI, missing image and missing binary faults stay infrastructure', () => {
-  assert.equal(classifyDockerFailure(failure({ code: 125 })), null);
-  assert.equal(classifyDockerFailure(failure({ code: 126 })), null);
-  assert.equal(classifyDockerFailure(failure({ code: 127 })), null);
-  assert.equal(classifyDockerFailure(failure({ code: 'ENOENT' })), null);
-  assert.equal(classifyDockerFailure(failure({ code: 1 }), { userExitCodes: false }), null);
+test('no container means the Docker CLI failed, so it stays infrastructure', () => {
+  assert.equal(classifyDockerFailure(failure({ code: 1 }), { state: null }), null);
+  assert.equal(classifyDockerFailure(failure({ code: 125 }), { state: null }), null);
+  assert.equal(classifyDockerFailure(failure({ code: 'ENOENT' }), { state: null }), null);
+});
+
+test('a container that never started is a Docker fault, not the user code', () => {
+  assert.equal(classifyDockerFailure(failure({ code: 127 }), { state: created }), null);
+});
+
+test('no error advertises no failure', () => {
   assert.equal(classifyDockerFailure(null), null);
 });
 
@@ -63,4 +73,8 @@ test('non-limit verdicts are not logged', () => {
     logLimitViolation(status, { userId: 'user-1' }, { warn: line => lines.push(line) });
   }
   assert.equal(lines.length, 0);
+});
+
+test('the stale-container sweep never throws without a Docker daemon', async () => {
+  assert.equal(typeof await sweepStaleJudgeContainers({ olderThan: '10m' }), 'number');
 });

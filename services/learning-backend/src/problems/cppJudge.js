@@ -30,9 +30,9 @@ function compileOnce(directory, image, timeoutMs) {
       '--entrypoint', 'sh', image, '-c', COMPILE_WORKER
     ];
     execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 65_536, windowsHide: true }, async (err) => {
-      const oomKilled = await reapContainer(containerName);
+      const state = await reapContainer(containerName);
       if (err) {
-        const status = classifyDockerFailure(err, { oomKilled });
+        const status = classifyDockerFailure(err, { state });
         if (status) return resolve({ status });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }
@@ -60,12 +60,12 @@ function runCase(directory, image, stdin, timeoutMs) {
       '-i', image, '/workspace/solution_bin'
     ];
     const child = execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 262_144, windowsHide: true }, async (err, stdout) => {
-      const oomKilled = await reapContainer(containerName);
+      const state = await reapContainer(containerName);
       if (err) {
         // A non-zero exit from the user's program (including os._exit/128+n and
         // a crash) is a runtime error, not a judge outage. Output overflow is
         // OUTPUT_LIMIT and an OOM kill is MEMORY_LIMIT.
-        const status = classifyDockerFailure(err, { oomKilled });
+        const status = classifyDockerFailure(err, { state });
         if (status) return resolve({ status });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }

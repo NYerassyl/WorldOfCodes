@@ -49,8 +49,12 @@ API (Express) ──enqueue──▶ job queue ◀──lease── Judge worker
   saturate the machine.
 - Egress rules: the judge host may reach the database only; containers keep
   `--network=none`. No inbound access except from the API/queue.
-- Ephemeral disk for the working directory; container reap and stale-job
-  sweeper on boot.
+- Ephemeral disk for the working directory. Containers are not started with
+  `--rm` (their OOM flag must survive for `docker inspect`), so
+  `sweepStaleJudgeContainers()` removes `woc-*` containers older than 10
+  minutes on the first judge call of each process. Limitation: containers left
+  running by a crashed API process keep running until that process (or the
+  worker host) restarts and sweeps them.
 
 ## Failure semantics (must stay identical)
 

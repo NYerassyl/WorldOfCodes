@@ -27,6 +27,9 @@ async function imageReady(image) {
 const [pyReady, jsReady, javaReady, cppReady, sqlReady] = await Promise.all(
   [PY_IMAGE, JS_IMAGE, JAVA_IMAGE, CPP_IMAGE, SQL_IMAGE].map(imageReady)
 );
+let dockerCliReady = false;
+try { await exec('docker', ['--version']); dockerCliReady = true; } catch { /* skip below */ }
+const skipDockerCli = dockerCliReady ? false : 'Docker CLI is not installed';
 const skipPy = pyReady ? false : `Docker image ${PY_IMAGE} is not available`;
 const skipJs = jsReady ? false : `Docker image ${JS_IMAGE} is not available`;
 const skipJava = javaReady ? false : `Docker image ${JAVA_IMAGE} is not available`;
@@ -41,6 +44,37 @@ function assertUserFault(result, allowed = [...USER_FAULTS]) {
   assert.ok(!('status' in result) || result.status !== 'JUDGE_UNAVAILABLE', 'judge outage must not be reported');
   assert.ok(allowed.includes(result.status), `expected one of ${allowed.join('/')}, got ${result.status}`);
 }
+
+async function withDeadDockerHost(run) {
+  const previous = process.env.DOCKER_HOST;
+  process.env.DOCKER_HOST = 'unix:///tmp/woc-no-such-daemon.sock';
+  try { return await run(); } finally {
+    if (previous === undefined) delete process.env.DOCKER_HOST;
+    else process.env.DOCKER_HOST = previous;
+  }
+}
+
+// ---- Infrastructure failure ------------------------------------------------
+
+test('an unreachable Docker daemon is JUDGE_UNAVAILABLE, not a user verdict', { skip: skipDockerCli }, async () => {
+  // A correct solution must not be punished (and its attempt consumed) when the
+  // daemon is down. Docker may answer with exit 1 here, so exit codes are not
+  // trusted: the missing container is the signal.
+  await withDeadDockerHost(async () => {
+    await assert.rejects(
+      judgePython({ sourceCode: 'def solve():\n    return 1\n', functionName: 'solve', cases: oneCase([], 1), ...FAST }),
+      error => error.code === 'JUDGE_UNAVAILABLE' && error.status === 503
+    );
+  });
+});
+
+test('the SQL judge reports an unreachable daemon as JUDGE_UNAVAILABLE too', { skip: skipDockerCli }, async () => {
+  const fixture = { setupSQL: 'CREATE TABLE items(id int); INSERT INTO items VALUES (1);' };
+  const cases = [{ argsJson: JSON.stringify([fixture]), expectedJson: JSON.stringify([{ id: 1 }]) }];
+  await withDeadDockerHost(async () => {
+    await assert.rejects(judgeSql({ sourceCode: 'SELECT * FROM items', cases }), error => error.code === 'JUDGE_UNAVAILABLE');
+  });
+});
 
 // ---- Python ----------------------------------------------------------------
 
@@ -62,6 +96,15 @@ test('python: a huge return value is OUTPUT_LIMIT', { skip: skipPy }, async () =
 test('python: os._exit(137) is RUNTIME_ERROR, not an outage', { skip: skipPy }, async () => {
   const result = await judgePython({ sourceCode: 'import os\ndef solve():\n    os._exit(137)\n', functionName: 'solve', cases: oneCase([], 0), ...FAST });
   assertUserFault(result, ['RUNTIME_ERROR']);
+});
+
+test('python: os._exit with Docker-ish codes 125/126/127 is still RUNTIME_ERROR', { skip: skipPy }, async () => {
+  // These codes mean "docker itself failed" only when no container exists; a
+  // container that ran and exited is always the user's submission.
+  for (const code of [125, 126, 127]) {
+    const result = await judgePython({ sourceCode: `import os\ndef solve():\n    os._exit(${code})\n`, functionName: 'solve', cases: oneCase([], 0), ...FAST });
+    assertUserFault(result, ['RUNTIME_ERROR']);
+  }
 });
 
 test('python: an endless loop is TIME_LIMIT', { skip: skipPy }, async () => {
@@ -173,6 +216,12 @@ test('java: an endless loop is TIME_LIMIT', { skip: skipJava }, async () => {
   assertUserFault(result, ['TIME_LIMIT']);
 });
 
+test('java: System.exit(127) is RUNTIME_ERROR, not an outage', { skip: skipJava }, async () => {
+  const sourceCode = 'class Solution { public int solve(){ System.exit(127); return 0; } }';
+  const result = await judgeJava({ sourceCode, functionName: 'solve', cases: oneCase([], 0), timeoutMs: 20000, executionTimeoutMs: 1500 });
+  assertUserFault(result, ['RUNTIME_ERROR']);
+});
+
 test('java: a thread bomb is denied by the pids limit', { skip: skipJava }, async () => {
   const sourceCode = 'class Solution { public int solve(){ for(;;){ Thread t=new Thread(() -> { try{ Thread.sleep(60000); }catch(Exception e){} }); t.setDaemon(true); t.start(); } } }';
   const result = await judgeJava({ sourceCode, functionName: 'solve', cases: oneCase([], 0), timeoutMs: 20000, executionTimeoutMs: 1500 });
@@ -218,6 +267,11 @@ test('cpp: endless output is OUTPUT_LIMIT', { skip: skipCpp }, async () => {
 test('cpp: an endless loop is TIME_LIMIT', { skip: skipCpp }, async () => {
   const result = await judgeCpp({ sourceCode: 'int main(){ for(;;); }', cases: oneCase('', ''), timeoutMs: 2000 });
   assertUserFault(result, ['TIME_LIMIT']);
+});
+
+test('cpp: return 127 from the program is RUNTIME_ERROR, not an outage', { skip: skipCpp }, async () => {
+  const result = await judgeCpp({ sourceCode: 'int main(){ return 127; }', cases: oneCase('', ''), timeoutMs: 8000 });
+  assertUserFault(result, ['RUNTIME_ERROR']);
 });
 
 test('cpp: a fork bomb is stopped by the pids limit', { skip: skipCpp }, async () => {

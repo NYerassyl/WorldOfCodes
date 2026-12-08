@@ -44,13 +44,14 @@ export async function runSqlQuery({ sourceCode, fixture, image = process.env.SQL
       '--mount',`type=bind,src=${directory},dst=/workspace,readonly`,'--entrypoint','sh',image,'-c',WORKER];
     return await new Promise((resolve, reject) => {
       execFile('docker', args, {timeout:timeoutMs,killSignal:'SIGKILL',maxBuffer:65536}, async (error, stdout) => {
-        const oomKilled = await reapContainer(name);
+        const state = await reapContainer(name);
         if (error) {
-          const status = classifyDockerFailure(error, { oomKilled, userExitCodes: false });
+          const status = classifyDockerFailure(error, { state });
+          // The worker prints a JSON verdict for every user-code failure, so an
+          // exited container without output means initdb/psql setup failed.
+          if (status === 'RUNTIME_ERROR' && !String(stdout).trim())
+            return reject(new AppError(503,'JUDGE_UNAVAILABLE','Isolated SQL worker is unavailable; no verdict was stored'));
           if (status) return resolve({ status });
-          // The worker itself prints a JSON verdict for every user-code failure,
-          // so a bare failure without output is the container setup failing.
-          if (typeof error.code === 'number' && String(stdout).trim()) return resolve({ status: 'RUNTIME_ERROR' });
           return reject(new AppError(503,'JUDGE_UNAVAILABLE','Isolated SQL worker is unavailable; no verdict was stored'));
         }
         let result;
