@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { asyncRoute, ensureKeys, AppError } from '../lib/errors.js';
 import { createFriendlyInvite, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, submitBattleSolution } from './service.js';
+import { publicMatchRules } from './rules.js';
 import { MatchmakingQueue } from './matchmaking.js';
 
 export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(prisma), judge, notifier, region = 'primary' } = {}) {
@@ -17,6 +18,9 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
 
   router.get('/battle/leaderboard', asyncRoute(async (req, res) =>
     res.json({ items: await getLeaderboard(prisma, req.query.limit) })));
+  // Rules shown before a match starts. Language, difficulty and test count are
+  // filled in by each match/invite payload once the problem is selected.
+  router.get('/battle/rules', (req, res) => res.json(publicMatchRules()));
   router.get('/battle/rating/me', auth, asyncRoute(async (req, res) =>
     res.json(await getMyRating(prisma, req.auth.userId))));
 

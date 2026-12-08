@@ -2,11 +2,23 @@ import { t } from "./i18n";
 import { ApiError, getToken, setToken } from "./api";
 
 export type VerdictStatus = "ACCEPTED" | "WRONG_ANSWER" | "RUNTIME_ERROR" | "TIME_LIMIT";
+export type MatchRules = {
+  timeLimitMinutes: number;
+  submissionLimit: number;
+  winnerRule: string;
+  errorRule: string;
+  timeoutRule: string;
+  drawRule: string;
+  language?: string;
+  difficulty?: "EASY" | "MEDIUM" | "HARD" | null;
+  testCaseCount?: number | null;
+};
 export type BattlePlayer = {
   userId: string;
   seat: number;
   submittedAt: string | null;
   verdict: VerdictStatus | null;
+  submissionsUsed?: number;
   ratingDelta: number | null;
   user: { nickname: string; avatarUrl: string | null };
 };
@@ -18,6 +30,7 @@ export type BattleMatch = {
   winnerId: string | null;
   startedAt: string | null;
   completedAt: string | null;
+  rules?: MatchRules | null;
   players: BattlePlayer[];
 };
 /** Only public sample cases from GET /problems/:id, never the judge's test bank. */
@@ -36,7 +49,7 @@ export type PublicBattleProblem = {
   examples: { args: unknown[]; expected: unknown }[];
 };
 export type Rating = { points: number; rank?: string; wins: number; losses: number; draws: number };
-export type Invite = { matchId: string; inviteCode: string; expiresInSeconds: number };
+export type Invite = { matchId: string; inviteCode: string; expiresInSeconds: number; rules?: MatchRules | null };
 export type Verdict = {
   status: VerdictStatus;
   passedCases: number;
@@ -44,6 +57,8 @@ export type Verdict = {
   matchCompleted: boolean;
   winnerId: string | null;
   settled?: boolean;
+  submissionsUsed?: number;
+  submissionsRemaining?: number;
 };
 export type MatchmakingPreferences = { language?: "python" | "javascript" | "java" | "cpp"; topicSlug?: string | null; difficulty?: "EASY" | "MEDIUM" | "HARD" | null };
 export type RankedQueueResult =
@@ -113,6 +128,10 @@ export async function getBattleProblem(id: string, signal?: AbortSignal) {
 }
 export function getBattleRating(signal?: AbortSignal) {
   return request<Rating>("/battle/rating/me", { signal });
+}
+/** Rules shown before any match starts; problem-specific fields arrive with the match/invite. */
+export function getBattleRules(signal?: AbortSignal) {
+  return request<MatchRules>("/battle/rules", { signal });
 }
 export function createBattleInvite(signal?: AbortSignal, language?: MatchmakingPreferences["language"]) {
   return request<Invite>("/battle/friendly", { method: "POST", signal, body: language && { language } });

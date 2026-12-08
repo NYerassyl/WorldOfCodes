@@ -4,7 +4,7 @@ import { useAuth, getToken, setToken } from "../lib/auth";
 import { BattleSession } from "../lib/battle-session";
 import { createRankedSocket, battleServerOrigin } from "../lib/battle-socket";
 import { configureBattleApi } from "../lib/battle-api";
-import type { BattleMatch } from "../lib/battle-api";
+import type { BattleMatch, MatchRules } from "../lib/battle-api";
 import { Heading, Editor, Notice, Icon } from "../components/UI";
 import "../components/battle/battle.css";
 
@@ -118,6 +118,43 @@ function Players({ match, userId }: { match: BattleMatch; userId: string }) {
   );
 }
 
+function MatchRulesCard({
+  rules,
+  language,
+  difficulty,
+}: {
+  rules: MatchRules | null;
+  language: string;
+  difficulty?: "EASY" | "MEDIUM" | "HARD" | null;
+}) {
+  if (!rules) return null;
+  const rows: [string, string][] = [
+    [t("Time limit"), t("{0} minutes", rules.timeLimitMinutes)],
+    [t("Language"), battleLanguage(rules.language ?? language).name],
+    [t("Problem difficulty"), rules.difficulty ?? difficulty ?? t("Selected by the server")],
+    [t("Test cases"), rules.testCaseCount != null ? String(rules.testCaseCount) : t("Set by the problem")],
+    [t("Submissions"), t("{0} per player", rules.submissionLimit)],
+    [t("Winner"), t("Fastest accepted solution")],
+    [t("Compile/runtime errors"), t("Count as one submission")],
+    [t("Case timeout"), t("Counts as one submission")],
+    [t("Draw"), t("If both players fail or time runs out")],
+  ];
+  return (
+    <section className="panel battle-rules" aria-label={t("Match rules")}>
+      <span className="eyebrow">{t("MATCH RULES")}</span>
+      <h2>{t("Confirmed before the first submission.")}</h2>
+      <dl className="battle-rule-list">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function BattleView({
   session,
   friendly,
@@ -140,11 +177,16 @@ function BattleView({
     match && !["ACTIVE", "PENDING"].includes(match.status),
   );
   const me = match?.players.find((player) => player.userId === userId);
+  const rules = match?.rules ?? state.invite?.rules ?? state.rules ?? null;
+  const submissionLimit = rules?.submissionLimit ?? 3;
+  const submissionsUsed = me?.submissionsUsed ?? 0;
+  const submissionsLeft = Math.max(0, submissionLimit - submissionsUsed);
   const canSubmit =
     match?.status === "ACTIVE" &&
     problem &&
     !locked &&
     !me?.submittedAt &&
+    submissionsLeft > 0 &&
     Boolean(state.code.trim()) &&
     state.code.length <= 20000;
   const copyInvite = async () => {
@@ -159,7 +201,7 @@ function BattleView({
     match?.status === "COMPLETED"
       ? match.winnerId
         ? `${match.players.find((player) => player.userId === match.winnerId)?.user.nickname ?? "A player"} won.`
-        : t("Match completed. No winner recorded.")
+        : t("Draw: both players failed or time ran out.")
       : match?.status === "EXPIRED"
         ? t("This invitation has expired.")
         : t("This match was cancelled.");
@@ -220,6 +262,15 @@ function BattleView({
           {match.type === "FRIENDLY" && (<Notice>
               {t("Friendly match: no rating changes. Battle results do not award learning XP or coins.")}
             </Notice>)}
+          {match.status === "ACTIVE" && rules && (<div className="battle-rules-bar" role="status" aria-label={t("Match rules")}>
+              <span>{t("{0} minutes", rules.timeLimitMinutes)}</span>
+              <span>{battleLanguage(rules.language ?? problem?.language).name}</span>
+              {rules.difficulty && <span>{rules.difficulty}</span>}
+              {rules.testCaseCount != null && <span>{t("{0} test cases", rules.testCaseCount)}</span>}
+              <span>{t("Submissions {0}/{1}", submissionsUsed, submissionLimit)}</span>
+              <span>{t("Fastest accepted wins; draw if both fail or time runs out.")}</span>
+            </div>)}
+          {match.status === "PENDING" && (<MatchRulesCard rules={rules} language={language} />)}
           {match.status === "PENDING" && (<section className="panel battle-invite-panel">
               <span className="eyebrow">{t("WAITING FOR PLAYER TWO")}</span>
               <h2>{t("Your friend has a seat.")}</h2>
@@ -294,10 +345,14 @@ Returns: ${JSON.stringify(sample.expected)}`}
                     {busy === "submit" ? t("Judging…") : problem?.language === "cpp" ? t("Submit program") : t("Submit solution")}
                   </button>
                   <small className="muted">{t("{0} / 20,000 characters", state.code.length.toLocaleString())}</small>
+                  {rules && <small className="muted">{t("{0} submissions left", submissionsLeft)}</small>}
                 </div>
                 {state.verdict && (<div className="battle-verdict" role="status">
                     <strong>{state.verdict.status.replaceAll("_", " ")}</strong>
                     <span>{t("{0} / {1} tests passed", state.verdict.passedCases, state.verdict.totalCases)}</span>
+                    {typeof state.verdict.submissionsRemaining === "number" && (
+                      <span>{t("{0} submissions left", state.verdict.submissionsRemaining)}</span>
+                    )}
                     <p>
                       {state.verdict.status === "ACCEPTED" ? t("The server checks the authoritative match result after every accepted solution.") : t("Edit your function and try again while this match is active.")}
                     </p>
@@ -439,6 +494,9 @@ Returns: ${JSON.stringify(sample.expected)}`}
             </details>
           </section>
         </div>)}
+      {!state.matchId && (
+        <MatchRulesCard rules={rules} language={language} difficulty={difficulty || null} />
+      )}
     </div>
   );
 }

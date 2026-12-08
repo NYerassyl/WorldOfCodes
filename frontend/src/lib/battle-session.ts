@@ -6,6 +6,7 @@ import type {
   BattleMatch,
   BattleStateSnapshot,
   Invite,
+  MatchRules,
   PublicBattleProblem,
   Rating,
   Verdict,
@@ -21,6 +22,7 @@ export type BattleState = {
   problem: PublicBattleProblem | null;
   rating: Rating | null;
   invite: Invite | null;
+  rules: MatchRules | null;
   code: string;
   verdict: Verdict | null;
   busy: string | null;
@@ -82,6 +84,7 @@ export class BattleSession {
     problem: null,
     rating: null,
     invite: null,
+    rules: null,
     code: "",
     verdict: null,
     busy: null,
@@ -156,6 +159,11 @@ export class BattleSession {
     this.refreshing = true;
     void this.restore().finally(() => { this.refreshing = false; });
     this.timer = setInterval(() => void this.refresh(), this.options.pollMs ?? 2500);
+    // Match rules must be visible before the first match. A failure here only
+    // hides the pre-match panel; the same rules still arrive with each match.
+    void Promise.resolve(this.api.getBattleRules?.(this.abort.signal))
+      .then(rules => { if (this.active && rules) this.update({ rules }); })
+      .catch(() => {});
   }
 
   stop() {

@@ -15,7 +15,8 @@ test('active match recovery is scoped to the authenticated participant', async (
   const result = await getActiveMatchForUser({
     match: { findFirst: async args => { query = args; return expected; } }
   }, 'player-1');
-  assert.equal(result, expected);
+  assert.deepEqual(result, { ...expected, rules: result.rules });
+  assert.equal(result.rules.timeLimitMinutes, 30);
   assert.deepEqual(query.where, { status: 'ACTIVE', players: { some: { userId: 'player-1' } } });
   assert.equal(query.orderBy.startedAt, 'desc');
 });
@@ -44,6 +45,7 @@ test('GET /battle/state awaits PostgreSQL-backed queue recovery state', async ()
   await handler({ auth: { userId: 'player-1' } }, {
     json(payload) { response = payload; return this; }
   }, error => { throw error; });
-  assert.equal(response.match, match);
+  assert.deepEqual(response.match, { ...match, rules: response.match.rules });
+  assert.equal(response.match.rules.timeLimitMinutes, 30);
   assert.equal(response.queue, queueState);
 });
