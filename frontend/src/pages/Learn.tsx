@@ -443,7 +443,7 @@ function LessonView({
             </>) : tab === "practice" ? (<>
               <div className="task-head">
                 <span className="eyebrow">{t("TASK {0} / 10", String(current + 1).padStart(2, "0"))}</span>
-                <span className="task-level">{difficultyFor(current)}</span>
+                <span className="task-level">{t(difficultyFor(current))}</span>
               </div>
               <h2 className="task-question">{t(task.prompt)}</h2>
               {task.code && <pre className="code task-code">{task.code}</pre>}
@@ -563,7 +563,7 @@ function LessonView({
                         <div>
                           {t(labCheck.label)}
                           {result?.detail && (<small className="lab-check-detail">
-                              {result.detail}
+                              {t(result.detail)}
                             </small>)}
                         </div>
                       </div>
@@ -636,7 +636,7 @@ function LessonView({
                         <span>
                           {labStatus === "done" && labChecks.length > 1 ? t("Runner output · final test") : t("Runner output")}
                         </span>
-                        <span>{labOutput.verdict}</span>
+                        <span>{t(labOutput.verdict)}</span>
                       </div>
                       {labOutput.compileError && (<pre className="compile">{labOutput.compileError}</pre>)}
                       {labOutput.stderr && (<pre className="stderr">{labOutput.stderr}</pre>)}
