@@ -1,0 +1,2174 @@
+{
+ "id": "pcc-ch09",
+ "order": 8,
+ "title": {
+  "en": "Classes",
+  "kk": "Кластар"
+ },
+ "summary": {
+  "en": "Model real things in code: create classes and objects, use inheritance and composition, make objects printable and use ready classes from the standard library.",
+  "kk": "Нақты нәрселерді кодта модельдеңіз: кластар мен нысандар жасаңыз, мұрагерлік пен композицияны қолданыңыз, нысандарды шығарылатын етіңіз және стандартты кітапхананың дайын кластарын қолданыңыз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch09-first-class",
+   "title": {
+    "en": "Creating a class",
+    "kk": "Класс жасау"
+   },
+   "theory": {
+    "en": "# Creating a class\n\nSo far we stored data in variables, lists and dictionaries, and wrote functions to work with it. A student dictionary and a function `describe(student)` are separate things. **Object-oriented programming** puts the data and the actions that belong to it **together** into one unit called an **object**.\n\nAn object comes from a **class**: a blueprint or a recipe. The class says what data its objects hold and what they can do. One class can create as many objects as you like. For example the class `Dog` describes dogs in general, while Willie and Lucy are two separate dogs, **instances** of the class.\n\n## The first class\n\n```python\nclass Dog:\n    \"\"\"A simple model of a dog.\"\"\"\n\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def sit(self):\n        print(f\"{self.name} is now sitting.\")\n\n    def roll_over(self):\n        print(f\"{self.name} rolled over!\")\n```\n\nLet us take it apart.\n\n- `class Dog:` defines a class. By convention a class name starts with a capital letter and has no underscores: `Dog`, `StudentCard` (this style is called **CamelCase**).\n- A function that belongs to a class is called a **method**.\n- `__init__` is a special method. Python runs it **automatically** when a new object is created. It sets the object up and is called the **constructor**. The name has two underscores on each side.\n- `self` is the first parameter of every method. It means \"this particular object\". Python passes it automatically, so you do not write it in the call.\n- `self.name = name` creates an **attribute** (data stored inside the object). The attribute `name` of this object receives the value of the parameter `name`.\n\n## Creating an object\n\nYou create an object by calling the class like a function:\n\n```python\nmy_dog = Dog(\"Willie\", 6)\nprint(my_dog.name)\nprint(my_dog.age)\n```\n\n```text\nWillie\n6\n```\n\n`Dog(\"Willie\", 6)` runs `__init__` with `name=\"Willie\"` and `age=6` (the `self` is added by Python). The new object is stored in `my_dog`. The dot gives access to its attributes: `my_dog.name`.\n\n## Calling methods\n\nThe same dot calls the methods:\n\n```python\nmy_dog.sit()\nmy_dog.roll_over()\n```\n\n```text\nWillie is now sitting.\nWillie rolled over!\n```\n\nInside the method `sit`, `self.name` is the name of the dog on which the method was called.\n\n## Many objects\n\nEach object has its own data:\n\n```python\ndog_one = Dog(\"Willie\", 6)\ndog_two = Dog(\"Lucy\", 3)\ndog_one.sit()\ndog_two.sit()\n```\n\n```text\nWillie is now sitting.\nLucy is now sitting.\n```\n\nThe class is written once; the objects are made as many as needed.\n\n## Why is this useful?\n\nA dictionary just holds data. An object holds data **and knows how to work with it**. When your program grows, thinking in objects (a user, a product, a game character) helps to keep it organized.\n\n## Key points\n\n- A class is a blueprint; an object (instance) is made from it: `Dog(\"Willie\", 6)`.\n- `__init__` runs automatically when an object is created and sets its attributes.\n- `self` means \"this object\"; it is the first parameter of every method.\n- Attributes are data of an object: `self.name = name`; read them as `my_dog.name`.\n- Methods are functions of a class; call them as `my_dog.sit()`.\n- Class names use CamelCase.",
+    "kk": "# Класс жасау\n\nОсы уақытқа дейін деректі айнымалыларда, тізімдерде және сөздіктерде сақтап, онымен жұмыс істеу үшін функциялар жаздық. Оқушы сөздігі мен `describe(student)` функциясы — бөлек нәрселер. **Объектіге бағытталған бағдарламалау** деректі және соған тиесілі әрекеттерді **бірге** **нысан** (object) деп аталатын бір бірлікке біріктіреді.\n\nНысан **класстан** жасалады: бұл — сызба немесе рецепт. Класс оның нысандары қандай дерек ұстайтынын және не істей алатынын айтады. Бір класс қалағаныңызша нысан жасай алады. Мысалы, `Dog` класы жалпы иттерді сипаттайды, ал Willie және Lucy — екі бөлек ит, класстың **даналары** (instance).\n\n## Алғашқы класс\n\n```python\nclass Dog:\n    \"\"\"A simple model of a dog.\"\"\"\n\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def sit(self):\n        print(f\"{self.name} is now sitting.\")\n\n    def roll_over(self):\n        print(f\"{self.name} rolled over!\")\n```\n\nОны бөлшектеп көрейік.\n\n- `class Dog:` класты анықтайды. Келісім бойынша класс аты бас әріптен басталады және төменгі сызықсыз жазылады: `Dog`, `StudentCard` (бұл стильді **CamelCase** дейді).\n- Класқа тиесілі функцияны **әдіс** (method) дейді.\n- `__init__` — ерекше әдіс. Python оны жаңа нысан жасалғанда **автоматты түрде** орындайды. Ол нысанды баптайды және **конструктор** деп аталады. Атының екі жағында екі төменгі сызық бар.\n- `self` — әр әдістің бірінші параметрі. Ол «дәл осы нысан» дегенді білдіреді. Python оны автоматты береді, сондықтан шақыруда жазбайсыз.\n- `self.name = name` **атрибут** (нысанның ішінде сақталатын дерек) жасайды. Осы нысанның `name` атрибуты `name` параметрінің мәнін алады.\n\n## Нысан жасау\n\nНысанды класты функция сияқты шақыру арқылы жасайсыз:\n\n```python\nmy_dog = Dog(\"Willie\", 6)\nprint(my_dog.name)\nprint(my_dog.age)\n```\n\n```text\nWillie\n6\n```\n\n`Dog(\"Willie\", 6)` `__init__`-ті `name=\"Willie\"` және `age=6` мәндерімен орындайды (`self`-ті Python қосады). Жаңа нысан `my_dog`-та сақталады. Нүкте оның атрибуттарына қолжетімділік береді: `my_dog.name`.\n\n## Әдістерді шақыру\n\nСол нүкте әдістерді шақырады:\n\n```python\nmy_dog.sit()\nmy_dog.roll_over()\n```\n\n```text\nWillie is now sitting.\nWillie rolled over!\n```\n\n`sit` әдісінің ішінде `self.name` — әдіс шақырылған иттің аты.\n\n## Көп нысан\n\nӘр нысанның өз деректері бар:\n\n```python\ndog_one = Dog(\"Willie\", 6)\ndog_two = Dog(\"Lucy\", 3)\ndog_one.sit()\ndog_two.sit()\n```\n\n```text\nWillie is now sitting.\nLucy is now sitting.\n```\n\nКласс бір рет жазылады; нысандар қанша керек болса, сонша жасалады.\n\n## Бұл не үшін пайдалы?\n\nСөздік тек деректі сақтайды. Нысан деректі сақтайды **және онымен қалай жұмыс істеуді біледі**. Бағдарламаңыз өскен сайын нысандармен (пайдаланушы, тауар, ойын кейіпкері) ойлау оны ұйымдастырылған күйде ұстауға көмектеседі.\n\n## Негізгі тұжырымдар\n\n- Класс — сызба; нысан (дана) одан жасалады: `Dog(\"Willie\", 6)`.\n- `__init__` нысан жасалғанда автоматты орындалып, оның атрибуттарын орнатады.\n- `self` «осы нысан» дегенді білдіреді; ол әр әдістің бірінші параметрі.\n- Атрибуттар — нысанның деректері: `self.name = name`; оларды `my_dog.name` түрінде оқыңыз.\n- Әдістер — класстың функциялары; оларды `my_dog.sit()` түрінде шақырыңыз.\n- Класс аттары CamelCase қолданады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is a class?",
+      "kk": "Класс деген не?"
+     },
+     "options": {
+      "en": [
+       "A file",
+       "A blueprint from which objects are made",
+       "A kind of loop",
+       "A list of numbers"
+      ],
+      "kk": [
+       "Файл",
+       "Нысандар жасалатын сызба",
+       "Циклдің бір түрі",
+       "Сандар тізімі"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A class describes what its objects hold and can do.",
+      "kk": "Класс оның нысандары не ұстайтынын және не істей алатынын сипаттайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is an instance?",
+      "kk": "Дана (instance) деген не?"
+     },
+     "options": {
+      "en": [
+       "A method",
+       "A comment",
+       "A class name",
+       "A particular object made from a class"
+      ],
+      "kk": [
+       "Әдіс",
+       "Түсініктеме",
+       "Класс аты",
+       "Класстан жасалған нақты нысан"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Willie is an instance of the class Dog.",
+      "kk": "Willie — Dog класының данасы."
+     }
+    },
+    {
+     "q": {
+      "en": "When does Python run the method __init__?",
+      "kk": "Python __init__ әдісін қашан орындайды?"
+     },
+     "options": {
+      "en": [
+       "When a new object is created",
+       "When the program ends",
+       "When you call it with print",
+       "Never"
+      ],
+      "kk": [
+       "Жаңа нысан жасалғанда",
+       "Бағдарлама аяқталғанда",
+       "Оны print арқылы шақырғанда",
+       "Ешқашан"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "__init__ is the constructor and runs automatically.",
+      "kk": "__init__ — конструктор, ол автоматты түрде орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does self mean inside a method?",
+      "kk": "Әдіс ішінде self нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "The last argument",
+       "The class name",
+       "This particular object",
+       "The module"
+      ],
+      "kk": [
+       "Соңғы аргумент",
+       "Класс аты",
+       "Дәл осы нысан",
+       "Модуль"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "self lets a method work with the data of its own object.",
+      "kk": "self әдіске өз нысанының деректерімен жұмыс істеуге мүмкіндік береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\nd = Dog(\"Willie\")\nprint(d.name)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\nd = Dog(\"Willie\")\nprint(d.name)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "name",
+       "Dog",
+       "Willie"
+      ],
+      "kk": [
+       "Қате",
+       "name",
+       "Dog",
+       "Willie"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The attribute name received the value Willie.",
+      "kk": "name атрибуты Willie мәнін алды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n    def sit(self):\n        print(f\"{self.name} sits\")\n\nDog(\"Lucy\").sit()\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n    def sit(self):\n        print(f\"{self.name} sits\")\n\nDog(\"Lucy\").sit()\n```"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "Lucy sits",
+       "self.name sits",
+       "Dog sits"
+      ],
+      "kk": [
+       "Ештеңе шықпайды",
+       "Lucy sits",
+       "self.name sits",
+       "Dog sits"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The method uses the name of the object it was called on.",
+      "kk": "Әдіс өзі шақырылған нысанның атын қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which class name follows the convention?",
+      "kk": "Қай класс аты келісімге сәйкес?"
+     },
+     "options": {
+      "en": [
+       "dog",
+       "student_card",
+       "StudentCard",
+       "STUDENTCARD"
+      ],
+      "kk": [
+       "dog",
+       "student_card",
+       "StudentCard",
+       "STUDENTCARD"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Class names use CamelCase.",
+      "kk": "Класс аттары CamelCase қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many arguments does the call `Dog(\"Willie\", 6)` pass to `__init__(self, name, age)`?",
+      "kk": "`Dog(\"Willie\", 6)` шақыруы `__init__(self, name, age)` әдісіне неше аргумент береді?"
+     },
+     "options": {
+      "en": [
+       "Two, and Python adds self itself",
+       "Three, including self",
+       "One",
+       "None"
+      ],
+      "kk": [
+       "Екеуін, ал self-ті Python өзі қосады",
+       "Үшеуін, self-ті қоса",
+       "Біреуін",
+       "Ешқайсысын"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "You pass name and age; self is added automatically.",
+      "kk": "Сіз name және age бересіз; self автоматты қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Box:\n    def __init__(self, size):\n        self.size = size\n\na = Box(2)\nb = Box(5)\nprint(a.size + b.size)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Box:\n    def __init__(self, size):\n        self.size = size\n\na = Box(2)\nb = Box(5)\nprint(a.size + b.size)\n```"
+     },
+     "options": {
+      "en": [
+       "25",
+       "7",
+       "2",
+       "5"
+      ],
+      "kk": [
+       "25",
+       "7",
+       "2",
+       "5"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each object keeps its own size: 2 + 5.",
+      "kk": "Әр нысан өз өлшемін сақтайды: 2 + 5."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a method?",
+      "kk": "Әдіс (method) деген не?"
+     },
+     "options": {
+      "en": [
+       "A type of loop",
+       "A module",
+       "A function that belongs to a class",
+       "A kind of variable"
+      ],
+      "kk": [
+       "Цикл түрі",
+       "Модуль",
+       "Класқа тиесілі функция",
+       "Айнымалы түрі"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Methods are defined inside the class and called through an object.",
+      "kk": "Әдістер класс ішінде анықталып, нысан арқылы шақырылады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch09-first-class-1",
+     "title": {
+      "en": "A dog",
+      "kk": "Ит"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Dog` with `__init__(self, name, age)` and the methods `sit()` and `roll_over()` as in the topic. Create a dog named Willie aged 6, print its name and age (on two lines), then call both methods.",
+       "kk": "Тақырыптағыдай `__init__(self, name, age)` және `sit()`, `roll_over()` әдістері бар `Dog` класын жазыңыз. Willie атты 6 жастағы ит жасап, оның атын және жасын (екі жолға) шығарыңыз, содан кейін екі әдісті шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nWillie\n6\nWillie is now sitting.\nWillie rolled over!\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nWillie\n6\nWillie is now sitting.\nWillie rolled over!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Willie\n6\nWillie is now sitting.\nWillie rolled over!"
+      }
+     ],
+     "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def sit(self):\n        print(f\"{self.name} is now sitting.\")\n\n    def roll_over(self):\n        print(f\"{self.name} rolled over!\")\n\n\nmy_dog = Dog(\"Willie\", 6)\nprint(my_dog.name)\nprint(my_dog.age)\nmy_dog.sit()\nmy_dog.roll_over()\n"
+    },
+    {
+     "id": "pcc-ch09-first-class-2",
+     "title": {
+      "en": "A rectangle class",
+      "kk": "Тіктөртбұрыш класы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Rectangle` with `__init__(self, width, height)` and the methods `area()` and `perimeter()` that return numbers. Read the width and the height from one line, create an object and print the area and the perimeter.",
+       "kk": "`__init__(self, width, height)` және сандар қайтаратын `area()` және `perimeter()` әдістері бар `Rectangle` класын жазыңыз. Ен мен биіктікті бір жолдан оқып, нысан жасап, ауданды және периметрді шығарыңыз."
+      },
+      "input": {
+       "en": "One line with two integers: the width and the height.",
+       "kk": "Екі бүтін сан бар бір жол: ен және биіктік."
+      },
+      "output": {
+       "en": "Print two lines: the area and the perimeter.",
+       "kk": "Екі жол шығарыңыз: аудан және периметр."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "8 3\n",
+       "output": "24\n22"
+      },
+      {
+       "input": "1 1\n",
+       "output": "1\n4"
+      },
+      {
+       "input": "10 5\n",
+       "output": "50\n30"
+      }
+     ],
+     "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n\n\nw, h = map(int, input().split())\nrect = Rectangle(w, h)\nprint(rect.area())\nprint(rect.perimeter())\n"
+    },
+    {
+     "id": "pcc-ch09-first-class-3",
+     "title": {
+      "en": "A student",
+      "kk": "Оқушы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Student` with `__init__(self, name, grade)` and the method `describe()` that prints `<name> has <grade> points.` Read the name and the grade from two lines and call `describe()`.",
+       "kk": "`__init__(self, name, grade)` және `<name> has <grade> points.` шығаратын `describe()` әдісі бар `Student` класын жазыңыз. Атын және бағасын екі жолдан оқып, `describe()` шақырыңыз."
+      },
+      "input": {
+       "en": "Line 1: the name. Line 2: the grade (an integer).",
+       "kk": "1-жол: аты. 2-жол: баға (бүтін сан)."
+      },
+      "output": {
+       "en": "Print one line in the format shown.",
+       "kk": "Көрсетілген пішімде бір жол шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "Asel\n90\n",
+       "output": "Asel has 90 points."
+      },
+      {
+       "input": "Dias\n75\n",
+       "output": "Dias has 75 points."
+      }
+     ],
+     "solution": "class Student:\n    def __init__(self, name, grade):\n        self.name = name\n        self.grade = grade\n\n    def describe(self):\n        print(f\"{self.name} has {self.grade} points.\")\n\n\nname = input()\ngrade = int(input())\nStudent(name, grade).describe()\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch09-working-with-instances",
+   "title": {
+    "en": "Working with objects",
+    "kk": "Нысандармен жұмыс"
+   },
+   "theory": {
+    "en": "# Working with objects\n\nNow that you can create a class, let us make objects useful. We will use a class for a car and see how to set default values and how to change attributes.\n\n## A class with a default attribute\n\nNot every attribute must come from an argument. Some start with a fixed value:\n\n```python\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def description(self):\n        return f\"{self.year} {self.make} {self.model}\"\n\n    def read_odometer(self):\n        print(f\"This car has {self.odometer} km on it.\")\n```\n\nA new car has an `odometer` of 0, whatever the arguments are.\n\n```python\nmy_car = Car(\"audi\", \"a4\", 2024)\nprint(my_car.description())\nmy_car.read_odometer()\n```\n\n```text\n2024 audi a4\nThis car has 0 km on it.\n```\n\nThe method `description` **returns** the text instead of printing it, so the caller decides what to do with it. This is the same good habit as with ordinary functions.\n\n## Changing an attribute directly\n\nYou can assign a new value through the dot:\n\n```python\nmy_car.odometer = 23\nmy_car.read_odometer()\n```\n\n```text\nThis car has 23 km on it.\n```\n\nIt is quick and simple, and that is fine in small programs.\n\n## Changing an attribute with a method\n\nIn bigger programs it is safer to let the object **change itself** through a method. The method can also check that the new value makes sense:\n\n```python\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def update_odometer(self, kilometers):\n        if kilometers >= self.odometer:\n            self.odometer = kilometers\n        else:\n            print(\"You can't roll back an odometer!\")\n\n    def increment_odometer(self, kilometers):\n        self.odometer += kilometers\n```\n\n```python\ncar = Car(\"audi\", \"a4\", 2024)\ncar.update_odometer(100)\ncar.update_odometer(50)\ncar.increment_odometer(25)\nprint(car.odometer)\n```\n\n```text\nYou can't roll back an odometer!\n125\n```\n\n`update_odometer` refuses to decrease the value. `increment_odometer` adds to it. The expression `self.odometer += kilometers` is a short form of `self.odometer = self.odometer + kilometers` and works for all arithmetic operators.\n\n## Objects are independent\n\nChanging one object does not change another:\n\n```python\nfirst = Car(\"audi\", \"a4\", 2024)\nsecond = Car(\"bmw\", \"x5\", 2020)\nfirst.update_odometer(500)\nprint(first.odometer)\nprint(second.odometer)\n```\n\n```text\n500\n0\n```\n\n## Key points\n\n- An attribute can get a fixed starting value inside `__init__`.\n- Methods may return values; prefer `return` to `print` when the caller may need the data.\n- You can change an attribute directly (`obj.attr = value`) or through a method that checks the new value.\n- `x += n` is a short form of `x = x + n`.\n- Every object keeps its own attributes.",
+    "kk": "# Нысандармен жұмыс\n\nКласс жасай алатын болсақ, енді нысандарды пайдалы етейік. Көлікке арналған класты қолданып, әдепкі мәндерді қалай беруге және атрибуттарды қалай өзгертуге болатынын көреміз.\n\n## Әдепкі атрибуты бар класс\n\nӘр атрибут аргументтен келуі міндетті емес. Кейбіреулері тұрақты мәннен басталады:\n\n```python\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def description(self):\n        return f\"{self.year} {self.make} {self.model}\"\n\n    def read_odometer(self):\n        print(f\"This car has {self.odometer} km on it.\")\n```\n\nЖаңа көліктің `odometer` мәні аргументтерге қарамастан 0.\n\n```python\nmy_car = Car(\"audi\", \"a4\", 2024)\nprint(my_car.description())\nmy_car.read_odometer()\n```\n\n```text\n2024 audi a4\nThis car has 0 km on it.\n```\n\n`description` әдісі мәтінді шығарудың орнына **қайтарады**, сондықтан онымен не істеу керегін шақырушы шешеді. Бұл — қарапайым функциялардағыдай жақсы әдет.\n\n## Атрибутты тікелей өзгерту\n\nНүкте арқылы жаңа мән меншіктей аласыз:\n\n```python\nmy_car.odometer = 23\nmy_car.read_odometer()\n```\n\n```text\nThis car has 23 km on it.\n```\n\nБұл жылдам әрі қарапайым, шағын бағдарламаларда жарайды.\n\n## Атрибутты әдіспен өзгерту\n\nҮлкенірек бағдарламаларда нысанға өзін **әдіс арқылы өзгерткізген** қауіпсізірек. Әдіс жаңа мәннің мағыналы екенін де тексере алады:\n\n```python\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def update_odometer(self, kilometers):\n        if kilometers >= self.odometer:\n            self.odometer = kilometers\n        else:\n            print(\"You can't roll back an odometer!\")\n\n    def increment_odometer(self, kilometers):\n        self.odometer += kilometers\n```\n\n```python\ncar = Car(\"audi\", \"a4\", 2024)\ncar.update_odometer(100)\ncar.update_odometer(50)\ncar.increment_odometer(25)\nprint(car.odometer)\n```\n\n```text\nYou can't roll back an odometer!\n125\n```\n\n`update_odometer` мәнді азайтудан бас тартады. `increment_odometer` оған қосады. `self.odometer += kilometers` өрнегі `self.odometer = self.odometer + kilometers` дегеннің қысқа түрі және барлық арифметикалық амалдарға жұмыс істейді.\n\n## Нысандар тәуелсіз\n\nБір нысанды өзгерту басқасын өзгертпейді:\n\n```python\nfirst = Car(\"audi\", \"a4\", 2024)\nsecond = Car(\"bmw\", \"x5\", 2020)\nfirst.update_odometer(500)\nprint(first.odometer)\nprint(second.odometer)\n```\n\n```text\n500\n0\n```\n\n## Негізгі тұжырымдар\n\n- Атрибут `__init__` ішінде тұрақты бастапқы мән ала алады.\n- Әдістер мән қайтара алады; шақырушыға дерек керек болуы мүмкін болса, `print` орнына `return` қолданыңыз.\n- Атрибутты тікелей (`obj.attr = мән`) немесе жаңа мәнді тексеретін әдіс арқылы өзгертуге болады.\n- `x += n` — `x = x + n` дегеннің қысқа түрі.\n- Әр нысан өз атрибуттарын сақтайды."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Car:\n    def __init__(self):\n        self.odometer = 0\n\ncar = Car()\nprint(car.odometer)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Car:\n    def __init__(self):\n        self.odometer = 0\n\ncar = Car()\nprint(car.odometer)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "0",
+       "odometer",
+       "None"
+      ],
+      "kk": [
+       "Қате",
+       "0",
+       "odometer",
+       "None"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The attribute starts from 0.",
+      "kk": "Атрибут 0-ден басталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Car:\n    def __init__(self):\n        self.odometer = 0\n\ncar = Car()\ncar.odometer = 23\nprint(car.odometer)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Car:\n    def __init__(self):\n        self.odometer = 0\n\ncar = Car()\ncar.odometer = 23\nprint(car.odometer)\n```"
+     },
+     "options": {
+      "en": [
+       "None",
+       "An error",
+       "0",
+       "23"
+      ],
+      "kk": [
+       "None",
+       "Қате",
+       "0",
+       "23"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The attribute was assigned a new value directly.",
+      "kk": "Атрибутқа жаңа мән тікелей меншіктелді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nx = 5\nx += 3\nprint(x)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nx = 5\nx += 3\nprint(x)\n```"
+     },
+     "options": {
+      "en": [
+       "8",
+       "53",
+       "5",
+       "3"
+      ],
+      "kk": [
+       "8",
+       "53",
+       "5",
+       "3"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "x += 3 means x = x + 3.",
+      "kk": "x += 3 — x = x + 3 дегенді білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n    def add(self, n):\n        self.count += n\n\nc = Counter()\nc.add(2)\nc.add(5)\nprint(c.count)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n    def add(self, n):\n        self.count += n\n\nc = Counter()\nc.add(2)\nc.add(5)\nprint(c.count)\n```"
+     },
+     "options": {
+      "en": [
+       "5",
+       "0",
+       "7",
+       "2"
+      ],
+      "kk": [
+       "5",
+       "0",
+       "7",
+       "2"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "2 + 5 = 7.",
+      "kk": "2 + 5 = 7."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass A:\n    def __init__(self):\n        self.v = 1\n\nx = A()\ny = A()\nx.v = 10\nprint(y.v)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass A:\n    def __init__(self):\n        self.v = 1\n\nx = A()\ny = A()\nx.v = 10\nprint(y.v)\n```"
+     },
+     "options": {
+      "en": [
+       "11",
+       "An error",
+       "10",
+       "1"
+      ],
+      "kk": [
+       "11",
+       "Қате",
+       "10",
+       "1"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Objects are independent: y.v is still 1.",
+      "kk": "Нысандар тәуелсіз: y.v әлі 1."
+     }
+    },
+    {
+     "q": {
+      "en": "Why might you change an attribute through a method instead of directly?",
+      "kk": "Атрибутты тікелей емес, әдіс арқылы өзгерту неге пайдалы болуы мүмкін?"
+     },
+     "options": {
+      "en": [
+       "It is faster",
+       "The method can check that the new value is sensible",
+       "Python requires it",
+       "Direct changes are impossible"
+      ],
+      "kk": [
+       "Ол жылдамырақ",
+       "Әдіс жаңа мәннің мағыналы екенін тексере алады",
+       "Python оны талап етеді",
+       "Тікелей өзгерту мүмкін емес"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A method can refuse invalid values.",
+      "kk": "Әдіс жарамсыз мәндерден бас тарта алады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Car:\n    def __init__(self):\n        self.odometer = 100\n    def update(self, km):\n        if km >= self.odometer:\n            self.odometer = km\n\ncar = Car()\ncar.update(50)\nprint(car.odometer)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Car:\n    def __init__(self):\n        self.odometer = 100\n    def update(self, km):\n        if km >= self.odometer:\n            self.odometer = km\n\ncar = Car()\ncar.update(50)\nprint(car.odometer)\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "50",
+       "100",
+       "150"
+      ],
+      "kk": [
+       "0",
+       "50",
+       "100",
+       "150"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "50 is less than 100, so the value does not change.",
+      "kk": "50 саны 100-ден кіші, сондықтан мән өзгермейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass P:\n    def __init__(self, name):\n        self.name = name\n    def label(self):\n        return self.name.upper()\n\nprint(P(\"asel\").label())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass P:\n    def __init__(self, name):\n        self.name = name\n    def label(self):\n        return self.name.upper()\n\nprint(P(\"asel\").label())\n```"
+     },
+     "options": {
+      "en": [
+       "ASEL",
+       "label",
+       "None",
+       "asel"
+      ],
+      "kk": [
+       "ASEL",
+       "label",
+       "None",
+       "asel"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The method returns the name in capital letters.",
+      "kk": "Әдіс атты бас әріптермен қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `self.count -= 1` do?",
+      "kk": "`self.count -= 1` не істейді?"
+     },
+     "options": {
+      "en": [
+       "Adds 1 to count",
+       "Subtracts 1 from count",
+       "Sets count to -1",
+       "Deletes count"
+      ],
+      "kk": [
+       "count-қа 1 қосады",
+       "count-тан 1 азайтады",
+       "count-қа -1 меншіктейді",
+       "count-ты жояды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "-= is the short form of subtraction assignment.",
+      "kk": "-= — азайтып меншіктеудің қысқа түрі."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the advantage of returning a value from a method instead of printing it?",
+      "kk": "Әдіс ішінде мәнді шығарудың орнына қайтарудың артықшылығы қандай?"
+     },
+     "options": {
+      "en": [
+       "Python prints it anyway",
+       "There is no advantage",
+       "The caller can use the value however it wants",
+       "It is shorter"
+      ],
+      "kk": [
+       "Python оны бәрібір шығарады",
+       "Артықшылығы жоқ",
+       "Шақырушы мәнді қалағанша қолдана алады",
+       "Ол қысқа"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A returned value can be stored, compared or printed by the caller.",
+      "kk": "Қайтарылған мәнді шақырушы сақтай, салыстыра немесе шығара алады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch09-working-with-instances-1",
+     "title": {
+      "en": "A new car",
+      "kk": "Жаңа көлік"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Car` with attributes make, model, year and `odometer = 0`, a method `description()` that returns `<year> <make> <model>` and a method `read_odometer()` that prints `This car has <odometer> km on it.` Create `Car(\"audi\", \"a4\", 2024)` and call both methods (print the result of `description()`).",
+       "kk": "make, model, year және `odometer = 0` атрибуттары бар, `<year> <make> <model>` қайтаратын `description()` және `This car has <odometer> km on it.` шығаратын `read_odometer()` әдістері бар `Car` класын жазыңыз. `Car(\"audi\", \"a4\", 2024)` жасап, екі әдісті шақырыңыз (`description()` нәтижесін шығарыңыз)."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n2024 audi a4\nThis car has 0 km on it.\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n2024 audi a4\nThis car has 0 km on it.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "2024 audi a4\nThis car has 0 km on it."
+      }
+     ],
+     "solution": "class Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def description(self):\n        return f\"{self.year} {self.make} {self.model}\"\n\n    def read_odometer(self):\n        print(f\"This car has {self.odometer} km on it.\")\n\n\ncar = Car(\"audi\", \"a4\", 2024)\nprint(car.description())\ncar.read_odometer()\n"
+    },
+    {
+     "id": "pcc-ch09-working-with-instances-2",
+     "title": {
+      "en": "No rolling back",
+      "kk": "Кері айналдыруға болмайды"
+     },
+     "statement": {
+      "legend": {
+       "en": "Add to your car class the methods `update_odometer(km)` (it sets the value only if it is not less than the current value, otherwise prints `You can't roll back an odometer!`) and `increment_odometer(km)` (it adds). Create a new car, call `update_odometer(100)`, `update_odometer(50)` and `increment_odometer(25)`, then print the odometer.",
+       "kk": "Көлік класына `update_odometer(km)` (мәнді тек ол ағымдағыдан кем болмаса ғана орнатады, әйтпесе `You can't roll back an odometer!` шығарады) және `increment_odometer(km)` (қосады) әдістерін қосыңыз. Жаңа көлік жасап, `update_odometer(100)`, `update_odometer(50)` және `increment_odometer(25)` шақырыңыз, содан кейін одометрді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nYou can't roll back an odometer!\n125\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nYou can't roll back an odometer!\n125\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "You can't roll back an odometer!\n125"
+      }
+     ],
+     "solution": "class Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def update_odometer(self, kilometers):\n        if kilometers >= self.odometer:\n            self.odometer = kilometers\n        else:\n            print(\"You can't roll back an odometer!\")\n\n    def increment_odometer(self, kilometers):\n        self.odometer += kilometers\n\n\ncar = Car(\"audi\", \"a4\", 2024)\ncar.update_odometer(100)\ncar.update_odometer(50)\ncar.increment_odometer(25)\nprint(car.odometer)\n"
+    },
+    {
+     "id": "pcc-ch09-working-with-instances-3",
+     "title": {
+      "en": "A bank account",
+      "kk": "Банк шоты"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Account` with `balance = 0` at the start and methods `deposit(amount)` and `withdraw(amount)`. A withdrawal bigger than the balance must print `Not enough money.` and change nothing. Read the number of operations N, then N lines `deposit X` or `withdraw X`, and print the final balance.",
+       "kk": "Басында `balance = 0` болатын және `deposit(amount)`, `withdraw(amount)` әдістері бар `Account` класын жазыңыз. Қалдықтан көп алу `Not enough money.` шығарып, ештеңені өзгертпеуі керек. N амал санын, содан кейін N жолды `deposit X` немесе `withdraw X` оқып, соңғы қалдықты шығарыңыз."
+      },
+      "input": {
+       "en": "Line 1: N. Then N lines: `deposit X` or `withdraw X` with an integer X.",
+       "kk": "1-жол: N. Содан кейін N жол: бүтін X бар `deposit X` немесе `withdraw X`."
+      },
+      "output": {
+       "en": "Print `Not enough money.` for every refused withdrawal, and finally the balance.",
+       "kk": "Әр қабылданбаған алу үшін `Not enough money.` шығарыңыз, ал соңында қалдықты."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "3\ndeposit 100\nwithdraw 30\nwithdraw 100\n",
+       "output": "Not enough money.\n70"
+      },
+      {
+       "input": "1\ndeposit 5\n",
+       "output": "5"
+      },
+      {
+       "input": "2\nwithdraw 1\ndeposit 2\n",
+       "output": "Not enough money.\n2"
+      }
+     ],
+     "solution": "class Account:\n    def __init__(self):\n        self.balance = 0\n\n    def deposit(self, amount):\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            print(\"Not enough money.\")\n        else:\n            self.balance -= amount\n\n\naccount = Account()\nfor i in range(int(input())):\n    command, value = input().split()\n    if command == \"deposit\":\n        account.deposit(int(value))\n    else:\n        account.withdraw(int(value))\nprint(account.balance)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch09-inheritance",
+   "title": {
+    "en": "Inheritance",
+    "kk": "Мұрагерлік"
+   },
+   "theory": {
+    "en": "# Inheritance\n\nYou do not always have to start a class from scratch. If the class you want is a **special kind** of an existing class, you can build it on top of the old one. The new class **inherits** the attributes and methods of the old one and may add its own. The old class is the **parent** (or base class); the new one is the **child**.\n\nThink of vehicles: a car, a bicycle and a bus all have a speed and can move. An electric car is a car that, in addition, has a battery. It is easier to say \"an electric car is a car with a battery\" than to write everything again.\n\n## The __init__ of a child\n\n```python\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def description(self):\n        return f\"{self.year} {self.make} {self.model}\"\n\n\nclass ElectricCar(Car):\n    def __init__(self, make, model, year):\n        super().__init__(make, model, year)\n        self.battery_size = 75\n```\n\nWhat is new:\n\n- `class ElectricCar(Car):` means \"ElectricCar is a child of Car\". The parent is written in brackets.\n- `super()` is a helper that gives access to the parent. The line `super().__init__(...)` runs the parent's constructor, so all the attributes of a `Car` get created. Without it the child would not have the parent's attributes.\n- After that the child adds its own attribute, `battery_size`.\n\n```python\ntesla = ElectricCar(\"tesla\", \"model s\", 2024)\nprint(tesla.description())\nprint(tesla.battery_size)\n```\n\n```text\n2024 tesla model s\n75\n```\n\nThe method `description()` was **inherited**: we wrote it only in `Car`, but `ElectricCar` can use it.\n\n## Methods of the child\n\nA child can have methods that the parent does not have:\n\n```python\nclass ElectricCar(Car):\n    def __init__(self, make, model, year):\n        super().__init__(make, model, year)\n        self.battery_size = 75\n\n    def describe_battery(self):\n        print(f\"This car has a {self.battery_size}-kWh battery.\")\n```\n\n```python\ntesla = ElectricCar(\"tesla\", \"model s\", 2024)\ntesla.describe_battery()\n```\n\n```text\nThis car has a 75-kWh battery.\n```\n\nOrdinary cars do not have `describe_battery()`: calling it on a `Car` would be an `AttributeError`.\n\n## Is-a relationship\n\nInheritance is right when the sentence **\"a child is a parent\"** is true: an electric car **is a** car; a dog **is an** animal. If the sentence sounds strange (\"a car is an engine\"?), do not use inheritance. We will see another tool for that in the next topic.\n\n## Checking the relationship: isinstance\n\n```python\nprint(isinstance(tesla, ElectricCar))\nprint(isinstance(tesla, Car))\nprint(isinstance(Car(\"audi\", \"a4\", 2020), ElectricCar))\n```\n\n```text\nTrue\nTrue\nFalse\n```\n\n`isinstance(object, class)` tells whether an object is an instance of the class or of its child.\n\n## Key points\n\n- A child class is written as `class Child(Parent):` and inherits the attributes and methods of the parent.\n- `super().__init__(...)` runs the parent's constructor in the child's `__init__`.\n- A child can add its own attributes and methods.\n- Use inheritance when \"a child is a parent\" sounds right.\n- `isinstance(obj, Class)` checks the type of an object.",
+    "kk": "# Мұрагерлік\n\nКласты әрдайым нөлден бастау міндетті емес. Қажет класс бұрыннан бар класстың **ерекше түрі** болса, оны ескісінің үстіне құруға болады. Жаңа класс ескісінің атрибуттары мен әдістерін **мұра етіп алады** және өзінің жеке нәрселерін қоса алады. Ескі класс — **ата-ана** (немесе базалық класс); жаңасы — **бала** (child).\n\nКөліктерді елестетіңіз: көлік, велосипед және автобустың бәрінің жылдамдығы бар және қозғала алады. Электрмобиль — қосымша аккумуляторы бар көлік. «Электрмобиль — аккумуляторы бар көлік» деп айту бәрін қайта жазудан оңай.\n\n## Баланың __init__-і\n\n```python\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.odometer = 0\n\n    def description(self):\n        return f\"{self.year} {self.make} {self.model}\"\n\n\nclass ElectricCar(Car):\n    def __init__(self, make, model, year):\n        super().__init__(make, model, year)\n        self.battery_size = 75\n```\n\nНе жаңа:\n\n- `class ElectricCar(Car):` «ElectricCar — Car-дың баласы» дегенді білдіреді. Ата-ана жақшада жазылады.\n- `super()` — ата-анаға қолжетімділік беретін көмекші. `super().__init__(...)` жолы ата-ананың конструкторын орындайды, сондықтан `Car`-дың барлық атрибуттары жасалады. Онсыз бала ата-ананың атрибуттарына ие болмас еді.\n- Содан кейін бала өз атрибутын, `battery_size`-ты қосады.\n\n```python\ntesla = ElectricCar(\"tesla\", \"model s\", 2024)\nprint(tesla.description())\nprint(tesla.battery_size)\n```\n\n```text\n2024 tesla model s\n75\n```\n\n`description()` әдісі **мұра болып қалды**: біз оны тек `Car`-да жаздық, бірақ `ElectricCar` оны қолдана алады.\n\n## Баланың әдістері\n\nБаланың ата-анада жоқ әдістері болуы мүмкін:\n\n```python\nclass ElectricCar(Car):\n    def __init__(self, make, model, year):\n        super().__init__(make, model, year)\n        self.battery_size = 75\n\n    def describe_battery(self):\n        print(f\"This car has a {self.battery_size}-kWh battery.\")\n```\n\n```python\ntesla = ElectricCar(\"tesla\", \"model s\", 2024)\ntesla.describe_battery()\n```\n\n```text\nThis car has a 75-kWh battery.\n```\n\nҚарапайым көліктерде `describe_battery()` жоқ: оны `Car` үшін шақыру `AttributeError` болар еді.\n\n## «Болып табылады» қатынасы\n\nМұрагерлік **«бала — ата-ана»** сөйлемі ақиқат болғанда дұрыс: электрмобиль көлік **болып табылады**; ит жануар **болып табылады**. Сөйлем біртүрлі естілсе («көлік — қозғалтқыш» па?), мұрагерлікті қолданбаңыз. Ол үшін келесі тақырыпта басқа құралды көреміз.\n\n## Қатынасты тексеру: isinstance\n\n```python\nprint(isinstance(tesla, ElectricCar))\nprint(isinstance(tesla, Car))\nprint(isinstance(Car(\"audi\", \"a4\", 2020), ElectricCar))\n```\n\n```text\nTrue\nTrue\nFalse\n```\n\n`isinstance(нысан, класс)` нысанның сол класстың немесе оның баласының данасы екенін айтады.\n\n## Негізгі тұжырымдар\n\n- Бала класс `class Child(Parent):` түрінде жазылады және ата-ананың атрибуттары мен әдістерін мұра етеді.\n- `super().__init__(...)` баланың `__init__` ішінде ата-ананың конструкторын орындайды.\n- Бала өз атрибуттары мен әдістерін қоса алады.\n- «Бала — ата-ана» дұрыс естілсе, мұрагерлікті қолданыңыз.\n- `isinstance(obj, Class)` нысанның түрін тексереді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is a child class?",
+      "kk": "Бала класс деген не?"
+     },
+     "options": {
+      "en": [
+       "A copy of a function",
+       "A class that inherits from another class",
+       "A class without methods",
+       "A class that cannot create objects"
+      ],
+      "kk": [
+       "Функцияның көшірмесі",
+       "Басқа класстан мұра алатын класс",
+       "Әдістері жоқ класс",
+       "Нысан жасай алмайтын класс"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The child gets the attributes and methods of the parent.",
+      "kk": "Бала ата-ананың атрибуттары мен әдістерін алады."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you write a child class ElectricCar of the class Car?",
+      "kk": "Car класының баласы ElectricCar класын қалай жазады?"
+     },
+     "options": {
+      "en": [
+       "class Car(ElectricCar):",
+       "class ElectricCar: Car",
+       "class ElectricCar = Car",
+       "class ElectricCar(Car):"
+      ],
+      "kk": [
+       "class Car(ElectricCar):",
+       "class ElectricCar: Car",
+       "class ElectricCar = Car",
+       "class ElectricCar(Car):"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The parent is written in brackets.",
+      "kk": "Ата-ана жақшада жазылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does super().__init__(...) do?",
+      "kk": "super().__init__(...) не істейді?"
+     },
+     "options": {
+      "en": [
+       "Runs the constructor of the parent class",
+       "Creates a copy of the child",
+       "Prints the attributes",
+       "Deletes the parent"
+      ],
+      "kk": [
+       "Ата-ана класының конструкторын орындайды",
+       "Баланың көшірмесін жасайды",
+       "Атрибуттарды шығарады",
+       "Ата-ананы жояды"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "It sets up the attributes that the parent defines.",
+      "kk": "Ол ата-ана анықтайтын атрибуттарды орнатады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass A:\n    def hello(self):\n        print(\"hi\")\n\nclass B(A):\n    def extra(self):\n        print(\"extra\")\n\nB().hello()\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass A:\n    def hello(self):\n        print(\"hi\")\n\nclass B(A):\n    def extra(self):\n        print(\"extra\")\n\nB().hello()\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "extra",
+       "hi",
+       "Nothing"
+      ],
+      "kk": [
+       "Қате",
+       "extra",
+       "hi",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "B inherits hello from A.",
+      "kk": "B hello-ны A-дан мұра етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass A:\n    def __init__(self):\n        self.x = 1\n\nclass B(A):\n    def __init__(self):\n        super().__init__()\n        self.y = 2\n\nb = B()\nprint(b.x + b.y)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass A:\n    def __init__(self):\n        self.x = 1\n\nclass B(A):\n    def __init__(self):\n        super().__init__()\n        self.y = 2\n\nb = B()\nprint(b.x + b.y)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "1",
+       "2",
+       "3"
+      ],
+      "kk": [
+       "Қате",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The child has both attributes: 1 + 2.",
+      "kk": "Баланың екі атрибуты да бар: 1 + 2."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens if the child's __init__ does not call super().__init__(...)?",
+      "kk": "Баланың __init__ әдісі super().__init__(...) шақырмаса не болады?"
+     },
+     "options": {
+      "en": [
+       "Nothing changes",
+       "The child does not get the attributes that the parent's constructor creates",
+       "Python calls it twice",
+       "The program stops at once"
+      ],
+      "kk": [
+       "Ештеңе өзгермейді",
+       "Бала ата-ана конструкторы жасайтын атрибуттарды алмайды",
+       "Python оны екі рет шақырады",
+       "Бағдарлама бірден тоқтайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The parent's __init__ is not run automatically when the child defines its own.",
+      "kk": "Бала өзінің __init__ анықтаса, ата-анаға тиесілі __init__ автоматты орындалмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass A:\n    def f(self):\n        return 1\n\nclass B(A):\n    def g(self):\n        return 2\n\nprint(isinstance(B(), A))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass A:\n    def f(self):\n        return 1\n\nclass B(A):\n    def g(self):\n        return 2\n\nprint(isinstance(B(), A))\n```"
+     },
+     "options": {
+      "en": [
+       "A",
+       "B",
+       "True",
+       "False"
+      ],
+      "kk": [
+       "A",
+       "B",
+       "True",
+       "False"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A child object is also an instance of its parent.",
+      "kk": "Бала нысаны өзінің ата-анасының да данасы."
+     }
+    },
+    {
+     "q": {
+      "en": "When is inheritance the right tool?",
+      "kk": "Мұрагерлік қашан дұрыс құрал?"
+     },
+     "options": {
+      "en": [
+       "When 'a child is a parent' is true, for example an electric car is a car",
+       "Always",
+       "When the classes have nothing in common",
+       "Only for numbers"
+      ],
+      "kk": [
+       "«Бала — ата-ана» ақиқат болғанда, мысалы электрмобиль — көлік",
+       "Әрқашан",
+       "Кластардың ортақ ештеңесі жоқ болғанда",
+       "Тек сандар үшін"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The 'is-a' test.",
+      "kk": "«Болып табылады» тексеруі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Dog(Animal):\n    def __init__(self, name):\n        super().__init__(name)\n        self.kind = \"dog\"\n\nd = Dog(\"Rex\")\nprint(f\"{d.name} {d.kind}\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Dog(Animal):\n    def __init__(self, name):\n        super().__init__(name)\n        self.kind = \"dog\"\n\nd = Dog(\"Rex\")\nprint(f\"{d.name} {d.kind}\")\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "Rex dog",
+       "dog Rex",
+       "Rex"
+      ],
+      "kk": [
+       "Қате",
+       "Rex dog",
+       "dog Rex",
+       "Rex"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "name comes from the parent, kind from the child.",
+      "kk": "name ата-анадан, kind баладан."
+     }
+    },
+    {
+     "q": {
+      "en": "Where is the parent class written?",
+      "kk": "Ата-ана класы қайда жазылады?"
+     },
+     "options": {
+      "en": [
+       "On a separate line before",
+       "After the colon",
+       "In brackets after the child's name",
+       "Inside __init__ only"
+      ],
+      "kk": [
+       "Алдындағы жеке жолда",
+       "Қос нүктеден кейін",
+       "Баланың атынан кейінгі жақшада",
+       "Тек __init__ ішінде"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "class Child(Parent):",
+      "kk": "class Child(Parent):"
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch09-inheritance-1",
+     "title": {
+      "en": "An electric car",
+      "kk": "Электрмобиль"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the classes `Car` (make, model, year, `description()` returns `<year> <make> <model>`) and its child `ElectricCar` with `battery_size = 75` and the method `describe_battery()` that prints `This car has a 75-kWh battery.` Create a tesla model s of 2024 and print its description and call `describe_battery()`.",
+       "kk": "`Car` (make, model, year, `<year> <make> <model>` қайтаратын `description()`) және оның баласы `ElectricCar` кластарын жазыңыз: `battery_size = 75` және `This car has a 75-kWh battery.` шығаратын `describe_battery()` әдісі. 2024 жылғы tesla model s жасап, оның сипаттамасын шығарыңыз және `describe_battery()` шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n2024 tesla model s\nThis car has a 75-kWh battery.\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n2024 tesla model s\nThis car has a 75-kWh battery.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "2024 tesla model s\nThis car has a 75-kWh battery."
+      }
+     ],
+     "solution": "class Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n\n    def description(self):\n        return f\"{self.year} {self.make} {self.model}\"\n\n\nclass ElectricCar(Car):\n    def __init__(self, make, model, year):\n        super().__init__(make, model, year)\n        self.battery_size = 75\n\n    def describe_battery(self):\n        print(f\"This car has a {self.battery_size}-kWh battery.\")\n\n\ntesla = ElectricCar(\"tesla\", \"model s\", 2024)\nprint(tesla.description())\ntesla.describe_battery()\n"
+    },
+    {
+     "id": "pcc-ch09-inheritance-2",
+     "title": {
+      "en": "Animals",
+      "kk": "Жануарлар"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Animal` with `__init__(self, name)` and the method `eat()` that prints `<name> is eating.` Write the child `Dog` that adds the method `bark()` printing `<name> says woof!` Create `Dog(\"Rex\")` and call `eat()` and `bark()`.",
+       "kk": "`__init__(self, name)` және `<name> is eating.` шығаратын `eat()` әдісі бар `Animal` класын жазыңыз. `<name> says woof!` шығаратын `bark()` әдісін қосатын `Dog` баласын жазыңыз. `Dog(\"Rex\")` жасап, `eat()` және `bark()` шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nRex is eating.\nRex says woof!\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nRex is eating.\nRex says woof!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Rex is eating.\nRex says woof!"
+      }
+     ],
+     "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def eat(self):\n        print(f\"{self.name} is eating.\")\n\n\nclass Dog(Animal):\n    def bark(self):\n        print(f\"{self.name} says woof!\")\n\n\ndog = Dog(\"Rex\")\ndog.eat()\ndog.bark()\n"
+    },
+    {
+     "id": "pcc-ch09-inheritance-3",
+     "title": {
+      "en": "Who is who",
+      "kk": "Кім кім"
+     },
+     "statement": {
+      "legend": {
+       "en": "With the classes `Animal` and `Dog(Animal)` (any simple version) create `Dog(\"Rex\")` and `Animal(\"Cat\")`. Print `isinstance(dog, Animal)`, `isinstance(animal, Dog)` and `isinstance(dog, Dog)`, one per line.",
+       "kk": "`Animal` және `Dog(Animal)` кластарымен (кез келген қарапайым нұсқа) `Dog(\"Rex\")` және `Animal(\"Cat\")` жасаңыз. `isinstance(dog, Animal)`, `isinstance(animal, Dog)` және `isinstance(dog, Dog)` нәтижелерін әрқайсысын жеке жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nTrue\nFalse\nTrue\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nTrue\nFalse\nTrue\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "True\nFalse\nTrue"
+      }
+     ],
+     "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n\nclass Dog(Animal):\n    def bark(self):\n        print(\"woof\")\n\n\ndog = Dog(\"Rex\")\nanimal = Animal(\"Cat\")\nprint(isinstance(dog, Animal))\nprint(isinstance(animal, Dog))\nprint(isinstance(dog, Dog))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch09-overriding-composition",
+   "title": {
+    "en": "Overriding methods and composition",
+    "kk": "Әдістерді қайта анықтау және композиция"
+   },
+   "theory": {
+    "en": "# Overriding methods and composition\n\n## Overriding a method\n\nA child inherits all the methods of its parent. Sometimes one of them does not fit the child. Then the child can **override** (replace) it: define a method with **the same name**. Python will use the child's version for the child's objects.\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f\"{self.name} makes a sound.\")\n\n\nclass Dog(Animal):\n    def speak(self):\n        print(f\"{self.name} says woof!\")\n\n\nclass Cat(Animal):\n    def speak(self):\n        print(f\"{self.name} says meow!\")\n\n```\n\nLet us look at how the objects behave:\n\n```python\nanimals = [Dog(\"Rex\"), Cat(\"Tom\"), Animal(\"Creature\")]\nfor animal in animals:\n    animal.speak()\n```\n\n```text\nRex says woof!\nTom says meow!\nCreature makes a sound.\n```\n\nThe loop calls `speak()` on every object in the same way, and each object answers in its own way. This idea, one call with different behavior for different classes, is called **polymorphism**, and it makes programs flexible: the loop does not need to know which kind of animal it holds.\n\n## Calling the parent's version\n\nSometimes the child wants the parent's work **plus** something extra. `super()` calls the parent's method:\n\n```python\nclass Puppy(Dog):\n    def speak(self):\n        super().speak()\n        print(\"(and wags its tail)\")\n\n\nPuppy(\"Bobik\").speak()\n```\n\n```text\nBobik says woof!\n(and wags its tail)\n```\n\n## Composition: an object inside an object\n\nInheritance means \"is a\". But some relations are \"**has a**\": a car **has** an engine; it is not an engine. When a class is made of other classes, one class makes an object of another and keeps it as an **attribute**. This is **composition**.\n\n```python\nclass Battery:\n    def __init__(self, size=75):\n        self.size = size\n\n    def describe(self):\n        print(f\"This car has a {self.size}-kWh battery.\")\n\n\nclass ElectricCar:\n    def __init__(self, name):\n        self.name = name\n        self.battery = Battery()\n\n    def info(self):\n        print(f\"Car: {self.name}\")\n        self.battery.describe()\n```\n\n```python\ncar = ElectricCar(\"Tesla\")\ncar.info()\nprint(car.battery.size)\n```\n\n```text\nCar: Tesla\nThis car has a 75-kWh battery.\n75\n```\n\n`car.battery` is an object of the class `Battery`, so `car.battery.size` reads its attribute, and `self.battery.describe()` calls its method. Each class is small and has a clear job: `Battery` knows about batteries, `ElectricCar` uses one.\n\n## Inheritance or composition?\n\n- \"A is a B\" (a dog is an animal): inheritance.\n- \"A has a B\" (a car has a battery): composition.\n\nWhen in doubt, choose composition. It is simpler and easier to change: replacing the battery does not change the car class.\n\n## Key points\n\n- A child overrides a method by defining a method with the same name.\n- `super().method()` runs the parent's version.\n- Objects of different classes can answer the same call in their own way (polymorphism).\n- Composition: an object keeps another object as an attribute (\"has a\").\n- Use inheritance for \"is a\" and composition for \"has a\".",
+    "kk": "# Әдістерді қайта анықтау және композиция\n\n## Әдісті қайта анықтау\n\nБала ата-ананың барлық әдістерін мұра етеді. Кейде олардың бірі балаға сәйкес келмейді. Сонда бала оны **қайта анықтай** (ауыстыра) алады: **дәл сондай атпен** әдіс анықтайды. Python бала нысандары үшін баланың нұсқасын қолданады.\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f\"{self.name} makes a sound.\")\n\n\nclass Dog(Animal):\n    def speak(self):\n        print(f\"{self.name} says woof!\")\n\n\nclass Cat(Animal):\n    def speak(self):\n        print(f\"{self.name} says meow!\")\n```\n\nНысандардың өзін қалай ұстайтынын қарайық:\n\n```python\nanimals = [Dog(\"Rex\"), Cat(\"Tom\"), Animal(\"Creature\")]\nfor animal in animals:\n    animal.speak()\n```\n\n```text\nRex says woof!\nTom says meow!\nCreature makes a sound.\n```\n\nЦикл `speak()` әдісін әр нысанға бірдей шақырады, ал әр нысан өз тәсілімен жауап береді. Бұл идея, яғни бір шақыру және әртүрлі кластар үшін әртүрлі мінез, **полиморфизм** деп аталады, және ол бағдарламаларды икемді етеді: циклге қолындағы жануардың қандай түрі екенін білудің қажеті жоқ.\n\n## Ата-ананың нұсқасын шақыру\n\nКейде бала ата-ананың жұмысын **және** қосымша бірдеңені қалайды. `super()` ата-ананың әдісін шақырады:\n\n```python\nclass Puppy(Dog):\n    def speak(self):\n        super().speak()\n        print(\"(and wags its tail)\")\n\n\nPuppy(\"Bobik\").speak()\n```\n\n```text\nBobik says woof!\n(and wags its tail)\n```\n\n## Композиция: нысанның ішіндегі нысан\n\nМұрагерлік «болып табылады» дегенді білдіреді. Бірақ кейбір қатынастар «**бар**»: көліктің қозғалтқышы **бар**; ол қозғалтқыш емес. Класс басқа кластардан тұрғанда, бір класс екіншісінің нысанын жасап, оны **атрибут** ретінде сақтайды. Бұл — **композиция**.\n\n```python\nclass Battery:\n    def __init__(self, size=75):\n        self.size = size\n\n    def describe(self):\n        print(f\"This car has a {self.size}-kWh battery.\")\n\n\nclass ElectricCar:\n    def __init__(self, name):\n        self.name = name\n        self.battery = Battery()\n\n    def info(self):\n        print(f\"Car: {self.name}\")\n        self.battery.describe()\n```\n\n```python\ncar = ElectricCar(\"Tesla\")\ncar.info()\nprint(car.battery.size)\n```\n\n```text\nCar: Tesla\nThis car has a 75-kWh battery.\n75\n```\n\n`car.battery` — `Battery` класының нысаны, сондықтан `car.battery.size` оның атрибутын оқиды, ал `self.battery.describe()` оның әдісін шақырады. Әр класс шағын және анық міндеті бар: `Battery` аккумуляторлар туралы біледі, `ElectricCar` соны қолданады.\n\n## Мұрагерлік пе, композиция ма?\n\n- «A — B» (ит — жануар): мұрагерлік.\n- «A-да B бар» (көліктің аккумуляторы бар): композиция.\n\nКүмәнданғанда композицияны таңдаңыз. Ол қарапайымырақ және өзгертуге оңай: аккумуляторды ауыстыру көлік класын өзгертпейді.\n\n## Негізгі тұжырымдар\n\n- Бала әдісті дәл сондай атпен әдіс анықтап қайта анықтайды.\n- `super().method()` ата-ананың нұсқасын орындайды.\n- Әртүрлі кластардың нысандары бір шақыруға өз тәсілімен жауап бере алады (полиморфизм).\n- Композиция: нысан басқа нысанды атрибут ретінде сақтайды («бар»).\n- «Болып табылады» үшін мұрагерлікті, «бар» үшін композицияны қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does overriding a method mean?",
+      "kk": "Әдісті қайта анықтау нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "Deleting the parent",
+       "Defining a method with the same name in the child to replace the parent's version",
+       "Calling the method twice",
+       "Renaming the class"
+      ],
+      "kk": [
+       "Ата-ананы жою",
+       "Ата-ананың нұсқасын ауыстыру үшін баладан дәл сондай атпен әдіс анықтау",
+       "Әдісті екі рет шақыру",
+       "Класты қайта атау"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The child's method is used for the child's objects.",
+      "kk": "Бала нысандары үшін баланың әдісі қолданылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass A:\n    def hi(self):\n        print(\"A\")\n\nclass B(A):\n    def hi(self):\n        print(\"B\")\n\nB().hi()\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass A:\n    def hi(self):\n        print(\"A\")\n\nclass B(A):\n    def hi(self):\n        print(\"B\")\n\nB().hi()\n```"
+     },
+     "options": {
+      "en": [
+       "A and B",
+       "An error",
+       "A",
+       "B"
+      ],
+      "kk": [
+       "A және B",
+       "Қате",
+       "A",
+       "B"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The child's version replaces the parent's.",
+      "kk": "Баланың нұсқасы ата-ананың нұсқасын ауыстырады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass A:\n    def hi(self):\n        print(\"A\")\n\nclass B(A):\n    def hi(self):\n        super().hi()\n        print(\"B\")\n\nB().hi()\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass A:\n    def hi(self):\n        print(\"A\")\n\nclass B(A):\n    def hi(self):\n        super().hi()\n        print(\"B\")\n\nB().hi()\n```"
+     },
+     "options": {
+      "en": [
+       "A and then B, on separate lines",
+       "B and then A",
+       "An error",
+       "B only"
+      ],
+      "kk": [
+       "A, содан кейін B, жеке жолдарда",
+       "B, содан кейін A",
+       "Қате",
+       "Тек B"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "super().hi() runs the parent's method first.",
+      "kk": "super().hi() алдымен ата-ананың әдісін орындайды."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nclass Animal:\n    def speak(self):\n        print(\"sound\")\n\nclass Dog(Animal):\n    def speak(self):\n        print(\"woof\")\n\nfor a in [Dog(), Animal(), Dog()]:\n    a.speak()\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nclass Animal:\n    def speak(self):\n        print(\"sound\")\n\nclass Dog(Animal):\n    def speak(self):\n        print(\"woof\")\n\nfor a in [Dog(), Animal(), Dog()]:\n    a.speak()\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "2",
+       "3",
+       "0"
+      ],
+      "kk": [
+       "1",
+       "2",
+       "3",
+       "0"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Three objects, three calls; the lines are woof, sound, woof.",
+      "kk": "Үш нысан, үш шақыру; жолдар: woof, sound, woof."
+     }
+    },
+    {
+     "q": {
+      "en": "What is polymorphism?",
+      "kk": "Полиморфизм деген не?"
+     },
+     "options": {
+      "en": [
+       "A kind of loop",
+       "Copying a class",
+       "Deleting methods",
+       "One call that gives different behavior for objects of different classes"
+      ],
+      "kk": [
+       "Циклдің бір түрі",
+       "Класты көшіру",
+       "Әдістерді жою",
+       "Әртүрлі кластардың нысандары үшін әртүрлі мінез беретін бір шақыру"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The same speak() call, different results.",
+      "kk": "Бір speak() шақыруы, әртүрлі нәтижелер."
+     }
+    },
+    {
+     "q": {
+      "en": "Which relation suits composition?",
+      "kk": "Композицияға қай қатынас сәйкес?"
+     },
+     "options": {
+      "en": [
+       "A dog is an animal",
+       "A car has an engine",
+       "A cat is a mammal",
+       "A square is a shape"
+      ],
+      "kk": [
+       "Ит — жануар",
+       "Көліктің қозғалтқышы бар",
+       "Мысық — сүтқоректі",
+       "Шаршы — фигура"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "'Has a' means that one object keeps another.",
+      "kk": "«Бар» бір нысанның екіншісін сақтайтынын білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Battery:\n    def __init__(self):\n        self.size = 75\n\nclass Car:\n    def __init__(self):\n        self.battery = Battery()\n\nprint(Car().battery.size)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Battery:\n    def __init__(self):\n        self.size = 75\n\nclass Car:\n    def __init__(self):\n        self.battery = Battery()\n\nprint(Car().battery.size)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "Battery",
+       "75",
+       "size"
+      ],
+      "kk": [
+       "Қате",
+       "Battery",
+       "75",
+       "size"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The car keeps a Battery object whose size is 75.",
+      "kk": "Көлік өлшемі 75 болатын Battery нысанын сақтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `self.battery = Battery()` do inside __init__?",
+      "kk": "`self.battery = Battery()` __init__ ішінде не істейді?"
+     },
+     "options": {
+      "en": [
+       "Creates a Battery object and keeps it as an attribute",
+       "Calls the parent",
+       "Prints the battery",
+       "Deletes the battery"
+      ],
+      "kk": [
+       "Battery нысанын жасап, оны атрибут ретінде сақтайды",
+       "Ата-ананы шақырады",
+       "Аккумуляторды шығарады",
+       "Аккумуляторды жояды"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "This is composition.",
+      "kk": "Бұл — композиция."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is composition often a good first choice?",
+      "kk": "Композиция неге жиі жақсы бірінші таңдау?"
+     },
+     "options": {
+      "en": [
+       "It does not need classes",
+       "It is simpler and easier to change",
+       "It is required by Python",
+       "It is faster to type"
+      ],
+      "kk": [
+       "Оған кластар керек емес",
+       "Ол қарапайымырақ және өзгертуге оңай",
+       "Оны Python талап етеді",
+       "Оны теру жылдамырақ"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Replacing a part does not change the class that uses it.",
+      "kk": "Бөлікті ауыстыру оны қолданатын класты өзгертпейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass Dog:\n    def speak(self):\n        print(\"woof\")\n\nclass Puppy(Dog):\n    def speak(self):\n        super().speak()\n        super().speak()\n\nPuppy().speak()\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass Dog:\n    def speak(self):\n        print(\"woof\")\n\nclass Puppy(Dog):\n    def speak(self):\n        super().speak()\n        super().speak()\n\nPuppy().speak()\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "woof",
+       "woof twice, on separate lines",
+       "Nothing"
+      ],
+      "kk": [
+       "Қате",
+       "woof",
+       "woof екі рет, жеке жолдарда",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The parent's method is called two times.",
+      "kk": "Ата-ананың әдісі екі рет шақырылады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch09-overriding-composition-1",
+     "title": {
+      "en": "The zoo",
+      "kk": "Хайуанаттар бағы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write `Animal` (with `speak()` printing `<name> makes a sound.`), and the children `Dog` (`<name> says woof!`) and `Cat` (`<name> says meow!`) that override `speak()`. In a loop call `speak()` for `Dog(\"Rex\")`, `Cat(\"Tom\")` and `Animal(\"Creature\")`.",
+       "kk": "`Animal` (`<name> makes a sound.` шығаратын `speak()`) және `speak()` әдісін қайта анықтайтын `Dog` (`<name> says woof!`) және `Cat` (`<name> says meow!`) балаларын жазыңыз. Циклде `Dog(\"Rex\")`, `Cat(\"Tom\")` және `Animal(\"Creature\")` үшін `speak()` шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nRex says woof!\nTom says meow!\nCreature makes a sound.\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nRex says woof!\nTom says meow!\nCreature makes a sound.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Rex says woof!\nTom says meow!\nCreature makes a sound."
+      }
+     ],
+     "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f\"{self.name} makes a sound.\")\n\n\nclass Dog(Animal):\n    def speak(self):\n        print(f\"{self.name} says woof!\")\n\n\nclass Cat(Animal):\n    def speak(self):\n        print(f\"{self.name} says meow!\")\n\n\nfor animal in [Dog(\"Rex\"), Cat(\"Tom\"), Animal(\"Creature\")]:\n    animal.speak()\n"
+    },
+    {
+     "id": "pcc-ch09-overriding-composition-2",
+     "title": {
+      "en": "Wagging puppy",
+      "kk": "Құйрығын бұлғайтын күшік"
+     },
+     "statement": {
+      "legend": {
+       "en": "Using `Animal` and `Dog` from the previous exercise write `Puppy(Dog)` whose `speak()` first calls the parent's `speak()` and then prints `(and wags its tail)`. Call it for `Puppy(\"Bobik\")`.",
+       "kk": "Алдыңғы жаттығудағы `Animal` және `Dog` кластарын қолданып, `speak()` әдісі алдымен ата-ананың `speak()` әдісін шақырып, содан кейін `(and wags its tail)` шығаратын `Puppy(Dog)` класын жазыңыз. Оны `Puppy(\"Bobik\")` үшін шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nBobik says woof!\n(and wags its tail)\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nBobik says woof!\n(and wags its tail)\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Bobik says woof!\n(and wags its tail)"
+      }
+     ],
+     "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f\"{self.name} makes a sound.\")\n\n\nclass Dog(Animal):\n    def speak(self):\n        print(f\"{self.name} says woof!\")\n\n\nclass Puppy(Dog):\n    def speak(self):\n        super().speak()\n        print(\"(and wags its tail)\")\n\n\nPuppy(\"Bobik\").speak()\n"
+    },
+    {
+     "id": "pcc-ch09-overriding-composition-3",
+     "title": {
+      "en": "A car with a battery",
+      "kk": "Аккумуляторы бар көлік"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Battery` with `size` (default 75) and `describe()` printing `This car has a <size>-kWh battery.`, and the class `ElectricCar` that creates a `Battery` in `__init__` and has `info()` printing `Car: <name>` and then calling the battery's `describe()`. Call `info()` for `ElectricCar(\"Tesla\")` and print the battery size.",
+       "kk": "`size` (әдепкі 75) және `This car has a <size>-kWh battery.` шығаратын `describe()` бар `Battery` класын, және `__init__` ішінде `Battery` жасайтын, `Car: <name>` шығарып, содан кейін аккумулятордың `describe()` әдісін шақыратын `info()` бар `ElectricCar` класын жазыңыз. `ElectricCar(\"Tesla\")` үшін `info()` шақырып, аккумулятор өлшемін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nCar: Tesla\nThis car has a 75-kWh battery.\n75\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nCar: Tesla\nThis car has a 75-kWh battery.\n75\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Car: Tesla\nThis car has a 75-kWh battery.\n75"
+      }
+     ],
+     "solution": "class Battery:\n    def __init__(self, size=75):\n        self.size = size\n\n    def describe(self):\n        print(f\"This car has a {self.size}-kWh battery.\")\n\n\nclass ElectricCar:\n    def __init__(self, name):\n        self.name = name\n        self.battery = Battery()\n\n    def info(self):\n        print(f\"Car: {self.name}\")\n        self.battery.describe()\n\n\ncar = ElectricCar(\"Tesla\")\ncar.info()\nprint(car.battery.size)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch09-str-method",
+   "title": {
+    "en": "Printing objects: __str__",
+    "kk": "Нысандарды шығару: __str__"
+   },
+   "theory": {
+    "en": "# Printing objects: __str__\n\nWhat happens if you try to print an object?\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\n\nmy_dog = Dog(\"Willie\")\nprint(my_dog)\n```\n\n```text\n<__main__.Dog object at 0x...>\n```\n\nPython shows only the class and a memory address: not very useful. (The address after `0x` is different on every run.) You can teach your class to describe itself by defining the special method `__str__`. It must **return** a text, and `print()` uses it:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __str__(self):\n        return f\"Dog {self.name}, {self.age} years old\"\n\n\nmy_dog = Dog(\"Willie\", 6)\nprint(my_dog)\n```\n\n```text\nDog Willie, 6 years old\n```\n\nNow `print(my_dog)` shows exactly what you want. The same text is used when you put the object in an f-string or call `str(my_dog)`:\n\n```python\nprint(f\"My pet: {my_dog}\")\nprint(str(my_dog))\n```\n\n```text\nMy pet: Dog Willie, 6 years old\nDog Willie, 6 years old\n```\n\n## Special methods\n\nNames with two underscores on both sides, such as `__init__` and `__str__`, are **special methods** (also called \"magic\" or \"dunder\" methods, from \"double underscore\"). Python calls them automatically in certain situations: `__init__` when an object is created, `__str__` when it must become text. You never call them by name yourself.\n\n## A list of objects\n\n`print()` of a list shows each item in a developer-style format, not through `__str__`. To print nicely, loop through the list:\n\n```python\ndogs = [Dog(\"Willie\", 6), Dog(\"Lucy\", 3)]\nfor dog in dogs:\n    print(dog)\n```\n\n```text\nDog Willie, 6 years old\nDog Lucy, 3 years old\n```\n\n## Comparing: __eq__ (a glance)\n\nBy default two objects with the same data are **not** equal, because they are different objects:\n\n```python\nprint(Dog(\"Willie\", 6) == Dog(\"Willie\", 6))\n```\n\n```text\nFalse\n```\n\nYou can define when two objects are equal with the special method `__eq__(self, other)`, which returns `True` or `False`:\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\n\nprint(Point(1, 2) == Point(1, 2))\nprint(Point(1, 2) == Point(3, 4))\n```\n\n```text\nTrue\nFalse\n```\n\n## Key points\n\n- `__str__` must return a text; `print(obj)` and f-strings use it.\n- Special methods have two underscores on both sides; Python calls them automatically.\n- Without `__str__` Python prints the class and an address.\n- `__eq__` defines when two objects are equal.\n- Print a list of objects with a loop.",
+    "kk": "# Нысандарды шығару: __str__\n\nНысанды шығаруға тырыссаңыз не болады?\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\n\nmy_dog = Dog(\"Willie\")\nprint(my_dog)\n```\n\n```text\n<__main__.Dog object at 0x...>\n```\n\nPython тек класты және жад мекенжайын көрсетеді: онша пайдалы емес. (`0x`-тен кейінгі мекенжай әр іске қосуда әртүрлі.) Классты өзін сипаттауға `__str__` ерекше әдісін анықтап үйретуге болады. Ол мәтінді **қайтаруы** керек, ал `print()` оны қолданады:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __str__(self):\n        return f\"Dog {self.name}, {self.age} years old\"\n\n\nmy_dog = Dog(\"Willie\", 6)\nprint(my_dog)\n```\n\n```text\nDog Willie, 6 years old\n```\n\nЕнді `print(my_dog)` дәл өзіңіз қалағанды көрсетеді. Нысанды f-мәтінге қойғанда немесе `str(my_dog)` шақырғанда да сол мәтін қолданылады:\n\n```python\nprint(f\"My pet: {my_dog}\")\nprint(str(my_dog))\n```\n\n```text\nMy pet: Dog Willie, 6 years old\nDog Willie, 6 years old\n```\n\n## Ерекше әдістер\n\n`__init__` және `__str__` сияқты екі жағында екі төменгі сызығы бар аттар — **ерекше әдістер** (оларды «сиқырлы» немесе «dunder» әдістер де дейді, «double underscore» сөзінен). Python оларды белгілі жағдайларда автоматты шақырады: `__init__` — нысан жасалғанда, `__str__` — нысан мәтінге айналуы керек болғанда. Оларды өзіңіз ешқашан атымен шақырмайсыз.\n\n## Нысандар тізімі\n\nТізімді `print()` ету әр элементті `__str__` арқылы емес, әзірлеушілерге арналған пішімде көрсетеді. Әдемі шығару үшін тізімді цикл арқылы аралаңыз:\n\n```python\ndogs = [Dog(\"Willie\", 6), Dog(\"Lucy\", 3)]\nfor dog in dogs:\n    print(dog)\n```\n\n```text\nDog Willie, 6 years old\nDog Lucy, 3 years old\n```\n\n## Салыстыру: __eq__ (қысқаша)\n\nӘдепкі бойынша деректері бірдей екі нысан тең **емес**, себебі олар әртүрлі нысандар:\n\n```python\nprint(Dog(\"Willie\", 6) == Dog(\"Willie\", 6))\n```\n\n```text\nFalse\n```\n\nЕкі нысанның қашан тең екенін `True` немесе `False` қайтаратын `__eq__(self, other)` ерекше әдісімен анықтауға болады:\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\n\nprint(Point(1, 2) == Point(1, 2))\nprint(Point(1, 2) == Point(3, 4))\n```\n\n```text\nTrue\nFalse\n```\n\n## Негізгі тұжырымдар\n\n- `__str__` мәтін қайтаруы керек; `print(obj)` және f-мәтіндер оны қолданады.\n- Ерекше әдістердің екі жағында екі төменгі сызық бар; Python оларды автоматты шақырады.\n- `__str__` болмаса, Python класты және мекенжайды шығарады.\n- `__eq__` екі нысанның қашан тең екенін анықтайды.\n- Нысандар тізімін цикл арқылы шығарыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What must the method __str__ do?",
+      "kk": "__str__ әдісі не істеуі керек?"
+     },
+     "options": {
+      "en": [
+       "Delete the object",
+       "Return a text",
+       "Print a text and return nothing",
+       "Return a number"
+      ],
+      "kk": [
+       "Нысанды жоюы",
+       "Мәтін қайтаруы",
+       "Мәтін шығарып, ештеңе қайтармауы",
+       "Сан қайтаруы"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "print() and f-strings use the returned text.",
+      "kk": "print() және f-мәтіндер қайтарылған мәтінді қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass P:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return f\"P{self.n}\"\n\nprint(P(3))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass P:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return f\"P{self.n}\"\n\nprint(P(3))\n```"
+     },
+     "options": {
+      "en": [
+       "P{self.n}",
+       "3",
+       "<P object>",
+       "P3"
+      ],
+      "kk": [
+       "P{self.n}",
+       "3",
+       "<P object>",
+       "P3"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "print uses __str__.",
+      "kk": "print __str__ әдісін қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass P:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return f\"P{self.n}\"\n\nprint(f\"Item: {P(7)}\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass P:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return f\"P{self.n}\"\n\nprint(f\"Item: {P(7)}\")\n```"
+     },
+     "options": {
+      "en": [
+       "Item: P7",
+       "Item: <P object>",
+       "An error",
+       "Item: 7"
+      ],
+      "kk": [
+       "Item: P7",
+       "Item: <P object>",
+       "Қате",
+       "Item: 7"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "f-strings also use __str__.",
+      "kk": "f-мәтіндер де __str__ қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does print show for an object without __str__?",
+      "kk": "__str__ жоқ нысан үшін print не көрсетеді?"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "The attributes",
+       "The class name and an address",
+       "Nothing"
+      ],
+      "kk": [
+       "Қате",
+       "Атрибуттарды",
+       "Класс атын және мекенжайды",
+       "Ештеңе"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Something like <__main__.Dog object at 0x...>.",
+      "kk": "<__main__.Dog object at 0x...> сияқты нәрсе."
+     }
+    },
+    {
+     "q": {
+      "en": "Why are __init__ and __str__ called special methods?",
+      "kk": "__init__ және __str__ неге ерекше әдістер деп аталады?"
+     },
+     "options": {
+      "en": [
+       "They are faster",
+       "They are private",
+       "They cannot have parameters",
+       "Python calls them automatically in certain situations"
+      ],
+      "kk": [
+       "Олар жылдамырақ",
+       "Олар жеке",
+       "Олардың параметрлері болмайды",
+       "Python оларды белгілі жағдайларда автоматты шақырады"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "You do not call them by name yourself.",
+      "kk": "Оларды өзіңіз атымен шақырмайсыз."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass P:\n    def __init__(self, x):\n        self.x = x\n\nprint(P(1) == P(1))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass P:\n    def __init__(self, x):\n        self.x = x\n\nprint(P(1) == P(1))\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "1",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "1",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Without __eq__ two different objects are not equal.",
+      "kk": "__eq__ болмаса, екі әртүрлі нысан тең емес."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nclass P:\n    def __init__(self, x):\n        self.x = x\n    def __eq__(self, other):\n        return self.x == other.x\n\nprint(P(1) == P(1))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nclass P:\n    def __init__(self, x):\n        self.x = x\n    def __eq__(self, other):\n        return self.x == other.x\n\nprint(P(1) == P(1))\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "False",
+       "True",
+       "1"
+      ],
+      "kk": [
+       "Қате",
+       "False",
+       "True",
+       "1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "__eq__ says that objects with the same x are equal.",
+      "kk": "__eq__ x мәні бірдей нысандар тең екенін айтады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many underscores are on each side of the name __str__?",
+      "kk": "__str__ атының әр жағында неше төменгі сызық бар?"
+     },
+     "options": {
+      "en": [
+       "Two",
+       "Three",
+       "None",
+       "One"
+      ],
+      "kk": [
+       "Екі",
+       "Үш",
+       "Ешбірі",
+       "Бір"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Double underscore on both sides.",
+      "kk": "Екі жағында қос төменгі сызық."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nclass D:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return self.n\n\nfor d in [D(\"a\"), D(\"b\"), D(\"c\")]:\n    print(d)\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nclass D:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return self.n\n\nfor d in [D(\"a\"), D(\"b\"), D(\"c\")]:\n    print(d)\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "3",
+       "0",
+       "1"
+      ],
+      "kk": [
+       "2",
+       "3",
+       "0",
+       "1"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each object prints one line: a, b and c.",
+      "kk": "Әр нысан бір жол шығарады: a, b және c."
+     }
+    },
+    {
+     "q": {
+      "en": "What does str(my_dog) use?",
+      "kk": "str(my_dog) нені қолданады?"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "The list of attributes",
+       "The __str__ method of the object",
+       "The __init__ method"
+      ],
+      "kk": [
+       "Ештеңені",
+       "Атрибуттар тізімін",
+       "Нысанның __str__ әдісін",
+       "__init__ әдісін"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "str() asks the object for its text.",
+      "kk": "str() нысаннан оның мәтінін сұрайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch09-str-method-1",
+     "title": {
+      "en": "A readable dog",
+      "kk": "Оқылатын ит"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Dog` with `name` and `age` and a `__str__` that returns `Dog <name>, <age> years old`. Create `Dog(\"Willie\", 6)` and print it, then print the sentence `My pet: ` followed by the object using an f-string.",
+       "kk": "`name` және `age` бар, `Dog <name>, <age> years old` қайтаратын `__str__` әдісі бар `Dog` класын жазыңыз. `Dog(\"Willie\", 6)` жасап, оны шығарыңыз, содан кейін f-мәтінмен `My pet: ` және нысаны бар сөйлемді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nDog Willie, 6 years old\nMy pet: Dog Willie, 6 years old\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nDog Willie, 6 years old\nMy pet: Dog Willie, 6 years old\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Dog Willie, 6 years old\nMy pet: Dog Willie, 6 years old"
+      }
+     ],
+     "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __str__(self):\n        return f\"Dog {self.name}, {self.age} years old\"\n\n\nmy_dog = Dog(\"Willie\", 6)\nprint(my_dog)\nprint(f\"My pet: {my_dog}\")\n"
+    },
+    {
+     "id": "pcc-ch09-str-method-2",
+     "title": {
+      "en": "A list of dogs",
+      "kk": "Иттер тізімі"
+     },
+     "statement": {
+      "legend": {
+       "en": "With the same `Dog` class create two dogs, Willie (6) and Lucy (3), put them in a list and print each with a loop.",
+       "kk": "Сол `Dog` класымен Willie (6) және Lucy (3) екі итін жасап, оларды тізімге салып, цикл арқылы әрқайсысын шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nDog Willie, 6 years old\nDog Lucy, 3 years old\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nDog Willie, 6 years old\nDog Lucy, 3 years old\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Dog Willie, 6 years old\nDog Lucy, 3 years old"
+      }
+     ],
+     "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __str__(self):\n        return f\"Dog {self.name}, {self.age} years old\"\n\n\ndogs = [Dog(\"Willie\", 6), Dog(\"Lucy\", 3)]\nfor dog in dogs:\n    print(dog)\n"
+    },
+    {
+     "id": "pcc-ch09-str-method-3",
+     "title": {
+      "en": "Equal points",
+      "kk": "Тең нүктелер"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Point` with `x`, `y`, `__str__` returning `(x, y)` and `__eq__` that compares both coordinates. Read two points, each on its own line as `x y`, print the first point and then `equal` or `different`.",
+       "kk": "`x`, `y`, `(x, y)` қайтаратын `__str__` және екі координатаны салыстыратын `__eq__` бар `Point` класын жазыңыз. Әр жолда `x y` түрінде екі нүкте оқып, бірінші нүктені, содан кейін `equal` немесе `different` шығарыңыз."
+      },
+      "input": {
+       "en": "Two lines, each with two integers `x y`.",
+       "kk": "Екі жол, әрқайсысында `x y` екі бүтін сан."
+      },
+      "output": {
+       "en": "Print the first point as `(x, y)` and then `equal` or `different`.",
+       "kk": "Бірінші нүктені `(x, y)` түрінде, содан кейін `equal` немесе `different` шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "1 2\n1 2\n",
+       "output": "(1, 2)\nequal"
+      },
+      {
+       "input": "1 2\n3 4\n",
+       "output": "(1, 2)\ndifferent"
+      },
+      {
+       "input": "0 0\n0 1\n",
+       "output": "(0, 0)\ndifferent"
+      }
+     ],
+     "solution": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\n\nx1, y1 = map(int, input().split())\nx2, y2 = map(int, input().split())\nfirst = Point(x1, y1)\nsecond = Point(x2, y2)\nprint(first)\nif first == second:\n    print(\"equal\")\nelse:\n    print(\"different\")\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch09-standard-library",
+   "title": {
+    "en": "Classes from the standard library and class style",
+    "kk": "Стандартты кітапхананың кластары және класс стилі"
+   },
+   "theory": {
+    "en": "# Classes from the standard library and class style\n\nYou do not have to write every class yourself. The standard library is full of ready-made classes. You import them in the way that you learned for functions, and use them exactly as you use your own classes.\n\n## Counter: counting made easy\n\nIn the topic about dictionaries you counted words by hand. The class `Counter` from the module `collections` does it for you:\n\n```python\nfrom collections import Counter\n\nwords = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\", \"dog\"]\ncounts = Counter(words)\nprint(counts)\nprint(counts[\"cat\"])\nprint(counts[\"fish\"])\n```\n\n```text\nCounter({'cat': 3, 'dog': 2, 'bird': 1})\n3\n0\n```\n\nA `Counter` works like a dictionary, but a missing key gives 0 instead of an error. The method `most_common(n)` returns the `n` most frequent items:\n\n```python\nprint(counts.most_common(1))\n```\n\n```text\n[('cat', 3)]\n```\n\n## date: working with dates\n\n```python\nfrom datetime import date\n\nbirthday = date(2010, 5, 17)\nprint(birthday)\nprint(birthday.year)\nprint(birthday.month)\nprint(date(2026, 1, 1) - date(2025, 12, 25))\n```\n\n```text\n2010-05-17\n2010\n5\n7 days, 0:00:00\n```\n\n`date(year, month, day)` makes an object. It has the attributes `year`, `month`, `day`, and two dates can be subtracted. This is the same idea as your classes: data and actions together. (`date.today()` gives today's date, but its value changes every day.)\n\n## Importing your own classes\n\nWhen your classes are saved in a file `car.py`, you can import them into another file of the same folder:\n\n```python\nfrom car import Car\n```\n\nor import the whole module and write `import car`, then `car.Car(...)`. A file with several related classes is a good module. Put each module in its own file, and keep the file that runs the program short.\n\n## Style of classes\n\nPEP 8 gives the rules for classes:\n\n- class names use **CamelCase**: `ElectricCar`, not `electric_car`;\n- instance attributes and methods use `snake_case`;\n- every class has a docstring that tells what it does;\n- **one blank line** between the methods and **two blank lines** between classes;\n- imports are at the top of the file, in this order: standard library first, then other libraries, then your own modules.\n\n```python\nclass Dog:\n    \"\"\"A simple model of a dog.\"\"\"\n\n    def __init__(self, name, age):\n        \"\"\"Set the name and the age.\"\"\"\n        self.name = name\n        self.age = age\n\n    def sit(self):\n        \"\"\"Make the dog sit.\"\"\"\n        print(f\"{self.name} is now sitting.\")\n```\n\n## When to use a class\n\nUse a class when you have data and actions that **belong together** and you need **several** such objects: students, products, game characters. For a single simple calculation a function is enough. The goal is clear code, not many classes.\n\n## Key points\n\n- The standard library has ready classes: `Counter`, `date` and many others.\n- `Counter(items)` counts items; a missing key gives 0; `most_common(n)` gives the most frequent.\n- `date(y, m, d)` makes a date with `year`, `month` and `day`.\n- Your own classes can be saved in a module and imported.\n- Class names: CamelCase; add docstrings; blank lines between methods and classes.",
+    "kk": "# Стандартты кітапхананың кластары және класс стилі\n\nӘр класты өзіңіз жазудың қажеті жоқ. Стандартты кітапхана дайын кластарға толы. Оларды функциялар үшін үйренген тәсілмен импорттап, өз кластарыңыздай қолданасыз.\n\n## Counter: санау оңай болады\n\nСөздіктер туралы тақырыпта сөздерді қолмен санадыңыз. `collections` модуліндегі `Counter` класы мұны сіз үшін жасайды:\n\n```python\nfrom collections import Counter\n\nwords = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\", \"dog\"]\ncounts = Counter(words)\nprint(counts)\nprint(counts[\"cat\"])\nprint(counts[\"fish\"])\n```\n\n```text\nCounter({'cat': 3, 'dog': 2, 'bird': 1})\n3\n0\n```\n\n`Counter` сөздік сияқты жұмыс істейді, бірақ жоқ кілт қатенің орнына 0 береді. `most_common(n)` әдісі ең жиі кездесетін `n` элементті қайтарады:\n\n```python\nprint(counts.most_common(1))\n```\n\n```text\n[('cat', 3)]\n```\n\n## date: күндермен жұмыс\n\n```python\nfrom datetime import date\n\nbirthday = date(2010, 5, 17)\nprint(birthday)\nprint(birthday.year)\nprint(birthday.month)\nprint(date(2026, 1, 1) - date(2025, 12, 25))\n```\n\n```text\n2010-05-17\n2010\n5\n7 days, 0:00:00\n```\n\n`date(жыл, ай, күн)` нысан жасайды. Онда `year`, `month`, `day` атрибуттары бар, және екі күнді азайтуға болады. Бұл — өз кластарыңыздағы сол идея: дерек және әрекеттер бірге. (`date.today()` бүгінгі күнді береді, бірақ оның мәні күн сайын өзгереді.)\n\n## Өз кластарыңызды импорттау\n\nКластарыңыз `car.py` файлында сақталса, оларды сол қалтадағы басқа файлға импорттай аласыз:\n\n```python\nfrom car import Car\n```\n\nнемесе бүкіл модульді `import car` деп импорттап, `car.Car(...)` деп жаза аласыз. Бірнеше байланысты класы бар файл — жақсы модуль. Әр модульді өз файлына салыңыз, ал бағдарламаны іске қосатын файлды қысқа ұстаңыз.\n\n## Кластардың стилі\n\nPEP 8 кластарға қатысты ережелерді береді:\n\n- класс аттары **CamelCase** қолданады: `electric_car` емес, `ElectricCar`;\n- нысан атрибуттары мен әдістері `snake_case` қолданады;\n- әр класстың не істейтінін айтатын docstring-і бар;\n- әдістер арасында **бір бос жол**, кластар арасында **екі бос жол**;\n- импорттар файлдың басында, мына ретпен: алдымен стандартты кітапхана, содан кейін басқа кітапханалар, содан кейін өз модульдеріңіз.\n\n```python\nclass Dog:\n    \"\"\"A simple model of a dog.\"\"\"\n\n    def __init__(self, name, age):\n        \"\"\"Set the name and the age.\"\"\"\n        self.name = name\n        self.age = age\n\n    def sit(self):\n        \"\"\"Make the dog sit.\"\"\"\n        print(f\"{self.name} is now sitting.\")\n```\n\n## Класты қашан қолдану керек\n\n**Бірге тиесілі** дерек пен әрекеттер болғанда және осындай **бірнеше** нысан қажет болғанда класты қолданыңыз: оқушылар, тауарлар, ойын кейіпкерлері. Бір қарапайым есептеу үшін функция жеткілікті. Мақсат — көп класс емес, түсінікті код.\n\n## Негізгі тұжырымдар\n\n- Стандартты кітапханада дайын кластар бар: `Counter`, `date` және басқалары.\n- `Counter(items)` элементтерді санайды; жоқ кілт 0 береді; `most_common(n)` ең жиісін береді.\n- `date(y, m, d)` `year`, `month` және `day` бар күн жасайды.\n- Өз кластарыңызды модульде сақтап, импорттауға болады.\n- Класс аттары: CamelCase; docstring қосыңыз; әдістер мен кластар арасында бос жолдар."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfrom collections import Counter\n\nc = Counter([\"a\", \"b\", \"a\"])\nprint(c[\"a\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfrom collections import Counter\n\nc = Counter([\"a\", \"b\", \"a\"])\nprint(c[\"a\"])\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "2",
+       "3",
+       "a"
+      ],
+      "kk": [
+       "1",
+       "2",
+       "3",
+       "a"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "a appears two times.",
+      "kk": "a екі рет кездеседі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfrom collections import Counter\n\nc = Counter([\"a\", \"b\", \"a\"])\nprint(c[\"z\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfrom collections import Counter\n\nc = Counter([\"a\", \"b\", \"a\"])\nprint(c[\"z\"])\n```"
+     },
+     "options": {
+      "en": [
+       "z",
+       "KeyError",
+       "None",
+       "0"
+      ],
+      "kk": [
+       "z",
+       "KeyError",
+       "None",
+       "0"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "A Counter gives 0 for a missing key.",
+      "kk": "Counter жоқ кілт үшін 0 береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfrom collections import Counter\n\nc = Counter([\"x\", \"y\", \"x\", \"x\"])\nprint(c.most_common(1))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfrom collections import Counter\n\nc = Counter([\"x\", \"y\", \"x\", \"x\"])\nprint(c.most_common(1))\n```"
+     },
+     "options": {
+      "en": [
+       "[('x', 3)]",
+       "x",
+       "3",
+       "[('y', 1)]"
+      ],
+      "kk": [
+       "[('x', 3)]",
+       "x",
+       "3",
+       "[('y', 1)]"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "most_common(1) returns the most frequent item with its count.",
+      "kk": "most_common(1) ең жиі элементті санымен қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfrom datetime import date\n\nd = date(2026, 12, 9)\nprint(d.month)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfrom datetime import date\n\nd = date(2026, 12, 9)\nprint(d.month)\n```"
+     },
+     "options": {
+      "en": [
+       "2026",
+       "9",
+       "12",
+       "December"
+      ],
+      "kk": [
+       "2026",
+       "9",
+       "12",
+       "December"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "date(year, month, day): the month is 12.",
+      "kk": "date(жыл, ай, күн): ай — 12."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfrom datetime import date\n\nprint(date(2026, 1, 10) - date(2026, 1, 1))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfrom datetime import date\n\nprint(date(2026, 1, 10) - date(2026, 1, 1))\n```"
+     },
+     "options": {
+      "en": [
+       "10 days, 0:00:00",
+       "An error",
+       "9",
+       "9 days, 0:00:00"
+      ],
+      "kk": [
+       "10 days, 0:00:00",
+       "Қате",
+       "9",
+       "9 days, 0:00:00"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The difference of the dates is 9 days.",
+      "kk": "Күндердің айырмасы — 9 күн."
+     }
+    },
+    {
+     "q": {
+      "en": "Which class name follows PEP 8?",
+      "kk": "Қай класс аты PEP 8-ге сәйкес?"
+     },
+     "options": {
+      "en": [
+       "electric_car",
+       "ElectricCar",
+       "electricCar",
+       "ELECTRIC_CAR"
+      ],
+      "kk": [
+       "electric_car",
+       "ElectricCar",
+       "electricCar",
+       "ELECTRIC_CAR"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Class names use CamelCase.",
+      "kk": "Класс аттары CamelCase қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many blank lines go between two classes?",
+      "kk": "Екі класс арасына неше бос жол қойылады?"
+     },
+     "options": {
+      "en": [
+       "0",
+       "1",
+       "2",
+       "5"
+      ],
+      "kk": [
+       "0",
+       "1",
+       "2",
+       "5"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Two blank lines between classes and one between methods.",
+      "kk": "Кластар арасында екі, әдістер арасында бір бос жол."
+     }
+    },
+    {
+     "q": {
+      "en": "When is a class a good choice?",
+      "kk": "Класс қашан жақсы таңдау?"
+     },
+     "options": {
+      "en": [
+       "When data and actions belong together and you need several such objects",
+       "For every single calculation",
+       "Never",
+       "Only for numbers"
+      ],
+      "kk": [
+       "Дерек пен әрекеттер бірге тиесілі және осындай бірнеше нысан қажет болғанда",
+       "Әр жеке есептеу үшін",
+       "Ешқашан",
+       "Тек сандар үшін"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Students, products and characters are good examples.",
+      "kk": "Оқушылар, тауарлар және кейіпкерлер — жақсы мысалдар."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the correct order of imports at the top of a file?",
+      "kk": "Файл басындағы импорттардың дұрыс реті қандай?"
+     },
+     "options": {
+      "en": [
+       "Alphabetical only",
+       "Standard library, then other libraries, then your own modules",
+       "Your own modules first",
+       "Random order"
+      ],
+      "kk": [
+       "Тек әліпби бойынша",
+       "Стандартты кітапхана, содан кейін басқа кітапханалар, содан кейін өз модульдеріңіз",
+       "Алдымен өз модульдеріңіз",
+       "Кездейсоқ тәртіп"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "That is the PEP 8 recommendation.",
+      "kk": "Бұл — PEP 8 ұсынысы."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you import the class Car from the module car.py?",
+      "kk": "car.py модулінен Car класын қалай импорттайды?"
+     },
+     "options": {
+      "en": [
+       "using car.Car",
+       "import Car from car",
+       "from car import Car",
+       "include car.Car"
+      ],
+      "kk": [
+       "using car.Car",
+       "import Car from car",
+       "from car import Car",
+       "include car.Car"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "from module import Class.",
+      "kk": "from module import Class."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch09-standard-library-1",
+     "title": {
+      "en": "Word counter",
+      "kk": "Сөз санауыш"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a line of words and use `Counter` to print the most frequent word and how many times it appears, as `<word> <count>`. If several words are equally frequent, print the one that appeared first.",
+       "kk": "Сөздер жолын оқып, `Counter` арқылы ең жиі сөзді және оның неше рет кездескенін `<word> <count>` түрінде шығарыңыз. Бірнеше сөз бірдей жиі болса, бірінші кездескенін шығарыңыз."
+      },
+      "input": {
+       "en": "One line of words separated by spaces.",
+       "kk": "Бос орындармен бөлінген сөздер жолы."
+      },
+      "output": {
+       "en": "Print one line: the most frequent word and its count.",
+       "kk": "Бір жол шығарыңыз: ең жиі сөз және оның саны."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "cat dog cat bird cat dog\n",
+       "output": "cat 3"
+      },
+      {
+       "input": "a b b a\n",
+       "output": "a 2"
+      },
+      {
+       "input": "hello\n",
+       "output": "hello 1"
+      }
+     ],
+     "solution": "from collections import Counter\n\nwords = input().split()\nword, count = Counter(words).most_common(1)[0]\nprint(f\"{word} {count}\")\n"
+    },
+    {
+     "id": "pcc-ch09-standard-library-2",
+     "title": {
+      "en": "Days between",
+      "kk": "Арадағы күндер"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read two dates in the format `year month day`, each on its own line, and print how many days there are from the first date to the second (use `date` and subtract).",
+       "kk": "`жыл ай күн` пішімінде екі күнді, әрқайсысын жеке жолдан оқып, бірінші күннен екіншісіне дейін неше күн екенін шығарыңыз (`date` қолданып азайтыңыз)."
+      },
+      "input": {
+       "en": "Two lines, each with three integers: the year, the month and the day.",
+       "kk": "Екі жол, әрқайсысында үш бүтін сан: жыл, ай және күн."
+      },
+      "output": {
+       "en": "Print one integer: the number of days.",
+       "kk": "Бір бүтін сан шығарыңыз: күндер саны."
+      },
+      "note": {
+       "en": "The difference of two dates has the attribute `days`.",
+       "kk": "Екі күннің айырмасында `days` атрибуты бар."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "2025 12 25\n2026 1 1\n",
+       "output": "7"
+      },
+      {
+       "input": "2026 1 1\n2026 1 1\n",
+       "output": "0"
+      },
+      {
+       "input": "2024 2 28\n2024 3 1\n",
+       "output": "2"
+      }
+     ],
+     "solution": "from datetime import date\n\ny1, m1, d1 = map(int, input().split())\ny2, m2, d2 = map(int, input().split())\nprint((date(y2, m2, d2) - date(y1, m1, d1)).days)\n"
+    },
+    {
+     "id": "pcc-ch09-standard-library-3",
+     "title": {
+      "en": "Tidy class",
+      "kk": "Реттелген класс"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the class `Dog` that follows the style rules: a docstring for the class and for each method, one blank line between methods. It has `name`, `age` and the method `sit()` printing `<name> is now sitting.` Create `Dog(\"Willie\", 6)`, print its name and call `sit()`.",
+       "kk": "Стиль ережелерін ұстанатын `Dog` класын жазыңыз: класқа және әр әдіске docstring, әдістер арасында бір бос жол. Онда `name`, `age` және `<name> is now sitting.` шығаратын `sit()` әдісі бар. `Dog(\"Willie\", 6)` жасап, атын шығарып, `sit()` шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nWillie\nWillie is now sitting.\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nWillie\nWillie is now sitting.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Willie\nWillie is now sitting."
+      }
+     ],
+     "solution": "class Dog:\n    \"\"\"A simple model of a dog.\"\"\"\n\n    def __init__(self, name, age):\n        \"\"\"Set the name and the age.\"\"\"\n        self.name = name\n        self.age = age\n\n    def sit(self):\n        \"\"\"Make the dog sit.\"\"\"\n        print(f\"{self.name} is now sitting.\")\n\n\nmy_dog = Dog(\"Willie\", 6)\nprint(my_dog.name)\nmy_dog.sit()\n"
+    }
+   ]
+  }
+ ]
+}

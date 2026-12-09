@@ -32,7 +32,7 @@ Modules, in this order (the files are in `services/learning-backend/content/pyth
 | 5 | Dictionaries | written |
 | 6 | User input and `while` loops | planned |
 | 7 | Functions | written |
-| 8 | Classes | planned |
+| 8 | Classes | written |
 | 9 | Files and exceptions (last module) | planned |
 
 `course.json` lists the modules that exist (`modules`) and the planned ones (`plannedModules`). The backend and the
