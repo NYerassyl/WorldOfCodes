@@ -1,0 +1,806 @@
+{
+ "id": "pcc-intro",
+ "order": 0,
+ "title": {
+  "en": "Meet Python",
+  "kk": "Python-мен танысу"
+ },
+ "summary": {
+  "en": "What Python is, what it can do and why it is a great first language.",
+  "kk": "Python деген не, ол не істей алады және неге бірінші тіл ретінде тамаша."
+ },
+ "topics": [
+  {
+   "id": "pcc-intro-what-is-python",
+   "title": {
+    "en": "What is Python?",
+    "kk": "Python деген не?"
+   },
+   "theory": {
+    "en": "# What is Python?\n\nEvery app on your phone, every website and every video game is a **program**: a list of instructions that a computer carries out one by one. A computer is very fast, but it is not clever on its own. It does exactly what the instructions say, nothing more and nothing less.\n\nPeople write these instructions in a **programming language**. A computer cannot understand ordinary speech, so we need a language that is strict enough for a machine and still readable for a human.\n\n**Python** is one of the most popular programming languages in the world. It was created by Guido van Rossum, a Dutch programmer, and released in 1991. The name has nothing to do with snakes: Guido enjoyed the British comedy show *Monty Python's Flying Circus* and wanted a name that sounded fun.\n\n## What does Python code look like?\n\nHere is a complete Python program:\n\n```python\nprint(\"Hello, world!\")\n```\n\nWhen you run it, the computer shows:\n\n```text\nHello, world!\n```\n\nIt is one line, and you can almost read it as English: \"print this message\". In many other languages the same task needs five or ten lines. That is the main idea of Python: **code should be easy to read and easy to write**.\n\n## How does the computer understand Python?\n\nA computer's processor only understands very simple, low-level commands. Between your code and the processor stands a helper program called the **interpreter**. It reads your Python code line by line and carries out what each line says. You write in Python, and the interpreter does the translating.\n\nWhen you press the Run button on this site, your code travels to a Python interpreter, the interpreter runs it, and the result comes back to your screen.\n\n## Python is free\n\nAnyone can download Python for free and use it for anything: school projects, a job, even a company. It is **open source**, which means its code is public and thousands of volunteers around the world help to improve it.\n\n## Key points\n\n- A program is a list of instructions for a computer.\n- A programming language is the way we write those instructions.\n- Python was created by Guido van Rossum and first released in 1991.\n- Python code is designed to be easy to read.\n- The interpreter reads your code and carries it out.\n- Python is free and open source.",
+    "kk": "# Python деген не?\n\nТелефондағы әрбір қолданба, әрбір сайт және әрбір компьютерлік ойын — **бағдарлама**, яғни компьютер бірінен соң бірін орындайтын нұсқаулар тізімі. Компьютер өте жылдам, бірақ өздігінен «ақылды» емес. Ол нұсқауда не жазылса, дәл соны істейді: артық та емес, кем де емес.\n\nБұл нұсқауларды адамдар **бағдарламалау тілінде** жазады. Компьютер қарапайым сөйлеуді түсінбейді, сондықтан бізге машина үшін жеткілікті қатаң, ал адам үшін оқуға жеңіл тіл керек.\n\n**Python** — әлемдегі ең танымал бағдарламалау тілдерінің бірі. Оны нидерландтық бағдарламашы Гвидо ван Россум жасап, 1991 жылы жариялады. Аты жыландарға қатысты емес: Гвидо британдық *Monty Python's Flying Circus* ойын-сауық бағдарламасын жақсы көрген және атауы көңілді естілсін деген.\n\n## Python коды қандай болады?\n\nМіне, толық Python бағдарламасы:\n\n```python\nprint(\"Hello, world!\")\n```\n\nІске қосқанда компьютер мынаны көрсетеді:\n\n```text\nHello, world!\n```\n\nБұл — бір ғана жол, оны ағылшынша оқығандай түсінуге болады: «мына хабарламаны басып шығар». Басқа тілдердің көбінде дәл осы үшін бес-он жол керек. Python-ның басты идеясы осында: **код оқуға жеңіл және жазуға жеңіл болуы тиіс**.\n\n## Компьютер Python-ды қалай түсінеді?\n\nКомпьютердің процессоры тек өте қарапайым, төменгі деңгейлі командаларды ғана түсінеді. Сіздің кодыңыз бен процессордың арасында **интерпретатор** деген көмекші бағдарлама тұрады. Ол Python кодын жолма-жол оқып, әр жолда жазылғанды орындайды. Сіз Python-да жазасыз, ал аударманы интерпретатор жасайды.\n\nОсы сайтта «Іске қосу» батырмасын басқанда кодыңыз Python интерпретаторына жіберіледі, интерпретатор оны орындап, нәтижені экраныңызға қайтарады.\n\n## Python — тегін\n\nPython-ды кез келген адам тегін жүктеп алып, кез келген мақсатқа қолдана алады: мектеп жобасына, жұмысқа, тіпті компанияға. Ол **ашық бастапқы кодты** (open source) тіл: оның коды жария, ал әлемнің түкпір-түкпіріндегі мыңдаған еріктілер оны жақсартуға көмектеседі.\n\n## Негізгі тұжырымдар\n\n- Бағдарлама — компьютерге арналған нұсқаулар тізімі.\n- Бағдарламалау тілі — сол нұсқауларды жазу тәсілі.\n- Python-ды Гвидо ван Россум жасап, 1991 жылы алғаш жариялады.\n- Python коды оқуға жеңіл болуы үшін жасалған.\n- Интерпретатор кодты оқып, оны орындайды.\n- Python — тегін және ашық бастапқы кодты тіл."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is a program?",
+      "kk": "Бағдарлама деген не?"
+     },
+     "options": {
+      "en": [
+       "A list of instructions that a computer carries out",
+       "A screen where results are shown",
+       "A part inside the computer",
+       "An address of a website"
+      ],
+      "kk": [
+       "Компьютер орындайтын нұсқаулар тізімі",
+       "Нәтиже көрсетілетін экран",
+       "Компьютердің ішіндегі бөлшек",
+       "Сайттың мекенжайы"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A program is a list of instructions, and the computer follows them one by one.",
+      "kk": "Бағдарлама — нұсқаулар тізімі, компьютер оларды бірінен соң бірін орындайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Why do people need programming languages?",
+      "kk": "Адамдарға бағдарламалау тілдері не үшін керек?"
+     },
+     "options": {
+      "en": [
+       "They make every computer run faster",
+       "Computers cannot understand ordinary human speech",
+       "Computers only work with English words",
+       "Programs must first be written on paper"
+      ],
+      "kk": [
+       "Олар кез келген компьютерді жылдамырақ жұмыс істетеді",
+       "Компьютер қарапайым адам сөзін түсінбейді",
+       "Компьютер тек ағылшын сөздерімен жұмыс істейді",
+       "Бағдарламаны алдымен қағазға жазу керек"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A computer needs strict, exact instructions, so we write them in a special language.",
+      "kk": "Компьютерге дәл, қатаң нұсқау керек, сондықтан оны арнайы тілде жазамыз."
+     }
+    },
+    {
+     "q": {
+      "en": "Who created Python?",
+      "kk": "Python-ды кім жасады?"
+     },
+     "options": {
+      "en": [
+       "Bill Gates",
+       "Linus Torvalds",
+       "Guido van Rossum",
+       "Mark Zuckerberg"
+      ],
+      "kk": [
+       "Билл Гейтс",
+       "Линус Торвальдс",
+       "Гвидо ван Россум",
+       "Марк Цукерберг"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Python was created by the Dutch programmer Guido van Rossum.",
+      "kk": "Python-ды нидерландтық бағдарламашы Гвидо ван Россум жасады."
+     }
+    },
+    {
+     "q": {
+      "en": "Where does the name “Python” come from?",
+      "kk": "«Python» атауы қайдан шыққан?"
+     },
+     "options": {
+      "en": [
+       "From a large snake",
+       "From the British comedy show Monty Python",
+       "From the name of the first computer",
+       "From a Greek word that means “code”"
+      ],
+      "kk": [
+       "Үлкен жыланнан",
+       "Британдық Monty Python ойын-сауық бағдарламасынан",
+       "Алғашқы компьютердің атынан",
+       "«Код» дегенді білдіретін грек сөзінен"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Guido liked the comedy show Monty Python's Flying Circus.",
+      "kk": "Гвидо Monty Python's Flying Circus бағдарламасын ұнататын."
+     }
+    },
+    {
+     "q": {
+      "en": "What does the interpreter do?",
+      "kk": "Интерпретатор не істейді?"
+     },
+     "options": {
+      "en": [
+       "It reads Python code and carries out its instructions",
+       "It checks the spelling of your essays",
+       "It only draws pictures on the screen",
+       "It stores your files on the internet"
+      ],
+      "kk": [
+       "Python кодын оқып, оның нұсқауларын орындайды",
+       "Эсселеріңіздің емлесін тексереді",
+       "Тек экранға сурет салады",
+       "Файлдарыңызды интернетте сақтайды"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The interpreter translates your code and runs it line by line.",
+      "kk": "Интерпретатор кодыңызды жолма-жол аударып, орындайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the main idea behind Python's design?",
+      "kk": "Python-ды жобалаудың басты идеясы қандай?"
+     },
+     "options": {
+      "en": [
+       "Code should be as short as machine code",
+       "Code should be impossible to copy",
+       "Code should only be used by experts",
+       "Code should be easy to read and easy to write"
+      ],
+      "kk": [
+       "Код машиналық код сияқты қысқа болуы тиіс",
+       "Кодты көшіру мүмкін болмауы тиіс",
+       "Кодты тек сарапшылар қолдануы тиіс",
+       "Код оқуға да, жазуға да жеңіл болуы тиіс"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Readability is the heart of Python: people read code much more often than they write it.",
+      "kk": "Python-ның жүрегі — оқылымдылық: адам кодты жазғаннан гөрі жиі оқиды."
+     }
+    },
+    {
+     "q": {
+      "en": "What appears on the screen after this code runs?\n\n```python\nprint(\"Hello\")\n```",
+      "kk": "Мына код орындалғанда экранда не шығады?\n\n```python\nprint(\"Hello\")\n```"
+     },
+     "options": {
+      "en": [
+       "print(\"Hello\")",
+       "\"Hello\"",
+       "Hello",
+       "Nothing"
+      ],
+      "kk": [
+       "print(\"Hello\")",
+       "\"Hello\"",
+       "Hello",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "print shows the text without the quotation marks. The quotes only tell Python where the text starts and ends.",
+      "kk": "print мәтінді тырнақшасыз көрсетеді. Тырнақша тек мәтіннің қайда басталып, қайда аяқталатынын көрсетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which statement about Python is true?",
+      "kk": "Python туралы қай тұжырым дұрыс?"
+     },
+     "options": {
+      "en": [
+       "You must pay a license fee to use it",
+       "It only works on one kind of computer",
+       "It was first released in 2020",
+       "It is free and open source"
+      ],
+      "kk": [
+       "Қолдану үшін лицензия ақысын төлеу керек",
+       "Ол тек бір түрлі компьютерде жұмыс істейді",
+       "Ол алғаш рет 2020 жылы шықты",
+       "Ол тегін және ашық бастапқы кодты"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Anyone can download and use Python for free, and its code is public.",
+      "kk": "Python-ды кез келген адам тегін жүктеп қолдана алады, оның коды жария."
+     }
+    },
+    {
+     "q": {
+      "en": "Do you need to know in detail how a processor works to start learning Python?",
+      "kk": "Python үйренуді бастау үшін процессордың қалай жұмыс істейтінін егжей-тегжейлі білу керек пе?"
+     },
+     "options": {
+      "en": [
+       "Yes, otherwise the code will not run",
+       "Yes, but only the basics of electronics",
+       "No, the interpreter takes care of translating your code",
+       "No, because Python does not use a processor"
+      ],
+      "kk": [
+       "Иә, әйтпесе код жұмыс істемейді",
+       "Иә, бірақ тек электроника негіздерін",
+       "Жоқ, кодыңызды аударуды интерпретатор өзі істейді",
+       "Жоқ, өйткені Python процессорды қолданбайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The interpreter hides the low-level details, so you can concentrate on your ideas.",
+      "kk": "Интерпретатор төменгі деңгейдегі егжей-тегжейді жасырады, сондықтан сіз өз идеяларыңызға назар аудара аласыз."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this line ask the computer to do?\n\n```python\nprint(\"Hello, world!\")\n```",
+      "kk": "Бұл жол компьютерден не істеуді сұрайды?\n\n```python\nprint(\"Hello, world!\")\n```"
+     },
+     "options": {
+      "en": [
+       "Delete the message",
+       "Show the text Hello, world! on the screen",
+       "Send the message by e-mail",
+       "Close the program"
+      ],
+      "kk": [
+       "Хабарламаны жою",
+       "Hello, world! мәтінін экранға шығару",
+       "Хабарламаны электрондық поштамен жіберу",
+       "Бағдарламаны жабу"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "print means “show this on the screen”.",
+      "kk": "print «мынаны экранға шығар» дегенді білдіреді."
+     }
+    }
+   ],
+   "exercises": []
+  },
+  {
+   "id": "pcc-intro-what-python-can-do",
+   "title": {
+    "en": "What can Python do?",
+    "kk": "Python не істей алады?"
+   },
+   "theory": {
+    "en": "# What can Python do?\n\nPython is a **general-purpose** language: the same language can build a website, analyze data, control a robot or run a chatbot. Here are the main areas, with real examples.\n\n## 1. Websites and web services\n\nWhen you open a site, a program on a faraway computer (a **server**) prepares the page and the data for you. Python is widely used to write such servers. Frameworks such as **Django** and **Flask** do the repetitive work for you. Instagram, for example, is known for running its server side on Django.\n\n## 2. Data and artificial intelligence\n\nPython is the number one language for working with data. Libraries such as **pandas** (tables of data), **NumPy** (fast math) and **Matplotlib** (charts) help analysts to find patterns in millions of rows. The same language powers machine learning: **PyTorch** and **TensorFlow** are used to teach computers to recognize faces, translate text or recommend a film. When a service says \"you might also like…\", there is a good chance that Python helped to prepare that suggestion.\n\n## 3. Automation\n\nBoring, repetitive computer work is exactly what Python is good at. A short script can rename a thousand files, collect prices from a website, send a report every morning or fill in a table. Many people learn Python only for this and save hours every week.\n\n## 4. Games and graphics\n\nWith the **Pygame** library you can build your own 2D games. Big game studios mostly use Python for tools and scripts around their games.\n\n## 5. Science and engineering\n\nResearchers use Python to process measurements, run simulations and draw graphs. NASA and many universities use it in their work. Notebooks such as **Jupyter** let a scientist mix code, text and charts in one document.\n\n## 6. Cybersecurity and networks\n\nSecurity specialists write small Python tools to scan networks, test systems and analyze logs.\n\n## Who uses Python?\n\nGoogle, NASA, Netflix, Spotify and Dropbox use Python in parts of their systems. You meet Python every day, even when you do not know it.\n\n## What Python is not best for\n\nEvery tool has limits. Native mobile apps for iPhone and Android are usually written in Swift and Kotlin. Code that runs inside a web browser is written in JavaScript. Games and programs that need the very highest speed often use C++. Python can work together with all of them, and it is a good first language for each of those roads.\n\n## Key points\n\n- Python is general-purpose: web, data, AI, automation, games, science and security.\n- Django and Flask are for websites; pandas and NumPy for data; PyTorch and TensorFlow for AI; Pygame for games.\n- Automation of boring tasks is one of the quickest ways to benefit from Python.\n- Python is not the first choice for native mobile apps or extremely fast games.",
+    "kk": "# Python не істей алады?\n\nPython — **жалпы мақсаттағы** тіл: бір ғана тілмен сайт жасауға, деректерді талдауға, робот басқаруға немесе чат-бот жасауға болады. Төменде нақты мысалдармен негізгі салалар берілген.\n\n## 1. Сайттар мен веб-қызметтер\n\nСайтты ашқанда, алыстағы компьютердегі бағдарлама (**сервер**) сізге бетті және деректерді дайындайды. Мұндай серверлерді жазу үшін Python кеңінен қолданылады. **Django** және **Flask** секілді фреймворктер қайталанатын жұмысты сіздің орныңызға істейді. Мысалы, Instagram-ның сервер жағы Django-да жұмыс істейтіні белгілі.\n\n## 2. Деректер және жасанды интеллект\n\nPython — деректермен жұмыс істеудегі №1 тіл. **pandas** (деректер кестелері), **NumPy** (жылдам математика) және **Matplotlib** (диаграммалар) секілді кітапханалар талдаушыларға миллиондаған жол арасынан заңдылық табуға көмектеседі. Машиналық оқытуды да осы тіл қуаттандырады: **PyTorch** пен **TensorFlow** компьютерді беттерді тануға, мәтінді аударуға немесе фильм ұсынуға үйрету үшін қолданылады. Қызмет «сізге мынау да ұнауы мүмкін…» дегенде, ол ұсынысты дайындауға Python қатысқан болуы әбден ықтимал.\n\n## 3. Автоматтандыру\n\nЖалықтыратын, қайталанатын компьютерлік жұмыс — Python-ның ең жақсы көретін тапсырмасы. Қысқа скрипт мың файлдың атын ауыстыра алады, сайттан бағаларды жинай алады, күн сайын таңертең есеп жібере алады немесе кестені толтыра алады. Көп адам Python-ды тек осы үшін үйреніп, апта сайын бірнеше сағат үнемдейді.\n\n## 4. Ойындар және графика\n\n**Pygame** кітапханасымен өз 2D ойыныңызды жасауға болады. Ірі ойын студиялары Python-ды көбіне ойынның айналасындағы құралдар мен скрипттер үшін қолданады.\n\n## 5. Ғылым және инженерия\n\nЗерттеушілер Python-мен өлшемдерді өңдейді, модельдеу жүргізеді және графиктер салады. NASA мен көптеген университеттер оны жұмысында пайдаланады. **Jupyter** сияқты дәптерлер ғалымға код, мәтін және диаграмманы бір құжатта біріктіруге мүмкіндік береді.\n\n## 6. Киберқауіпсіздік және желілер\n\nҚауіпсіздік мамандары желіні сканерлеу, жүйені тексеру және журналдарды талдау үшін шағын Python құралдарын жазады.\n\n## Python-ды кім қолданады?\n\nGoogle, NASA, Netflix, Spotify және Dropbox өз жүйелерінің кейбір бөліктерінде Python-ды қолданады. Өзіңіз білмесеңіз де, Python-мен күн сайын кездесесіз.\n\n## Python неге ең қолайлы емес?\n\nӘр құралдың шегі бар. iPhone мен Android үшін «табиғи» (native) мобильді қолданбаларды көбіне Swift және Kotlin тілдерінде жазады. Браузердің ішінде жұмыс істейтін код JavaScript-те жазылады. Ең жоғары жылдамдық керек ойындар мен бағдарламаларда жиі C++ қолданылады. Python олардың бәрімен бірге жұмыс істей алады, әрі осы жолдардың әрқайсысы үшін бірінші тіл ретінде жақсы.\n\n## Негізгі тұжырымдар\n\n- Python жалпы мақсатты: веб, деректер, ЖИ, автоматтандыру, ойындар, ғылым және қауіпсіздік.\n- Сайттар үшін — Django мен Flask; деректер үшін — pandas пен NumPy; ЖИ үшін — PyTorch пен TensorFlow; ойындар үшін — Pygame.\n- Жалықтыратын жұмысты автоматтандыру — Python-нан пайда көрудің ең жылдам жолдарының бірі.\n- Python «табиғи» мобильді қолданбалар мен өте жылдам ойындар үшін бірінші таңдау емес."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "A short script that renames 1,000 files by itself is an example of…",
+      "kk": "1 000 файлдың атын өздігінен ауыстыратын қысқа скрипт — мынаның мысалы:"
+     },
+     "options": {
+      "en": [
+       "Game design",
+       "Automation",
+       "Web browsing",
+       "Hardware repair"
+      ],
+      "kk": [
+       "Ойын жасау",
+       "Автоматтандыру",
+       "Веб-шолу",
+       "Жабдықты жөндеу"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Automation means letting a program do boring, repetitive work for you.",
+      "kk": "Автоматтандыру — жалықтыратын, қайталанатын жұмысты бағдарламаға тапсыру."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a server?",
+      "kk": "Сервер деген не?"
+     },
+     "options": {
+      "en": [
+       "A program on a faraway computer that prepares pages and data for you",
+       "A screen for playing games",
+       "A kind of keyboard",
+       "A program that only draws charts"
+      ],
+      "kk": [
+       "Алыстағы компьютердегі, бет пен деректерді сізге дайындайтын бағдарлама",
+       "Ойын ойнауға арналған экран",
+       "Пернетақтаның бір түрі",
+       "Тек диаграмма салатын бағдарлама"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "When you open a website, a server prepares the page and sends it to you.",
+      "kk": "Сайтты ашқанда сервер бетті дайындап, сізге жібереді."
+     }
+    },
+    {
+     "q": {
+      "en": "Django and Flask are mostly used to build…",
+      "kk": "Django мен Flask көбіне нені жасау үшін қолданылады?"
+     },
+     "options": {
+      "en": [
+       "2D games",
+       "Charts of scientific data",
+       "Websites and web services",
+       "Mobile keyboards"
+      ],
+      "kk": [
+       "2D ойындарды",
+       "Ғылыми деректердің диаграммаларын",
+       "Сайттар мен веб-қызметтерді",
+       "Мобильді пернетақталарды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "They are web frameworks: tools that do the repetitive parts of building a site.",
+      "kk": "Бұл — веб-фреймворктер: сайт жасаудың қайталанатын бөліктерін өздері атқаратын құралдар."
+     }
+    },
+    {
+     "q": {
+      "en": "Which libraries are used to teach computers with machine learning?",
+      "kk": "Машиналық оқыту арқылы компьютерді үйрету үшін қай кітапханалар қолданылады?"
+     },
+     "options": {
+      "en": [
+       "Pygame and Flask",
+       "Matplotlib and Django",
+       "pandas and Pygame",
+       "PyTorch and TensorFlow"
+      ],
+      "kk": [
+       "Pygame және Flask",
+       "Matplotlib және Django",
+       "pandas және Pygame",
+       "PyTorch және TensorFlow"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "PyTorch and TensorFlow are the best-known machine learning libraries for Python.",
+      "kk": "PyTorch және TensorFlow — Python үшін ең танымал машиналық оқыту кітапханалары."
+     }
+    },
+    {
+     "q": {
+      "en": "Which library is mainly used for tables of data?",
+      "kk": "Деректер кестелерімен жұмыс істеу үшін қай кітапхана көбірек қолданылады?"
+     },
+     "options": {
+      "en": [
+       "pandas",
+       "Pygame",
+       "Flask",
+       "Django"
+      ],
+      "kk": [
+       "pandas",
+       "Pygame",
+       "Flask",
+       "Django"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "pandas lets you read, filter and summarize tables with a few lines of code.",
+      "kk": "pandas кестелерді бірнеше жол кодпен оқуға, сүзуге және қорытындылауға мүмкіндік береді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which task is usually NOT done in Python?",
+      "kk": "Қай тапсырма әдетте Python-мен орындалмайды?"
+     },
+     "options": {
+      "en": [
+       "Analyzing a large table of sales",
+       "Writing a native iPhone app",
+       "Automating a daily report",
+       "Building a small 2D game"
+      ],
+      "kk": [
+       "Үлкен сатылым кестесін талдау",
+       "iPhone үшін табиғи (native) қолданба жазу",
+       "Күнделікті есепті автоматтандыру",
+       "Шағын 2D ойын жасау"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Native iPhone apps are normally written in Swift (and Android apps in Kotlin).",
+      "kk": "iPhone үшін табиғи қолданбаларды әдетте Swift-те (ал Android үшін Kotlin-де) жазады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which language runs inside a web browser?",
+      "kk": "Браузердің ішінде қай тіл жұмыс істейді?"
+     },
+     "options": {
+      "en": [
+       "Python",
+       "C++",
+       "JavaScript",
+       "SQL"
+      ],
+      "kk": [
+       "Python",
+       "C++",
+       "JavaScript",
+       "SQL"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "JavaScript is the language of web pages in the browser.",
+      "kk": "JavaScript — браузердегі веб-беттердің тілі."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the Pygame library used for?",
+      "kk": "Pygame кітапханасы не үшін қолданылады?"
+     },
+     "options": {
+      "en": [
+       "Analyzing medical data",
+       "Sending e-mails",
+       "Building websites",
+       "Making simple 2D games"
+      ],
+      "kk": [
+       "Медициналық деректерді талдау үшін",
+       "Электрондық пошта жіберу үшін",
+       "Сайт жасау үшін",
+       "Қарапайым 2D ойындар жасау үшін"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Pygame gives you tools for graphics, sound and keyboard input in small games.",
+      "kk": "Pygame шағын ойындардағы графика, дыбыс және пернетақта енгізуіне арналған құралдар береді."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is it useful that Python is general-purpose?",
+      "kk": "Python-ның жалпы мақсатты болуы не үшін пайдалы?"
+     },
+     "options": {
+      "en": [
+       "Because it is the fastest language in the world",
+       "Because one language can lead to many different careers",
+       "Because it needs no computer",
+       "Because it does not have any rules"
+      ],
+      "kk": [
+       "Себебі ол әлемдегі ең жылдам тіл",
+       "Себебі бір тіл көптеген түрлі мамандыққа жол ашады",
+       "Себебі оған компьютердің қажеті жоқ",
+       "Себебі онда ешқандай ереже жоқ"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Learn once, and you can try web, data, AI, automation or games with the same language.",
+      "kk": "Бір рет үйреніп алсаңыз, сол тілмен веб, деректер, ЖИ, автоматтандыру немесе ойындарды сынап көре аласыз."
+     }
+    },
+    {
+     "q": {
+      "en": "A scientist wants to mix code, text and charts in one document. What helps?",
+      "kk": "Ғалым код, мәтін және диаграмманы бір құжатта біріктіргісі келеді. Не көмектеседі?"
+     },
+     "options": {
+      "en": [
+       "A Jupyter notebook",
+       "A Django server",
+       "A Pygame window",
+       "A machine learning model"
+      ],
+      "kk": [
+       "Jupyter дәптері",
+       "Django сервері",
+       "Pygame терезесі",
+       "Машиналық оқыту моделі"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Jupyter notebooks combine runnable code, explanations and charts.",
+      "kk": "Jupyter дәптерлері орындалатын код, түсіндірме және диаграмманы біріктіреді."
+     }
+    }
+   ],
+   "exercises": []
+  },
+  {
+   "id": "pcc-intro-why-python",
+   "title": {
+    "en": "Why Python, and how to learn it",
+    "kk": "Неге Python және оны қалай үйрену керек"
+   },
+   "theory": {
+    "en": "# Why Python, and how to learn it\n\n## Five reasons to choose Python\n\n**1. It is easy to read.** Look at this short program. Even if you have never programmed, you can guess what it does:\n\n```python\nstudents = [\"Aigerim\", \"Dias\", \"Timur\"]\nfor student in students:\n    print(\"Hello, \" + student)\n```\n\n```text\nHello, Aigerim\nHello, Dias\nHello, Timur\n```\n\n**2. You get results fast.** Your first working program takes one minute, not one week. Quick success keeps you motivated.\n\n**3. It has a huge community and a rich toolbox.** Python comes with a large \"standard library\" of ready tools, and thousands of free libraries exist for almost every task. Whatever you want to build, someone has probably already solved a part of it, and you can find an answer to your question online.\n\n**4. One language, many careers.** The same skill opens doors in web development, data analysis, AI, automation, testing and science.\n\n**5. It is a strong foundation.** Variables, conditions, loops, functions and classes exist in nearly every language. Once you understand them in Python, learning another language becomes much easier.\n\n## How to learn programming well\n\n- **Type the code yourself.** Copy-pasting teaches your hands nothing. Typing teaches you the details.\n- **Work in small steps and run often.** Write two or three lines, run them, check the result, continue.\n- **Treat errors as messages, not punishments.** Every programmer, even a professional, sees errors every day. Python tells you the line and the reason:\n\n```text\nNameError: name 'mesage' is not defined\n```\n\nRead the last line first: it names the problem (here, a misspelled name).\n- **Practice a little every day.** Twenty minutes a day beat five hours once a week.\n- **Explain it in your own words.** If you can explain a topic to a friend, you understood it.\n- **Try on your own before asking for help.** Struggling for a few minutes is how your brain learns.\n\n## How this course works\n\nThe course goes in the order used by well-known beginner books, from simple to advanced: variables and simple data types, lists, working with lists, `if` statements, dictionaries, user input and `while` loops, functions, classes, and files and exceptions.\n\nEvery module is split into topics. In each topic you:\n\n1. read a short, simple **theory** text,\n2. take a **quiz** of 10 questions (7 correct answers open the next topic),\n3. write **three small programs** to practice.\n\nThe harder puzzle-style problems live in a separate section, **Challenges**. You can try them at any time, but you do not need them for the lessons.\n\n## Where you will be at the end\n\nAfter the last module you will be able to write programs that remember data, make decisions, repeat actions, ask the user questions, organize code into functions and classes, and save information in files. That is a real programming foundation.\n\n## Key points\n\n- Python is readable, quick to start with, and has a huge community and toolbox.\n- The ideas you learn here work in every programming language.\n- Type code yourself, work in small steps and read the error messages.\n- A little practice every day works better than a long session once a week.\n- In this course each topic has theory, a 10-question quiz and three coding exercises.",
+    "kk": "# Неге Python және оны қалай үйрену керек\n\n## Python-ды таңдаудың бес себебі\n\n**1. Оны оқу оңай.** Мына қысқа бағдарламаға қараңыз. Бұрын бағдарламалап көрмесеңіз де, оның не істейтінін болжай аласыз:\n\n```python\nstudents = [\"Aigerim\", \"Dias\", \"Timur\"]\nfor student in students:\n    print(\"Hello, \" + student)\n```\n\n```text\nHello, Aigerim\nHello, Dias\nHello, Timur\n```\n\n**2. Нәтиже тез шығады.** Алғашқы жұмыс істейтін бағдарламаңыз бір аптада емес, бір минутта дайын болады. Тез табыс сізді ынталы ұстайды.\n\n**3. Үлкен қауымдастық пен бай құрал-саймандар жиынтығы бар.** Python-мен бірге дайын құралдардың үлкен «стандартты кітапханасы» келеді, ал тегін кітапханалар мыңдап саналады: олар кез келген тапсырмаға дерлік бар. Не жасағыңыз келсе де, оның бір бөлігін біреу шешіп қойған болуы мүмкін, ал сұрағыңыздың жауабын интернеттен таба аласыз.\n\n**4. Бір тіл — көп мамандық.** Бір дағды веб-әзірлеуге, деректерді талдауға, жасанды интеллектке, автоматтандыруға, тестілеуге және ғылымға есік ашады.\n\n**5. Бұл — мықты іргетас.** Айнымалылар, шарттар, циклдер, функциялар және кластар дерлік барлық тілде бар. Оларды Python-да түсінсеңіз, басқа тілді үйрену әлдеқайда жеңілдейді.\n\n## Бағдарламалауды қалай жақсы үйренуге болады\n\n- **Кодты өзіңіз теріңіз.** Көшіріп қою қолыңызға ештеңе үйретпейді, ал теру ұсақ-түйекті үйретеді.\n- **Шағын қадаммен жүріп, жиі іске қосыңыз.** Екі-үш жол жазыңыз, іске қосыңыз, нәтижені тексеріңіз, одан әрі жалғастырыңыз.\n- **Қателерді жаза емес, хабарлама деп қабылдаңыз.** Әрбір бағдарламашы, тіпті кәсіби маман да күн сайын қате көреді. Python жолды да, себепті де айтады:\n\n```text\nNameError: name 'mesage' is not defined\n```\n\nАлдымен соңғы жолды оқыңыз: онда мәселенің атауы тұр (мұнда — қате жазылған атау).\n- **Күн сайын аздап жаттығыңыз.** Күніне жиырма минут аптасына бір рет бес сағаттан артық.\n- **Өз сөзіңізбен түсіндіріңіз.** Тақырыпты досыңызға түсіндіре алсаңыз, сіз оны түсіндіңіз.\n- **Көмек сұрамас бұрын өзіңіз байқап көріңіз.** Бірнеше минут қиналу — миыңыздың үйренетін тәсілі.\n\n## Бұл курс қалай жұмыс істейді\n\nКурс танымал бастауыш кітаптарындағы ретпен, қарапайымнан күрделіге қарай жүреді: айнымалылар мен қарапайым деректер түрлері, тізімдер, тізімдермен жұмыс, `if` операторлары, сөздіктер, пайдаланушы енгізуі мен `while` циклдері, функциялар, кластар, файлдар мен ерекше жағдайлар (exceptions).\n\nӘр модуль тақырыптарға бөлінген. Әр тақырыпта сіз:\n\n1. қысқа, қарапайым **теорияны** оқисыз,\n2. 10 сұрақтан тұратын **квиз** тапсырасыз (7 дұрыс жауап келесі тақырыпты ашады),\n3. жаттығу үшін **үш шағын бағдарлама** жазасыз.\n\nҚиынырақ, жұмбақ үлгісіндегі есептер бөлек бөлімде — **Челлендждерде**. Оларды кез келген уақытта шығарып көруге болады, бірақ сабақтар үшін олар қажет емес.\n\n## Соңында қандай деңгейге жетесіз\n\nСоңғы модульден кейін сіз деректі есте сақтайтын, шешім қабылдайтын, әрекетті қайталайтын, пайдаланушыға сұрақ қоятын, кодты функциялар мен кластарға бөлетін және ақпаратты файлдарға сақтайтын бағдарламалар жаза аласыз. Бұл — бағдарламалаудың нағыз іргетасы.\n\n## Негізгі тұжырымдар\n\n- Python оқуға оңай, тез бастауға болады, оның қауымдастығы үлкен және құралдары бай.\n- Мұнда үйренген идеялар кез келген бағдарламалау тілінде жұмыс істейді.\n- Кодты өзіңіз теріңіз, шағын қадаммен жүріңіз және қате хабарларын оқыңыз.\n- Күн сайын аздап жаттығу аптасына бір ұзақ сабақтан тиімдірек.\n- Бұл курста әр тақырыпта теория, 10 сұрақтан тұратын квиз және үш код жазу тапсырмасы бар."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Which of these is a reason to choose Python as a first language?",
+      "kk": "Python-ды бірінші тіл ретінде таңдаудың себептерінің бірі қайсы?"
+     },
+     "options": {
+      "en": [
+       "Its code is easy to read",
+       "It works without a computer",
+       "It is only used by experts",
+       "It has no community"
+      ],
+      "kk": [
+       "Оның коды оқуға оңай",
+       "Ол компьютерсіз жұмыс істейді",
+       "Оны тек сарапшылар қолданады",
+       "Оның қауымдастығы жоқ"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Readable code lets beginners understand what a program does.",
+      "kk": "Оқуға оңай код бастаушыға бағдарламаның не істейтінін түсінуге мүмкіндік береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What do you read first in an error message like this?\n\n```text\nNameError: name 'mesage' is not defined\n```",
+      "kk": "Мұндай қате хабарламасында алдымен нені оқимыз?\n\n```text\nNameError: name 'mesage' is not defined\n```"
+     },
+     "options": {
+      "en": [
+       "The first word of the file",
+       "Nothing, errors cannot be understood",
+       "The last line: it names the problem",
+       "Only the line number"
+      ],
+      "kk": [
+       "Файлдың бірінші сөзін",
+       "Ештеңені, қателерді түсіну мүмкін емес",
+       "Соңғы жолды: онда мәселе аталған",
+       "Тек жол нөмірін"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The last line says what went wrong; the lines above tell you where.",
+      "kk": "Соңғы жол не қате екенін айтады; жоғарыдағы жолдар қай жерде екенін көрсетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the best way to practice programming?",
+      "kk": "Бағдарламалауды жаттықтырудың ең жақсы жолы қайсы?"
+     },
+     "options": {
+      "en": [
+       "Copy all the code and never change it",
+       "Practice a little every day and type the code yourself",
+       "Read about it for a month without writing code",
+       "Study only on the weekend for ten hours"
+      ],
+      "kk": [
+       "Барлық кодты көшіріп алып, ешқашан өзгертпеу",
+       "Күн сайын аздап жаттығу және кодты өзіңіз теру",
+       "Бір ай бойы код жазбай тек оқу",
+       "Тек демалыс күні он сағат оқу"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Small daily practice and typing code yourself build real skill.",
+      "kk": "Күн сайынғы аздаған жаттығу мен кодты өзіңіз теру нағыз дағды қалыптастырады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why are the ideas you learn in Python useful for other languages?",
+      "kk": "Python-да үйренген идеялар басқа тілдер үшін неге пайдалы?"
+     },
+     "options": {
+      "en": [
+       "Variables, conditions, loops and functions exist in nearly every language",
+       "All languages are copies of Python",
+       "Python code can be pasted into any language",
+       "Other languages have no rules"
+      ],
+      "kk": [
+       "Айнымалылар, шарттар, циклдер және функциялар дерлік барлық тілде бар",
+       "Барлық тіл — Python-ның көшірмесі",
+       "Python кодын кез келген тілге қоюға болады",
+       "Басқа тілдерде ереже жоқ"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The ideas are the same everywhere; only the spelling changes.",
+      "kk": "Идеялар барлық жерде бірдей, тек жазылу тәсілі ғана өзгереді."
+     }
+    },
+    {
+     "q": {
+      "en": "How does each topic in this course end?",
+      "kk": "Бұл курстағы әр тақырып немен аяқталады?"
+     },
+     "options": {
+      "en": [
+       "With a quiz of 10 questions and three coding exercises",
+       "With a single long essay",
+       "With a video only",
+       "With nothing; you just continue"
+      ],
+      "kk": [
+       "10 сұрақтан тұратын квизбен және үш код жазу тапсырмасымен",
+       "Бір ұзақ эссемен",
+       "Тек бейнемен",
+       "Ештеңемен; жай ғана жалғастырасыз"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Theory first, then a 10-question quiz, then three small programs to write.",
+      "kk": "Алдымен теория, содан кейін 10 сұрақтан тұратын квиз, одан кейін жазуға арналған үш шағын бағдарлама."
+     }
+    },
+    {
+     "q": {
+      "en": "How many correct answers open the next topic?",
+      "kk": "Келесі тақырыпты ашу үшін неше дұрыс жауап керек?"
+     },
+     "options": {
+      "en": [
+       "3 of 10",
+       "5 of 10",
+       "10 of 10",
+       "7 of 10"
+      ],
+      "kk": [
+       "10-нан 3",
+       "10-нан 5",
+       "10-нан 10",
+       "10-нан 7"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "You need at least 7 correct answers out of 10; you can retry the quiz.",
+      "kk": "10-нан кемінде 7 дұрыс жауап керек; квизді қайта тапсыруға болады."
+     }
+    },
+    {
+     "q": {
+      "en": "Where are the harder puzzle-style problems?",
+      "kk": "Қиынырақ, жұмбақ үлгісіндегі есептер қайда?"
+     },
+     "options": {
+      "en": [
+       "Inside every lesson",
+       "In the separate Challenges section",
+       "Only in the quiz",
+       "They do not exist"
+      ],
+      "kk": [
+       "Әр сабақтың ішінде",
+       "Бөлек Челлендждер бөлімінде",
+       "Тек квизде",
+       "Олар жоқ"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Lessons keep the exercises simple; harder problems are in Challenges.",
+      "kk": "Сабақтағы жаттығулар қарапайым болады; қиын есептер Челлендждерде."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the right way to see an error?",
+      "kk": "Қатеге қалай қарау дұрыс?"
+     },
+     "options": {
+      "en": [
+       "As a sign that you are not made for programming",
+       "As a message that tells you what to fix",
+       "As something to hide from teachers",
+       "As a reason to stop for the day"
+      ],
+      "kk": [
+       "Бағдарламалауға қабілетіңіз жоқ екенінің белгісі ретінде",
+       "Нені түзету керегін айтатын хабарлама ретінде",
+       "Мұғалімдерден жасыратын нәрсе ретінде",
+       "Күндізгі жұмысты тоқтататын себеп ретінде"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Every programmer sees errors daily; they point you to the problem.",
+      "kk": "Әрбір бағдарламашы күн сайын қате көреді; олар мәселені көрсетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does Python's “standard library” give you?",
+      "kk": "Python-ның «стандартты кітапханасы» не береді?"
+     },
+     "options": {
+      "en": [
+       "A list of books about Python",
+       "A paid support service",
+       "A store of games",
+       "A large set of ready-made tools that come with Python"
+      ],
+      "kk": [
+       "Python туралы кітаптар тізімін",
+       "Ақылы қолдау қызметін",
+       "Ойындар дүкенін",
+       "Python-мен бірге келетін дайын құралдардың үлкен жиынтығын"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The standard library contains ready tools for many common tasks.",
+      "kk": "Стандартты кітапханада көптеген кең таралған тапсырмаларға арналған дайын құралдар бар."
+     }
+    },
+    {
+     "q": {
+      "en": "Which way of working is the most effective when you write code?",
+      "kk": "Код жазғанда жұмыс істеудің қай тәсілі ең тиімді?"
+     },
+     "options": {
+      "en": [
+       "Write a hundred lines and run them once at the end",
+       "Write two or three lines, run them and check the result",
+       "Never run the code until it is perfect",
+       "Ask someone else to write it"
+      ],
+      "kk": [
+       "Жүз жол жазып, соңында бір-ақ рет іске қосу",
+       "Екі-үш жол жазып, іске қосып, нәтижені тексеру",
+       "Кодты мінсіз болғанша ешқашан іске қоспау",
+       "Оны басқа біреуден жаздырту"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Small steps make mistakes easy to find because only a few lines can be wrong.",
+      "kk": "Шағын қадамдарда қателерді табу оңай, өйткені тек бірнеше жол ғана қате болуы мүмкін."
+     }
+    }
+   ],
+   "exercises": []
+  }
+ ]
+}
