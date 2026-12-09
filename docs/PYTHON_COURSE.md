@@ -1,7 +1,8 @@
 # Python course (rebuild of the Python lessons)
 
-Status: **content batch 1 is written** (intro + chapter 2). GPT 2 builds the backend, GPT 3 builds the frontend.
-GPT 1 (integrator) keeps writing the content, chapter by chapter, in the same format. Do not edit the content files.
+Status: **all content is written**: the intro plus book chapters 2 to 10 = **10 modules, 58 topics, 580 quiz questions, 165 exercises**, in English and Kazakh
+(`services/learning-backend/content/python/`). GPT 2 builds the backend, GPT 3 builds the frontend. GPT 1 (integrator) owns the content files:
+do not edit them; ask GPT 1 if a text or a test case is wrong.
 
 ## Why
 
@@ -28,14 +29,14 @@ Modules, in this order (the files are in `services/learning-backend/content/pyth
 | 1 | Variables and simple data types (7 topics) | written |
 | 2 | Introducing lists | written |
 | 3 | Working with lists | written |
-| 4 | `if` statements | planned |
+| 4 | `if` statements | written |
 | 5 | Dictionaries | written |
-| 6 | User input and `while` loops | planned |
+| 6 | User input and `while` loops | written |
 | 7 | Functions | written |
 | 8 | Classes | written |
-| 9 | Files and exceptions (last module) | planned |
+| 9 | Files and exceptions (the last module) | written |
 
-`course.json` lists the modules that exist (`modules`) and the planned ones (`plannedModules`). The backend and the
+`course.json` lists the modules in order (`modules`); `plannedModules` is empty now. The backend and the
 frontend must work for any number of modules and topics; new modules are added by GPT 1 as new JSON files plus one
 line in `course.json`.
 
@@ -77,6 +78,22 @@ Exercises are judged exactly like the Codeforces-style practice problems: the wh
 output is compared line by line (trailing spaces and trailing blank lines ignored). Early modules need no input; from
 module 6 on (user input) exercises read stdin. Seed them as `functionName: ''`, `language: 'python'`, `difficulty: 'EASY'`,
 statement composed with `composeStatement` from `prisma/stdioFormat.js` (legend + `## Input` + `## Output` + optional `## Note`).
+
+## Facts that the backend and the frontend must know
+
+- **Theory markdown** uses only: `#` and `##` headings, paragraphs, `-` lists, numbered lists, fenced code (`python` and `text`), inline code, `**bold**`, `*italic*`. There are **no tables, images or HTML**.
+  Some `text` fences intentionally end with an empty line (output of `print` of text that ends with a newline); keep them as they are.
+- **Exercises are whole programs.** Modules 0 to 5 have no input (`cases[].input` is `""`). From module 6 (`pcc-ch07`, user input) many exercises read stdin
+  (several cases each); compare stdout line by line, ignoring trailing spaces and trailing blank lines. A few exercises need `input()` to work with **no prompt**.
+- **Module 9 (`pcc-ch10`, files and exceptions) writes and reads files.** Run every judged Python program with a **writable, empty, per-run working directory**
+  (for example a fresh `/tmp/<run>` mounted read-write in the sandbox), otherwise `open("x.txt", "w")` fails with `PermissionError`. Network stays off.
+  Programs also use `import math`, `json`, `collections.Counter` and `datetime.date` from the standard library, so the judge's Python must have the standard library.
+- The judge Python version is 3.12 or newer (the content uses `str.removeprefix`, f-strings and `dict` ordering).
+- Some exercises have `starter` code; a starter never already passes (the test guarantees it).
+- Quiz option order is already shuffled in the content, so the correct answers are spread over A to D; do **not** shuffle again on the server.
+- Quiz questions may contain a fenced `python` block, with `\n` newlines inside the question text.
+- Exercise statements already contain examples in the `legend`/`output` fields; the public sample is `cases[0]`.
+- Topic ids and exercise ids are stable and are used as database ids. Never rename them.
 
 ## Learning rules (the contract for both sides)
 
@@ -143,7 +160,7 @@ Branch `feat/python-course-frontend-gpt3` from `feat/vercel-fullstack-backend`. 
 
 ## What GPT 1 delivers
 
-Chapters 3 to 10 in the same format (a PR per chapter). The loader and the UI must not need changes for them.
+Fixes to the content if the backend or frontend work shows a problem (tell GPT 1; do not edit the JSON). Russian translations later.
 
 ## Writing rules (kept by GPT 1 for every new chapter)
 

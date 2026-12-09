@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -46,6 +47,7 @@ test('every topic has theory, a 10-question quiz and (outside the intro) three e
   }
 });
 
+const workDirectory = mkdtempSync(join(tmpdir(), 'python-content-'));
 const python = spawnSync('python3', ['--version']).status === 0;
 test('every exercise reference solution passes its own cases; starters do not', { skip: !python && 'python3 is not installed' }, () => {
   for (const topic of topics) {
@@ -54,12 +56,12 @@ test('every exercise reference solution passes its own cases; starters do not', 
       assert.ok(text(exercise.title) && text(exercise.statement.legend) && text(exercise.statement.input) && text(exercise.statement.output), exercise.id);
       assert.ok(exercise.cases.length >= 1);
       for (const [index, testCase] of exercise.cases.entries()) {
-        const run = spawnSync('python3', ['-I', '-c', exercise.solution], { input: testCase.input, encoding: 'utf8', timeout: 20000 });
+        const run = spawnSync('python3', ['-I', '-c', exercise.solution], { input: testCase.input, encoding: 'utf8', timeout: 20000, cwd: workDirectory });
         assert.equal(run.status, 0, `${exercise.id} case ${index}: ${run.stderr}`);
         assert.equal(normalize(run.stdout), normalize(testCase.output), `${exercise.id} case ${index}`);
       }
       if (exercise.starter) {
-        const run = spawnSync('python3', ['-I', '-c', exercise.starter], { input: '', encoding: 'utf8', timeout: 20000 });
+        const run = spawnSync('python3', ['-I', '-c', exercise.starter], { input: '', encoding: 'utf8', timeout: 20000, cwd: workDirectory });
         assert.ok(run.status !== 0 || normalize(run.stdout) !== normalize(exercise.cases[0].output), `${exercise.id}: the starter must not already pass`);
       }
     }

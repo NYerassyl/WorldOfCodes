@@ -1253,7 +1253,7 @@
     },
     {
      "q": {
-      "en": "What does this print?\n\n```python\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([3, 9, 1])\nprint(low, high)\n```",
+      "en": "What does this print?\n\n```python\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([3, 9, 1])\nprint(f\"{low} {high}\")\n```",
       "kk": "Бұл не шығарады?\n\n```python\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([3, 9, 1])\nprint(f\"{low} {high}\")\n```"
      },
      "options": {
@@ -1968,7 +1968,7 @@
     },
     {
      "q": {
-      "en": "What does this print?\n\n```python\ndef f(size, *toppings):\n    print(size, len(toppings))\n\nf(30, \"a\", \"b\")\n```",
+      "en": "What does this print?\n\n```python\ndef f(size, *toppings):\n    print(f\"{size} {len(toppings)}\")\n\nf(30, \"a\", \"b\")\n```",
       "kk": "Бұл не шығарады?\n\n```python\ndef f(size, *toppings):\n    print(f\"{size} {len(toppings)}\")\n\nf(30, \"a\", \"b\")\n```"
      },
      "options": {
