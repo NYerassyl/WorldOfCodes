@@ -21,6 +21,9 @@ const files = [
   "pages/Trace.tsx",
   "pages/Profile.tsx",
   "pages/TypingLab.tsx",
+  "pages/PythonCourse.tsx",
+  "pages/PythonTopic.tsx",
+  "components/PythonMarkdown.tsx",
 ];
 const placeholders = (text) => [...text.matchAll(/\{\d+\}/g)].map((match) => match[0]).sort().join();
 
@@ -128,6 +131,20 @@ test("site selects use the themed dropdown, not the browser popup", () => {
   assert.match(select, /role="combobox"/);
   assert.match(select, /role="listbox"/);
   assert.match(select, /aria-activedescendant/);
+});
+
+test("the python course owns its route and stays on theme tokens", () => {
+  const app = read("App.tsx");
+  assert.match(app, /<PythonCourse key=\{route\} topicId=\{sub\} \/>/);
+  const course = read("pages/PythonCourse.tsx");
+  // The retired local Python lesson links redirect to the course page.
+  assert.match(course, /location\.replace\("#learn\/python"\)/);
+  const css = read("pages/learning.css");
+  for (const name of ["python-module", "python-crumbs", "python-prose", "python-code", "python-exercise-tab", "python-topic-nav"])
+    assert.match(css, new RegExp(`\\.${name}\\b`), name);
+  // Code blocks use theme tokens, not hard-coded colours.
+  assert.match(css, /\.python-code pre \{[^}]*var\(--code-block-ink\)/);
+  assert.match(css, /\.python-prose \.tok-keyword \{[^}]*var\(--gold-text\)/);
 });
 
 test("the code editor keeps its keyboard escape hatches", () => {
