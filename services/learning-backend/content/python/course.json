@@ -19,10 +19,10 @@
  },
  "modules": [
   "00-meet-python",
-  "02-variables-and-simple-data-types"
+  "02-variables-and-simple-data-types",
+  "03-introducing-lists"
  ],
  "plannedModules": [
-  "03-introducing-lists",
   "04-working-with-lists",
   "05-if-statements",
   "06-dictionaries",

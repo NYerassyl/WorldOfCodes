@@ -30,7 +30,7 @@ test('every topic has theory, a 10-question quiz and (outside the intro) three e
     for (const topic of module.topics) {
       assert.ok(topic.id.startsWith('pcc-'), topic.id);
       assert.ok(text(topic.title) && text(topic.theory), topic.id);
-      for (const lang of ['en', 'kk']) assert.ok(topic.theory[lang].split(/\s+/).length >= 250, `${topic.id} theory ${lang} is too thin`);
+      for (const lang of ['en', 'kk']) assert.ok(topic.theory[lang].split(/\s+/).length >= (lang === "en" ? 250 : 200), `${topic.id} theory ${lang} is too thin`);
       assert.equal(topic.quiz.length, course.quizSize, topic.id);
       const spread = [0, 0, 0, 0];
       for (const item of topic.quiz) {

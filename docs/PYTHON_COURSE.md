@@ -26,7 +26,7 @@ Modules, in this order (the files are in `services/learning-backend/content/pyth
 |---|--------|--------|
 | 0 | Meet Python (3 topics, no coding exercises) | written |
 | 1 | Variables and simple data types (7 topics) | written |
-| 2 | Introducing lists | planned |
+| 2 | Introducing lists | written |
 | 3 | Working with lists | planned |
 | 4 | `if` statements | planned |
 | 5 | Dictionaries | planned |
