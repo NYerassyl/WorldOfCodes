@@ -1,6 +1,7 @@
 import { AppError, isUniqueError, notFound } from '../lib/errors.js';
 import { judgeLearning } from './learningJudge.js';
 import { ensurePrerequisite } from '../learning/prerequisites.js';
+import { PYTHON_COURSE_ID } from '../learning/pythonCourse.js';
 import { logLimitViolation } from './limitAudit.js';
 import { isStdioProblem, problemLanguages } from './stdio.js';
 import { runStdio } from './stdioJudge.js';
@@ -18,7 +19,7 @@ export const publicProblemSelect = {
 };
 export async function getPublicProblemBank(prisma,{topic,difficulty,includeSql=false}={}) {
   return prisma.problem.findMany({
-    where:{isPublished:true,...(!includeSql?{language:{in:['python','javascript','java','cpp']}}:{}),OR:[{lessonId:null},{lesson:{topic:{course:{isPublished:true}}}}],
+    where:{isPublished:true,isLessonExercise:false,...(!includeSql?{language:{in:['python','javascript','java','cpp']}}:{}),OR:[{lessonId:null},{lesson:{topic:{course:{isPublished:true}}}}],
       ...(topic?{topicSlug:topic}:{}),...(difficulty?{difficulty}:{})},
     orderBy:[{difficulty:'asc'},{id:'asc'}],select:publicProblemSelect
   });
@@ -27,7 +28,7 @@ export async function getPublicProblemBank(prisma,{topic,difficulty,includeSql=f
 export async function getJudgableProblem(prisma,problemId) {
   const p=await prisma.problem.findFirst({
     where:{id:problemId,isPublished:true,OR:[{lessonId:null},{lesson:{topic:{course:{isPublished:true}}}}]},
-    select:{id:true,language:true,topicSlug:true,difficulty:true,functionName:true,
+    select:{id:true,language:true,topicSlug:true,difficulty:true,functionName:true,isLessonExercise:true,
       testCases:{orderBy:{position:'asc'},select:{argsJson:true,expectedJson:true}}}
   });
   if(!p)throw notFound();return p;
@@ -76,12 +77,22 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,language
       await tx.rewardLedger.create({data:{userId,kind:'PROBLEM',sourceId:problemId,xp:problem.rewardXp,coins:problem.rewardCoins}});
       await tx.user.update({where:{id:userId},data:{xp:{increment:problem.rewardXp},coins:{increment:problem.rewardCoins}}});
       if(problem.lessonId){
-        const total=await tx.problem.count({where:{lessonId:problem.lessonId,isPublished:true}});
-        const completed=await tx.problemCompletion.count({where:{userId,problem:{lessonId:problem.lessonId,isPublished:true}}});
-        if(total<1)throw new AppError(503,'LESSON_MISCONFIGURED','Lesson has no published problems');
-        await tx.lessonProgress.upsert({where:{userId_lessonId:{userId,lessonId:problem.lessonId}},
-          create:{userId,lessonId:problem.lessonId,completedAt:completed===total?new Date():null},
-          update:completed===total?{completedAt:new Date()}:{}});
+        if(problem.lesson.topic.course.id===PYTHON_COURSE_ID){
+          const total=await tx.problem.count({where:{lessonId:problem.lessonId,isPublished:true,isLessonExercise:true}});
+          const completed=await tx.problemCompletion.count({where:{userId,problem:{lessonId:problem.lessonId,isPublished:true,isLessonExercise:true}}});
+          const quiz=await tx.quizResult.findUnique({where:{userId_lessonId:{userId,lessonId:problem.lessonId}},select:{passedAt:true}});
+          const done=Boolean(quiz?.passedAt)&&completed>=total;
+          await tx.lessonProgress.upsert({where:{userId_lessonId:{userId,lessonId:problem.lessonId}},
+            create:{userId,lessonId:problem.lessonId,completedAt:done?new Date():null},
+            update:done?{completedAt:new Date()}:{}});
+        } else {
+          const total=await tx.problem.count({where:{lessonId:problem.lessonId,isPublished:true}});
+          const completed=await tx.problemCompletion.count({where:{userId,problem:{lessonId:problem.lessonId,isPublished:true}}});
+          if(total<1)throw new AppError(503,'LESSON_MISCONFIGURED','Lesson has no published problems');
+          await tx.lessonProgress.upsert({where:{userId_lessonId:{userId,lessonId:problem.lessonId}},
+            create:{userId,lessonId:problem.lessonId,completedAt:completed===total?new Date():null},
+            update:completed===total?{completedAt:new Date()}:{}});
+        }
       }
     }
     return {submissionId:submission.id,status,passedCases:verdict.passedCases,
