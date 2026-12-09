@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { t } from "../lib/i18n";
 import { getSpectatorMatch, listSpectatableMatches } from "../lib/battle-api";
 import type { SpectatorMatch, SpectatorSubmission, VerdictStatus } from "../lib/battle-api";
-import { Heading, Notice } from "../components/UI";
+import { Heading, Notice, Icon } from "../components/UI";
+import { useAuth } from "../lib/auth";
 import "../components/battle/battle.css";
+import "./community.css";
 
 const POLL_MS = 5000;
 
@@ -48,6 +50,15 @@ function usePolled<T>(load: (signal: AbortSignal) => Promise<T>, live: (value: T
   return { data, error };
 }
 
+function SignInToWatch() {
+  return (
+    <div className="empty panel">
+      <p>{t("Sign in to watch ranked matches.")}</p>
+      <a className="btn" href="#profile">{t("Sign in")} <Icon name="arrow" /></a>
+    </div>
+  );
+}
+
 function MatchList() {
   const { data, error } = usePolled(
     (signal) => listSpectatableMatches(signal),
@@ -61,38 +72,35 @@ function MatchList() {
         description={t("Ranked matches only. Friendly battles are private. Code is shown after the match ends.")}
       />
       {error && <Notice>{error}</Notice>}
-      <section className="panel" aria-busy={!data && !error}>
-        {!data ? (
-          <p className="muted">{t("Loading matches…")}</p>
-        ) : data.matches.length === 0 ? (
-          <p className="muted">{t("No ranked matches to watch yet.")}</p>
-        ) : (
-          <table className="problem-list">
-            <thead>
-              <tr>
-                <th>{t("STATUS")}</th>
-                <th>{t("PLAYERS")}</th>
-                <th>{t("PROBLEM")}</th>
-                <th>{t("LANGUAGE")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.matches.map((match) => (
-                <tr key={match.id}>
-                  <td><span className="topic-pill">{statusLabel(match.status)}</span></td>
-                  <td>
-                    <a className="problem-title" href={`#spectate/${match.id}`}>
-                      {match.players.map((player) => player.user.nickname).join(" vs ")}
-                    </a>
-                  </td>
-                  <td>{t(match.problem.title)}</td>
-                  <td>{match.problem.language}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      {!data ? (
+        error ? null : <div className="empty panel" role="status">{t("Loading matches…")}</div>
+      ) : data.matches.length === 0 ? (
+        <div className="empty panel">
+          <p>{t("No ranked matches to watch yet.")}</p>
+          <a className="btn" href="#duel">{t("Find ranked opponent")} <Icon name="arrow" /></a>
+        </div>
+      ) : (
+        <ul className="match-grid">
+          {data.matches.map((match) => (
+            <li key={match.id}>
+              <a className={`match-card${match.status === "ACTIVE" ? " is-live" : ""}`} href={`#spectate/${match.id}`}>
+                <span className="match-status">{statusLabel(match.status)}</span>
+                <span className="match-versus">
+                  <b>{match.players[0]?.user.nickname ?? "—"}</b>
+                  <i>{t("vs")}</i>
+                  <b>{match.players[1]?.user.nickname ?? "—"}</b>
+                </span>
+                <span className="match-problem">
+                  {t(match.problem.title)} · <code>{match.problem.language}</code>
+                </span>
+                <span className="match-open">
+                  <Icon name="eye" /> {t("Watch")}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
@@ -101,7 +109,7 @@ function SubmissionRow({ submission, nickname, codeVisible }: { submission: Spec
   const cases = submission.totalCases != null ? t("{0}/{1} tests", submission.passedCases ?? 0, submission.totalCases) : "";
   const runtime = submission.runtimeMs != null ? t("{0} ms", submission.runtimeMs) : "";
   return (
-    <li className="panel">
+    <li className={`submission-row${submission.verdict === "ACCEPTED" ? " is-pass" : ""}`}>
       <strong>{nickname}</strong> · {verdictLabel(submission.verdict)}
       {cases && <> · {cases}</>}
       {runtime && <> · {runtime}</>}
@@ -121,47 +129,36 @@ function MatchView({ id }: { id: string }) {
   );
   const nickname = (userId: string) =>
     data?.match.players.find((player) => player.userId === userId)?.user.nickname ?? t("Player");
+  const result = (userId: string) =>
+    data?.match.status === "ACTIVE" ? "" : data?.match.winnerId === userId ? t("Winner") : data?.match.winnerId ? t("Lost") : t("Draw");
   return (
     <>
-      <Heading
-        title={data ? data.match.players.map((player) => player.user.nickname).join(" vs ") : t("Watch match")}
-        description={data ? `${t(data.match.problem.title)} · ${data.match.problem.language} · ${t(DIFFICULTY[data.match.problem.difficulty] ?? data.match.problem.difficulty)}` : ""}
-      >
-        <a className="battle-text-button" href="#spectate">{t("All matches")}</a>
-      </Heading>
+      <a className="back-link" href="#spectate">
+        <Icon name="back" /> {t("All matches")}
+      </a>
       {error && <Notice>{error}</Notice>}
-      {data && (
+      {!data ? (
+        error ? null : <div className="empty panel" role="status">{t("Loading matches…")}</div>
+      ) : (
         <>
-          <section className="panel">
-            <span className="eyebrow">{statusLabel(data.match.status)}</span>
-            <table className="problem-list">
-              <thead>
-                <tr>
-                  <th>{t("PLAYER")}</th>
-                  <th>{t("SUBMISSIONS")}</th>
-                  <th>{t("LAST VERDICT")}</th>
-                  <th>{t("RESULT")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.match.players.map((player) => (
-                  <tr key={player.userId}>
-                    <td>{player.user.nickname}</td>
-                    <td>{player.submissionsUsed}</td>
-                    <td>{verdictLabel(player.verdict)}</td>
-                    <td>
-                      {data.match.status === "ACTIVE"
-                        ? "—"
-                        : data.match.winnerId === player.userId
-                          ? t("Winner")
-                          : data.match.winnerId
-                            ? t("Lost")
-                            : t("Draw")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <section className={`scoreboard${data.match.status === "ACTIVE" ? " is-live" : ""}`} aria-label={t("Watch match")}>
+            <p className="scoreboard-problem">
+              <span className="match-status">{statusLabel(data.match.status)}</span>
+              {t(data.match.problem.title)} · <code>{data.match.problem.language}</code> · {t(DIFFICULTY[data.match.problem.difficulty] ?? data.match.problem.difficulty)}
+            </p>
+            <div className="scoreboard-row">
+              {data.match.players.map((player, index) => (
+                <div key={player.userId} className={`scoreboard-player side-${index === 0 ? "p1" : "p2"}${data.match.winnerId === player.userId ? " is-winner" : ""}`}>
+                  <h1>{player.user.nickname}</h1>
+                  <dl>
+                    <div><dt>{t("SUBMISSIONS")}</dt><dd>{player.submissionsUsed}</dd></div>
+                    <div><dt>{t("LAST VERDICT")}</dt><dd>{verdictLabel(player.verdict)}</dd></div>
+                  </dl>
+                  {result(player.userId) && <span className="scoreboard-result">{result(player.userId)}</span>}
+                </div>
+              ))}
+              <span className="scoreboard-vs" aria-hidden="true">VS</span>
+            </div>
           </section>
           {!data.codeVisible && <Notice>{t("Code is hidden until the match ends. You can only watch; spectators cannot submit.")}</Notice>}
           <section className="panel">
@@ -183,5 +180,16 @@ function MatchView({ id }: { id: string }) {
 }
 
 export default function SpectatePage({ id }: { id?: string }) {
+  const { status } = useAuth();
+  if (status !== "authenticated")
+    return (
+      <>
+        <Heading
+          title={t("Watch matches")}
+          description={t("Ranked matches only. Friendly battles are private. Code is shown after the match ends.")}
+        />
+        {status === "loading" ? <div className="empty panel" role="status">{t("Loading matches…")}</div> : <SignInToWatch />}
+      </>
+    );
   return id ? <MatchView key={id} id={id} /> : <MatchList />;
 }

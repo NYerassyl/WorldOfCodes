@@ -1,0 +1,1020 @@
+/* Challenges, problem workspace, server courses, lessons and the typing lab.
+   Theme tokens only, so every rule works in night and day. */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.back-link:hover {
+  color: var(--ink);
+}
+.back-link svg {
+  width: 16px;
+  height: 16px;
+}
+.link-button {
+  padding: 0;
+  color: var(--tide);
+  font-weight: 650;
+}
+.link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lang-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--track, var(--tide));
+}
+
+/* ---------- Solved meter (page heading, right side) ---------- */
+.solved-meter {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 220px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.solved-meter-value {
+  color: var(--muted);
+  font: 600 14px var(--mono);
+}
+.solved-meter-value b {
+  color: var(--ink);
+  font-size: 24px;
+}
+.solved-meter-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.solved-meter .progress {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Challenge toolbar ---------- */
+.challenge-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.challenge-search {
+  position: relative;
+  margin: 0;
+}
+.challenge-search svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--dim);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+#root .challenge-toolbar .challenge-search input {
+  width: 100%;
+  margin: 0;
+  padding-left: 42px;
+}
+.challenge-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.challenge-selects .select {
+  min-width: 170px;
+}
+.chip-row {
+  order: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 650;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.chip small {
+  color: var(--dim);
+  font: 600 11px var(--mono);
+}
+.chip:hover {
+  border-color: var(--muted);
+  color: var(--ink);
+}
+.chip.is-on {
+  border-color: var(--track, var(--accent));
+  background: color-mix(in srgb, var(--track, var(--accent)) 14%, transparent);
+  color: var(--ink);
+}
+.challenge-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Challenge list ---------- */
+.challenge-head,
+.challenge-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 150px 150px 150px 128px 20px;
+  align-items: center;
+  gap: 16px;
+}
+.challenge-head {
+  padding: 0 18px 8px;
+  color: var(--dim);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.challenge-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.challenge-list li + li {
+  border-top: 1px solid var(--line);
+}
+.challenge-row {
+  position: relative;
+  min-height: 64px;
+  padding: 10px 18px;
+  transition: background 0.15s;
+}
+.challenge-row::before {
+  content: "";
+  position: absolute;
+  inset: 10px auto 10px 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--track);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.challenge-row:hover {
+  background: var(--hover);
+}
+.challenge-row:hover::before {
+  opacity: 1;
+}
+.challenge-state {
+  display: grid;
+  place-items: center;
+  color: var(--line-2);
+}
+.challenge-state svg {
+  width: 22px;
+  height: 22px;
+}
+.challenge-row.is-solved .challenge-state {
+  color: var(--mint);
+}
+.challenge-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.challenge-main strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.challenge-preview {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.challenge-topic {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.challenge-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font: 600 12.5px var(--mono);
+  white-space: nowrap;
+}
+.challenge-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font: 500 12px var(--mono);
+  white-space: nowrap;
+}
+.challenge-reward b {
+  color: var(--gold-text);
+  font-weight: 700;
+}
+.challenge-reward svg {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+}
+.challenge-go {
+  color: var(--dim);
+  transition: transform 0.15s, color 0.15s;
+}
+.challenge-go svg {
+  width: 16px;
+  height: 16px;
+}
+.challenge-row:hover .challenge-go {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* Five-step difficulty meter. */
+.level-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--mint-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+.level-meter.tone-medium {
+  color: var(--gold-text);
+}
+.level-meter.tone-hard {
+  color: var(--flare-text);
+}
+.level-meter-bars {
+  display: inline-flex;
+  gap: 3px;
+}
+.level-meter-bars i {
+  width: 5px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--hover-2);
+}
+.level-meter-bars i.on {
+  background: currentColor;
+}
+.level-meter-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Problem workspace ---------- */
+.ide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 20px;
+}
+.ide-brief {
+  position: sticky;
+  top: calc(var(--topbar) + 16px);
+  max-height: calc(100dvh - var(--topbar) - 32px);
+  overflow: auto;
+}
+.ide-brief::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--track);
+}
+.ide-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-bottom: 14px;
+}
+.ide-title {
+  margin: 0 0 14px;
+  font-size: clamp(22px, 2.2vw, 30px);
+}
+.ide-statement {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.ide .ide-subhead {
+  margin: 22px 0 10px;
+  color: var(--dim);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ide-example,
+.server-theory pre,
+.lesson-example pre {
+  max-width: 100%;
+  margin: 0 0 10px;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--code-block-ink);
+  font: 13px/1.7 var(--mono);
+  white-space: pre;
+}
+.ide-example code,
+.server-theory pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.ide-rules {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.ide-rules li {
+  position: relative;
+  padding-left: 18px;
+}
+.ide-rules li::before {
+  content: "";
+  position: absolute;
+  top: 0.6em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--track);
+}
+.ide-rules b {
+  color: var(--gold-text);
+}
+.ide-work {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.ide-work .editor {
+  --editor-height: min(60dvh, 560px);
+}
+.ide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.ide-running {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.verdict {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--mint) 40%, transparent);
+  border-radius: 14px;
+  background: var(--mint-soft);
+}
+.verdict.is-fail {
+  border-color: color-mix(in srgb, var(--flare) 40%, transparent);
+  background: var(--flare-soft);
+}
+.verdict-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.verdict-top strong {
+  color: var(--mint-text);
+  font: 750 18px var(--display);
+}
+.verdict.is-fail .verdict-top strong {
+  color: var(--flare-text);
+}
+.verdict-count {
+  color: var(--ink-2);
+  font: 600 12.5px var(--mono);
+}
+.verdict-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--hover-2);
+}
+.verdict-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mint);
+}
+.verdict.is-fail .verdict-bar span {
+  background: var(--flare);
+}
+.verdict p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+.verdict summary {
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* ---------- Codeforces-style statement ---------- */
+.lang-any {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-2);
+  font: 600 12px var(--mono);
+  white-space: nowrap;
+}
+.lang-stack {
+  display: inline-flex;
+}
+.lang-stack .lang-dot {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.lang-stack .lang-dot + .lang-dot {
+  margin-left: -3px;
+}
+.chip .lang-stack .lang-dot {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.cf-limits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: 12px;
+  font-size: 12.5px;
+}
+.cf-limits div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.cf-limits dt {
+  color: var(--muted);
+}
+.cf-limits dt::after {
+  content: ":";
+}
+.cf-limits dd {
+  margin: 0;
+  color: var(--ink);
+  font: 650 12.5px var(--mono);
+}
+.ide .cf-section {
+  margin: 22px 0 8px;
+  color: var(--ink);
+  font: 720 15px/1.3 var(--display);
+  letter-spacing: -0.01em;
+}
+.ide-statement {
+  margin: 0;
+  white-space: pre-line;
+}
+.cf-sample {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cf-io {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--well);
+}
+.cf-io header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cf-io-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+.cf-io-actions button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--tide-text);
+}
+.cf-io-actions svg {
+  width: 15px;
+  height: 15px;
+}
+.cf-io-actions button:hover {
+  background: var(--hover-2);
+}
+.cf-io pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  color: var(--code-block-ink);
+  font: 13px/1.6 var(--mono);
+  white-space: pre;
+}
+
+/* Editor header controls (the header stays dark in both themes). */
+.editor-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.editor-tool {
+  padding: 5px 10px;
+  border: 1px solid #2e3e66;
+  border-radius: 8px;
+  color: #c5cce6;
+  font: 650 11.5px var(--body);
+}
+.editor-tool:hover:not(:disabled) {
+  border-color: #8e99bf;
+  color: #ffffff;
+}
+.editor-language {
+  min-width: 140px;
+}
+.editor-language .select-trigger {
+  min-height: 32px;
+  padding: 4px 8px 4px 10px;
+  border-color: #2e3e66;
+  border-radius: 9px;
+  background: #0e172b;
+  color: #e7ecff;
+  font: 650 12.5px var(--body);
+}
+.editor-language-fixed {
+  color: #c5cce6;
+  font: 650 12px var(--body);
+}
+
+/* Custom input → output. */
+.run-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.run-input {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.run-input span,
+.run-output-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.run-output-head small {
+  color: var(--ink-2);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#root .run-input textarea {
+  min-height: 120px;
+  font: 13px/1.6 var(--mono);
+}
+.run-output {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.run-pre {
+  min-height: 120px;
+  max-height: 320px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--code-block-ink);
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+}
+.run-pre.is-empty {
+  color: var(--dim);
+}
+.run-pre.is-error {
+  min-height: 0;
+  border-color: color-mix(in srgb, var(--flare) 35%, transparent);
+  background: var(--flare-soft);
+  color: var(--flare-text);
+}
+.run-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.run-check svg {
+  width: 17px;
+  height: 17px;
+}
+.run-check.is-pass {
+  color: var(--mint-text);
+}
+.run-check.is-fail {
+  color: var(--flare-text);
+}
+.verdict .run-pre {
+  min-height: 0;
+}
+
+/* ---------- Server course: lesson path ---------- */
+.course-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 26px;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(520px 240px at 0% 0%, color-mix(in srgb, var(--track) 16%, transparent), transparent 70%),
+    var(--surface);
+}
+.course-hero h1,
+.lesson-header h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(26px, 3vw, 40px);
+}
+.course-hero p,
+.lesson-header p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+}
+.course-hero-badge {
+  display: inline-flex;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--track) 16%, transparent);
+  color: var(--ink);
+  font: 700 12px var(--mono);
+  letter-spacing: 0.06em;
+}
+.course-hero-progress {
+  display: grid;
+  gap: 12px;
+  color: var(--muted);
+  font: 600 13px var(--mono);
+}
+.course-hero-progress b {
+  color: var(--ink);
+  font-size: 22px;
+}
+.course-hero-progress .progress span {
+  background: var(--track);
+}
+.lesson-path {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-path::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 37px;
+  width: 2px;
+  background: var(--line);
+}
+.lesson-path a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.lesson-path a:hover {
+  border-color: var(--line-2);
+  transform: translateX(3px);
+}
+.lesson-path a > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--dim);
+}
+.lesson-path-step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font: 700 13px var(--mono);
+}
+.lesson-path-step svg {
+  width: 18px;
+  height: 18px;
+}
+.lesson-path li.is-done .lesson-path-step {
+  border-color: var(--track);
+  background: var(--track);
+  color: #0a1020;
+}
+.lesson-path li.is-next a {
+  border-color: var(--track);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--track) 18%, transparent);
+}
+.lesson-path li.is-next .lesson-path-step {
+  border-color: var(--track);
+  color: var(--ink);
+}
+.lesson-path-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.lesson-path-copy strong {
+  font-size: 15px;
+}
+.lesson-path-copy small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------- Server lesson: article + practice aside ---------- */
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 22px;
+}
+.lesson-main {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.lesson-header {
+  margin-bottom: 4px;
+}
+.lesson-side {
+  position: sticky;
+  top: calc(var(--topbar) + 16px);
+}
+.lesson-side-count {
+  margin: 8px 0 14px;
+  color: var(--muted);
+  font: 600 13px var(--mono);
+}
+.lesson-side-count b {
+  color: var(--ink);
+  font-size: 20px;
+}
+.lesson-side-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: var(--mint-text);
+  font-weight: 650;
+}
+.lesson-side-done svg {
+  width: 18px;
+  height: 18px;
+}
+.practice-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-steps button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+.practice-steps button:hover {
+  background: var(--hover);
+}
+.practice-steps button.is-on {
+  border-color: var(--line-2);
+  background: var(--hover-2);
+  color: var(--ink);
+}
+.practice-step-mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  color: var(--muted);
+  font: 700 12px var(--mono);
+}
+.practice-step-mark svg {
+  width: 15px;
+  height: 15px;
+}
+.is-solved > .practice-step-mark {
+  border-color: transparent;
+  background: var(--mint-soft);
+  color: var(--mint-text);
+}
+.lesson-practice {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--topbar) + 12px);
+}
+.server-theory {
+  max-width: 76ch;
+}
+.server-theory h2 {
+  margin: 26px 0 12px;
+  font-size: 22px;
+}
+.server-theory h2:first-child {
+  margin-top: 0;
+}
+.server-theory h3 {
+  margin: 22px 0 10px;
+  font-size: 17px;
+}
+.server-theory p {
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.85;
+  white-space: pre-line;
+}
+.server-theory pre {
+  margin: 4px 0 18px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1280px) {
+  .challenge-head,
+  .challenge-row {
+    grid-template-columns: 28px minmax(0, 1fr) 150px 150px 20px;
+  }
+  .challenge-head span:nth-child(3),
+  .challenge-head span:nth-child(6),
+  .challenge-row .challenge-topic,
+  .challenge-row .challenge-reward {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .ide,
+  .lesson-layout,
+  .course-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ide-brief,
+  .lesson-side {
+    position: static;
+    max-height: none;
+  }
+  .lesson-side {
+    order: -1;
+  }
+  .learn-lesson .lesson-side {
+    order: 0;
+  }
+}
+@media (max-width: 720px) {
+  .cf-sample,
+  .run-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .challenge-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .challenge-selects .select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .challenge-head {
+    display: none;
+  }
+  .challenge-row {
+    grid-template-columns: 24px minmax(0, 1fr) 16px;
+    grid-template-areas: "state main go" ". meta go";
+    gap: 6px 12px;
+    padding: 12px 14px;
+  }
+  .challenge-state {
+    grid-area: state;
+  }
+  .challenge-main {
+    grid-area: main;
+  }
+  .challenge-go {
+    grid-area: go;
+  }
+  .challenge-row .challenge-lang,
+  .challenge-row .lang-any {
+    grid-area: meta;
+  }
+  .challenge-row .level-meter {
+    grid-area: meta;
+    justify-self: end;
+  }
+  .challenge-main strong {
+    white-space: normal;
+  }
+  .solved-meter {
+    width: 100%;
+  }
+}

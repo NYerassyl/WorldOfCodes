@@ -8,6 +8,9 @@ import PlayerProfile from "../components/PlayerProfile";
 import Players from "../components/Players";
 import AccountPanel from "../components/AccountPanel";
 import AvatarFace from "../components/Avatar";
+import { ThemeSwitcher } from "../components/ThemeSwitcher";
+import { Select } from "../components/Select";
+import "./community.css";
 export default function Profile() {
   const { state, update } = useStore();
   const { status, user } = useAuth();
@@ -61,13 +64,6 @@ export default function Profile() {
         <a className="btn secondary" href="#learn">{t("Continue learning")}{" "}<Icon name="arrow" />
         </a>
       </Heading>
-      <section className="panel">
-        <label htmlFor="ui-language">{t("Site language")}</label>
-        <select id="ui-language" value={uiLanguage} onChange={(event) => setUiLanguage(event.target.value as UiLanguage)}>
-          {Object.entries(UI_LANGUAGES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-        </select>
-        <small className="muted">{t("Interface language. Saved in this browser.")}</small>
-      </section>
       <section className="profile-hero" aria-label={t("Profile overview")}>
         <div className="profile-cover">
           <div className="cover-badges">
@@ -98,88 +94,106 @@ export default function Profile() {
           </div>
         </div>
       </section>
-      {account && <PlayerProfile key={account.id} id={account.id} me={account.id}/>}
-      <AccountPanel />
-      {account && <Players key={account.id} me={account.id}/>}
-      <div className="profile-layout">
-        <section className="panel">
-          <div className="section-head">
-            <h2>{t("Your progress")}</h2>
-            <span className="tag">{t("ACCOUNT PROGRESS")}</span>
-          </div>
-          <div className="profile-numbers">
-            <div>
-              <strong>{user?.xp ?? 0}</strong>
-              <span>{t("Total XP")}</span>
+      <div className="profile-grid">
+        <div className="profile-main">
+          <section className="panel">
+            <div className="section-head">
+              <h2>{t("Your progress")}</h2>
+              <span className="tag">{t("ACCOUNT PROGRESS")}</span>
             </div>
-            <div>
-              <strong>{user?.coins ?? 0}</strong>
-              <span>{t("Coins")}</span>
+            <div className="profile-numbers">
+              <div>
+                <strong>{user?.xp ?? 0}</strong>
+                <span>{t("Total XP")}</span>
+              </div>
+              <div>
+                <strong>{user?.coins ?? 0}</strong>
+                <span>{t("Coins")}</span>
+              </div>
+              <div>
+                <strong>{user?.completedLessons ?? 0}</strong>
+                <span>{t("Lessons")}</span>
+              </div>
+              <div>
+                <strong className="muted-value">—</strong>
+                <span>{t("Rating")}</span>
+              </div>
             </div>
-            <div>
-              <strong>{user?.completedLessons ?? 0}</strong>
-              <span>{t("Lessons")}</span>
+          </section>
+          {account && <PlayerProfile key={account.id} id={account.id} me={account.id}/>}
+          <AccountPanel />
+          {account && <Players key={account.id} me={account.id}/>}
+        </div>
+        <aside className="profile-side">
+          <section className="panel settings-panel" aria-labelledby="settings-title">
+            <h2 id="settings-title">{t("Settings")}</h2>
+            <label htmlFor="ui-language">{t("Site language")}</label>
+            <Select
+              id="ui-language"
+              value={uiLanguage}
+              onChange={(next) => setUiLanguage(next as UiLanguage)}
+              options={Object.entries(UI_LANGUAGES).map(([id, name]) => ({ value: id, label: name }))}
+            />
+            <small className="muted">{t("Interface language. Saved in this browser.")}</small>
+            <span className="settings-label">{t("Theme")}</span>
+            <ThemeSwitcher labels />
+            <small className="muted">{t("Dark, light, or the same as your device. Saved in this browser.")}</small>
+          </section>
+          <section className="panel">
+            <div className="section-head">
+              <h2>{t("Make it yours")}</h2>
+              <span className="tag">{t("LOCAL PREVIEW")}</span>
             </div>
-            <div>
-              <strong className="muted-value">—</strong>
-              <span>{t("Rating")}</span>
-            </div>
-          </div>
-        </section>
-        <section className="panel">
-          <div className="section-head">
-            <h2>{t("Make it yours")}</h2>
-            <span className="tag">{t("LOCAL PREVIEW")}</span>
-          </div>
-          <form className="profile-form" onSubmit={save}>
-            {signedIn ? (<p className="muted">
-                {t("Edit your public profile in the Account panel above.")}
-              </p>) : (<>
-                <label>{t("Display name")}<input
-                    required
-                    minLength={2}
-                    maxLength={24}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </label>
-                <small className="muted">
-                  {state.renamed ? t("Your free name change has been used.") : t("Your first name change is free.")}
-                </small>
-              </>)}
-            {!signedIn && <label>
-              {t("About you")}
-              <input
-                maxLength={100}
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-              />
-            </label>}
-            <fieldset className="frame-picker">
-              <legend>{t("Avatar frame · free collection")}</legend>
-              {[
-                { id: "sage", name: t("Sage") },
-                { id: "sand", name: t("Sand") },
-                { id: "slate", name: t("Slate") },
-              ].map((f) => (
-                <label className={`frame-choice frame-${f.id}`} key={f.id}>
-                  <input
-                    type="radio"
-                    name="frame"
-                    value={f.id}
-                    checked={frame === f.id}
-                    onChange={() => setFrame(f.id)}
-                  />
-                  {f.name}
-                </label>
-              ))}
-            </fieldset>
-            <button className="btn" type="submit">{t("Save changes")}</button>
-            {message && (<p className="result" role="status">
-                {message}
-              </p>)}
-          </form>
-        </section>
+            <form className="profile-form" onSubmit={save}>
+              {signedIn ? (<p className="muted">
+                  {t("Edit your public profile in the Account panel above.")}
+                </p>) : (<>
+                  <label>{t("Display name")}<input
+                      required
+                      minLength={2}
+                      maxLength={24}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                  <small className="muted">
+                    {state.renamed ? t("Your free name change has been used.") : t("Your first name change is free.")}
+                  </small>
+                </>)}
+              {!signedIn && <label>
+                {t("About you")}
+                <input
+                  maxLength={100}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                />
+              </label>}
+              <fieldset className="frame-picker">
+                <legend>{t("Avatar frame · free collection")}</legend>
+                {[
+                  { id: "sage", name: t("Sage") },
+                  { id: "sand", name: t("Sand") },
+                  { id: "slate", name: t("Slate") },
+                ].map((f) => (
+                  <label className={`frame-choice frame-${f.id}`} key={f.id}>
+                    <input
+                      type="radio"
+                      name="frame"
+                      value={f.id}
+                      checked={frame === f.id}
+                      onChange={() => setFrame(f.id)}
+                    />
+                    {f.name}
+                  </label>
+                ))}
+              </fieldset>
+              <button className="btn" type="submit">{t("Save changes")}</button>
+              {message && (<p className="result" role="status">
+                  {message}
+                </p>)}
+            </form>
+          </section>
+        </aside>
       </div>
     </>
   );

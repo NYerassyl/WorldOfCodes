@@ -1,0 +1,394 @@
+/* Leaderboard, spectating, profile, messages, notifications and players.
+   Theme tokens only. */
+
+/* ---------- Segmented control ---------- */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--well);
+}
+.segmented button {
+  min-width: 40px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  transition: background 0.15s, color 0.15s;
+}
+.segmented button:hover {
+  color: var(--ink);
+}
+.segmented button.is-on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-2), 0 4px 12px var(--shadow-color);
+}
+
+/* ---------- Leaderboard ---------- */
+.ladder-season {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--gold-text);
+  font: 700 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ladder-season svg {
+  width: 18px;
+  height: 18px;
+}
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.podium-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 16px 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(240px 140px at 50% 0%, color-mix(in srgb, var(--league) 20%, transparent), transparent 75%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.podium-step.place-1 {
+  padding-top: 34px;
+  padding-bottom: 28px;
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+.podium-place {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  color: var(--dim);
+  font: 800 13px var(--mono);
+}
+.place-1 .podium-place {
+  color: var(--gold-text);
+}
+.podium-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font: 720 17px var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.podium-name:hover {
+  color: var(--accent-text);
+}
+.podium-points {
+  color: var(--ink);
+  font: 800 26px/1 var(--mono);
+}
+.place-1 .podium-points {
+  font-size: 34px;
+}
+.podium-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.ladder {
+  padding: 6px clamp(10px, 1.6vw, 20px);
+}
+.ladder-rank,
+.ladder-points {
+  font: 700 14px var(--mono);
+}
+.ladder-rank {
+  width: 60px;
+  color: var(--dim);
+}
+.ladder-league {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.ladder-record {
+  color: var(--muted);
+  font: 500 12.5px var(--mono);
+}
+.ladder .problem-list td:first-child {
+  width: 60px;
+}
+
+/* ---------- Watch matches ---------- */
+.match-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.match-card {
+  display: grid;
+  gap: 12px;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.match-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-2);
+}
+.match-card.is-live {
+  border-color: color-mix(in srgb, var(--flare) 45%, var(--line));
+}
+.match-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--hover-2);
+  color: var(--muted);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.is-live .match-status {
+  background: var(--flare-soft);
+  color: var(--flare-text);
+}
+.is-live .match-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--flare);
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+.match-versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.match-versus b {
+  overflow: hidden;
+  font: 720 16px var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.match-versus b:last-child {
+  text-align: right;
+}
+.match-versus i {
+  color: var(--accent-text);
+  font: 800 11px var(--mono);
+  font-style: normal;
+  text-transform: uppercase;
+}
+.match-problem {
+  color: var(--muted);
+  font-size: 13px;
+}
+.match-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.match-open svg {
+  width: 17px;
+  height: 17px;
+}
+.scoreboard {
+  margin-bottom: 18px;
+  padding: clamp(18px, 2.6vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(500px 220px at 0% 0%, var(--accent-soft), transparent 70%),
+    radial-gradient(500px 220px at 100% 100%, var(--tide-soft), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow);
+}
+.scoreboard-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.scoreboard-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 60px;
+}
+.scoreboard-player h1 {
+  margin: 0 0 12px;
+  overflow: hidden;
+  font-size: clamp(20px, 2.4vw, 30px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scoreboard-player.side-p1 h1 {
+  color: var(--accent-text);
+}
+.scoreboard-player.side-p2 {
+  text-align: right;
+}
+.scoreboard-player.side-p2 h1 {
+  color: var(--tide-text);
+}
+.scoreboard-player dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.scoreboard-player dt {
+  color: var(--dim);
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.14em;
+}
+.scoreboard-player dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font: 650 14px var(--mono);
+}
+.scoreboard-result {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--hover-2);
+  color: var(--ink-2);
+  font: 700 12px var(--mono);
+}
+.is-winner .scoreboard-result {
+  background: var(--gold-soft);
+  color: var(--gold-text);
+}
+.scoreboard-vs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--line-2);
+  font: 900 28px var(--display);
+  transform: translate(-50%, -50%);
+}
+.submission-row {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--flare);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.submission-row.is-pass {
+  border-left-color: var(--mint);
+}
+
+/* ---------- Profile ---------- */
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+.profile-main,
+.profile-side {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.profile-side {
+  position: sticky;
+  top: calc(var(--topbar) + 16px);
+}
+.settings-panel {
+  display: grid;
+  gap: 8px;
+}
+.settings-panel h2 {
+  margin-bottom: 6px;
+}
+.settings-panel select {
+  width: 100%;
+}
+.settings-label {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.settings-panel small {
+  font-size: 12px;
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 1100px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-side {
+    position: static;
+  }
+}
+@media (max-width: 720px) {
+  .podium {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .podium-step.place-1 {
+    order: -1;
+  }
+  .scoreboard-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .scoreboard-player.side-p2 {
+    text-align: left;
+  }
+  .ladder .problem-list th:nth-child(5),
+  .ladder .problem-list td:nth-child(5) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-live .match-status::before {
+    animation: none;
+  }
+}
