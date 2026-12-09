@@ -111,7 +111,7 @@ try {
   await waitText("SERVER SESSION");
   assert.equal(await page.locator(".balance b").innerText(), "14");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(base + "/#algorithms/py-double");
+  await page.goto(base + "/#algorithms/algo-two-sum");
   await page.getByLabel("Code editor").waitFor();
   assert.ok(
     await page.evaluate(

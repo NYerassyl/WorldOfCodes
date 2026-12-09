@@ -531,10 +531,21 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       const runtime=await request(`/problems/${exercise.id}/submit`,{method:'POST',data:{code:'raise ValueError()\n'}});
       assert.equal(runtime.body.status,'RUNTIME_ERROR');
       assert.equal((await request('/users/me')).body.xp,60);
-      const progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
+      let progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
       assert.equal(progress.state,'IN_PROGRESS');
       assert.equal(progress.quizPassed,false);
       assert.equal(progress.exercisesTotal,3);
+      // The lesson only completes when the quiz is passed AND all exercises are
+      // accepted, so pass it now; the reward lands but the lesson stays open.
+      const quiz=await request(`/learning/lessons/${target.id}/quiz`,{method:'POST',data:{answers:quizAnswers(target.id)}});
+      assert.equal(quiz.status,200,JSON.stringify(quiz.body));
+      assert.equal(quiz.body.passed,true);
+      assert.equal(quiz.body.rewarded,true);
+      assert.equal(quiz.body.lessonCompleted,false);
+      assert.equal((await request('/users/me')).body.xp,80);
+      progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
+      assert.equal(progress.quizPassed,true);
+      assert.equal(progress.state,'IN_PROGRESS');
     });
     await t.test('concurrent accepted exercise submissions give one reward and the lesson completes after all three',async()=>{
       const target=pythonLessons.find(lesson=>lesson.id==='pcc-ch02-first-program');
@@ -544,7 +555,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       assert.ok(responses.every(x=>x.status===200),JSON.stringify(responses));
       assert.ok(responses.every(x=>x.body.status==='ACCEPTED'));
       assert.equal(responses.filter(x=>x.body.rewarded).length,1);
-      assert.equal((await request('/users/me')).body.xp,70);
+      assert.equal((await request('/users/me')).body.xp,90);
       let progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
       assert.equal(progress.state,'IN_PROGRESS');
       assert.equal(progress.exercisesDone,1);
@@ -559,9 +570,9 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
       assert.equal(progress.state,'COMPLETED');
       assert.equal(progress.exercisesDone,3);
-      assert.equal((await request('/users/me')).body.xp,90);
+      assert.equal((await request('/users/me')).body.xp,110);
       assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'PROBLEM'}}),3);
-      assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'QUIZ'}}),3);
+      assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'QUIZ'}}),4);
     });
     await t.test('copy mode exactness and simultaneous retries give a single reward',async()=>{
       const example=(await request('/copy-exercises/copy-if')).body.exercise;
@@ -570,7 +581,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       const results=await Promise.all([send(example.templateCode),send(example.templateCode)]);
       assert.ok(results.every(x=>x.status===200),JSON.stringify(results));
       assert.equal(results.filter(x=>x.body.rewarded).length,1);
-      assert.equal((await request('/users/me')).body.xp,95);
+      assert.equal((await request('/users/me')).body.xp,115);
       assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'COPY'}}),1);
     });
     await t.test('rating and battle models do not alter learning XP or coins',async()=>{

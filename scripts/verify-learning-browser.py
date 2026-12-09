@@ -47,17 +47,17 @@ def verify():
                 context=browser.new_context(viewport={'width':1440,'height':1100},storage_state={'cookies':[],'origins':[{'origin':BASE,'localStorage':[{'name':'worldofcodes-session-v1','value':account['token']}]}]})
                 page=context.new_page()
                 page.goto(BASE+'/#learn')
-                expect(page.locator('[data-lang="python"]')).to_contain_text('11 lessons')
+                expect(page.locator('[data-lang="python"]')).to_contain_text('58 lessons')
                 expect(page.locator('[data-lang="sql"]')).to_contain_text('1 lessons')
                 page.goto(BASE+'/#algorithms')
-                # 46 stored problems; the same task in several courses is listed once (35 rows).
-                expect(page.locator('.challenge-list > li')).to_have_count(35)
+                # 22 public problems; the same task in several courses is listed once (13 rows).
+                expect(page.locator('.challenge-list > li')).to_have_count(13)
                 page.screenshot(path=str(ARTIFACTS/'learning-catalog.png'),full_page=True)
                 page.get_by_role('combobox',name='Difficulty',exact=True).click()
                 page.get_by_role('option',name='Medium–Hard',exact=True).click()
-                expect(page.locator('.challenge-list > li')).to_have_count(3)
+                expect(page.locator('.challenge-list > li')).to_have_count(1)
                 page.screenshot(path=str(ARTIFACTS/'learning-five-levels.png'),full_page=True)
-                print('PASS: 35 challenge rows, three new Medium-Hard challenges, Python 11 lessons and SQL 1 lesson.',flush=True)
+                print('PASS: 13 challenge rows, one Medium-Hard challenge, Python 58 lessons and SQL 1 lesson.',flush=True)
 
                 page.goto(BASE+'/#learn/sql/sql-lab-lesson')
                 example=page.get_by_role('region',name='Editable lesson example')
@@ -99,9 +99,9 @@ def verify():
                 page.screenshot(path=str(ARTIFACTS/'learning-reopened-progress.png'),full_page=True)
                 page.goto(BASE+'/#learn')
                 expect(page.locator('[data-lang="sql"]')).to_contain_text('1 / 1 lessons')
-                expect(page.locator('[data-lang="python"]')).to_contain_text('0 / 11 lessons')
+                expect(page.locator('[data-lang="python"]')).to_contain_text('0 / 58 lessons')
                 print('PASS: completed lesson reopened after reload; progress is separated by course.',flush=True)
-                (ARTIFACTS/'learning-result.json').write_text(json.dumps({'status':'passed','challenges':35,'newProblems':15,'newLessons':6,'sqlSubmissions':4,'solvedSqlProblems':3},indent=2))
+                (ARTIFACTS/'learning-result.json').write_text(json.dumps({'status':'passed','challenges':13,'publicProblems':22,'pythonLessons':58,'sqlSubmissions':4,'solvedSqlProblems':3},indent=2))
                 browser.close()
         finally:
             for child in (python,node):
