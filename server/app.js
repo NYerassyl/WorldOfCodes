@@ -25,6 +25,7 @@ import {
 import { createTraceRouter } from "../services/learning-backend/src/trace/router.js";
 import { readConfig } from "./config.js";
 import { createJudgeQueue } from "./judge-queue.js";
+import { createRemoteJudge } from "./remote-judge.js";
 import { checkSharedJwtSecret } from "./jwt-readiness.js";
 
 export function parseOrigins(value = "") {
@@ -47,10 +48,17 @@ function isSameHostOrigin(origin, host) {
   }
 }
 
+/** Docker on this host, or a remote judge worker when JUDGE_URL is set. */
+export function defaultJudge(config) {
+  return config.judgeUrl
+    ? createRemoteJudge({ url: config.judgeUrl, secret: config.judgeSecret, timeoutMs: config.remoteJudgeTimeoutMs })
+    : judgeLearning;
+}
+
 export function createApp({
   prisma,
   config = readConfig(),
-  judge = judgeLearning,
+  judge = defaultJudge(config),
   judgeQueue,
   battleQueue = new MatchmakingQueue(prisma),
   battleNotifier,
@@ -184,7 +192,7 @@ export function buildApp({
 export async function startServer({
   prisma,
   config = readConfig(),
-  judge = judgeLearning,
+  judge = defaultJudge(config),
   staticDirectory,
 } = {}) {
   const battleQueue = new MatchmakingQueue(prisma);

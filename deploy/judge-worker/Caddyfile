@@ -1,0 +1,4 @@
+# HTTPS in front of the worker; Caddy gets and renews the certificate by itself.
+judge.example.com {
+	reverse_proxy 127.0.0.1:4040
+}
