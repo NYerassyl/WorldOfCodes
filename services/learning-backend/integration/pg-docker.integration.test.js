@@ -673,7 +673,11 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       const restored=(await request('/users/me')).body;
       assert.equal(restored.xp,before.xp);
       assert.equal(restored.coins,before.coins);
-      assert.equal(restored.completedLessons,1);
+      // The three intro quizzes are quiz-only lessons, so passing them completes
+      // them; the target lesson completes once its quiz and exercises are done.
+      const completedLessons=await prisma.lessonProgress.count({where:{userId:user.id,completedAt:{not:null}}});
+      assert.equal(completedLessons,4);
+      assert.equal(restored.completedLessons,completedLessons);
       const session=await prisma.authSession.findFirst({where:{tokenHash:createHash('sha256').update(token).digest('hex')}});
       await prisma.authSession.update({where:{id:session.id},data:{expiresAt:new Date(Date.now()-1000)}});
       assert.equal((await request('/users/me')).status,401);
