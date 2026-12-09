@@ -781,6 +781,28 @@
   height: 16px;
   color: var(--dim);
 }
+.lesson-path-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  cursor: not-allowed;
+}
+.lesson-path li.is-locked .lesson-path-item {
+  opacity: 0.55;
+}
+.lesson-path li.is-locked .lesson-path-step {
+  border-color: var(--dim);
+  color: var(--dim);
+}
+.lesson-path li.is-locked .lesson-path-copy small {
+  color: var(--muted);
+}
 .lesson-path-step {
   display: grid;
   place-items: center;
