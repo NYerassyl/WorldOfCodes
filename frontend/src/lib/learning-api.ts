@@ -24,10 +24,16 @@ export type Course = {
   id: string;
   title: string;
   language: string;
+  /** Course description; the Python course sends one too. */
+  description?: string;
   topics: {
     id: string;
     title: string;
-    lessons: { id: string; title: string }[];
+    /** Python course: the module summary and its exercise count. */
+    moduleSummary?: string;
+    summary?: string;
+    exerciseCount?: number;
+    lessons: { id: string; title: string; exerciseCount?: number }[];
   }[];
 };
 export type Lesson = {
@@ -40,9 +46,46 @@ export type Lesson = {
   example?: LessonExampleData | null;
   problems: Pick<Problem, "id" | "title" | "starterCode" | "difficulty">[];
 };
+export type LessonProgress = {
+  lessonId: string;
+  state: string;
+  /** Added by the Python course contract; older rows only carry `state`. */
+  unlocked?: boolean;
+  quizBest?: number;
+  quizPassed?: boolean;
+  exercisesDone?: number;
+  exercisesTotal?: number;
+};
 export type Progress = {
-  lessons: { lessonId: string; state: string }[];
+  lessons: LessonProgress[];
   completedProblems: { problemId: string }[];
+};
+
+/** The localized lesson payload of GET /learning/lessons/:id?lang=. */
+export type PythonQuizQuestion = { id: string; q: string; options: string[] };
+export type PythonQuizResult = {
+  score: number;
+  total: number;
+  passed: boolean;
+  passMark: number;
+  results: { correct: boolean; why: string }[];
+  answers?: number[];
+  rewarded: boolean;
+  earnedXp: number;
+  earnedCoins: number;
+  lessonCompleted: boolean;
+};
+export type PythonLesson = {
+  id: string;
+  title: string;
+  theoryMd: string;
+  position?: number;
+  module: { id: string; title: string };
+  course: { id: string; language: string };
+  prev: { id: string; title: string } | null;
+  next: { id: string; title: string } | null;
+  quiz: { passMark: number; questions: PythonQuizQuestion[] };
+  exercises: Problem[];
 };
 export type Exercise = {
   id: string;
@@ -63,10 +106,20 @@ export type Verdict = {
   earnedXp: number;
   earnedCoins: number;
 };
-export const courses = () =>
-  request<{ courses: Course[] }>("/learning/courses");
-export const lesson = (id: string) =>
-  request<{ lesson: Lesson }>(`/learning/lessons/${encodeURIComponent(id)}`);
+const withLang = (path: string, lang?: string) =>
+  lang ? `${path}${path.includes("?") ? "&" : "?"}lang=${encodeURIComponent(lang)}` : path;
+export const courses = (lang?: string) =>
+  request<{ courses: Course[] }>(withLang("/learning/courses", lang));
+export const lesson = (id: string, lang?: string) =>
+  request<{ lesson: Lesson }>(withLang(`/learning/lessons/${encodeURIComponent(id)}`, lang));
+export const pythonLesson = (id: string, lang?: string) =>
+  request<{ lesson: PythonLesson }>(withLang(`/learning/lessons/${encodeURIComponent(id)}`, lang));
+export const submitQuiz = (id: string, answers: number[]) =>
+  request<PythonQuizResult>(`/learning/lessons/${encodeURIComponent(id)}/quiz`, {
+    method: "POST",
+    body: { answers },
+    timeoutMs: 30000,
+  });
 export const startLesson = (id: string) =>
   request(`/learning/lessons/${encodeURIComponent(id)}/start`, {
     method: "POST",

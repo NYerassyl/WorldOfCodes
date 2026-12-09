@@ -13,6 +13,7 @@ import { languages } from "./lib/curriculum";
 import Home from "./pages/Home";
 import Learn from "./pages/Learn";
 import { ServerLearning, ServerProblems } from "./pages/ServerPractice";
+import PythonCourse from "./pages/PythonCourse";
 import TypingLab from "./pages/TypingLab";
 
 import Players from "./components/Players";
@@ -318,7 +319,9 @@ function Shell() {
           {page === "home" ? (
             <Home />
           ) : page === "learn" ? (
-            id === "python" || id === "sql" || sub?.endsWith("-lesson") || (id && sub === "server") ? (
+            id === "python" ? (
+              <PythonCourse key={route} topicId={sub} />
+            ) : id === "sql" || sub?.endsWith("-lesson") || (id && sub === "server") ? (
               <ServerLearning key={route} lessonId={sub} languageId={id} />
             ) : (
               <Learn key={route} languageId={id} lessonId={sub} />
