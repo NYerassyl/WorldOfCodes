@@ -3,7 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#202126" />
+    <meta name="theme-color" content="#0a1020" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Paint the stored theme before the stylesheet loads (lib/theme.ts keeps it in step later).
+      (function () {
+        var theme = "dark";
+        try {
+          var choice = localStorage.getItem("worldofcodes-theme");
+          if (choice === "light") theme = "light";
+          else if (choice === "system" && matchMedia("(prefers-color-scheme: light)").matches) theme = "light";
+        } catch (error) {}
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "light") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#f5f7fc");
+      })();
+    </script>
     <meta
       name="description"
       content="WorldOfCodes — learn to code, challenge yourself, and build your world."

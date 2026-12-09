@@ -1,0 +1,322 @@
+/* Typing Lab (Monkeytype-style code typing). Theme tokens only. */
+.typing-page {
+  display: grid;
+  gap: 18px;
+}
+.typing-page .page-heading {
+  margin-bottom: 4px;
+}
+.typing-config {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.typing-language {
+  min-width: 190px;
+}
+.typing-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: var(--gold-text);
+  font: 700 13px var(--mono);
+}
+.typing-best svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------- Stage ---------- */
+.typing-stage {
+  position: relative;
+  min-height: 260px;
+  padding: clamp(18px, 3vw, 36px) clamp(18px, 3.4vw, 44px) clamp(24px, 3vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(600px 240px at 0% 0%, color-mix(in srgb, var(--track) 10%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  cursor: text;
+}
+.typing-stage.is-focused {
+  border-color: color-mix(in srgb, var(--track) 45%, var(--line));
+}
+.typing-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 22px;
+  min-height: 34px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font: 600 14px var(--mono);
+  transition: opacity 0.25s;
+}
+.typing-stage:not(.is-running) .typing-live > :not(.typing-timer):not(.typing-xp) {
+  opacity: 0.35;
+}
+.typing-timer {
+  min-width: 2ch;
+  color: var(--track);
+  font: 800 26px/1 var(--mono);
+}
+.typing-xp {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  font-size: 11px;
+}
+.typing-text {
+  position: relative;
+  color: var(--dim);
+  font: 400 clamp(16px, 1.55vw, 22px) / 1.75 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  transition: filter 0.2s, opacity 0.2s;
+}
+.typing-stage:not(.is-focused) .typing-text {
+  filter: blur(4px);
+  opacity: 0.55;
+}
+.typing-line {
+  min-height: 1.75em;
+}
+.typing-text .ch {
+  transition: color 0.08s;
+}
+.typing-text .ok {
+  color: var(--ink);
+}
+.typing-text .bad {
+  color: var(--flare);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.typing-text .bad-space {
+  border-radius: 3px;
+  background: var(--flare-soft);
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 var(--flare);
+}
+.typing-text .nl {
+  padding-left: 0.2em;
+  font-size: 0.7em;
+  opacity: 0.35;
+}
+.typing-text .nl.ok {
+  color: var(--ink);
+  opacity: 0.25;
+}
+.typing-text .nl.bad {
+  opacity: 1;
+}
+.typing-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 2px;
+  height: 1.75em;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-ring);
+  transition: transform 0.09s ease-out;
+  pointer-events: none;
+}
+.typing-caret.is-idle {
+  animation: caret-blink 1s step-end infinite;
+}
+.typing-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+  pointer-events: none;
+}
+.typing-focus svg {
+  width: 20px;
+  height: 20px;
+  color: var(--track);
+}
+.typing-capture {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  pointer-events: none;
+}
+.typing-help,
+.typing-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.typing-help kbd {
+  margin: 0 2px;
+}
+.typing-hint {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  border-radius: 12px;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+/* ---------- Results ---------- */
+.typing-result {
+  display: grid;
+  gap: 18px;
+}
+.typing-result-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px 48px;
+}
+.typing-big {
+  display: grid;
+  gap: 2px;
+}
+.typing-big span {
+  color: var(--muted);
+  font: 700 14px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+.typing-big b {
+  color: var(--track);
+  font: 800 clamp(48px, 6vw, 72px) / 1 var(--mono);
+  letter-spacing: -0.04em;
+}
+.typing-pb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  font-weight: 750;
+  animation: pb-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.typing-pb svg {
+  width: 18px;
+  height: 18px;
+}
+.typing-chart {
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+}
+.typing-chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.typing-chart-label {
+  fill: var(--dim);
+  font: 10px var(--mono);
+}
+.typing-chart-wpm {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.typing-chart-raw {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.typing-chart-error line {
+  stroke: var(--flare);
+  stroke-width: 2;
+}
+.typing-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.typing-facts div {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--well);
+}
+.typing-facts dt {
+  color: var(--muted);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.typing-facts dd {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font: 750 20px var(--mono);
+}
+.typing-facts .is-good {
+  color: var(--mint-text);
+}
+.typing-facts .is-bad {
+  color: var(--flare-text);
+}
+.typing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.typing-keys {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes pb-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@media (max-width: 720px) {
+  .typing-best {
+    margin-left: 0;
+  }
+  .typing-stage {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-caret {
+    transition: none;
+  }
+  .typing-caret.is-idle,
+  .typing-pb {
+    animation: none;
+  }
+}

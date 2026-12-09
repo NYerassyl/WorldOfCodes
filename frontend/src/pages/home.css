@@ -1,0 +1,641 @@
+/* Home: the planet hero, continents (tracks), play and practice. */
+.home {
+  display: grid;
+  gap: clamp(36px, 5vw, 64px);
+}
+
+/* ---------- Hero ---------- */
+.world-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  min-height: min(720px, calc(100dvh - 140px));
+}
+.world-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.world-kicker {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.22em;
+  color: var(--tide);
+}
+.world-title {
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 62px);
+  font-weight: 760;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-wrap: balance;
+  background: linear-gradient(180deg, #ffffff 30%, #b9c6f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.world-lead {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.65;
+}
+.world-meter {
+  display: grid;
+  gap: 10px;
+  width: min(520px, 100%);
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #0c1426b3;
+  backdrop-filter: blur(6px);
+}
+.world-meter-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.world-meter-value {
+  color: var(--ink);
+  font: 800 30px/1 var(--mono);
+  letter-spacing: -0.03em;
+}
+.world-meter-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #ffffff10;
+}
+.world-meter-bar span {
+  height: 100%;
+  box-shadow: 0 0 12px currentColor;
+  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.world-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.world-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  width: min(520px, 100%);
+  margin: 4px 0 0;
+  border-top: 1px solid var(--line);
+}
+.world-stats > div {
+  padding: 14px 14px 0 0;
+}
+.world-stats > div + div {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.world-stats dt {
+  color: var(--dim);
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.world-stats dd {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 6px 0 0;
+  font: 800 22px/1 var(--mono);
+}
+.world-stats dd small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.world-stats dd.is-gold {
+  color: var(--gold);
+}
+.world-signin {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.world-signin a {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+/* The stage is only the planet's column: the canvas and labels are positioned
+   against the whole hero (the nearest positioned ancestor), so the planet's
+   space background, orbits and moons run across the hero without an edge. */
+.world-stage {
+  position: static;
+  align-self: stretch;
+  min-height: 460px;
+}
+
+/* ---------- Planet ---------- */
+.planet {
+  height: 100%;
+}
+.planet-stage,
+.planet-labels {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: calc(-1 * var(--planet-bleed, 0px));
+}
+.planet-stage {
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, #000 88%, transparent);
+}
+.planet-frame {
+  position: relative;
+  height: 100%;
+  min-height: inherit;
+}
+.planet-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.planet.is-ready .planet-canvas {
+  opacity: 1;
+}
+.planet-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.planet-orb {
+  width: min(64%, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #3ec5ff33, transparent 45%),
+    radial-gradient(circle at 70% 75%, #ff6b2c26, transparent 50%),
+    radial-gradient(circle, #0d1830 58%, #050912 72%);
+  box-shadow: 0 0 120px #3ec5ff26, inset 0 0 60px #3ec5ff1f;
+  animation: orb-breathe 3.2s ease-in-out infinite;
+}
+.planet.is-failed .planet-orb {
+  animation: none;
+}
+.planet-labels {
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.planet:not(.is-ready) .planet-labels {
+  display: none;
+}
+.planet-label,
+.planet-moon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--track) 45%, transparent);
+  border-radius: 999px;
+  background: #070c18d9;
+  color: var(--ink);
+  font: 650 12px var(--body);
+  white-space: nowrap;
+  margin: -14px 0 0 12px;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+  transition: opacity 0.25s, border-color 0.2s, box-shadow 0.2s;
+  will-change: transform;
+}
+.planet-moon[data-side="left"] {
+  margin: -12px 0 0 -10px;
+  translate: -100% 0;
+}
+.planet-label[data-visible="false"],
+.planet-moon[data-visible="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.planet-label-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--track);
+  box-shadow: 0 0 10px var(--track);
+}
+.planet-label-value {
+  color: var(--track);
+  font: 700 11px var(--mono);
+}
+.planet-label:hover,
+.planet-label.is-hover {
+  border-color: var(--track);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--track) 40%, transparent);
+}
+.planet-moon {
+  padding: 4px 10px;
+  border-style: dashed;
+  color: var(--track);
+  font-size: 11px;
+  font-weight: 700;
+  margin: -12px 0 0 10px;
+}
+.planet-hint {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: 24px;
+  margin: 0;
+  color: var(--dim);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+/* ---------- Continents (tracks) ---------- */
+.home-section {
+  display: grid;
+}
+.continents {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.continent {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background:
+    radial-gradient(260px 140px at 100% 0%, color-mix(in srgb, var(--track) 16%, transparent), transparent 70%),
+    var(--surface);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.continent::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--track);
+  box-shadow: 0 0 18px var(--track);
+}
+.continent:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--track) 55%, var(--line));
+  box-shadow: 0 22px 50px var(--shadow-color), 0 0 0 1px color-mix(in srgb, var(--track) 25%, transparent);
+}
+.continent-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.continent-badge {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--track) 18%, transparent);
+  color: var(--track);
+  font: 800 14px var(--display);
+  letter-spacing: -0.02em;
+}
+.continent-source {
+  color: var(--dim);
+  font: 600 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-align: right;
+}
+.continent h3 {
+  margin: 4px 0 0;
+  font: 720 19px/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.continent p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.continent-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--hover-2);
+}
+.continent-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--track);
+  box-shadow: 0 0 12px var(--track);
+  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.continent-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.continent-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.continent-next svg {
+  width: 15px;
+  height: 15px;
+  color: var(--track);
+  transition: transform 0.2s;
+}
+.continent:hover .continent-next svg {
+  transform: translateX(3px);
+}
+
+/* ---------- Play ---------- */
+.play-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.arena-tile {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  min-height: 300px;
+  padding: clamp(20px, 2.6vw, 32px);
+  overflow: hidden;
+  border: 1px solid #ff6b2c40;
+  border-radius: 22px;
+  background:
+    radial-gradient(420px 260px at 0% 0%, #ff6b2c33, transparent 70%),
+    radial-gradient(420px 260px at 100% 100%, #3ec5ff26, transparent 70%),
+    linear-gradient(160deg, #141c33, #0b1222);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.arena-tile::after {
+  content: "VS";
+  position: absolute;
+  right: -10px;
+  bottom: -38px;
+  font: 900 170px/1 var(--display);
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px #ffffff14;
+  transform: skewX(-10deg);
+  pointer-events: none;
+}
+.arena-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 26px 60px #02050d99, 0 0 0 1px #ff6b2c55;
+}
+.arena-tile-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.arena-tile-mode {
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 800 12px var(--display);
+}
+.arena-tile-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 650;
+}
+.arena-tile-rating b {
+  font-family: var(--mono);
+}
+.arena-tile h3 {
+  max-width: 18ch;
+  margin: 0;
+  font: 740 clamp(22px, 2.4vw, 30px) / 1.12 var(--display);
+  letter-spacing: -0.03em;
+}
+.arena-tile p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--ink-2);
+}
+.arena-tile-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 750;
+  box-shadow: 0 10px 30px #ff6b2c40;
+}
+.arena-tile-cta svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s;
+}
+.arena-tile:hover .arena-tile-cta svg {
+  transform: translateX(4px);
+}
+.play-side {
+  display: grid;
+  gap: 14px;
+}
+.play-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  transition: border-color 0.2s, transform 0.2s, background 0.2s;
+}
+.play-card:hover {
+  border-color: var(--line-2);
+  background: var(--surface-2);
+  transform: translateX(3px);
+}
+.play-card > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.play-card strong {
+  display: block;
+  font-size: 15px;
+}
+.play-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.play-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--tide-soft);
+  color: var(--tide);
+}
+.play-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Practice ---------- */
+.practice-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.practice-tile {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  transition: transform 0.2s, border-color 0.2s;
+}
+.practice-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-2);
+}
+.practice-tile svg {
+  width: 26px;
+  height: 26px;
+  color: var(--gold);
+}
+.practice-tile strong {
+  font: 700 16px/1.3 var(--display);
+  letter-spacing: -0.02em;
+}
+.practice-tile small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* Day theme: the hero becomes a window onto the night planet, and track
+   colours darken where they are used as text on white. */
+[data-theme="light"] .world-hero {
+  padding: clamp(20px, 3vw, 44px);
+  overflow: clip;
+  border: 1px solid #1e2a48;
+  border-radius: 28px;
+  background:
+    radial-gradient(900px 520px at 90% -10%, #ff6b2c1f, transparent 62%),
+    radial-gradient(700px 480px at -10% 110%, #3ec5ff14, transparent 60%),
+    radial-gradient(1px 1px at 12% 22%, #ffffff28 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 64%, #ffffff28 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 82%, #ffffff28 50%, transparent 51%),
+    #0a1020;
+  background-size: auto, auto, 340px 340px, 460px 460px, 520px 520px, auto;
+  box-shadow: 0 30px 70px #1a244033;
+}
+[data-theme="light"] .continent-badge,
+[data-theme="light"] .continent-next svg {
+  color: color-mix(in srgb, var(--track) 62%, #111a2f);
+}
+[data-theme="light"] .continent::before,
+[data-theme="light"] .continent-progress span {
+  box-shadow: none;
+}
+[data-theme="light"] .arena-tile {
+  border-color: #1e2a48;
+  box-shadow: 0 20px 50px #1a244026;
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.98);
+    filter: brightness(0.9);
+  }
+  50% {
+    transform: scale(1);
+    filter: brightness(1.1);
+  }
+}
+
+@media (max-width: 1100px) {
+  .world-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .world-stage {
+    order: -1;
+    min-height: min(78vw, 520px);
+  }
+  .planet-hint {
+    right: 50%;
+    bottom: 4px;
+    transform: translateX(50%);
+    white-space: nowrap;
+  }
+  .play-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .world-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .world-stats > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .practice-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .world-actions .btn {
+    flex: 1 1 100%;
+  }
+  .planet-label-name {
+    display: none;
+  }
+  .planet-hint {
+    right: 12px;
+    left: 12px;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+  }
+}

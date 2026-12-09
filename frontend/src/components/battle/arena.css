@@ -1,19 +1,19 @@
 /*
- * Arena: a night stage inside the cream site shell. Fighting-game vocabulary:
- * P1 (you) is ember on the left, P2 (opponent) is volt on the right, gold is
- * victory. Unbounded carries the callouts (with full Kazakh Cyrillic),
- * JetBrains Mono carries every number.
+ * Arena: a night stage that stays dark in both site themes. Fighting-game
+ * vocabulary: P1 (you) is ember on the left, P2 (opponent) is volt on the
+ * right, gold is victory. Callouts use the site display face (Montserrat in
+ * Kazakh), Geist Mono carries every number.
  */
 .arena,
 .arena-portal {
-  --a-night: #121019;
-  --a-panel: #1b1826;
-  --a-panel-2: #15121e;
-  --a-well: #0e0c14;
-  --a-line: #2b2839;
-  --a-line-2: #3a3650;
-  --a-text: #f2eefc;
-  --a-muted: #948fae;
+  --a-night: #0d1426;
+  --a-panel: #141e36;
+  --a-panel-2: #101830;
+  --a-well: #0a1122;
+  --a-line: #243152;
+  --a-line-2: #34446e;
+  --a-text: #e9eeff;
+  --a-muted: #8e99bf;
   --a-p1: #ff6b2c;
   --a-p1-ink: #1c0c04;
   --a-p2: #3ec5ff;
@@ -21,7 +21,7 @@
   --a-hit: #ff3d5e;
   --a-pass: #2fe0a0;
   --a-warn: #ff9f1c;
-  --a-display: "Unbounded Variable", "Sora Variable", sans-serif;
+  --a-display: var(--display);
 }
 
 .arena {
@@ -30,14 +30,14 @@
   overflow: clip;
   min-height: calc(100dvh - 180px);
   padding: clamp(16px, 2.2vw, 28px);
-  border: 1px solid #27233a;
+  border: 1px solid #233154;
   border-radius: 26px;
   color: var(--a-text);
   background:
     radial-gradient(760px 420px at -4% -8%, #ff6b2c24, transparent 70%),
     radial-gradient(760px 420px at 104% -8%, #3ec5ff1f, transparent 70%),
-    linear-gradient(180deg, #17141f 0%, #0f0d15 100%);
-  box-shadow: 0 30px 80px #0b0a1026;
+    linear-gradient(180deg, #121b31 0%, #0b1121 100%);
+  box-shadow: 0 30px 80px #060a1426;
 }
 /* The arena floor: a receding grid under everything. */
 .arena::before {
@@ -81,7 +81,7 @@
 .arena-lead {
   margin: 0;
   max-width: 62ch;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-size: 15px;
 }
 .arena-note {
@@ -100,7 +100,7 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: #ffffff10;
-  color: #c9c4dd;
+  color: #c5cce6;
   font: 700 10px/1.4 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -233,7 +233,7 @@
 .arena-field-label {
   display: block;
   margin: 16px 0 8px;
-  color: #c9c4dd;
+  color: #c5cce6;
   font: 700 10px var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -249,7 +249,7 @@
   font: 500 14px var(--body);
 }
 #root .arena .arena-field::placeholder {
-  color: #6d6884;
+  color: #6a7499;
 }
 #root .arena .arena-field:focus {
   outline: none;
@@ -329,7 +329,7 @@
 }
 .arena-matchid .battle-id {
   font-size: 11px;
-  color: #c9c4dd;
+  color: #c5cce6;
 }
 .arena-conn {
   display: inline-flex;
@@ -339,7 +339,7 @@
   border: 1px solid var(--a-line);
   border-radius: 99px;
   background: #ffffff08;
-  color: #c9c4dd;
+  color: #c5cce6;
   font: 600 12px var(--body);
 }
 .arena-conn .arena-text-link {
@@ -403,8 +403,8 @@
 }
 .arena-toast.is-info {
   border-color: var(--a-line-2);
-  background: #1f1b2c;
-  color: #dcd7ef;
+  background: #16213b;
+  color: #d5dbf2;
 }
 .arena-toast button {
   display: grid;
@@ -437,7 +437,7 @@
   padding: 22px;
   border: 1px solid var(--a-line);
   border-radius: 18px;
-  background: linear-gradient(180deg, #1d1a29, #17141f);
+  background: linear-gradient(180deg, #152039, #121b31);
 }
 .arena-panel-title {
   margin: 0 0 12px;
@@ -466,7 +466,7 @@
   overflow: hidden;
   background:
     radial-gradient(420px 220px at 0% 0%, color-mix(in srgb, var(--league) 22%, transparent), transparent 70%),
-    linear-gradient(180deg, #1d1a29, #17141f);
+    linear-gradient(180deg, #152039, #121b31);
 }
 .arena-player-top {
   display: grid;
@@ -588,7 +588,7 @@
 .arena-choice legend {
   margin-bottom: 8px;
   padding: 0;
-  color: #c9c4dd;
+  color: #c5cce6;
   font: 700 10px var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -617,7 +617,7 @@
   padding: 14px 6px 12px;
   border: 1px solid var(--a-line);
   border-radius: 14px;
-  background: #14121c;
+  background: #0f172b;
   transition: border-color 0.15s, transform 0.15s, background 0.15s;
 }
 .arena-lang:hover {
@@ -627,7 +627,7 @@
 .arena-lang-tag {
   font: 800 17px/1 var(--a-display);
   letter-spacing: -0.02em;
-  color: #c9c4dd;
+  color: #c5cce6;
 }
 .arena-lang-name {
   color: var(--a-muted);
@@ -658,8 +658,8 @@
   padding: 8px 14px;
   border: 1px solid var(--a-line);
   border-radius: 99px;
-  background: #14121c;
-  color: #c9c4dd;
+  background: #0f172b;
+  color: #c5cce6;
   font-size: 13px;
   font-weight: 600;
 }
@@ -787,7 +787,7 @@
 }
 .arena-queue-prefs {
   margin: 0;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-weight: 600;
 }
 .arena-queue.is-uncertain .arena-radar {
@@ -838,7 +838,7 @@
 }
 .arena-restore summary {
   cursor: pointer;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-weight: 650;
 }
 .arena-restore p {
@@ -850,7 +850,7 @@
   padding: 18px 22px 20px;
   border: 1px solid var(--a-line);
   border-radius: 18px;
-  background: #14121c;
+  background: #0f172b;
   text-align: left;
 }
 .arena-fightcard-head {
@@ -876,7 +876,7 @@
 }
 .arena-tape > div {
   padding: 14px 16px;
-  background: #19161f;
+  background: #131c33;
 }
 .arena-tape dt {
   color: var(--a-muted);
@@ -981,7 +981,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #15121d;
+  background: #101830;
 }
 .arena-ticket-stub::before {
   top: -12px;
@@ -998,7 +998,7 @@
   align-items: center;
   gap: 12px;
   margin: 4px 0 0;
-  color: #dcd7ef;
+  color: #d5dbf2;
   font-weight: 600;
 }
 .arena-dots {
@@ -1046,7 +1046,7 @@
   padding: 28px 18px 22px;
   border: 1px solid var(--a-line);
   border-radius: 22px;
-  background: linear-gradient(180deg, #211c30, #15121e);
+  background: linear-gradient(180deg, #18233f, #101830);
   overflow: hidden;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
@@ -1110,7 +1110,7 @@
   gap: 8px;
   width: 100%;
   max-width: 520px;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-size: 13px;
 }
 .arena-lobby-track {
@@ -1176,7 +1176,7 @@
   border-radius: 22px;
   background:
     linear-gradient(90deg, #ff6b2c1c, transparent 32%, transparent 68%, #3ec5ff1a),
-    #15121e;
+    #101830;
 }
 .arena-hud-side {
   position: relative;
@@ -1263,7 +1263,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-size: 12px;
 }
 .arena-league {
@@ -1361,7 +1361,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-size: 12px;
 }
 .arena-hud-side--p2 .arena-hud-status {
@@ -1382,7 +1382,7 @@
   border-radius: 99px;
   font: 700 11px var(--body);
   background: #ffffff10;
-  color: #c9c4dd;
+  color: #c5cce6;
 }
 .arena-chip.tone-pass {
   background: #2fe0a024;
@@ -1494,7 +1494,7 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: #ffffff0e;
-  color: #c9c4dd;
+  color: #c5cce6;
   font: 700 9.5px var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1560,7 +1560,7 @@
 }
 .arena-statement {
   margin: 0 0 20px;
-  color: #dcd7ef;
+  color: #d5dbf2;
   font-size: 14.5px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -1575,7 +1575,7 @@
   border: 1px solid var(--a-line);
   border-radius: 12px;
   background: var(--a-well);
-  color: #e7e2f5;
+  color: #e3e8f8;
   font: 12.5px/1.75 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1593,7 +1593,7 @@
 }
 .arena-rules-mini summary {
   cursor: pointer;
-  color: #c9c4dd;
+  color: #c5cce6;
   font: 700 11px var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1612,8 +1612,8 @@
 }
 .arena .editor {
   margin: 0;
-  border-color: #2f2b40;
-  background: #0f0d16;
+  border-color: #2a3a60;
+  background: #0a1122;
   box-shadow: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -1647,7 +1647,7 @@
 }
 .arena-submit-meta {
   display: grid;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-size: 12.5px;
   font-weight: 650;
 }
@@ -1666,13 +1666,13 @@
   padding: 16px 18px;
   border: 1px solid var(--a-line);
   border-radius: 14px;
-  background: #14121c;
+  background: #0f172b;
 }
 .arena-verdict-label {
   font: 700 11px var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #c9c4dd;
+  color: #c5cce6;
 }
 .arena-verdict-hint {
   margin: 8px 0 0;
@@ -1704,11 +1704,11 @@
 }
 .arena-verdict.is-pass {
   border-color: #2fe0a066;
-  background: linear-gradient(90deg, #2fe0a01f, transparent 65%), #14121c;
+  background: linear-gradient(90deg, #2fe0a01f, transparent 65%), #0f172b;
 }
 .arena-verdict.is-hit {
   border-color: #ff3d5e66;
-  background: linear-gradient(90deg, #ff3d5e1f, transparent 65%), #14121c;
+  background: linear-gradient(90deg, #ff3d5e1f, transparent 65%), #0f172b;
 }
 .arena-verdict-top {
   display: flex;
@@ -1795,7 +1795,7 @@
   border: 1px solid var(--a-line);
   border-left: 3px solid var(--a-muted);
   border-radius: 12px;
-  background: #14121c;
+  background: #0f172b;
 }
 .arena-attempt.tone-pass {
   border-left-color: var(--a-pass);
@@ -1834,7 +1834,7 @@
 }
 .arena-attempt-score,
 .arena-attempt-time {
-  color: #c9c4dd;
+  color: #c5cce6;
   font-size: 12px;
 }
 .arena-attempt-meta {
@@ -1849,7 +1849,7 @@
   overflow: auto;
   border-radius: 10px;
   background: var(--a-well);
-  color: #e7e2f5;
+  color: #e3e8f8;
   font: 12px/1.7 var(--mono);
 }
 .arena-attempt-code code {
@@ -1874,7 +1874,7 @@
   padding: 8px 10px 8px 16px;
   border-radius: 10px;
   font-size: 13px;
-  color: #dcd7ef;
+  color: #d5dbf2;
   animation: arena-feed-in 0.4s ease-out both;
 }
 .arena-feed-list li::before {
@@ -1922,7 +1922,7 @@
 }
 .arena-sync {
   margin: 18px 0 0;
-  color: #6d6884;
+  color: #6a7499;
   font-size: 11px;
 }
 .arena-restoring {
@@ -1944,7 +1944,7 @@
   background:
     radial-gradient(60% 50% at 25% 50%, #ff6b2c33, transparent 70%),
     radial-gradient(60% 50% at 75% 50%, #3ec5ff2e, transparent 70%),
-    #0b0a10f2;
+    #060a14f2;
   color: var(--a-text);
   cursor: pointer;
   animation: arena-intro-out 0.35s ease-in 1.95s forwards;
@@ -1998,20 +1998,20 @@
   padding: clamp(24px, 4vw, 48px) clamp(16px, 3vw, 40px);
   border: 1px solid var(--a-line);
   border-radius: 24px;
-  background: #16131f;
+  background: #111a2e;
   text-align: center;
 }
 .arena-result.is-victory {
   border-color: #ffc94a66;
-  background: radial-gradient(70% 60% at 50% 0%, #ffc94a30, transparent 70%), #16131f;
+  background: radial-gradient(70% 60% at 50% 0%, #ffc94a30, transparent 70%), #111a2e;
 }
 .arena-result.is-defeat {
   border-color: #ff3d5e55;
-  background: radial-gradient(70% 60% at 50% 0%, #ff3d5e26, transparent 70%), #16131f;
+  background: radial-gradient(70% 60% at 50% 0%, #ff3d5e26, transparent 70%), #111a2e;
 }
 .arena-result.is-draw {
   border-color: #3ec5ff55;
-  background: radial-gradient(70% 60% at 50% 0%, #3ec5ff22, transparent 70%), #16131f;
+  background: radial-gradient(70% 60% at 50% 0%, #3ec5ff22, transparent 70%), #111a2e;
 }
 .arena-result-head {
   display: grid;
@@ -2023,7 +2023,7 @@
   font: 900 clamp(44px, 8.5vw, 108px) / 0.95 var(--a-display);
   letter-spacing: -0.04em;
   text-transform: uppercase;
-  color: #c9c4dd;
+  color: #c5cce6;
   animation: arena-stamp-big 0.85s cubic-bezier(0.2, 1.35, 0.3, 1) both;
 }
 .is-victory .arena-stamp {
@@ -2044,7 +2044,7 @@
 .arena-result-why {
   max-width: 60ch;
   margin: 0;
-  color: #dcd7ef;
+  color: #d5dbf2;
   font-size: clamp(15px, 1.5vw, 18px);
   animation: arena-rise 0.5s 0.35s ease-out both;
 }
@@ -2071,7 +2071,7 @@
   padding: 16px;
   border: 1px solid var(--a-line);
   border-radius: 18px;
-  background: #1b1826;
+  background: #141e36;
   text-align: left;
 }
 .arena-result-plate--p2 {
@@ -2153,7 +2153,7 @@
   padding: 18px 22px;
   border: 1px solid var(--a-line);
   border-radius: 20px;
-  background: #1b1826;
+  background: #141e36;
   text-align: left;
   animation: arena-rise 0.5s 0.55s ease-out both;
 }
@@ -2193,7 +2193,7 @@
 }
 .arena-reel.is-flat .arena-reel-delta {
   background: #ffffff10;
-  color: #c9c4dd;
+  color: #c5cce6;
 }
 .arena-reel .arena-progress-label {
   margin: 0;
@@ -2239,7 +2239,7 @@ dialog.arena-dialog {
   padding: 0;
   border: 1px solid #ff3d5e55;
   border-radius: 22px;
-  background: #16131f;
+  background: #111a2e;
   color: var(--a-text);
   box-shadow: 0 40px 120px #000000b3;
 }
@@ -2247,7 +2247,7 @@ dialog.arena-dialog[open] {
   animation: arena-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 dialog.arena-dialog::backdrop {
-  background: #07060acc;
+  background: #03060dcc;
   backdrop-filter: blur(5px);
 }
 .arena-dialog-body {
@@ -2260,7 +2260,7 @@ dialog.arena-dialog::backdrop {
 }
 .arena-dialog-body p {
   margin: 0;
-  color: #c9c4dd;
+  color: #c5cce6;
   font-size: 14px;
 }
 .arena-dialog-actions {

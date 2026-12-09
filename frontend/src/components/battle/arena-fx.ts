@@ -147,7 +147,7 @@ export function launchConfetti(host: HTMLElement, colors: string[], { count = 15
       context.rotate(piece.spin);
       context.fillStyle = piece.color;
       if (piece.glyph) {
-        context.font = `700 ${Math.round(piece.size * 1.5)}px "JetBrains Mono Variable", monospace`;
+        context.font = `700 ${Math.round(piece.size * 1.5)}px "Geist Mono Variable", monospace`;
         context.fillText(piece.glyph, 0, 0);
       } else {
         context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, (piece.size / 2) * Math.abs(Math.cos(piece.spin * 2)) + 1);

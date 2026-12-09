@@ -1,8 +1,10 @@
 import { t } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
-import { handleEditorKeyDown } from "../lib/editor-keys";
+import { languageForFile } from "../lib/editor-keys";
 import * as learningApi from "../lib/learning-api";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { TRACK_COLORS } from "../lib/world-tracks";
+import "./learning.css";
 import {
   PASS_MARK,
   correctFor,
@@ -22,7 +24,7 @@ import {
 import { evaluateLab } from "../lib/labRunner";
 import { buildRenderDocument } from "../lib/renderCheck";
 import { useStore } from "../lib/store";
-import { Heading, Notice, Icon } from "../components/UI";
+import { Heading, Notice, Icon, Editor } from "../components/UI";
 
 function Missing({ title, body }: { title: string; body: string }) {
   return (
@@ -51,63 +53,63 @@ function LanguagePicker() {
   }, [user?.id, catalogVersion]);
   const serverLessons = (language: string) => courses?.filter(course => course.language === language).flatMap(course => course.topics).flatMap(topic => topic.lessons);
   const sqlLessons = serverLessons("sql");
+  const cards = [
+    ...languages.map((language) => {
+      const isPython = language.id === "python";
+      const savedLessons = isPython ? serverLessons("python") : undefined;
+      const count = isPython ? savedLessons?.length : language.lessons.length;
+      const done = isPython ? (savedLessons?.filter((lesson) => completed.has(lesson.id)).length ?? 0) : trackProgress(state.practice, language);
+      const next = firstUnfinished(state.practice, language);
+      return {
+        id: language.id,
+        badge: language.badge,
+        name: language.name,
+        tagline: t(language.tagline),
+        count,
+        done,
+        synced: isPython,
+        action: isPython ? t("Open Python foundations") : done ? t("Continue: {0}", t(next.title)) : t("Start with {0}", t(language.lessons[0].title)),
+      };
+    }),
+    ...(sqlLessons && sqlLessons.length > 0
+      ? [{
+          id: "sql",
+          badge: "SQL",
+          name: "SQL",
+          tagline: t("Explore joins, aggregation and window queries with real test data."),
+          count: sqlLessons.length,
+          done: sqlLessons.filter((lesson) => completed.has(lesson.id)).length,
+          synced: true,
+          action: t("Open SQL workshop"),
+        }]
+      : []),
+  ];
   return (
     <>
-      <Heading
-        title={t("Choose your language.")}
-        description={t("Python and SQL with saved progress, plus five tracks for local practice.")}
-      >
-        <span className="lesson-summary">{t("Python and SQL sync with your account")}</span>
-      </Heading>
-      <div className="language-grid">
-        {languages.map((language) => {
-          const isPython = language.id === "python";
-          const savedLessons = isPython ? serverLessons("python") : undefined;
-          const count = isPython ? savedLessons?.length : language.lessons.length;
-          const done = isPython
-            ? (savedLessons?.filter(lesson => completed.has(lesson.id)).length ?? 0)
-            : trackProgress(state.practice, language);
-          const next = firstUnfinished(state.practice, language);
-          return (
-            <a
-              className="language-card"
-              data-lang={language.id}
-              href={`#learn/${language.id}`}
-              key={language.id}
-            >
-              <div className="language-card-top">
-                <span className="language-badge">{language.badge}</span>
-                <span className="tag">{count ?? "…"}{" "}{t("lessons")}</span>
-              </div>
-              <h2>{language.name}</h2>
-              <p>{t(language.tagline)}</p>
-              <div className="language-progress">
-                <div className="progress">
-                  <span
-                    style={{
-                      width: `${count ? Math.min(100, (done / count) * 100) : 0}%`,
-                    }}
-                  />
-                </div>
-                <small>{t("{0} of", done)}{" "}{count ?? "…"}{" "}{t("lessons passed")}</small>
-              </div>
-              <div className="language-card-foot">
-                <span>
-                  {isPython ? t("Open Python foundations") : done ? t("Continue: {0}", t(next.title)) : t("Start with {0}", t(language.lessons[0].title))}
-                </span>
-                <span className="round-arrow">
-                  <Icon name="arrow" />
-                </span>
-              </div>
-            </a>
-          );
-        })}
-        {sqlLessons && sqlLessons.length > 0 && <a className="language-card" data-lang="sql" href="#learn/sql">
-          <div className="language-card-top"><span className="language-badge">{t("SQL")}</span><span className="tag">{t("{0} lessons", sqlLessons.length)}</span></div>
-          <h2>{t("SQL")}</h2><p>{t("Explore joins, aggregation and window queries with real test data.")}</p>
-          <div className="language-progress"><small>{t("{0} of {1} lessons passed", sqlLessons.filter(lesson => completed.has(lesson.id)).length, sqlLessons.length)}</small></div>
-          <div className="language-card-foot"><span>{t("Open SQL workshop")}</span><span className="round-arrow"><Icon name="arrow" /></span></div>
-        </a>}
+      <Heading title={t("Choose your language.")} description={t("Python and SQL with saved progress, plus five tracks for local practice.")} />
+      <div className="course-grid">
+        {cards.map((card) => (
+          <a className="course-card" data-lang={card.id} href={`#learn/${card.id}`} key={card.id} style={{ "--track": TRACK_COLORS[card.id] ?? "var(--tide)" } as CSSProperties}>
+            <div className="course-card-top">
+              <span className="course-card-badge">{card.badge}</span>
+              <span className={`course-card-sync${card.synced ? " is-synced" : ""}`}>{card.synced ? t("Saved to account") : t("Saved in this browser")}</span>
+            </div>
+            <h2>{card.name}</h2>
+            <p>{card.tagline}</p>
+            <div className="course-card-progress">
+              <span className="progress">
+                <span style={{ width: `${card.count ? Math.min(100, (card.done / card.count) * 100) : 0}%` }} />
+              </span>
+              <small>
+                <b>{card.done}</b> / {card.count ?? "…"} {t("lessons")}
+              </small>
+            </div>
+            <div className="course-card-foot">
+              <span>{card.action}</span>
+              <Icon name="arrow" />
+            </div>
+          </a>
+        ))}
       </div>
       {catalogError && <div className="result error" role="alert">{catalogError} <button className="btn secondary" onClick={() => setCatalogVersion(value => value + 1)}>{t("Retry lesson catalog")}</button></div>}
       <Notice>{t("Pick any language at any time. Quiz answers and code-lab drafts are saved in this browser. Only verified Python, SQL and typing exercises earn account XP and coins.")}</Notice>
@@ -120,97 +122,78 @@ function LanguageTrack({ language }: { language: Language }) {
   const done = trackProgress(state.practice, language);
   const next = firstUnfinished(state.practice, language);
   return (
-    <>
-      <Heading
-        title={t("{0} lessons.", language.name)}
-        description={t(language.description)}
-      >
-        <a href="#learn" className="btn secondary">{t("← All languages")}</a>
-      </Heading>
-      <div className="learning-intro">
-        <span className="language-icon" data-lang={language.id}>
-          {language.badge}
-        </span>
-        <div className="learning-intro-copy">
-          <h2>{language.name}</h2>
-          <p>{t("{0} lessons · 10 quiz tasks + 1 code lab each · {1} correct quiz tasks needed", language.lessons.length, PASS_MARK)}</p>
+    <div className="course-page" style={{ "--track": TRACK_COLORS[language.id] ?? "var(--tide)" } as CSSProperties}>
+      <a className="back-link" href="#learn">
+        <Icon name="back" /> {t("All courses")}
+      </a>
+      <header className="course-hero">
+        <div>
+          <span className="course-hero-badge">{language.badge}</span>
+          <h1>{t("{0} lessons.", language.name)}</h1>
+          <p>{t(language.description)}</p>
+          <p className="course-hero-rules">{t("{0} lessons · 10 quiz tasks + 1 code lab each · {1} correct quiz tasks needed", language.lessons.length, PASS_MARK)}</p>
         </div>
-        <div className="course-progress">
+        <div className="course-hero-progress">
           <span>
-            <b>{done}</b>{" "}{t("of {0} lessons passed", language.lessons.length)}</span>
-          <div className="progress">
-            <span
-              style={{ width: `${(done / language.lessons.length) * 100}%` }}
-            />
-          </div>
+            <b>{done}</b> / {language.lessons.length} {t("lessons")}
+          </span>
+          <span className="progress">
+            <span style={{ width: `${(done / language.lessons.length) * 100}%` }} />
+          </span>
+          <a className="btn" href={`#learn/${language.id}/${next.id}`}>
+            {done ? t("Continue") : t("Start the course")} <Icon name="arrow" />
+          </a>
         </div>
-        <a className="btn" href={`#learn/${language.id}/${next.id}`}>
-          {done ? t("Continue") : t("Start")} <Icon name="arrow" />
-        </a>
-      </div>
-      <div className="lesson-list">
+      </header>
+      <ol className="lesson-path">
         {language.lessons.map((lesson, index) => {
           const correct = correctFor(state.practice, language.id, lesson);
           const passed = correct >= PASS_MARK;
-          const locked =
-            index > 0 &&
-            !isLessonPassed(
-              state.practice,
-              language.id,
-              language.lessons[index - 1],
-            );
-          return (
-            <article
-              className={`lesson-row${passed ? " done" : ""}${locked ? " locked" : ""}`}
-              key={lesson.id}
-            >
-              <span className="lesson-number">
-                {passed ? "✓" : String(index + 1).padStart(2, "0")}
+          const locked = index > 0 && !isLessonPassed(state.practice, language.id, language.lessons[index - 1]);
+          const isNext = !passed && !locked && next.id === lesson.id;
+          const body = (
+            <>
+              <span className="lesson-path-step">{passed ? <Icon name="check" /> : locked ? <Icon name="lock" /> : String(index + 1).padStart(2, "0")}</span>
+              <span className="lesson-path-copy">
+                <strong>{t(lesson.title)}</strong>
+                <small>
+                  {locked
+                    ? t("Pass the previous lesson to unlock")
+                    : t("{0} of {1} quiz tasks correct", correct, lesson.tasks.length) + (passed ? t(" · Passed") : t(" · {0} more to pass", Math.max(0, PASS_MARK - correct)))}
+                </small>
               </span>
-              <div className="lesson-copy">
-                <h3>{t(lesson.title)}</h3>
-                <p>{t(lesson.summary)}</p>
-                <span className="lesson-task-count">{t("{0} of {1} quiz tasks correct", correct, lesson.tasks.length)}{passed ? t(" · Passed") : locked ? "" : t(" · {0} more to pass", Math.max(0, PASS_MARK - correct))}
-                </span>
-                {locked && (<span className="lesson-locked-note">
-                    {t("Pass the previous lesson to unlock")}
-                  </span>)}
-              </div>
-              {locked ? (<span className="lesson-status locked">{t("Locked")}</span>) : passed ? (<a
-                  className="lesson-status done"
-                  href={`#learn/${language.id}/${lesson.id}`}
-                >
-                  Passed · Review
-                </a>) : (<a
-                  className="btn secondary"
-                  href={`#learn/${language.id}/${lesson.id}`}
-                >
-                  {correct ? t("Continue") : t("Start")} <Icon name="arrow" />
-                </a>)}
-            </article>
+              {!locked && <Icon name="chevron" />}
+            </>
+          );
+          return (
+            <li key={lesson.id} className={`${passed ? "is-done" : ""}${locked ? " is-locked" : ""}${isNext ? " is-next" : ""}`}>
+              {locked ? <div className="lesson-path-item" aria-disabled="true">{body}</div> : <a href={`#learn/${language.id}/${lesson.id}`}>{body}</a>}
+            </li>
           );
         })}
-      </div>
-      <div className="learning-extra">
-        {["javascript", "java", "cpp"].includes(language.id) && (<a className="practice-card" href={`#learn/${language.id}/server`}>
-            <span>⌘</span>
-            <div>
-              <h3>{t("Judged {0} practice", language.name)}</h3>
-              <p>{t("Server-checked problems that save account progress")}</p>
-            </div>
-            <b>↗</b>
-          </a>)}
-        <a className="practice-card" href="#algorithms">
-          <span>&lt;/&gt;</span>
-          <div>
-            <h3>{t("Apply what you learned")}</h3>
-            <p>{t("Open the challenge catalog")}</p>
-          </div>
-          <b>↗</b>
+      </ol>
+      <div className="course-extra">
+        {["javascript", "java", "cpp"].includes(language.id) && (
+          <a className="play-card" href={`#learn/${language.id}/server`}>
+            <span className="play-icon"><Icon name="terminal" /></span>
+            <span>
+              <strong>{t("Judged {0} practice", language.name)}</strong>
+              <small>{t("Server-checked problems that save account progress")}</small>
+            </span>
+            <Icon name="arrow" />
+          </a>
+        )}
+        <a className="play-card" href="#algorithms">
+          <span className="play-icon"><Icon name="code" /></span>
+          <span>
+            <strong>{t("Apply what you learned")}</strong>
+            <small>{t("Open the challenge catalog")}</small>
+          </span>
+          <Icon name="arrow" />
         </a>
-        <Notice>{t("Each lesson has a lecture, ten quiz tasks and one code lab. Five correct quiz answers unlock the next lesson; the lab is extra practice you can finish at your own pace.")}</Notice>
       </div>
-    </>
+      <Notice>{t("Each lesson has a lecture, ten quiz tasks and one code lab. Five correct quiz answers unlock the next lesson; the lab is extra practice you can finish at your own pace.")}</Notice>
+    </div>
   );
 }
 
@@ -355,25 +338,15 @@ function LessonView({
   }
 
   return (
-    <>
-      <Heading
-        title={t(lesson.title)}
-        description={t("{0} / Lesson {1} of {2}", language.name, index + 1, language.lessons.length)}
-      >
-        <a href={`#learn/${language.id}`} className="btn secondary">{t("← {0} lessons", language.name)}</a>
-      </Heading>
-      <div className="lesson-progress-strip">
-        <span>
-          {passed ? t("Lesson passed") : t("{0} of {1} required quiz tasks correct", correct, PASS_MARK)}
-        </span>
-        <div className="progress">
-          <span
-            style={{ width: `${Math.min(100, (correct / PASS_MARK) * 100)}%` }}
-          />
-        </div>
-        <small>{t("{0} / 10 quiz tasks correct", correct)}</small>
-      </div>
-      <div className="two-cols">
+    <div className="lesson-page" style={{ "--track": TRACK_COLORS[language.id] ?? "var(--tide)" } as CSSProperties}>
+      <a className="back-link" href={`#learn/${language.id}`}>
+        <Icon name="back" /> {t("{0} lessons", language.name)}
+      </a>
+      <header className="lesson-header">
+        <span className="course-hero-badge">{t("{0} / Lesson {1} of {2}", language.name, index + 1, language.lessons.length)}</span>
+        <h1>{t(lesson.title)}</h1>
+      </header>
+      <div className="lesson-layout learn-lesson">
         <section className="panel">
           <div className="tabbar" role="tablist" aria-label={t("Lesson section")}>
             <button
@@ -570,20 +543,10 @@ function LessonView({
                     );
                   })}
                 </div>
-                <label className="lab-editor-label" htmlFor="lab-editor">
+                <span className="lab-editor-label">
                   {labIsRender ? t("Your HTML / CSS") : t("Your {0} code", language.name)}
-                </label>
-                <textarea
-                  id="lab-editor"
-                  aria-describedby="lab-editor-help"
-                  className="lab-editor"
-                  value={labDraft}
-                  spellCheck={false}
-                  rows={12}
-                  onChange={(event) => editLab(event.target.value)}
-                  onKeyDown={(event) => handleEditorKeyDown(event, labDraft, editLab, {language: language.id})}
-                />
-                <small id="lab-editor-help">{t("Tab indents or skips a closing bracket. Press Esc then Tab to move focus.")}</small>
+                </span>
+                <Editor title={lab.file} value={labDraft} onChange={editLab} smartEditing language={languageForFile(lab.file)} />
                 {labIsRender && (<div className="lab-preview">
                     <span className="lab-editor-label">{t("Live preview")}</span>
                     <iframe
@@ -654,7 +617,7 @@ function LessonView({
                 </p>
               </>))}
         </section>
-        <aside className="panel lesson-aside">
+        <aside className="panel lesson-aside lesson-side">
           <div className="section-head">
             <h2>{t("Quiz target")}</h2>
             <span className="tag">{language.name}</span>
@@ -690,7 +653,7 @@ function LessonView({
           <Notice>{t("Quiz answers and progress are saved in this browser. Only verified Python and typing exercises earn account XP and coins. Code-lab runs are sent to an external sandbox; account sync is coming later.")}</Notice>
         </aside>
       </div>
-    </>
+    </div>
   );
 }
 

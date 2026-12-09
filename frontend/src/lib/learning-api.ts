@@ -13,7 +13,12 @@ export type Problem = {
   starterCode: string;
   rewardXp: number;
   rewardCoins: number;
-  examples: { args: unknown[]; expected: unknown }[];
+  /** stdio: a whole program (stdin → stdout) in any of `languages`. */
+  format?: "stdio" | "function" | "sql";
+  languages?: string[];
+  /** Per-test limits for each language of a whole-program problem. */
+  limits?: Record<string, { timeMs: number; memoryMb: number }>;
+  examples: { args: unknown[]; expected: unknown; input?: string; output?: string }[];
 };
 export type Course = {
   id: string;
@@ -49,6 +54,8 @@ export type Exercise = {
 };
 export type Verdict = {
   explanation?: string;
+  /** Compiler message when a Java or C++ program did not compile. */
+  compileError?: string;
   status: string;
   passedCases: number;
   totalCases: number;
@@ -68,12 +75,39 @@ export const progress = () => request<Progress>("/learning/progress");
 export const problems = () => request<{ problems: Problem[] }>("/problems");
 export const problem = (id: string) =>
   request<{ problem: Problem }>(`/problems/${encodeURIComponent(id)}`);
-export const submit = (id: string, code: string) =>
+export const submit = (id: string, code: string, language?: string) =>
   request<Verdict>(`/problems/${encodeURIComponent(id)}/submit`, {
     method: "POST",
-    body: { code },
+    body: language ? { code, language } : { code },
     timeoutMs: 180000,
   });
+export type RunResult = {
+  status: string;
+  stdout: string;
+  stderr: string;
+  compileError: string | null;
+  timeMs: number | null;
+  memoryBytes: number | null;
+};
+/** Run a whole program once on custom input. Nothing is stored or rewarded. */
+export const runCode = (id: string, code: string, language: string, input: string) =>
+  request<RunResult>(`/problems/${encodeURIComponent(id)}/run`, {
+    method: "POST",
+    body: { code, language, input },
+    timeoutMs: 120000,
+  });
+
+/** Splits a Codeforces-style statement into its legend, input, output and note. */
+export function statementSections(statement: string) {
+  const parts = statement.split(/\n\n## (Input|Output|Note)\n/);
+  const sections: { legend: string; input?: string; output?: string; note?: string } = { legend: parts[0] };
+  for (let index = 1; index < parts.length; index += 2) {
+    const key = parts[index].toLowerCase() as "input" | "output" | "note";
+    sections[key] = parts[index + 1];
+  }
+  return sections;
+}
+export const isStdio = (problem: Pick<Problem, "format">) => problem.format === "stdio";
 export const copies = () =>
   request<{ exercises: Exercise[] }>("/copy-exercises");
 export const copy = (id: string) =>

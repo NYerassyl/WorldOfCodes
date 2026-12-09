@@ -6,6 +6,7 @@ import { createRankedSocket, battleServerOrigin } from "../lib/battle-socket";
 import { configureBattleApi } from "../lib/battle-api";
 import type { BattleMatch, MatchmakingPreferences } from "../lib/battle-api";
 import { Editor, Icon } from "../components/UI";
+import { statementSections } from "../lib/learning-api";
 import { DIFFICULTY_LABEL, formatElapsed, languageOf, presenceOf, verdictLabel } from "../components/battle/arena-kit";
 import { useNow, useOnline, usePrevious, usePulse, useReducedMotion } from "../components/battle/arena-fx";
 import { FightCard } from "../components/battle/ArenaParts";
@@ -351,6 +352,8 @@ function LiveMatch({
 }) {
   const match = state.match as BattleMatch;
   const { problem, busy } = state;
+  // Practice problems are whole programs (stdin → stdout); older ones call a function.
+  const wholeProgram = Boolean(problem && (problem.functionName === "" || problem.language === "cpp"));
   const reduced = useReducedMotion();
   const rules = match.rules ?? state.rules;
   const me = match.players.find((player) => player.userId === userId);
@@ -427,21 +430,40 @@ function LiveMatch({
                 <span className="arena-tag">{battleLanguage(problem.language).name}</span>
               </div>
               <h2 className="arena-problem-title">{t(problem.title)}</h2>
-              <p className="arena-statement">{t(problem.statement)}</p>
+              {(() => {
+                const sections = statementSections(problem.statement);
+                return (
+                  <>
+                    <p className="arena-statement">{t(sections.legend)}</p>
+                    {sections.input && (
+                      <>
+                        <h3 className="arena-panel-title">{t("Input")}</h3>
+                        <p className="arena-statement">{t(sections.input)}</p>
+                      </>
+                    )}
+                    {sections.output && (
+                      <>
+                        <h3 className="arena-panel-title">{t("Output")}</h3>
+                        <p className="arena-statement">{t(sections.output)}</p>
+                      </>
+                    )}
+                  </>
+                );
+              })()}
               <h3 className="arena-panel-title">{t("Public examples")}</h3>
               {problem.examples.map((sample, index) => (
                 <div className="arena-example" key={index}>
                   <span className="arena-example-no arena-mono">#{index + 1}</span>
                   <pre>
-                    {problem.language === "cpp"
+                    {wholeProgram
                       ? t("Input:\n{0}\nExpected output:\n{1}", String(sample.args), String(sample.expected))
                       : `${t("Arguments:")} ${JSON.stringify(sample.args)}\n${t("Returns:")} ${JSON.stringify(sample.expected)}`}
                   </pre>
                 </div>
               ))}
               <p className="arena-note">
-                {problem.language === "cpp" ? (
-                  t("Write a complete C++ program: read from stdin and print the answer to stdout.")
+                {wholeProgram ? (
+                  t("Write a complete {0} program: read from standard input and print the answer to standard output.", battleLanguage(problem.language).name)
                 ) : (
                   <>
                     {t("Write the complete")} <code>{problem.functionName}</code> {battleLanguage(problem.language).name}{" "}
@@ -475,7 +497,7 @@ function LiveMatch({
             title={`${battleLanguage(problem?.language).file} · ${battleLanguage(problem?.language).name}`}
             value={state.code}
             onChange={session.setCode}
-            placeholder={t("Loading the server starter function…")}
+            placeholder={wholeProgram ? t("Write a full program. It reads standard input and prints to standard output.") : t("Loading the server starter function…")}
             smartEditing
             language={problem?.language ?? "python"}
           />
