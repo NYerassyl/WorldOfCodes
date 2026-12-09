@@ -6,10 +6,11 @@ import { getPublicProblemBank } from '../src/problems/service.js';
 import { solutions } from '../../../tests/solutions.mjs';
 
 test('battle solution fixtures cover every learning-pack program',()=>{
-  for(const problem of advancedProblems.filter(problem=>problem.language==='python')){
+  for(const problem of advancedProblems){
     const source=solutions[problem.id];
     assert.equal(typeof source,'string',`missing solution fixture for ${problem.id}`);
-    assert.ok(source.includes(`def ${problem.functionName}(`),`${problem.id} fixture defines ${problem.functionName}`);
+    // Seeded practice problems are whole programs, so the fixtures read stdin.
+    if(problem.language==='python')assert.ok(/input\(\)|sys\.stdin/.test(source),`${problem.id} fixture reads stdin`);
   }
 });
 

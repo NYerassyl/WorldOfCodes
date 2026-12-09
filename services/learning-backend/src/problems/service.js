@@ -2,6 +2,8 @@ import { AppError, isUniqueError, notFound } from '../lib/errors.js';
 import { judgeLearning } from './learningJudge.js';
 import { ensurePrerequisite } from '../learning/prerequisites.js';
 import { logLimitViolation } from './limitAudit.js';
+import { isStdioProblem, problemLanguages } from './stdio.js';
+import { runStdio } from './stdioJudge.js';
 
 // MEMORY_LIMIT and OUTPUT_LIMIT are faults of the submitted code, so they count
 // as an attempt; the database enum only stores RUNTIME_ERROR for them, and the
@@ -46,11 +48,14 @@ async function recentPracticeSubmission(prisma, { userId, problemId, sourceCode 
   });
 }
 
-export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=judgeLearning}) {
+export async function submitProblem(prisma,{userId,problemId,sourceCode,language,judge=judgeLearning}) {
   const problem=await prisma.problem.findFirst({where:{id:problemId,isPublished:true},
     include:{testCases:{orderBy:{position:'asc'}},lesson:{include:{topic:{include:{course:true}}}}}});
   if(!problem || (problem.lesson && !problem.lesson.topic.course.isPublished))throw notFound();
   if(!['python','sql','javascript','java','cpp'].includes(problem.language))throw new AppError(503,'JUDGE_UNAVAILABLE','No judge for language');
+  // Whole-program problems accept every supported language; the rest only their own.
+  const chosen=language??problem.language;
+  if(!problemLanguages(problem).includes(chosen))throw new AppError(400,'UNSUPPORTED_LANGUAGE',`Submit this problem in: ${problemLanguages(problem).join(', ')}`);
   // A repeated identical submission returns the stored result, so the client
   // still sees the same 200 response without another judge run or a second row.
   const recent = await recentPracticeSubmission(prisma,{userId,problemId,sourceCode});
@@ -58,10 +63,10 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=ju
     totalCases:recent.totalCases,rewarded:false,earnedXp:0,earnedCoins:0,
     ...(recent.status==='ACCEPTED'&&problem.editorial?{explanation:problem.editorial}:{})};
   await ensurePrerequisite(prisma,userId,problem.lesson);
-  const verdict=await judge({language:problem.language,sourceCode,functionName:problem.functionName,cases:problem.testCases});
+  const verdict=await judge({language:chosen,sourceCode,functionName:problem.functionName,cases:problem.testCases});
   if(!JUDGE_VERDICTS.includes(verdict?.status))
     throw new AppError(503,'JUDGE_UNAVAILABLE','Judge did not return a trustworthy verdict');
-  logLimitViolation(verdict.status,{userId,problemId,language:problem.language});
+  logLimitViolation(verdict.status,{userId,problemId,language:chosen});
   const status=STORED_VERDICT[verdict.status]??verdict.status;
   const record=async(tx,rewarding)=>{
     const submission=await tx.submission.create({data:{userId,problemId,sourceCode,status,
@@ -82,6 +87,7 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=ju
     return {submissionId:submission.id,status,passedCases:verdict.passedCases,
       totalCases:verdict.totalCases,rewarded:rewarding,earnedXp:rewarding?problem.rewardXp:0,
       earnedCoins:rewarding?problem.rewardCoins:0,
+      ...(typeof verdict.compileError==='string'?{compileError:verdict.compileError.slice(0,4000)}:{}),
       ...(verdict.status==='ACCEPTED'&&problem.editorial?{explanation:problem.editorial}:{})};
   };
   if(verdict.status!=='ACCEPTED')return prisma.$transaction(tx=>record(tx,false));
@@ -94,5 +100,25 @@ export async function submitProblem(prisma,{userId,problemId,sourceCode,judge=ju
       if(!completion)throw e;
       return prisma.$transaction(tx=>record(tx,false));
     }
+  }
+}
+
+// Custom invocation for whole-program problems: one run on the player's own
+// input. Nothing is stored and nothing is rewarded. One run per player at a
+// time, with a short pause between runs, keeps the judge fair to everyone.
+const RUN_PAUSE_MS=(()=>{const raw=Number(process.env.PRACTICE_RUN_PAUSE_MS);return Number.isFinite(raw)&&raw>=0?raw:1500;})();
+const running=new Map();
+export async function runProblemCode(prisma,{userId,problemId,sourceCode,language,input,runner=runStdio}) {
+  const problem=await prisma.problem.findFirst({where:{id:problemId,isPublished:true},select:{id:true,language:true,functionName:true}});
+  if(!problem)throw notFound();
+  if(!isStdioProblem(problem))throw new AppError(400,'RUN_UNSUPPORTED','Custom runs are available for whole-program problems only');
+  if(!problemLanguages(problem).includes(language))throw new AppError(400,'UNSUPPORTED_LANGUAGE',`Run this problem in: ${problemLanguages(problem).join(', ')}`);
+  const last=running.get(userId);
+  if(last==='busy'||(typeof last==='number'&&Date.now()-last<RUN_PAUSE_MS))throw new AppError(429,'RUN_COOLDOWN','Wait a moment before running again');
+  running.set(userId,'busy');
+  try{
+    return await runner({language,sourceCode,input});
+  }finally{
+    running.set(userId,Date.now());
   }
 }

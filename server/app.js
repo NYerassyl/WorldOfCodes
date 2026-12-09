@@ -108,6 +108,7 @@ export function createApp({
       "/problems/:id/submit",
       "/learning/lessons/:id/run-example",
       "/copy-exercises/:id/submit",
+      "/problems/:id/run",
       "/trace/exercises/:exerciseId/attempts",
       "/battle/matches/:matchId/submit",
     ],

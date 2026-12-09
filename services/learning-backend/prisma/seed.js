@@ -4,9 +4,12 @@ import { advancedLessons, advancedProblems } from './learningPack.js';
 import { javascriptLessons } from './seedDataJs.js';
 import { javaLessons } from './seedDataJava.js';
 import { cppLessons } from './seedDataCpp.js';
+import { toStdio } from './stdioFormat.js';
 const prisma = new PrismaClient();
 function reward(d) { return d==='EASY' ? {rewardXp:20,rewardCoins:5} : d==='MEDIUM' ? {rewardXp:35,rewardCoins:9} : {rewardXp:60,rewardCoins:15}; }
-async function addProblem(p,lessonId,topicSlug) {
+async function addProblem(source,lessonId,topicSlug) {
+  // Practice problems are seeded in Codeforces style: whole programs, any language.
+  const p=toStdio(source);
   const data={lessonId,title:p.title,statement:p.statement,language:p.language||'python',topicSlug,practiceLevel:p.practiceLevel||null,editorial:p.explanation?p.explanation+"\n\n"+p.complexity:null,difficulty:p.difficulty,functionName:p.functionName,starterCode:p.starterCode,...(p.practiceLevel?{rewardXp:[20,30,40,55,75][p.practiceLevel-1],rewardCoins:[5,7,10,14,20][p.practiceLevel-1]}:reward(p.difficulty)),isPublished:true};
   await prisma.problem.upsert({where:{id:p.id},create:{id:p.id,...data},update:data});
   for(let i=0;i<p.cases.length;i++){

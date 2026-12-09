@@ -271,7 +271,8 @@ test(
               if (pythonProblems.length === 0) continue;
               pythonLessonIds.push(l.id);
               for (const p of pythonProblems) {
-                assert.ok(p.starterCode.startsWith("def "));
+                // Codeforces-style practice: an empty editor, any language.
+                assert.equal(p.starterCode, "");
                 const r = await submit(p.id);
                 assert.equal(r.status, 200, JSON.stringify(r.body));
                 assert.equal(r.body.status, "ACCEPTED", p.id);
