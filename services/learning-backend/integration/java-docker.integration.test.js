@@ -21,7 +21,12 @@ const cases = [
 
 test('accepts a correct instance-method solution', { skip }, async () => {
   const r = await judgeJava({ sourceCode: 'class Solution { int sumArray(int[] nums){ int s=0; for(int n:nums) s+=n; return s; } }', functionName: 'sumArray', cases });
-  assert.deepEqual(r, { status: 'ACCEPTED', passedCases: 3, totalCases: 3 });
+  assert.equal(r.status, 'ACCEPTED');
+  assert.equal(r.passedCases, 3);
+  assert.equal(r.totalCases, 3);
+  assert.ok(Number.isInteger(r.runtimeMs) && r.runtimeMs >= 0, 'runtime is measured in ms');
+  assert.ok(r.memoryBytes === null || Number.isInteger(r.memoryBytes), 'memory is measured or null');
+  assert.deepEqual(r.cases.map(item => item.status), ['PASSED', 'PASSED', 'PASSED']);
 });
 
 test('accepts a static-method solution and coerces String/boolean/array types', { skip }, async () => {
@@ -44,11 +49,13 @@ test('a compile error is a RUNTIME_ERROR, not a judge failure', { skip }, async 
 test('a thrown exception is a RUNTIME_ERROR', { skip }, async () => {
   const r = await judgeJava({ sourceCode: 'class Solution { int sumArray(int[] nums){ throw new RuntimeException("x"); } }', functionName: 'sumArray', cases });
   assert.equal(r.status, 'RUNTIME_ERROR');
+  assert.deepEqual(r.cases.map(item => item.status), ['RUNTIME_ERROR', 'NOT_RUN', 'NOT_RUN']);
 });
 
 test('an endless loop is bounded by the execution timeout', { skip }, async () => {
   const r = await judgeJava({ sourceCode: 'class Solution { int sumArray(int[] nums){ while(true){} } }', functionName: 'sumArray', cases, executionTimeoutMs: 800 });
   assert.equal(r.status, 'TIME_LIMIT');
+  assert.deepEqual(r.cases.map(item => item.status), ['TIME_LIMIT', 'NOT_RUN', 'NOT_RUN']);
 });
 
 test('runJavaExample returns the value without judging', { skip }, async () => {

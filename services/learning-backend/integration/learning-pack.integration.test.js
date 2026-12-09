@@ -55,7 +55,9 @@ test('original learning pack: real isolated Python/SQL, shared history and saved
     });
     await t.test('SQL executes as a read-only role, times out and has no canonical account access',async()=>{
       const fixture=advancedProblems.find(p=>p.id==='pack-quiet').cases[0][0][0];
-      assert.deepEqual(await runSqlQuery({sourceCode:'SELECT current_user AS role',fixture}),{status:'EXECUTED',value:[{role:'judge'}]});
+      // runSqlQuery also reports measured timeMs; assert only the verdict data.
+      const {status,value}=await runSqlQuery({sourceCode:'SELECT current_user AS role',fixture});
+      assert.deepEqual({status,value},{status:'EXECUTED',value:[{role:'judge'}]});
       assert.equal((await runSqlQuery({sourceCode:'WITH erased AS (DELETE FROM learners RETURNING id) SELECT * FROM erased',fixture})).status,'RUNTIME_ERROR');
       assert.equal((await runSqlQuery({sourceCode:'SELECT * FROM "User"',fixture})).status,'RUNTIME_ERROR');
       assert.equal((await runSqlQuery({sourceCode:'SELECT pg_sleep(5)',fixture})).status,'TIME_LIMIT');

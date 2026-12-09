@@ -24,7 +24,44 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
       { userId: 'player-a', seat: 0, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 },
       { userId: 'player-b', seat: 1, submittedAt: null, submissionsUsed: 0, pendingAttempts: 0 }
     ]).map(player => ({ pendingAttempts: 0, lastActiveAt: new Date(), ...player })),
-    draws: [], ratingDeltas: [], reservations: 0, findManyArgs: null
+    draws: [], ratingDeltas: [], reservations: 0, findManyArgs: null,
+    submissions: [], submissionCases: []
+  };
+  const battleSubmission = {
+    create: async ({ data }) => {
+      if (state.submissions.some(row => row.matchId === data.matchId && row.userId === data.userId && row.codeHash === data.codeHash)) {
+        throw Object.assign(new Error('unique'), { code: 'P2002' });
+      }
+      const row = { id: 'bs-' + (state.submissions.length + 1), verdict: null, judgedAt: null, submittedAt: new Date(), ...data };
+      state.submissions.push(row);
+      return row;
+    },
+    findUnique: async ({ where }) => {
+      const key = where.matchId_userId_codeHash;
+      const row = state.submissions.find(item => item.matchId === key.matchId && item.userId === key.userId && item.codeHash === key.codeHash);
+      return row ? { ...row, cases: state.submissionCases.filter(item => item.submissionId === row.id) } : null;
+    },
+    findMany: async ({ where }) => state.submissions.filter(item =>
+      item.matchId === where.matchId && item.userId === where.userId && Boolean(item.judgedAt)),
+    updateMany: async ({ where, data }) => {
+      const row = state.submissions.find(item => item.id === where.id);
+      if (!row || (where.judgedAt === null && row.judgedAt)) return { count: 0 };
+      Object.assign(row, data);
+      return { count: 1 };
+    },
+    deleteMany: async ({ where }) => {
+      const before = state.submissions.length;
+      state.submissions = state.submissions.filter(row => {
+        if (where.id && row.id !== where.id) return true;
+        if (where.judgedAt === null && row.judgedAt) return true;
+        if (where.submittedAt?.lte && row.submittedAt > where.submittedAt.lte) return true;
+        return false;
+      });
+      return { count: before - state.submissions.length };
+    }
+  };
+  const battleSubmissionCase = {
+    createMany: async ({ data }) => { state.submissionCases.push(...data.map(row => ({ ...row }))); return { count: data.length }; }
   };
   const snapshot = () => ({
     id: 'match-1', type: state.type, status: state.status, problemId: 'problem-1',
@@ -111,7 +148,9 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
         state.draws.push({ userId: where.userId, data });
         return applyData(ratingRow(where.userId), data);
       }
-    }
+    },
+    battleSubmission,
+    battleSubmissionCase
   };
   const prisma = {
     state,
@@ -121,6 +160,8 @@ function createMatchPrisma({ startedAt = new Date(), players, type = 'RANKED' } 
       findMany: async args => { state.findManyArgs = args; return state.status === 'ACTIVE' ? [{ id: 'match-1' }] : []; }
     },
     matchPlayer,
+    battleSubmission,
+    battleSubmissionCase,
     problem: {
       findFirst: async () => ({ id: 'problem-1', language: 'python', functionName: 'solve', testCases: [{ argsJson: '[]', expectedJson: '1' }] })
     },
@@ -225,8 +266,8 @@ test('parallel submissions cannot exceed the per-player cap', async () => {
     await new Promise(resolve => setTimeout(resolve, 5));
     return { status: 'WRONG_ANSWER', passedCases: 0, totalCases: 1 };
   };
-  const results = await Promise.allSettled(Array.from({ length: 6 }, () =>
-    submitBattleSolution(prisma, { matchId: 'match-1', userId: 'player-a', sourceCode: 'solution', judge })));
+  const results = await Promise.allSettled(Array.from({ length: 6 }, (_, index) =>
+    submitBattleSolution(prisma, { matchId: 'match-1', userId: 'player-a', sourceCode: 'wrong-' + index, judge })));
   const rejected = results.filter(result => result.status === 'rejected');
   assert.equal(judged, MATCH_RULES.submissionLimit);
   assert.equal(rejected.length, 6 - MATCH_RULES.submissionLimit);
@@ -243,8 +284,8 @@ test('parallel accepted solutions settle once and the judge is capped', async ()
     await new Promise(resolve => setTimeout(resolve, 5));
     return { status: 'ACCEPTED', passedCases: 1, totalCases: 1 };
   };
-  const results = await Promise.allSettled(Array.from({ length: 6 }, () =>
-    submitBattleSolution(prisma, { matchId: 'match-1', userId: 'player-a', sourceCode: 'solution', judge })));
+  const results = await Promise.allSettled(Array.from({ length: 6 }, (_, index) =>
+    submitBattleSolution(prisma, { matchId: 'match-1', userId: 'player-a', sourceCode: 'accepted-' + index, judge })));
   const rejected = results.filter(result => result.status === 'rejected');
   assert.equal(judged, MATCH_RULES.submissionLimit);
   assert.equal(rejected.length, 6 - MATCH_RULES.submissionLimit);
@@ -349,19 +390,20 @@ test('when both players have used all submissions the rejected attempt settles a
   assert.ok(prisma.state.ratingDeltas.every(row => row.data.ratingDelta === 0));
 });
 
-test('a memory or output limit verdict consumes the attempt and is stored as RUNTIME_ERROR', async () => {
+test('a memory or output limit verdict consumes the attempt and keeps its exact form', async () => {
   for (const judged of ['MEMORY_LIMIT', 'OUTPUT_LIMIT']) {
     const prisma = createMatchPrisma();
     const result = await submitBattleSolution(prisma, {
       matchId: 'match-1', userId: 'player-a', sourceCode: 'bomb',
       judge: async () => ({ status: judged, passedCases: 0, totalCases: 1 })
     });
-    assert.equal(result.status, 'RUNTIME_ERROR');
+    assert.equal(result.status, judged, 'the response keeps the exact verdict');
     assert.equal(result.submissionsUsed, 1);
     const me = prisma.state.players.find(player => player.userId === 'player-a');
     assert.equal(me.submissionsUsed, 1);
     assert.equal(me.pendingAttempts, 0);
-    assert.equal(me.verdict, 'RUNTIME_ERROR');
+    assert.equal(me.verdict, 'RUNTIME_ERROR', 'MatchPlayer keeps the SubmissionStatus enum');
+    assert.equal(prisma.state.submissions[0].verdict, judged, 'the ledger stores the exact verdict');
     assert.equal(prisma.state.status, 'ACTIVE');
   }
 });

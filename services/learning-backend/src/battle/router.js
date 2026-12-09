@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { asyncRoute, ensureKeys, AppError } from '../lib/errors.js';
 import { createFriendlyInvite, forfeitBattleMatch, getActiveMatchForUser, getLeaderboard, getMatchForUser, getMyRating, joinFriendlyInvite, markMatchReady, submitBattleSolution, touchActiveMatch } from './service.js';
 import { BATTLE_LANGUAGES, publicMatchRules } from './rules.js';
+import { listOwnBattleSubmissions } from './submissions.js';
 import { MatchmakingQueue } from './matchmaking.js';
 
 export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(prisma), judge, notifier, region = 'primary' } = {}) {
@@ -85,6 +86,10 @@ export function createBattleRouter(prisma, auth, { queue = new MatchmakingQueue(
   }));
   router.get('/battle/matches/:matchId', auth, asyncRoute(async (req, res) =>
     res.json(await getMatchForUser(prisma, req.params.matchId, req.auth.userId))));
+  // Own submission history only: the opponent's code and the hidden test data
+  // are never part of this payload.
+  router.get('/battle/matches/:matchId/submissions', auth, asyncRoute(async (req, res) =>
+    res.json(await listOwnBattleSubmissions(prisma, { matchId: req.params.matchId, userId: req.auth.userId }))));
 
   // Pre-match lobby: each participant presses Ready once. The server starts the
   // match (and the time limit) only when both are ready; a repeat press is

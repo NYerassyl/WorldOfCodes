@@ -5,12 +5,43 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AppError } from '../lib/errors.js';
 import { classifyDockerFailure, memoryFlags, reapContainer } from './dockerSandbox.js';
+import { buildCase, finalizeVerdict, skippedCases } from './judgeMetrics.js';
 
 // C++ has no reflection, so it uses the classic competitive-programming contract:
 // the solution is a full program that reads stdin and writes stdout. A test case's
 // argsJson is the stdin to feed (a JSON string) and expectedJson is the expected
 // stdout (a JSON string); comparison ignores trailing whitespace.
 const COMPILE_WORKER = `g++ -O2 -std=c++17 -o /workspace/solution_bin /workspace/solution.cpp 2>/workspace/compile.err && printf OK > /workspace/compile.status || printf FAIL > /workspace/compile.status`;
+
+// Runs the user's binary between two wall-clock reads and reports the cgroup
+// peak memory on stderr, prefixed with a per-run nonce so the last marker line
+// (printed by this shell, after the program exited) is the trustworthy one.
+// Container startup is not part of the measured window.
+const RUN_WORKER = `START=$(date +%s%N)
+/workspace/solution_bin
+RC=$?
+END=$(date +%s%N)
+PEAK=$(cat /sys/fs/cgroup/memory.peak 2>/dev/null || true)
+if [ -n "$PEAK" ]; then
+  printf 'WOC_META %s {"ms":%s,"memory":%s}\\n' "$1" "$(( (END - START) / 1000000 ))" "$PEAK" >&2
+else
+  printf 'WOC_META %s {"ms":%s,"memory":null}\\n' "$1" "$(( (END - START) / 1000000 ))" >&2
+fi
+exit $RC
+`;
+
+/** Metrics the run wrapper printed for this exact run, or null when absent. */
+function runMetrics(stderr, nonce) {
+  const marker = `WOC_META ${nonce} `;
+  const line = String(stderr || '').split(/\r?\n/).reverse().find(row => row.startsWith(marker));
+  if (!line) return {};
+  try {
+    const parsed = JSON.parse(line.slice(marker.length));
+    return { timeMs: parsed.ms, memoryBytes: parsed.memory };
+  } catch {
+    return {};
+  }
+}
 
 function normalizeOutput(text) {
   return String(text).replace(/\r\n/g, '\n').split('\n').map(line => line.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
@@ -50,6 +81,7 @@ function compileOnce(directory, image, timeoutMs) {
 function runCase(directory, image, stdin, timeoutMs) {
   return new Promise((resolve, reject) => {
     const containerName = `woc-cpp-run-${randomUUID()}`;
+    const nonce = randomUUID();
     const dockerArgs = [
       'run', '--name', containerName, '--label', 'woc.judge=1', '--pull=never', '--network=none', '--read-only',
       '--cap-drop=ALL', '--security-opt=no-new-privileges',
@@ -57,19 +89,20 @@ function runCase(directory, image, stdin, timeoutMs) {
       '--user=65534:65534', '--ulimit=nofile=64:64',
       '--tmpfs=/tmp:rw,nosuid,nodev,size=8m',
       '--mount', `type=bind,src=${directory},dst=/workspace,readonly`,
-      '-i', image, '/workspace/solution_bin'
+      '-i', '--entrypoint', 'sh', image, '-c', RUN_WORKER, 'sh', nonce
     ];
-    const child = execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 262_144, windowsHide: true }, async (err, stdout) => {
+    const child = execFile('docker', dockerArgs, { timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 262_144, windowsHide: true }, async (err, stdout, stderr) => {
       const state = await reapContainer(containerName);
+      const metrics = runMetrics(stderr, nonce);
       if (err) {
         // A non-zero exit from the user's program (including os._exit/128+n and
         // a crash) is a runtime error, not a judge outage. Output overflow is
         // OUTPUT_LIMIT and an OOM kill is MEMORY_LIMIT.
         const status = classifyDockerFailure(err, { state });
-        if (status) return resolve({ status });
+        if (status) return resolve({ status, ...metrics });
         return reject(new AppError(503, 'JUDGE_UNAVAILABLE', 'Isolated Docker judge is not available; no verdict was stored'));
       }
-      return resolve({ status: 'EXECUTED', value: stdout });
+      return resolve({ status: 'EXECUTED', value: stdout, ...metrics });
     });
     child.stdin.on('error', () => {});
     child.stdin.end(typeof stdin === 'string' ? stdin : '');
@@ -87,18 +120,24 @@ export async function judgeCpp({ sourceCode, cases, image = process.env.CPP_JUDG
     // The compile step writes the binary here as uid 65534, so the dir must be writable.
     await chmod(directory, 0o777);
     const compiled = await compileOnce(directory, image, compileTimeoutMs);
-    if (compiled.status !== 'COMPILED') return { status: compiled.status, passedCases: 0, totalCases: cases.length };
+    if (compiled.status !== 'COMPILED') return finalizeVerdict(compiled.status, skippedCases([], cases.length), cases.length);
 
-    let passedCases = 0;
-    for (const c of cases) {
+    const results = [];
+    for (const [position, c] of cases.entries()) {
       const stdin = JSON.parse(c.argsJson);
       const expected = JSON.parse(c.expectedJson);
       const run = await runCase(directory, image, stdin, timeoutMs);
-      if (run.status !== 'EXECUTED') return { status: run.status, passedCases, totalCases: cases.length };
-      if (normalizeOutput(run.value) !== normalizeOutput(expected)) return { status: 'WRONG_ANSWER', passedCases, totalCases: cases.length };
-      passedCases++;
+      if (run.status !== 'EXECUTED') {
+        results.push(buildCase(position, run.status, run));
+        return finalizeVerdict(run.status, skippedCases(results, cases.length), cases.length);
+      }
+      if (normalizeOutput(run.value) !== normalizeOutput(expected)) {
+        results.push(buildCase(position, 'WRONG_ANSWER', run));
+        return finalizeVerdict('WRONG_ANSWER', skippedCases(results, cases.length), cases.length);
+      }
+      results.push(buildCase(position, 'PASSED', run));
     }
-    return { status: 'ACCEPTED', passedCases, totalCases: cases.length };
+    return finalizeVerdict('ACCEPTED', results, cases.length);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

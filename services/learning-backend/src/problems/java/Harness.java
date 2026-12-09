@@ -39,8 +39,13 @@ public final class Harness {
 
       Object[] out = new Object[1];
       Throwable[] err = new Throwable[1];
+      long[] elapsedMs = new long[] { -1L };
       Thread worker = new Thread(() -> {
-        try { out[0] = method.invoke(instance, call); }
+        try {
+          long startedAt = System.nanoTime();
+          out[0] = method.invoke(instance, call);
+          elapsedMs[0] = (System.nanoTime() - startedAt) / 1_000_000L;
+        }
         catch (Throwable t) { err[0] = t; }
       });
       worker.setDaemon(true);
@@ -49,10 +54,23 @@ public final class Harness {
       if (worker.isAlive()) { System.out.print("{\"ok\":false,\"timedOut\":true}"); System.exit(0); }
       if (err[0] != null) { System.out.print("{\"ok\":false}"); return; }
 
-      System.out.print("{\"ok\":true,\"value\":" + Json.write(out[0]) + "}");
+      long peak = peakBytes();
+      System.out.print("{\"ok\":true,\"ms\":" + elapsedMs[0] + ",\"memory\":" +
+        (peak >= 0 ? Long.toString(peak) : "null") + ",\"value\":" + Json.write(out[0]) + "}");
     } catch (Throwable t) {
       System.out.print("{\"ok\":false}");
     }
+  }
+
+  /** Peak resident set of this process; -1 when /proc is unavailable. */
+  private static long peakBytes() {
+    try {
+      for (String line : java.nio.file.Files.readAllLines(java.nio.file.Paths.get("/proc/self/status"))) {
+        if (line.startsWith("VmHWM:")) return Long.parseLong(line.trim().split("\\s+")[1]) * 1024L;
+      }
+    } catch (Throwable ignored) {
+    }
+    return -1L;
   }
 
   private static Method findMethod(Class<?> type, String name, int arity) {

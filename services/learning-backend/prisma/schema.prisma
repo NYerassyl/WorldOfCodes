@@ -20,6 +20,28 @@ enum SubmissionStatus {
   TIME_LIMIT
 }
 
+// Battle verdicts keep the exact judge outcome. Unlike SubmissionStatus (which
+// normalizes MEMORY_LIMIT/OUTPUT_LIMIT to RUNTIME_ERROR), BattleSubmission must
+// record the precise reason a submission failed.
+enum BattleVerdict {
+  ACCEPTED
+  WRONG_ANSWER
+  RUNTIME_ERROR
+  TIME_LIMIT
+  MEMORY_LIMIT
+  OUTPUT_LIMIT
+}
+
+enum BattleCaseStatus {
+  PASSED
+  NOT_RUN
+  WRONG_ANSWER
+  RUNTIME_ERROR
+  TIME_LIMIT
+  MEMORY_LIMIT
+  OUTPUT_LIMIT
+}
+
 enum MatchType {
   RANKED
   FRIENDLY
@@ -82,6 +104,7 @@ model User {
   createdFriendBattles FriendBattle[]  @relation("FriendBattleCreator")
   matchQueueTicket    MatchQueueTicket?
   matchReservations   MatchReservation[]
+  battleSubmissions   BattleSubmission[]
 }
 
 model AuthSession {
@@ -291,6 +314,7 @@ model Match {
   players     MatchPlayer[]
   friendBattle FriendBattle?
   reservations MatchReservation[]
+  submissions BattleSubmission[]
 
   @@index([problemId])
   @@index([winnerId])
@@ -325,6 +349,45 @@ model MatchPlayer {
   @@id([matchId, userId])
   @@unique([matchId, seat])
   @@index([userId])
+}
+
+// One row per duel submission attempt. The row is created before judging with a
+// null verdict (a claim), so the unique key below is also the database-level
+// guard that rejects a repeated identical submission without running the judge
+// or consuming an attempt. Hidden test inputs/expected values are never stored
+// here: case rows keep only position/status/time.
+model BattleSubmission {
+  id          String        @id @default(uuid())
+  matchId     String
+  userId      String
+  language    String
+  sourceCode  String        @db.Text
+  codeHash    String
+  verdict     BattleVerdict?
+  runtimeMs   Int?
+  memoryBytes Int?
+  passedCases Int?
+  totalCases  Int?
+  submittedAt DateTime      @default(now())
+  judgedAt    DateTime?
+  match       Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  cases       BattleSubmissionCase[]
+
+  @@unique([matchId, userId, codeHash])
+  @@index([matchId, userId, submittedAt])
+  @@index([userId, submittedAt])
+}
+
+model BattleSubmissionCase {
+  id           String           @id @default(uuid())
+  submissionId String
+  position     Int
+  status       BattleCaseStatus
+  timeMs       Int?
+  submission   BattleSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, position])
 }
 
 model Rating {

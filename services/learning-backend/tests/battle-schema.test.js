@@ -123,6 +123,40 @@ test('AFK activity tracking is additive and independent of socket disconnects', 
   assert.doesNotMatch(activity, /DROP |DELETE /);
 });
 
+test('duel submission ledger is a later additive migration with an exact-code unique key', () => {
+  const ledger = read('../prisma/migrations/20261208180000_battle_submissions/migration.sql');
+  assert.ok('20261208180000_battle_submissions' > '20261208170000_match_player_last_active');
+
+  const submission = model('BattleSubmission');
+  assert.match(submission, /matchId\s+String/);
+  assert.match(submission, /userId\s+String/);
+  assert.match(submission, /sourceCode\s+String\s+@db\.Text/);
+  assert.match(submission, /codeHash\s+String/);
+  assert.match(submission, /verdict\s+BattleVerdict\?/);
+  assert.match(submission, /runtimeMs\s+Int\?/);
+  assert.match(submission, /memoryBytes\s+Int\?/);
+  assert.match(submission, /@@unique\(\[matchId, userId, codeHash\]\)/);
+  assert.match(submission, /onDelete: Cascade/);
+  assert.match(submission, /onDelete: Restrict/);
+  const cases = model('BattleSubmissionCase');
+  assert.match(cases, /status\s+BattleCaseStatus/);
+  assert.match(cases, /@@unique\(\[submissionId, position\]\)/);
+  assert.match(model('User'), /battleSubmissions\s+BattleSubmission\[\]/);
+  assert.match(model('Match'), /submissions\s+BattleSubmission\[\]/);
+
+  assert.match(schema, /enum BattleVerdict \{\s+ACCEPTED\s+WRONG_ANSWER\s+RUNTIME_ERROR\s+TIME_LIMIT\s+MEMORY_LIMIT\s+OUTPUT_LIMIT\s+\}/);
+  assert.match(schema, /enum BattleCaseStatus \{\s+PASSED\s+NOT_RUN\s+WRONG_ANSWER\s+RUNTIME_ERROR\s+TIME_LIMIT\s+MEMORY_LIMIT\s+OUTPUT_LIMIT\s+\}/);
+  assert.match(ledger, /CREATE TYPE "BattleVerdict" AS ENUM \('ACCEPTED', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT', 'MEMORY_LIMIT', 'OUTPUT_LIMIT'\)/);
+  assert.match(ledger, /CREATE TYPE "BattleCaseStatus" AS ENUM \('PASSED', 'NOT_RUN', 'WRONG_ANSWER', 'RUNTIME_ERROR', 'TIME_LIMIT', 'MEMORY_LIMIT', 'OUTPUT_LIMIT'\)/);
+  for (const name of ['BattleSubmission', 'BattleSubmissionCase']) {
+    assert.match(ledger, new RegExp('CREATE TABLE "' + name + '"'));
+  }
+  assert.match(ledger, /CREATE UNIQUE INDEX "BattleSubmission_matchId_userId_codeHash_key" ON "BattleSubmission"\("matchId", "userId", "codeHash"\)/);
+  assert.match(ledger, /REFERENCES "Match"\("id"\) ON DELETE CASCADE/);
+  assert.match(ledger, /REFERENCES "User"\("id"\) ON DELETE RESTRICT/);
+  assert.doesNotMatch(ledger, /DROP TABLE|DROP TYPE|DROP INDEX|DELETE FROM|UPDATE "|ALTER TABLE "User"|ALTER TABLE "Match"|ALTER TABLE "Problem"/);
+});
+
 test('FriendBattle is one-to-one with Match and has unique inviteCode', () => {
   const m = model('FriendBattle');
   assert.match(m, /matchId\s+String\s+@unique/);

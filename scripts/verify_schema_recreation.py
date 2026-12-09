@@ -52,6 +52,7 @@ EXPECTED_PRISMA_MIGRATIONS = [
     "20261208150000_match_lobby_ready",
     "20261208160000_rating_seasons",
     "20261208170000_match_player_last_active",
+    "20261208180000_battle_submissions",
 ]
 
 
@@ -157,6 +158,8 @@ def prisma_check():
         tables = public_tables(conn)
         if not {"MatchQueueTicket", "MatchQueuePresence", "MatchReservation"}.issubset(tables):
             abort("Required durable matchmaking tables are missing.")
+        if not {"BattleSubmission", "BattleSubmissionCase"}.issubset(tables):
+            abort("Required duel submission ledger tables are missing.")
         if "woc_fastapi_revision" in tables:
             abort("Alembic version table appeared before the Alembic step.")
         if conn.scalar(text("SELECT to_regclass('public.woc_profile_activity')")) is not None:

@@ -14,7 +14,8 @@ import {
   createCopyRouter, resolveAuthSession, judgePython, getJudgableProblem
 } from '../src/index.js';
 import { errorMiddleware } from '../src/lib/errors.js';
-import { createFriendlyInvite, createMatch, joinFriendlyInvite, markMatchReady, submitBattleSolution } from '../src/battle/service.js';
+import { createFriendlyInvite, createMatch, forfeitBattleMatch, joinFriendlyInvite, markMatchReady, submitBattleSolution } from '../src/battle/service.js';
+import { listOwnBattleSubmissions } from '../src/battle/submissions.js';
 import { rankForPoints } from '../src/battle/ranks.js';
 
 const database = new URL(process.env.DATABASE_URL || 'http://missing');
@@ -342,6 +343,140 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       });
       assert.deepEqual(friendlyAfter, friendlyBefore, 'friendly battles never change ratings');
       assert.equal((await prisma.match.findUnique({ where: { id: friendly.id } })).status, 'COMPLETED');
+    });
+
+    await t.test('identical duel submissions are claimed once and the repeat spends no attempt', async () => {
+      const makeDuelUser = label => prisma.user.create({ data: {
+        email: 'duel-' + label + '-' + suffix + '@example.com', passwordHash: 'integration-test-hash',
+        nickname: 'duel' + label + suffix, normalizedNickname: ('duel' + label + suffix).toLowerCase()
+      } });
+      const [one, two] = [await makeDuelUser('one'), await makeDuelUser('two')];
+      const match = await prisma.match.create({ data: {
+        type: 'RANKED', status: 'ACTIVE', problemId: 'algo-sort', startedAt: new Date(),
+        players: { create: [{ userId: one.id, seat: 0 }, { userId: two.id, seat: 1 }] }
+      } });
+      const xpBefore = await prisma.user.findUnique({ where: { id: one.id }, select: { xp: true, coins: true } });
+      let judged = 0;
+      let release;
+      const gate = new Promise(resolve => { release = resolve; });
+      let started;
+      const began = new Promise(resolve => { started = resolve; });
+      const judge = async () => {
+        judged += 1;
+        started();
+        await gate;
+        return { status: 'WRONG_ANSWER', passedCases: 0, totalCases: 1 };
+      };
+      const pending = submitBattleSolution(prisma, { matchId: match.id, userId: one.id, sourceCode: 'same-duel-code', judge });
+      await began;
+      await assert.rejects(
+        submitBattleSolution(prisma, { matchId: match.id, userId: one.id, sourceCode: 'same-duel-code', judge }),
+        error => error.code === 'SUBMISSION_IN_FLIGHT'
+      );
+      release();
+      const first = await pending;
+      assert.equal(first.status, 'WRONG_ANSWER');
+      assert.equal(judged, 1, 'the duplicate must not reach the judge');
+      const rows = await prisma.battleSubmission.findMany({ where: { matchId: match.id, userId: one.id } });
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].verdict, 'WRONG_ANSWER');
+      const player = await prisma.matchPlayer.findUnique({
+        where: { matchId_userId: { matchId: match.id, userId: one.id } }
+      });
+      assert.equal(player.submissionsUsed, 1);
+      const repeat = await submitBattleSolution(prisma, { matchId: match.id, userId: one.id, sourceCode: 'same-duel-code', judge });
+      assert.equal(repeat.duplicate, true);
+      assert.equal(judged, 1);
+      assert.deepEqual(
+        await prisma.user.findUnique({ where: { id: one.id }, select: { xp: true, coins: true } }),
+        xpBefore, 'duel submissions never touch learning XP or coins'
+      );
+    });
+
+    await t.test('a completed duel rejects submissions and stores no extra attempt', async () => {
+      const makeDuelUser = label => prisma.user.create({ data: {
+        email: 'done-' + label + '-' + suffix + '@example.com', passwordHash: 'integration-test-hash',
+        nickname: 'done' + label + suffix, normalizedNickname: ('done' + label + suffix).toLowerCase()
+      } });
+      const [solver, rival] = [await makeDuelUser('solver'), await makeDuelUser('rival')];
+      const match = await createMatch(prisma, { userIds: [solver.id, rival.id], type: 'RANKED', problemId: 'algo-sort' });
+      await submitBattleSolution(prisma, {
+        matchId: match.id, userId: solver.id, sourceCode: 'solve-once',
+        judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 })
+      });
+      const rowsBefore = await prisma.battleSubmission.count({ where: { matchId: match.id } });
+      await assert.rejects(
+        submitBattleSolution(prisma, { matchId: match.id, userId: solver.id, sourceCode: 'solve-twice',
+          judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }) }),
+        // The accepted solution completed the match, so the re-submit is
+        // rejected before any per-player submittedAt check.
+        error => error.code === 'ACTIVE_MATCH_NOT_FOUND'
+      );
+      await assert.rejects(
+        submitBattleSolution(prisma, { matchId: match.id, userId: rival.id, sourceCode: 'solve-late',
+          judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }) }),
+        error => error.code === 'ACTIVE_MATCH_NOT_FOUND'
+      );
+      assert.equal(await prisma.battleSubmission.count({ where: { matchId: match.id } }), rowsBefore);
+    });
+
+    await t.test('forfeit and a simultaneous accepted submission settle once with one rating change', async () => {
+      const makeDuelUser = label => prisma.user.create({ data: {
+        email: 'race-' + label + '-' + suffix + '@example.com', passwordHash: 'integration-test-hash',
+        nickname: 'race' + label + suffix, normalizedNickname: ('race' + label + suffix).toLowerCase()
+      } });
+      const [quitter, solver] = [await makeDuelUser('quitter'), await makeDuelUser('solver')];
+      const match = await createMatch(prisma, { userIds: [quitter.id, solver.id], type: 'RANKED', problemId: 'algo-sort' });
+      const xpBefore = await prisma.user.findMany({
+        where: { id: { in: [quitter.id, solver.id] } }, orderBy: { id: 'asc' }, select: { xp: true, coins: true }
+      });
+      const results = await Promise.allSettled([
+        forfeitBattleMatch(prisma, { matchId: match.id, userId: quitter.id }),
+        submitBattleSolution(prisma, { matchId: match.id, userId: solver.id, sourceCode: 'race-solution',
+          judge: async () => ({ status: 'ACCEPTED', passedCases: 1, totalCases: 1 }) })
+      ]);
+      const done = await prisma.match.findUnique({ where: { id: match.id }, include: { players: true } });
+      assert.equal(done.status, 'COMPLETED');
+      assert.ok([quitter.id, solver.id].includes(done.winnerId));
+      assert.equal(done.players.filter(player => player.ratingDelta !== null).length, 2);
+      const ratings = await prisma.rating.findMany({ where: { userId: { in: [quitter.id, solver.id] } } });
+      assert.equal(ratings.reduce((sum, row) => sum + row.matchesPlayed, 0), 2, 'each player settles exactly once');
+      assert.equal(ratings.reduce((sum, row) => sum + row.wins + row.losses + row.draws, 0), 2);
+      assert.ok(results.filter(item => item.status === 'rejected')
+        .every(item => item.reason.code === 'MATCH_ALREADY_SETTLED'), JSON.stringify(results));
+      assert.ok(await prisma.battleSubmission.count({ where: { matchId: match.id, userId: solver.id } }) <= 1);
+      assert.deepEqual(
+        await prisma.user.findMany({ where: { id: { in: [quitter.id, solver.id] } }, orderBy: { id: 'asc' }, select: { xp: true, coins: true } }),
+        xpBefore, 'duel settlement never touches learning XP or coins'
+      );
+    });
+
+    await t.test('duel submission history is own-only and never stores hidden inputs', async () => {
+      const makeDuelUser = label => prisma.user.create({ data: {
+        email: 'history-' + label + '-' + suffix + '@example.com', passwordHash: 'integration-test-hash',
+        nickname: 'history' + label + suffix, normalizedNickname: ('history' + label + suffix).toLowerCase()
+      } });
+      const [owner, opponent] = [await makeDuelUser('owner'), await makeDuelUser('opponent')];
+      const match = await createMatch(prisma, { userIds: [owner.id, opponent.id], type: 'RANKED', problemId: 'algo-sort' });
+      const hiddenArgs = 'HIDDEN_ARGS_' + suffix;
+      const hiddenExpected = 'HIDDEN_EXPECTED_' + suffix;
+      await submitBattleSolution(prisma, { matchId: match.id, userId: owner.id, sourceCode: 'history-code',
+        judge: async () => ({
+          status: 'WRONG_ANSWER', passedCases: 0, totalCases: 1, runtimeMs: 12.5, memoryBytes: 4096,
+          cases: [{ position: 0, status: 'WRONG_ANSWER', timeMs: 12.5, argsJson: hiddenArgs, expectedJson: hiddenExpected }]
+        }) });
+      const own = await listOwnBattleSubmissions(prisma, { matchId: match.id, userId: owner.id });
+      assert.equal(own.submissions.length, 1);
+      assert.equal(own.submissions[0].verdict, 'WRONG_ANSWER');
+      assert.equal(own.submissions[0].runtimeMs, 13);
+      assert.equal(own.submissions[0].memoryBytes, 4096);
+      assert.equal(own.submissions[0].cases[0].status, 'WRONG_ANSWER');
+      assert.equal(own.submissions[0].cases[0].timeMs, 13);
+      const serialized = JSON.stringify(own);
+      assert.ok(!serialized.includes(hiddenArgs), 'hidden inputs are never stored or serialized');
+      assert.ok(!serialized.includes(hiddenExpected), 'hidden expected values are never stored or serialized');
+      const other = await listOwnBattleSubmissions(prisma, { matchId: match.id, userId: opponent.id });
+      assert.equal(other.submissions.length, 0, 'one player cannot see the other player history');
     });
 
     await t.test('public API exposes starters and only sample cases; server can access hidden cases',async()=>{
