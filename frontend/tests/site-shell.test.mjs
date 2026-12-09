@@ -86,6 +86,18 @@ test("Kazakh headings use a face with the whole Kazakh alphabet", () => {
   assert.match(read("components/battle/arena.css"), /--a-display: var\(--display\);/);
 });
 
+test("every course catalog class used by Learn has a rule in learning.css", () => {
+  const page = read("pages/Learn.tsx");
+  const css = read("pages/learning.css");
+  const used = new Set();
+  for (const match of page.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g)) {
+    for (const name of (match[1] ?? match[2]).matchAll(/\bcourse-[a-z][a-z-]*/g)) used.add(name[0]);
+  }
+  assert.ok(used.size >= 10, `expected the catalog classes, found ${used.size}`);
+  for (const name of used) assert.match(css, new RegExp(`\\.${name}(?![\\w-])`), `${name} has no rule in learning.css`);
+  assert.match(css, /\.course-card-sync\.is-synced\s*\{[^}]*var\(--mint-text\)/);
+});
+
 test("the challenge list shows one compact row per problem, not the full statement", () => {
   const page = read("pages/ServerPractice.tsx");
   const list = page.slice(page.indexOf("export function ServerProblems"), page.indexOf("function ProblemWorkspace"));
