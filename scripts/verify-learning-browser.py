@@ -27,7 +27,9 @@ def ready(url,child):
 
 def verify():
     ARTIFACTS.mkdir(exist_ok=True)
-    env={**os.environ,'PORT':'4001','HOST':'127.0.0.1','FASTAPI_INTERNAL_URL':'http://127.0.0.1:8000'}
+    # This script expects a repeated identical submission to be judged and stored again
+    # (four attempts, three solved), so the same-code practice cooldown is switched off.
+    env={**os.environ,'PORT':'4001','HOST':'127.0.0.1','FASTAPI_INTERNAL_URL':'http://127.0.0.1:8000','PRACTICE_SUBMISSION_COOLDOWN_MS':'0'}
     pack=json.loads((ROOT/'services/learning-backend/prisma/learning-pack.json').read_text())
     sql=[problem for lesson in pack['lessons'] for problem in lesson['problems'] if problem['language']=='sql']
     with (ARTIFACTS/'learning-fastapi.log').open('w') as pylog,(ARTIFACTS/'learning-express.log').open('w') as jslog:
@@ -48,19 +50,23 @@ def verify():
                 expect(page.locator('[data-lang="python"]')).to_contain_text('11 lessons')
                 expect(page.locator('[data-lang="sql"]')).to_contain_text('1 lessons')
                 page.goto(BASE+'/#algorithms')
-                expect(page.locator('.server-card-grid > a')).to_have_count(46)
+                # 46 stored problems; the same task in several courses is listed once (35 rows).
+                expect(page.locator('.challenge-list > li')).to_have_count(35)
                 page.screenshot(path=str(ARTIFACTS/'learning-catalog.png'),full_page=True)
-                page.get_by_label('Difficulty',exact=True).select_option('4')
-                expect(page.locator('.server-card-grid > a')).to_have_count(3)
+                page.get_by_role('combobox',name='Difficulty',exact=True).click()
+                page.get_by_role('option',name='Medium–Hard',exact=True).click()
+                expect(page.locator('.challenge-list > li')).to_have_count(3)
                 page.screenshot(path=str(ARTIFACTS/'learning-five-levels.png'),full_page=True)
-                print('PASS: 46 challenges, three new Medium-Hard challenges, Python 11 lessons and SQL 1 lesson.',flush=True)
+                print('PASS: 35 challenge rows, three new Medium-Hard challenges, Python 11 lessons and SQL 1 lesson.',flush=True)
 
                 page.goto(BASE+'/#learn/sql/sql-lab-lesson')
                 example=page.get_by_role('region',name='Editable lesson example')
                 expect(example).to_be_visible()
                 example.get_by_role('button',name='Run example',exact=True).click()
                 expect(example.locator('.result')).to_contain_text('graphs',timeout=60000)
-                example.locator('.editor textarea').fill('SELECT COUNT(*) AS total FROM study_notes')
+                editor=example.locator('.cm-content')
+                expect(editor).to_be_visible()
+                editor.fill('SELECT COUNT(*) AS total FROM study_notes')
                 example.get_by_role('button',name='Run example',exact=True).click()
                 expect(example.locator('.result')).to_contain_text('"total": 3',timeout=60000)
                 assert api.get('/api/users/me',headers=headers).json()['xp']==0
@@ -70,13 +76,15 @@ def verify():
                 for problem in sql:
                     page.goto(BASE+'/#algorithms/'+problem['id'])
                     expect(page.get_by_role('button',name='Submit SQL query',exact=True)).to_be_visible()
-                    page.locator('.server-workspace .editor textarea').fill(problem['referenceCode'])
+                    editor=page.locator('.ide-work .cm-content')
+                    expect(editor).to_be_visible()
+                    editor.fill(problem['referenceCode'])
                     page.get_by_role('button',name='Submit SQL query',exact=True).click()
-                    expect(page.locator('.server-workspace .result')).to_contain_text('ACCEPTED',timeout=120000)
+                    expect(page.locator('.ide-work .verdict')).to_contain_text('Accepted',timeout=120000)
                     if problem['id']=='pack-quiet':
                         before=api.get('/api/users/me',headers=headers).json()['xp']
                         page.get_by_role('button',name='Submit SQL query',exact=True).click()
-                        expect(page.locator('.server-workspace .result')).to_contain_text('Already completed',timeout=120000)
+                        expect(page.locator('.ide-work .verdict')).to_contain_text('Already completed',timeout=120000)
                         assert api.get('/api/users/me',headers=headers).json()['xp']==before
                 activity=api.get('/api/players/'+account['user']['id']+'/activity',headers=headers)
                 assert activity.status==200,activity.text()
@@ -90,10 +98,10 @@ def verify():
                 expect(page.get_by_text('Lesson completed. Keep practicing whenever you like.',exact=True)).to_be_visible()
                 page.screenshot(path=str(ARTIFACTS/'learning-reopened-progress.png'),full_page=True)
                 page.goto(BASE+'/#learn')
-                expect(page.locator('[data-lang="sql"]')).to_contain_text('1 of 1 lessons passed')
-                expect(page.locator('[data-lang="python"]')).to_contain_text('0 of 11 lessons passed')
+                expect(page.locator('[data-lang="sql"]')).to_contain_text('1 / 1 lessons')
+                expect(page.locator('[data-lang="python"]')).to_contain_text('0 / 11 lessons')
                 print('PASS: completed lesson reopened after reload; progress is separated by course.',flush=True)
-                (ARTIFACTS/'learning-result.json').write_text(json.dumps({'status':'passed','challenges':46,'newProblems':15,'newLessons':6,'sqlSubmissions':4,'solvedSqlProblems':3},indent=2))
+                (ARTIFACTS/'learning-result.json').write_text(json.dumps({'status':'passed','challenges':35,'newProblems':15,'newLessons':6,'sqlSubmissions':4,'solvedSqlProblems':3},indent=2))
                 browser.close()
         finally:
             for child in (python,node):

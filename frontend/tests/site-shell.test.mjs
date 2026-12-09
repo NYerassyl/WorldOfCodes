@@ -117,3 +117,13 @@ test("site selects use the themed dropdown, not the browser popup", () => {
   assert.match(select, /role="listbox"/);
   assert.match(select, /aria-activedescendant/);
 });
+
+test("the code editor keeps its keyboard escape hatches", () => {
+  const editor = read("components/editor/CodeEditor.tsx");
+  // Escape then Tab must leave the editor (no keyboard trap), Tab steps over a closer,
+  // and SQL keeps the previous line's indentation.
+  assert.match(editor, /key: "Escape"[^}]*setTabFocusMode/);
+  assert.match(editor, /key: "Tab", run: stepOverCloser/);
+  assert.match(editor, /sqlIndent = indentService\.of/);
+  assert.match(editor, /closeBrackets\(\)/);
+});

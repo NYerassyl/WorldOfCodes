@@ -115,14 +115,14 @@ def verify():
                 docs('GET','/api/lessons/{lesson_id}',404,params={'lesson_id':'missing'})
                 docs('POST','/api/learning/lessons/{lesson_id}/start',params={'lesson_id':'py-variables-lesson'})
                 docs('POST','/api/users/{user_id}/progress',409,{'lesson_id':'py-variables-lesson'},params={'user_id':uid})
-                wrong=docs('POST','/api/problems/{problem_id}/submit',data={'code':'def double(n):\n    return -999\n'},params={'problem_id':'py-double'})
+                wrong=docs('POST','/api/problems/{problem_id}/submit',data={'code':'print(-999)\n'},params={'problem_id':'py-double'})
                 assert wrong['status']=='WRONG_ANSWER' and not wrong['rewarded']
-                correct='def double(n):\n    return n * 2\n'
+                correct='print(int(input()) * 2)\n'
                 accepted=docs('POST','/api/problems/{problem_id}/submit',data={'code':correct},params={'problem_id':'py-double'})
                 assert accepted['status']=='ACCEPTED' and accepted['rewarded']
                 repeated=docs('POST','/api/problems/{problem_id}/submissions',data={'code':correct},params={'problem_id':'py-double'})
                 assert not repeated['rewarded']
-                area=docs('POST','/api/problems/{problem_id}/submit',data={'code':'def rectangle_area(width, height):\n    return width * height\n'},params={'problem_id':'py-area'})
+                area=docs('POST','/api/problems/{problem_id}/submit',data={'code':'w, h = map(int, input().split())\nprint(w * h)\n'},params={'problem_id':'py-area'})
                 assert area['status']=='ACCEPTED'
                 docs('POST','/api/users/{user_id}/progress',data={'lesson_id':'py-variables-lesson'},params={'user_id':uid})
                 docs('DELETE','/api/users/{user_id}/progress/{lesson_id}',409,params={'user_id':uid,'lesson_id':'py-variables-lesson'})
@@ -139,7 +139,7 @@ def verify():
                 trace=call('POST','/api/trace/exercises/trace-1-01/submit',201,{'answer':'not the output'},token)
                 assert trace['verdict']=='INCORRECT'
                 # Simultaneous FastAPI and direct Express requests share exactly one reward.
-                code='def is_even(n):\n    return n % 2 == 0\n'
+                code='print("YES" if int(input()) % 2 == 0 else "NO")\n'
                 with ThreadPoolExecutor(2) as pool:
                     futures=[pool.submit(call,'POST','/api/problems/py-even/submit',200,{'code':code},token,origin) for origin in (FAST,EXPRESS)]
                     concurrent=[f.result() for f in futures]

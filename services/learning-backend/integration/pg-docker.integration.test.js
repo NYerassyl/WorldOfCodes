@@ -14,6 +14,7 @@ import {
   createCopyRouter, resolveAuthSession, judgePython, getJudgableProblem
 } from '../src/index.js';
 import { errorMiddleware } from '../src/lib/errors.js';
+import { judgeStdio } from '../src/problems/stdioJudge.js';
 import { createFriendlyInvite, createMatch, forfeitBattleMatch, joinFriendlyInvite, markMatchReady, submitBattleSolution } from '../src/battle/service.js';
 import { listOwnBattleSubmissions } from '../src/battle/submissions.js';
 import { rankForPoints } from '../src/battle/ranks.js';
@@ -482,15 +483,19 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
     await t.test('public API exposes starters and only sample cases; server can access hidden cases',async()=>{
       const all=await request('/problems',{auth:null});
       assert.equal(all.status,200);assert.equal(all.body.problems.length,46);
-      const starterMatches={
-        sql:p=>p.starterCode.startsWith('SELECT'),
-        python:p=>p.starterCode.startsWith('def '+p.functionName+'('),
-        javascript:p=>p.starterCode.startsWith('function '+p.functionName+'('),
-        java:p=>p.starterCode.startsWith('class Solution'),
-        cpp:p=>p.starterCode.startsWith('#include'),
-      };
+      // SQL keeps a query starter. Every other practice problem is a Codeforces-style
+      // whole program: an empty editor, stdin/stdout samples, any of four languages.
       for(const p of all.body.problems){
-        assert.ok(starterMatches[p.language]?.(p),'starter for '+p.id+' ('+p.language+')');
+        if(p.language==='sql'){
+          assert.ok(p.starterCode.startsWith('SELECT'),'starter for '+p.id+' ('+p.language+')');
+          assert.equal(p.format,'sql');
+        }else{
+          assert.equal(p.starterCode,'','empty starter for '+p.id);
+          assert.equal(p.format,'stdio',p.id);
+          assert.deepEqual(p.languages,['python','javascript','java','cpp'],p.id);
+          assert.ok(p.examples.every(e=>typeof e.input==='string'&&typeof e.output==='string'),'sample text for '+p.id);
+          assert.match(p.statement,/\n\n## Input\n[\s\S]+\n\n## Output\n/,'statement sections for '+p.id);
+        }
         assert.equal(p.examples.length,p.id.startsWith('pack-')?2:1);
         assert.equal(Object.hasOwn(p,'testCases'),false);
         const item=await request('/problems/'+p.id,{auth:null});
@@ -509,15 +514,15 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
     await t.test('wrong answers and runtime errors do not complete lesson or award rewards',async()=>{
       const started=await request('/learning/lessons/py-variables-lesson/start',{method:'POST'});
       assert.equal(started.status,200);
-      const wrong=await request('/problems/py-double/submit',{method:'POST',data:{code:'def double(n):\n    return 0\n'}});
+      const wrong=await request('/problems/py-double/submit',{method:'POST',data:{code:'print(0)\n'}});
       assert.equal(wrong.status,200);assert.equal(wrong.body.status,'WRONG_ANSWER');assert.equal(wrong.body.rewarded,false);
-      const runtime=await request('/problems/py-double/submit',{method:'POST',data:{code:'def double(n):\n    raise ValueError()\n'}});
+      const runtime=await request('/problems/py-double/submit',{method:'POST',data:{code:'raise ValueError()\n'}});
       assert.equal(runtime.body.status,'RUNTIME_ERROR');
       assert.equal((await request('/users/me')).body.xp,0);
       assert.equal((await request('/learning/progress')).body.lessons[0].state,'IN_PROGRESS');
     });
     await t.test('concurrent accepted submissions give only one reward, lesson completes after second problem',async()=>{
-      const code='def double(n):\n    return n * 2\n';
+      const code='print(int(input()) * 2)\n';
       const req=()=>request('/problems/py-double/submit',{method:'POST',data:{code}});
       const responses=await Promise.all([req(),req()]);
       assert.ok(responses.every(x=>x.status===200),JSON.stringify(responses));
@@ -526,7 +531,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       assert.equal((await request('/users/me')).body.xp,20);
       assert.equal((await request('/learning/progress')).body.lessons[0].state,'IN_PROGRESS');
       const next=await request('/problems/py-area/submit',{method:'POST',data:{
-        code:'def rectangle_area(width, height):\n    return width * height\n'
+        code:'w, h = map(int, input().split())\nprint(w * h)\n'
       }});
       assert.equal(next.body.status,'ACCEPTED');
       assert.equal((await request('/learning/progress')).body.lessons[0].state,'COMPLETED');
@@ -600,7 +605,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       const failApp=express();
       failApp.use(express.json());
       failApp.use('/api',createProblemsRouter(prisma,makeRequireAuth(prisma),{
-        judge:args=>judgePython({...args,image:'woc-nonexistent-image:never'})
+        judge:args=>judgeStdio({...args,image:'woc-nonexistent-image:never'})
       }));
       failApp.use(errorMiddleware);
       const otherServer=await new Promise(resolve=>{
@@ -609,7 +614,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       try{
         const response=await fetch('http://127.0.0.1:'+otherServer.address().port+'/api/problems/py-double/submit',{
           method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},
-          body:JSON.stringify({code:'def double(n): return n*2'})
+          body:JSON.stringify({code:'print(int(input()) * 2)'})
         });
         assert.equal(response.status,503);
         assert.equal((await response.json()).error.code,'JUDGE_UNAVAILABLE');
