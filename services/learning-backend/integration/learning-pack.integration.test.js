@@ -34,9 +34,13 @@ test('Python course and SQL lab: real isolated judge, shared history and saved l
       const catalog=await request('/problems',{auth:null});assert.equal(catalog.status,200);
       assert.equal(catalog.body.problems.length,22);
       assert.ok(catalog.body.problems.every(problem=>!problem.id.startsWith('pcc-')));
+      assert.equal(pythonLessons.length,58);
+      assert.equal(await prisma.lesson.count({where:{topic:{courseId:'python-course'}}}),58);
+      const authoredExercises=pythonLessons.reduce((count,lesson)=>count+exercisesForLesson(lesson.id).length,0);
+      assert.equal(authoredExercises,165);
       const course=(await request('/learning/courses',{auth:null})).body.courses.find(item=>item.id==='python-course');
       assert.equal(course.topics.length,10);
-      assert.equal(course.topics.reduce((count,topic)=>count+topic.exerciseCount,0),pythonLessons.reduce((count,lesson)=>count+exercisesForLesson(lesson.id).length,0));
+      assert.equal(course.topics.reduce((count,topic)=>count+topic.exerciseCount,0),authoredExercises);
       const arena=await getPublicProblemBank(prisma);assert.equal(arena.length,19);assert.ok(arena.every(problem=>['python','javascript','java','cpp'].includes(problem.language)));
       const publicLesson=await request('/learning/lessons/sql-lab-lesson',{auth:null});assert.equal(publicLesson.body.lesson.example.language,'sql');
       assert.equal(publicLesson.body.lesson.problems.length,3);
@@ -89,21 +93,36 @@ test('Python course and SQL lab: real isolated judge, shared history and saved l
       const example=await request(`/learning/lessons/${firstProgram.id}/run-example`,{method:'POST',body:{code:'',args:[]}});
       assert.equal(example.status,404);assert.equal(example.body.error.code,'EXAMPLE_NOT_FOUND');
       const exercises=exercisesForLesson(firstProgram.id);
+      let progress=await request('/learning/progress');
+      let row=progress.body.lessons.find(lesson=>lesson.lessonId===firstProgram.id);
+      assert.equal(row.state,'IN_PROGRESS');assert.equal(row.quizPassed,false);
+      // The authored Python course completes a lesson only once its quiz is
+      // passed and every exercise is accepted, so pass the quiz first.
+      const quiz=await request(`/learning/lessons/${firstProgram.id}/quiz`,{method:'POST',body:{answers:quizAnswers(firstProgram.id)}});
+      assert.equal(quiz.status,200,JSON.stringify(quiz.body));
+      assert.equal(quiz.body.passed,true);assert.equal(quiz.body.rewarded,true);assert.equal(quiz.body.lessonCompleted,false);
+      progress=await request('/learning/progress');
+      row=progress.body.lessons.find(lesson=>lesson.lessonId===firstProgram.id);
+      assert.equal(row.state,'IN_PROGRESS');assert.equal(row.quizPassed,true);
       assert.equal((await request(`/problems/${exercises[0].id}/submit`,{method:'POST',body:{code:'print("wrong")'}})).body.status,'WRONG_ANSWER');
       assert.equal((await request(`/problems/${exercises[0].id}/submit`,{method:'POST',body:{code:'raise ValueError()'}})).body.status,'RUNTIME_ERROR');
-      assert.equal((await prisma.user.findUnique({where:{id:user.id}})).xp,3*quizRewards.xp);
-      for(const exercise of exercises){
+      assert.equal((await prisma.user.findUnique({where:{id:user.id}})).xp,4*quizRewards.xp);
+      for(const [index,exercise] of exercises.entries()){
         const accepted=await request(`/problems/${exercise.id}/submit`,{method:'POST',body:{code:exercise.solution}});
         assert.equal(accepted.status,200,JSON.stringify(accepted.body));assert.equal(accepted.body.status,'ACCEPTED');assert.equal(accepted.body.rewarded,true);
+        if(index===exercises.length-1)continue;
+        const open=await request('/learning/progress');
+        const openRow=open.body.lessons.find(lesson=>lesson.lessonId===firstProgram.id);
+        assert.equal(openRow.state,'IN_PROGRESS');assert.equal(openRow.exercisesDone,index+1);
       }
       const repeat=await request(`/problems/${exercises[0].id}/submit`,{method:'POST',body:{code:exercises[0].solution}});
       assert.equal(repeat.body.rewarded,false);assert.equal(repeat.body.earnedXp,0);
-      const after=await prisma.user.findUnique({where:{id:user.id}});assert.equal(after.xp,3*quizRewards.xp+3*exerciseRewards.xp);
-      assert.equal(after.coins,3*quizRewards.coins+3*exerciseRewards.coins);
-      const progress=await request('/learning/progress');
-      const row=progress.body.lessons.find(lesson=>lesson.lessonId===firstProgram.id);
-      assert.equal(row.state,'COMPLETED');assert.equal(row.quizPassed,true);assert.equal(row.exercisesDone,3);assert.equal(row.exercisesTotal,3);
-      const introRow=progress.body.lessons.find(lesson=>lesson.lessonId===intro0.id);
+      const after=await prisma.user.findUnique({where:{id:user.id}});assert.equal(after.xp,4*quizRewards.xp+3*exerciseRewards.xp);
+      assert.equal(after.coins,4*quizRewards.coins+3*exerciseRewards.coins);
+      const completed=await request('/learning/progress');
+      const completedRow=completed.body.lessons.find(lesson=>lesson.lessonId===firstProgram.id);
+      assert.equal(completedRow.state,'COMPLETED');assert.equal(completedRow.quizPassed,true);assert.equal(completedRow.exercisesDone,3);assert.equal(completedRow.exercisesTotal,3);
+      const introRow=completed.body.lessons.find(lesson=>lesson.lessonId===intro0.id);
       assert.equal(introRow.state,'COMPLETED');assert.equal(introRow.exercisesTotal,0);
     });
     await t.test('SQL grades persist in canonical Submission, reward once and complete/reopen the lesson',async()=>{
