@@ -1,0 +1,20 @@
+[Unit]
+Description=WorldOfCodes judge worker
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+# Runs as a dedicated user that is allowed to use Docker (member of the docker group).
+User=woc-judge
+WorkingDirectory=/opt/worldofcodes
+EnvironmentFile=/etc/worldofcodes/judge-worker.env
+ExecStart=/usr/bin/node server/judge-worker-start.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

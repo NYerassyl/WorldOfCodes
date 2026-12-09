@@ -25,6 +25,10 @@ export function readConfig(env = process.env) {
     authWindow: intSetting(env.AUTH_WINDOW_MS, 900000),
     submissionLimit: intSetting(env.SUBMISSION_RATE_LIMIT, 30),
     submissionWindow: intSetting(env.SUBMISSION_WINDOW_MS, 60000),
+    // Hosts without Docker (Vercel) send judge jobs to a judge worker instead.
+    judgeUrl: env.JUDGE_URL || "",
+    judgeSecret: env.JUDGE_SECRET || "",
+    remoteJudgeTimeoutMs: intSetting(env.REMOTE_JUDGE_TIMEOUT_MS, 200000, 1000, 600000),
     judgeConcurrency: intSetting(env.JUDGE_CONCURRENCY, 2, 1, 8),
     judgeQueueLimit: intSetting(env.JUDGE_QUEUE_LIMIT, 20, 0, 100),
   };

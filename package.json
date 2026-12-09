@@ -16,6 +16,7 @@
     "dev:web": "npm run dev --workspace=frontend",
     "build": "npm run build --workspace=frontend",
     "start": "node --env-file-if-exists=.env server/index.js",
+    "judge-worker": "node --env-file-if-exists=.env server/judge-worker-start.js",
     "postinstall": "prisma generate --schema services/learning-backend/prisma/schema.prisma",
     "db:generate": "prisma generate --schema services/learning-backend/prisma/schema.prisma",
     "db:validate": "prisma validate --schema services/learning-backend/prisma/schema.prisma",

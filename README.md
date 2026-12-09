@@ -6,6 +6,8 @@ An English learning workspace for Python foundations, algorithm practice and typ
 
 Production: [worldofcodes.vercel.app](https://worldofcodes.vercel.app)
 
+Judging needs Docker, which Vercel does not have: production sends judge jobs to a judge worker on a Docker host (`JUDGE_URL`, see [docs/JUDGE_WORKER.md](docs/JUDGE_WORKER.md)).
+
 The Vercel deployment serves the Vite frontend, Express REST API and FastAPI
 authentication service from one deployment. All `/api/*` requests first reach
 Express; Express applies its rate limits and proxies authentication to the
