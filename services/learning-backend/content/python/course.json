@@ -20,10 +20,10 @@
  "modules": [
   "00-meet-python",
   "02-variables-and-simple-data-types",
-  "03-introducing-lists"
+  "03-introducing-lists",
+  "04-working-with-lists"
  ],
  "plannedModules": [
-  "04-working-with-lists",
   "05-if-statements",
   "06-dictionaries",
   "07-user-input-and-while-loops",
