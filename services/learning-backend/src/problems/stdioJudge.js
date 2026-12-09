@@ -121,6 +121,10 @@ function runOnce(spec, sourceCode, directory, image, stdin, timeoutMs) {
       `--pids-limit=${spec.pids}`, ...memoryFlags(spec.memory), '--cpus=0.5',
       '--user=65534:65534', '--ulimit=nofile=64:64',
       '--tmpfs=/tmp:rw,nosuid,nodev,size=16m',
+      // Exercises may write files (the files module). Every run gets a fresh,
+      // writable and empty working directory; the program itself stays read-only.
+      '--tmpfs=/sandbox:rw,nosuid,nodev,size=16m,mode=1777',
+      '-w', '/sandbox',
       '--mount', `type=bind,src=${directory},dst=/workspace,readonly`,
       '-i', '--entrypoint', 'sh', image, '-c', RUN_WORKER, 'sh', nonce, ...spec.run(sourceCode),
     ];

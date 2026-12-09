@@ -75,7 +75,7 @@ function assertCode(code) {
 
 async function pickProblem(prisma, language = 'python') {
   const choices = await prisma.problem.findMany({
-    where: { isPublished: true, language, OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] },
+    where: { isPublished: true, isLessonExercise: false, language, OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }] },
     select: { id: true }, orderBy: { id: 'asc' }, take: 100
   });
   if (!choices.length) throw new AppError(503, 'NO_BATTLE_PROBLEMS', `No published ${language} problems are available`);
@@ -85,7 +85,7 @@ async function pickProblem(prisma, language = 'python') {
 async function getBattleProblem(prisma, problemId, language) {
   const selectedProblemId = problemId || await pickProblem(prisma, language);
   const problem = await getJudgableProblem(prisma, selectedProblemId);
-  if (!BATTLE_LANGUAGES.includes(problem.language) || !Array.isArray(problem.testCases) || !problem.testCases.length) {
+  if (problem.isLessonExercise || !BATTLE_LANGUAGES.includes(problem.language) || !Array.isArray(problem.testCases) || !problem.testCases.length) {
     throw new AppError(503, 'BATTLE_PROBLEM_UNAVAILABLE', 'Selected problem cannot be judged');
   }
   return { id: selectedProblemId, language: problem.language, difficulty: problem.difficulty ?? null, testCaseCount: problem.testCases.length };

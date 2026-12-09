@@ -123,7 +123,7 @@ function mapConflict(error) {
 }
 function problemWhere(preferences) {
   return {
-    isPublished: true, language: preferences.language, testCases: { some: {} },
+    isPublished: true, isLessonExercise: false, language: preferences.language, testCases: { some: {} },
     ...(preferences.topicSlug ? { topicSlug: preferences.topicSlug } : {}),
     ...(preferences.difficulty ? { difficulty: preferences.difficulty } : {}),
     OR: [{ lessonId: null }, { lesson: { topic: { course: { isPublished: true } } } }]
