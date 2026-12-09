@@ -66,6 +66,12 @@ const messages: Record<string, string> = {
   LOBBY_CLOSED: t("This ready lobby is no longer open."),
   MATCH_ALREADY_SETTLED: t("This match has already been settled."),
   SESSION_INVALID: t("Your session has expired. Sign in again to restore your match."),
+  SUBMISSION_IN_FLIGHT: t("This exact code is still being judged. Wait for its result."),
+  SUBMISSION_LIMIT_REACHED: t("You have used all your submissions in this match."),
+  ALREADY_SOLVED: t("You have already solved this match."),
+  MATCH_EXPIRED: t("The match time is over. This submission was not counted."),
+  ACTIVE_MATCH_NOT_FOUND: t("This match is no longer active."),
+  JUDGE_BUSY: t("The judge is busy. Try again in a few seconds."),
 };
 
 export function battleErrorMessage(error: unknown) {
@@ -234,7 +240,11 @@ export class BattleSession {
       this.options.onExpired();
       return;
     }
-    this.update({ connection: "offline", error: battleErrorMessage(error) });
+    // Only a request that never reached the server (or a gateway in front of it)
+    // means the connection is lost. A rejected action such as a used-up
+    // submission limit is an answer from a live server.
+    const lost = error instanceof ApiError && (error.status === 0 || error.status === 502 || error.status === 504);
+    this.update({ ...(lost ? { connection: "offline" as const } : {}), error: battleErrorMessage(error) });
   }
 
   private applyQueue(snapshot: BattleStateSnapshot) {
@@ -535,7 +545,9 @@ export class BattleSession {
       this.update({
         notice: result.cancelled
           ? t("The ready lobby was cancelled. No rating changed.")
-          : t("You forfeited the match. The result and rating change are stored on the server."),
+          : match.type === "FRIENDLY"
+            ? t("You surrendered. Friendly matches never change rating.")
+            : t("You forfeited the match. The result and rating change are stored on the server."),
       });
       const rating = await this.api.getBattleRating(this.abort.signal);
       if (this.active) this.update({ rating });

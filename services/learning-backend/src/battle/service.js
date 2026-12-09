@@ -22,6 +22,7 @@ const publicMatchSelect = {
   startedAt: true, completedAt: true, lobbyDeadline: true, endReason: true,
   problem: { select: { language: true, difficulty: true, _count: { select: { testCases: true } } } },
   players: { select: { userId: true, seat: true, submittedAt: true, verdict: true, submissionsUsed: true, readyAt: true, ratingDelta: true, disconnectedAt: true,
+    ratingBefore: true, lastActiveAt: true,
     user: { select: { nickname: true, avatarUrl: true } } }, orderBy: { seat: 'asc' } }
 };
 
