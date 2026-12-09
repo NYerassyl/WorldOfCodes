@@ -15,7 +15,7 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 const base = process.env.APP_URL || "http://127.0.0.1:4001";
 const suffix = Date.now().toString().replace(/\d/g, d => String.fromCharCode(97 + Number(d)));
-const email = `browser-${suffix}@example.test`;
+const email = `browser-${suffix}@example.com`;
 const nickname = `browser${suffix}`;
 const waitText = (text) =>
   page.getByText(text, { exact: false }).first().waitFor({ timeout: 20000 });
@@ -45,46 +45,33 @@ try {
   await page
     .getByRole("heading", { name: "Build your Python foundations." })
     .waitFor();
-  assert.equal(await page.locator(".server-card").count(), 6);
-  await page
-    .getByRole("link")
-    .filter({
-      has: page.getByRole("heading", { name: "Variables", exact: true }),
-    })
-    .click();
-  await page.getByLabel("Code editor").waitFor();
-  assert.equal(
-    await page.getByLabel("Code editor").inputValue(),
-    "def double(n):\n    pass\n",
-  );
-  await page.getByLabel("Code editor").fill("def double(n):\n    return 0");
+  await page.locator(".lesson-path li").first().waitFor();
+  assert.equal(await page.locator(".lesson-path li").count(), 11);
+  await page.locator(".lesson-path a").filter({ hasText: "Variables" }).click();
+  // Practice problems are whole programs: an empty editor, stdin in, stdout out.
+  await page.locator(".ide-work .cm-content").waitFor();
+  await page.locator(".ide-work .cm-placeholder").waitFor(); // the empty editor shows its hint
+  await page.locator(".ide-work .cm-content").fill("print(0)");
   await page.getByRole("button", { name: "Submit Python solution" }).click();
-  await waitText("WRONG ANSWER");
-  await page.getByLabel("Code editor").fill("def double(n):\n    return n * 2");
+  await waitText("Wrong answer");
+  await page.locator(".ide-work .cm-content").fill("print(int(input()) * 2)");
   await page.getByRole("button", { name: "Submit Python solution" }).click();
   await waitText("+20 XP");
-  await page.getByRole("button", { name: "Area", exact: true }).click();
+  await page.locator(".practice-steps button").filter({ hasText: "Rectangle area" }).click();
   await page
-    .getByLabel("Code editor")
-    .fill("def rectangle_area(width, height):\n    return width * height");
+    .locator(".ide-work .cm-content")
+    .fill("w, h = map(int, input().split())\nprint(w * h)");
   await page.getByRole("button", { name: "Submit Python solution" }).click();
   await waitText("Lesson completed.");
   await page.screenshot({
     path: "/private/tmp/worldofcodes-qa/learning-desktop.png",
     fullPage: true,
   });
-  await page.goto(base + "/#copy");
-  await page.getByRole("button", { name: "Copy if statement" }).click();
-  await page
-    .getByLabel("Code editor")
-    .fill('score = 85\nif score >= 75:\n    print("Passed")\n');
-  await page.getByRole("button", { name: "Check exact match" }).click();
-  await waitText("Exact match!");
   await page.goto(base + "/#profile");
   await waitText("SERVER SESSION");
   const facts = await page.locator(".account-facts").innerText();
-  assert.match(facts, /Server XP\s+60/);
-  assert.match(facts, /Coins\s+15/);
+  assert.match(facts, /Server XP\s+55/);
+  assert.match(facts, /Coins\s+14/);
   assert.match(facts, /Lessons completed\s+1/);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page
@@ -110,7 +97,7 @@ try {
   await waitText("SERVER SESSION");
   assert.match(
     await page.locator(".account-facts").innerText(),
-    /Server XP\s+60/,
+    /Server XP\s+55/,
   );
   // A forged local reward never changes displayed account balances.
   await page.evaluate(() => {
@@ -122,7 +109,7 @@ try {
   });
   await page.reload();
   await waitText("SERVER SESSION");
-  assert.equal(await page.locator(".balance b").innerText(), "15");
+  assert.equal(await page.locator(".balance b").innerText(), "14");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/#algorithms/py-double");
   await page.getByLabel("Code editor").waitFor();
@@ -147,7 +134,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: real browser registration, restoration, six topics, wrong/correct submissions, lesson completion, copy, rewards, revoked logout, relogin, local balance tampering, desktop/mobile layout.",
+    "PASS: real browser registration, restoration, eleven topics, wrong/correct whole-program submissions, lesson completion, rewards, revoked logout, relogin, local balance tampering, desktop/mobile layout.",
   );
 } finally {
   await browser.close();

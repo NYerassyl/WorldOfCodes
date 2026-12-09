@@ -160,13 +160,13 @@ function specFor(language) {
  * Judge a whole program: every case is [stdin, expected stdout] stored as JSON
  * strings. Stops at the first failing case, like the other judges.
  */
-export async function judgeStdio({ language, sourceCode, cases, timeoutMs, compileTimeoutMs = 30000 }) {
+export async function judgeStdio({ language, sourceCode, cases, timeoutMs, compileTimeoutMs = 30000, image: imageOverride }) {
   const spec = specFor(language);
   if (!Array.isArray(cases) || !cases.length || cases.length > 40) {
     throw new AppError(503, 'JUDGE_MISCONFIGURED', 'Problem test cases not configured');
   }
   const limit = timeoutMs ?? STDIO_LIMITS[language].timeMs;
-  const image = spec.image();
+  const image = imageOverride ?? spec.image();
   const directory = await workspace(spec, sourceCode);
   try {
     if (spec.compile) {

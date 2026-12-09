@@ -74,6 +74,10 @@ jobs:
           echo "::add-mask::$JWT_VALUE"
           echo "JWT_SECRET=$JWT_VALUE" >> "$GITHUB_ENV"
       - name: Execute all authored references and SQL fixtures, examples, permissions and saved progress
+        env:
+          # The test repeats an identical submission and expects it to be judged and stored
+          # again, so the same-code practice cooldown must not depend on judge speed.
+          PRACTICE_SUBMISSION_COOLDOWN_MS: '0'
         run: |
           python -m uvicorn main:app --app-dir services/fastapi-backend --host 127.0.0.1 --port 8000 > /tmp/woc-learning-pack-fastapi.log 2>&1 &
           fastapi_pid=$!

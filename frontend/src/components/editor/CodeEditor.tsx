@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Compartment, EditorState, type Extension } from "@codemirror/state";
+import { Compartment, EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import {
   EditorView,
   crosshairCursor,
@@ -20,6 +20,7 @@ import {
   foldGutter,
   foldKeymap,
   indentOnInput,
+  indentService,
   indentUnit,
   syntaxHighlighting,
   type LanguageSupport,
@@ -100,6 +101,30 @@ const completions: Record<string, CompletionSource[]> = {
   cpp: [completeFromList([...CPP_SNIPPETS, ...CPP_WORDS]), completeAnyWord],
 };
 
+/** SQL has no indentation rules in its grammar: keep the previous line's indent, one level deeper after "(". */
+const sqlIndent = indentService.of((context, pos) => {
+  const doc = context.state.doc;
+  const here = doc.lineAt(pos);
+  // Text before the cursor (Enter) or, at a line start, the nearest non-blank line above.
+  let text = here.text.slice(0, pos - here.from);
+  let number = here.number - 1;
+  while (!text.trim() && number >= 1) text = doc.line(number--).text;
+  if (!text.trim()) return 0;
+  const base = /^\s*/.exec(text)?.[0].length ?? 0;
+  return /\(\s*$/.test(text) ? base + context.unit : base;
+});
+
+/** Tab steps over a closing bracket or quote that is right after the cursor, like the old editor did. */
+const stepOverCloser = (view: EditorView) => {
+  const { state } = view;
+  const range = state.selection.main;
+  if (!range.empty) return false;
+  const next = state.doc.sliceString(range.head, range.head + 1);
+  if (!")]}\"'`".includes(next) || next === "") return false;
+  view.dispatch({ selection: EditorSelection.cursor(range.head + 1), scrollIntoView: true, userEvent: "select" });
+  return true;
+};
+
 function languageExtension(language: CodeLanguage): Extension {
   const support: LanguageSupport | null =
     language === "python"
@@ -127,7 +152,7 @@ function languageExtension(language: CodeLanguage): Extension {
           : language === "cpp"
             ? completions.cpp.map((source) => cppLanguage.data.of({ autocomplete: source }))
             : [];
-  return [support ?? [], extra, indentUnit.of(INDENT[language]), EditorState.tabSize.of(4)];
+  return [language === "sql" ? sqlIndent : [], support ?? [], extra, indentUnit.of(INDENT[language]), EditorState.tabSize.of(4)];
 }
 
 // ---------- look: the night editor in both site themes ----------
@@ -255,6 +280,9 @@ export default function CodeEditor({
         keymap.of([
           { key: "Mod-Enter", run: () => (latest.current.onSubmit ? (latest.current.onSubmit(), true) : false) },
           { key: "Shift-Enter", run: insertNewlineAndIndent },
+          // Escape, then Tab, moves focus out of the editor (keyboard users are never trapped).
+          { key: "Escape", run: (view) => (view.setTabFocusMode(2500), false) },
+          { key: "Tab", run: stepOverCloser },
           ...closeBracketsKeymap,
           ...defaultKeymap,
           ...searchKeymap,

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { PrismaClient } from "../server/prisma.js";
 import { solutions } from "../tests/solutions.mjs";
+import { STDIO_FORMATS } from "../services/learning-backend/prisma/stdioFormat.js";
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4001";
 const prisma = new PrismaClient();
@@ -153,7 +154,7 @@ try {
     token: bob.token, method: "POST", body: { code: "def solve(): return None" },
   });
   assert.equal(earlySubmit.status, 409);
-  assert.equal(earlySubmit.json.code, "MATCH_NOT_READY");
+  assert.equal(earlySubmit.json.error?.code ?? earlySubmit.json.code, "MATCH_NOT_READY");
   pass("friendly: submissions are rejected until both players press Ready");
 
   const beforeRestore = await state(alice);
@@ -179,7 +180,8 @@ try {
   assert.equal(friendlyProblem.status, 200);
   const correctFriendly = solutionFor(friendlyProblemId);
   assert.ok(correctFriendly, `solution fixture exists for ${friendlyProblemId}`);
-  const wrongFriendly = friendlyProblem.json.problem.starterCode.replace(/\n\s*pass\s*$/, "\n    return None");
+  // Practice problems are whole programs (stdin → stdout); this one prints a wrong answer.
+  const wrongFriendly = 'print("wrong answer")\n';
 
   const bobWrong = await request(`/battle/matches/${joined.json.id}/submit`, {
     token: bob.token, method: "POST", body: { code: wrongFriendly },
@@ -225,7 +227,7 @@ try {
   );
 
   const rankedProblem = await request(`/problems/${rankedOne.problemId}`);
-  const wrongRanked = rankedProblem.json.problem.starterCode.replace(/\n\s*pass\s*$/, "\n    return None");
+  const wrongRanked = 'print("wrong answer")\n';
   const bobWrongRanked = await request(`/battle/matches/${rankedOne.id}/submit`, {
     token: bob.token, method: "POST", body: { code: wrongRanked },
   });
@@ -356,7 +358,9 @@ try {
 
   for (const lessonProblem of lessonFixture.problems) {
     const judged = await request(`/problems/${lessonProblem.id}/submit`, {
-      token: alice.token, method: "POST", body: { code: solutionFor(lessonProblem.id) },
+      // The fixtures are Python programs; whole-program problems accept them in any course.
+      token: alice.token, method: "POST",
+      body: { code: solutionFor(lessonProblem.id), ...(STDIO_FORMATS[lessonProblem.id] ? { language: "python" } : {}) },
     });
     assert.equal(judged.status, 200, `judge submission ${lessonProblem.id}: ${JSON.stringify(judged.json)}`);
     assert.equal(judged.json.status, "ACCEPTED", `real judge accepts ${lessonProblem.id}`);

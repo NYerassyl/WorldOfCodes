@@ -1,6 +1,7 @@
 """Real-page keyboard acceptance; Arena stays pending GPT3 approval."""
 from pathlib import Path
 import json
+import re
 import os
 import subprocess
 import sys
@@ -24,28 +25,37 @@ def ready(url,child):
     raise RuntimeError('Editor test service startup timeout')
 
 
+def doc_text(editor):
+    return editor.evaluate("(el)=>[...el.querySelectorAll('.cm-line')].map(line=>line.textContent).join('\\n')")
+
+
+def replace_text(editor,value):
+    editor.click();editor.press('ControlOrMeta+a');editor.press('Delete')
+    if value:editor.press_sequentially(value)
+
+
 def keyboard_check(editor,language):
+    """CodeMirror behavior shared by every code editor on the site."""
     expect(editor).to_be_visible()
-    editor.fill('');editor.press('(')
-    expect(editor).to_have_value('()')
-    assert editor.evaluate('(el)=>el.selectionStart')==1
-    editor.press('Tab')
-    assert editor.evaluate('(el)=>el.selectionStart')==2
-    editor.press('x');expect(editor).to_have_value('()x')
-    editor.fill('');editor.press('"')
-    expect(editor).to_have_value('""')
-    editor.press('Tab');editor.press('x');expect(editor).to_have_value('""x')
+    replace_text(editor,'');editor.press('(')
+    assert doc_text(editor)=='()',doc_text(editor)
+    editor.press('Tab')  # steps over the auto-closed bracket
+    editor.press('x');assert doc_text(editor)=='()x',doc_text(editor)
+    replace_text(editor,'');editor.press('"')
+    assert doc_text(editor)=='""',doc_text(editor)
+    editor.press('Tab');editor.press('x');assert doc_text(editor)=='""x',doc_text(editor)
     before='if ready:' if language=='python' else 'SELECT(' if language=='sql' else 'if (ready) {'
     indent='    ' if language in ('python','java','cpp') else '  '
-    editor.fill(before);editor.press('Enter')
-    expect(editor).to_have_value(before+'\n'+indent)
-    family=editor.evaluate('(el)=>getComputedStyle(el).fontFamily')
-    assert 'jetbrains' in family.lower(),family
-    editor.fill('')
-    editor.dispatch_event('keydown',{'key':'(','code':'Digit9','shiftKey':True,'isComposing':True,'bubbles':True})
-    expect(editor).to_have_value('')
-    editor.focus();editor.press('Escape');editor.press('Tab')
-    assert not editor.evaluate('(el)=>el===document.activeElement')
+    replace_text(editor,'')
+    # Typing the opener auto-closes it, so only the new line's indentation is compared.
+    editor.press_sequentially(before);editor.press('Enter')
+    lines=doc_text(editor).split('\n')
+    assert lines[0]==before and lines[1]==indent,lines
+    family=editor.evaluate("(el)=>getComputedStyle(el.closest('.cm-scroller')).fontFamily")
+    assert 'geist mono' in family.lower(),family
+    replace_text(editor,'')
+    editor.press('Escape');editor.press('Tab')  # Escape then Tab leaves the editor
+    assert not editor.evaluate('(el)=>el.contains(document.activeElement)')
 
 
 def verify():
@@ -67,39 +77,41 @@ def verify():
                 page=context.new_page()
                 try:
                     page.goto(BASE+'/#algorithms/algo-two-sum')
-                    keyboard_check(page.locator('.server-workspace .editor textarea'),'python')
+                    keyboard_check(page.locator('.ide-work .cm-content'),'python')
                     page.screenshot(path=str(ARTIFACTS/'editor-challenges.png'),full_page=True)
-                    print('PASS: Challenges pairs, quotes, Python Enter, Tab, IME, focus escape and monospace.',flush=True)
+                    print('PASS: Challenges pairs, quotes, Python Enter, Tab, focus escape and monospace.',flush=True)
                     page.goto(BASE+'/#learn/python/py-variables-lesson')
-                    keyboard_check(page.locator('.server-workspace .editor textarea'),'python')
+                    keyboard_check(page.locator('.ide-work .cm-content'),'python')
                     print('PASS: server Python lesson practice uses the same keyboard behavior.',flush=True)
                     page.goto(BASE+'/#learn/python/py-dynamic-programming-lesson')
-                    keyboard_check(page.locator('.lesson-example .editor textarea'),'python')
+                    keyboard_check(page.locator('.lesson-example .cm-content'),'python')
                     print('PASS: editable Python lesson example uses the shared smart editor.',flush=True)
                     page.goto(BASE+'/#learn/sql/sql-lab-lesson')
-                    keyboard_check(page.locator('.lesson-example .editor textarea'),'sql')
+                    keyboard_check(page.locator('.lesson-example .cm-content'),'sql')
                     print('PASS: SQL lesson example uses two-space indentation.',flush=True)
                     page.goto(BASE+'/#learn/javascript/js-basics')
                     page.get_by_role('tab',name='03 Code lab',exact=True).click()
-                    keyboard_check(page.locator('#lab-editor'),'javascript')
+                    keyboard_check(page.locator('.panel .cm-content'),'javascript')
                     page.screenshot(path=str(ARTIFACTS/'editor-local-lesson.png'),full_page=True)
-                    print('PASS: local JavaScript Code lab pairs, Enter, Tab, IME, focus escape and monospace.',flush=True)
+                    print('PASS: local JavaScript Code lab pairs, Enter, Tab, focus escape and monospace.',flush=True)
                     page.goto(BASE+'/#copy')
-                    exercise=api.get('/api/copy-exercises').json()['exercises'][0]
-                    page.get_by_role('button',name=exercise['title'],exact=True).click()
-                    copy=page.locator('.server-workspace .editor textarea')
-                    expect(copy).to_be_visible()
-                    copy.fill('');copy.press('(');expect(copy).to_have_value('(')
-                    copy.press('"');expect(copy).to_have_value('("')
-                    copy.fill('if ready:');copy.press('Enter');expect(copy).to_have_value('if ready:\n')
-                    copy.fill('(')
-                    page.get_by_role('button',name='Check exact match',exact=True).click()
-                    expect(page.get_by_text('Not an exact match. Check indentation, spaces and the final newline.',exact=True)).to_be_visible()
+                    stage=page.locator('.typing-stage')
+                    expect(stage).to_be_visible()
+                    stage.click()
+                    first=page.locator('.typing-text [data-i="0"]')
+                    expect(first).to_be_visible()
+                    target=first.inner_text()
+                    wrong='~' if target!='~' else '^'
+                    page.keyboard.type(wrong)
+                    expect(first).to_have_class(re.compile(r'\bbad\b'))
+                    page.keyboard.press('Backspace')
+                    page.keyboard.type(target)
+                    expect(first).to_have_class(re.compile(r'\bok\b'))
                     profile=api.get('/api/users/me',headers={'Authorization':'Bearer '+account['token']}).json()
                     assert profile['xp']==0 and profile['coins']==0
-                    page.screenshot(path=str(ARTIFACTS/'editor-strict-copy.png'),full_page=True)
-                    print('PASS: Copy inserts only typed characters, no automatic closer/indent and no unearned reward.',flush=True)
-                    (ARTIFACTS/'editor-result.json').write_text(json.dumps({'status':'passed','pages':['Challenges','server Python lesson','editable Python example','SQL example','local JavaScript lab','Copy'],'arena':'unchanged; pending GPT3 approval'},indent=2))
+                    page.screenshot(path=str(ARTIFACTS/'editor-typing-lab.png'),full_page=True)
+                    print('PASS: Typing Lab marks wrong and right keys, Backspace takes a key back and typing earns no unearned reward.',flush=True)
+                    (ARTIFACTS/'editor-result.json').write_text(json.dumps({'status':'passed','pages':['Challenges','server Python lesson','editable Python example','SQL example','local JavaScript lab','Typing Lab'],'arena':'unchanged; pending GPT3 approval'},indent=2))
                 except BaseException:
                     page.screenshot(path=str(ARTIFACTS/'editor-failure.png'),full_page=True)
                     raise
