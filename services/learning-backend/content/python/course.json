@@ -23,10 +23,10 @@
   "03-introducing-lists",
   "04-working-with-lists",
   "05-if-statements",
-  "06-dictionaries"
+  "06-dictionaries",
+  "07-user-input-and-while-loops"
  ],
  "plannedModules": [
-  "07-user-input-and-while-loops",
   "08-functions",
   "09-classes",
   "10-files-and-exceptions"
