@@ -73,6 +73,12 @@ def verify():
                 response=api.post('/api/auth/register',data={'email':suffix+'@example.com','nickname':'editor'+suffix,'password':'test-password-123'})
                 assert response.status==201,response.text()
                 account=response.json()
+                # The new Python course completes a lesson only after its quiz
+                # passes, so unlock the first exercise topic through the API.
+                intro=json.loads((ROOT/'services/learning-backend/content/python/00-meet-python.json').read_text())['topics']
+                for topic in intro:
+                    quiz=api.post('/api/learning/lessons/'+topic['id']+'/quiz',data={'answers':[item['answer'] for item in topic['quiz']]},headers={'Authorization':'Bearer '+account['token']})
+                    assert quiz.status==200,quiz.text()
                 context=browser.new_context(viewport={'width':1440,'height':1100},storage_state={'cookies':[],'origins':[{'origin':BASE,'localStorage':[{'name':'worldofcodes-session-v1','value':account['token']}]}]})
                 page=context.new_page()
                 try:
@@ -80,12 +86,9 @@ def verify():
                     keyboard_check(page.locator('.ide-work .cm-content'),'python')
                     page.screenshot(path=str(ARTIFACTS/'editor-challenges.png'),full_page=True)
                     print('PASS: Challenges pairs, quotes, Python Enter, Tab, focus escape and monospace.',flush=True)
-                    page.goto(BASE+'/#learn/python/py-variables-lesson')
+                    page.goto(BASE+'/#learn/python/pcc-ch02-first-program')
                     keyboard_check(page.locator('.ide-work .cm-content'),'python')
                     print('PASS: server Python lesson practice uses the same keyboard behavior.',flush=True)
-                    page.goto(BASE+'/#learn/python/py-dynamic-programming-lesson')
-                    keyboard_check(page.locator('.lesson-example .cm-content'),'python')
-                    print('PASS: editable Python lesson example uses the shared smart editor.',flush=True)
                     page.goto(BASE+'/#learn/sql/sql-lab-lesson')
                     keyboard_check(page.locator('.lesson-example .cm-content'),'sql')
                     print('PASS: SQL lesson example uses two-space indentation.',flush=True)
@@ -95,6 +98,9 @@ def verify():
                     page.screenshot(path=str(ARTIFACTS/'editor-local-lesson.png'),full_page=True)
                     print('PASS: local JavaScript Code lab pairs, Enter, Tab, focus escape and monospace.',flush=True)
                     page.goto(BASE+'/#copy')
+                    # Three unlocked intro quizzes paid 20 XP and 5 coins each.
+                    unlocked=api.get('/api/users/me',headers={'Authorization':'Bearer '+account['token']}).json()
+                    assert unlocked['xp']==60 and unlocked['coins']==15,unlocked
                     stage=page.locator('.typing-stage')
                     expect(stage).to_be_visible()
                     stage.click()
@@ -108,10 +114,10 @@ def verify():
                     page.keyboard.type(target)
                     expect(first).to_have_class(re.compile(r'\bok\b'))
                     profile=api.get('/api/users/me',headers={'Authorization':'Bearer '+account['token']}).json()
-                    assert profile['xp']==0 and profile['coins']==0
+                    assert profile['xp']==unlocked['xp'] and profile['coins']==unlocked['coins']
                     page.screenshot(path=str(ARTIFACTS/'editor-typing-lab.png'),full_page=True)
                     print('PASS: Typing Lab marks wrong and right keys, Backspace takes a key back and typing earns no unearned reward.',flush=True)
-                    (ARTIFACTS/'editor-result.json').write_text(json.dumps({'status':'passed','pages':['Challenges','server Python lesson','editable Python example','SQL example','local JavaScript lab','Typing Lab'],'arena':'unchanged; pending GPT3 approval'},indent=2))
+                    (ARTIFACTS/'editor-result.json').write_text(json.dumps({'status':'passed','pages':['Challenges','server Python lesson','SQL example','local JavaScript lab','Typing Lab'],'arena':'unchanged; pending GPT3 approval'},indent=2))
                 except BaseException:
                     page.screenshot(path=str(ARTIFACTS/'editor-failure.png'),full_page=True)
                     raise

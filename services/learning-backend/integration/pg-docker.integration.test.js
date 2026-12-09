@@ -15,6 +15,7 @@ import {
 } from '../src/index.js';
 import { errorMiddleware } from '../src/lib/errors.js';
 import { judgeStdio } from '../src/problems/stdioJudge.js';
+import { pythonLessons, quizAnswers } from '../src/learning/pythonCourse.js';
 import { createFriendlyInvite, createMatch, forfeitBattleMatch, joinFriendlyInvite, markMatchReady, submitBattleSolution } from '../src/battle/service.js';
 import { listOwnBattleSubmissions } from '../src/battle/submissions.js';
 import { rankForPoints } from '../src/battle/ranks.js';
@@ -71,9 +72,9 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
         assert.equal(createHash('sha256').update(sql).digest('hex'),item.checksum);
       }
       assert.equal(await prisma.course.count(),5);
-      assert.equal(await prisma.lesson.count(),15);
-      assert.equal(await prisma.problem.count(),46);
-      assert.equal(await prisma.testCase.count(),205);
+      assert.equal(await prisma.lesson.count(),62);
+      assert.equal(await prisma.problem.count(),187);
+      assert.equal(await prisma.testCase.count(),320);
       assert.equal(await prisma.copyExercise.count(),3);
       for(const delegate of ['user','authSession','problem','testCase','submission','match','matchPlayer','rating','friendBattle','follow','directMessage','notification'])
         assert.equal(typeof prisma[delegate].findMany,'function',delegate);
@@ -482,7 +483,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
 
     await t.test('public API exposes starters and only sample cases; server can access hidden cases',async()=>{
       const all=await request('/problems',{auth:null});
-      assert.equal(all.status,200);assert.equal(all.body.problems.length,46);
+      assert.equal(all.status,200);assert.equal(all.body.problems.length,22);
       // SQL keeps a query starter. Every other practice problem is a Codeforces-style
       // whole program: an empty editor, stdin/stdout samples, any of four languages.
       for(const p of all.body.problems){
@@ -508,35 +509,70 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       }
       assert.equal((await request('/problems?topic=sorting&difficulty=EASY',{auth:null})).body.problems.length,1);
       const course=await request('/learning/courses',{auth:null});
-      assert.equal(course.body.courses.find(c=>c.language==='python').topics.length,11);
+      assert.equal(course.body.courses.find(c=>c.language==='python').topics.length,10);
       assert.equal(course.body.courses.find(c=>c.language==='sql').topics.length,1);
+      assert.equal(course.body.courses.find(c=>c.id==='python-course').topics.reduce((n,topic)=>n+topic.exerciseCount,0),165);
     });
-    await t.test('wrong answers and runtime errors do not complete lesson or award rewards',async()=>{
-      const started=await request('/learning/lessons/py-variables-lesson/start',{method:'POST'});
-      assert.equal(started.status,200);
-      const wrong=await request('/problems/py-double/submit',{method:'POST',data:{code:'print(0)\n'}});
+    await t.test('intro quizzes unlock the first exercise topic; wrong answers award nothing',async()=>{
+      const intro=pythonLessons.slice(0,3);
+      for(const lesson of intro){
+        const quiz=await request(`/learning/lessons/${lesson.id}/quiz`,{method:'POST',data:{answers:quizAnswers(lesson.id)}});
+        assert.equal(quiz.status,200,JSON.stringify(quiz.body));
+        assert.equal(quiz.body.passed,true);
+        assert.equal(quiz.body.rewarded,true);
+        assert.equal(quiz.body.lessonCompleted,true);
+      }
+      assert.equal((await request('/users/me')).body.xp,60);
+      const target=pythonLessons.find(lesson=>lesson.id==='pcc-ch02-first-program');
+      const exercise=target.topic.exercises[0];
+      assert.equal((await request(`/learning/lessons/${target.id}/start`,{method:'POST'})).status,200);
+      const wrong=await request(`/problems/${exercise.id}/submit`,{method:'POST',data:{code:'print(0)\n'}});
       assert.equal(wrong.status,200);assert.equal(wrong.body.status,'WRONG_ANSWER');assert.equal(wrong.body.rewarded,false);
-      const runtime=await request('/problems/py-double/submit',{method:'POST',data:{code:'raise ValueError()\n'}});
+      const runtime=await request(`/problems/${exercise.id}/submit`,{method:'POST',data:{code:'raise ValueError()\n'}});
       assert.equal(runtime.body.status,'RUNTIME_ERROR');
-      assert.equal((await request('/users/me')).body.xp,0);
-      assert.equal((await request('/learning/progress')).body.lessons[0].state,'IN_PROGRESS');
+      assert.equal((await request('/users/me')).body.xp,60);
+      let progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
+      assert.equal(progress.state,'IN_PROGRESS');
+      assert.equal(progress.quizPassed,false);
+      assert.equal(progress.exercisesTotal,3);
+      // The lesson only completes when the quiz is passed AND all exercises are
+      // accepted, so pass it now; the reward lands but the lesson stays open.
+      const quiz=await request(`/learning/lessons/${target.id}/quiz`,{method:'POST',data:{answers:quizAnswers(target.id)}});
+      assert.equal(quiz.status,200,JSON.stringify(quiz.body));
+      assert.equal(quiz.body.passed,true);
+      assert.equal(quiz.body.rewarded,true);
+      assert.equal(quiz.body.lessonCompleted,false);
+      assert.equal((await request('/users/me')).body.xp,80);
+      progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
+      assert.equal(progress.quizPassed,true);
+      assert.equal(progress.state,'IN_PROGRESS');
     });
-    await t.test('concurrent accepted submissions give only one reward, lesson completes after second problem',async()=>{
-      const code='print(int(input()) * 2)\n';
-      const req=()=>request('/problems/py-double/submit',{method:'POST',data:{code}});
+    await t.test('concurrent accepted exercise submissions give one reward and the lesson completes after all three',async()=>{
+      const target=pythonLessons.find(lesson=>lesson.id==='pcc-ch02-first-program');
+      const [first]=target.topic.exercises;
+      const req=()=>request(`/problems/${first.id}/submit`,{method:'POST',data:{code:first.solution}});
       const responses=await Promise.all([req(),req()]);
       assert.ok(responses.every(x=>x.status===200),JSON.stringify(responses));
       assert.ok(responses.every(x=>x.body.status==='ACCEPTED'));
       assert.equal(responses.filter(x=>x.body.rewarded).length,1);
-      assert.equal((await request('/users/me')).body.xp,20);
-      assert.equal((await request('/learning/progress')).body.lessons[0].state,'IN_PROGRESS');
-      const next=await request('/problems/py-area/submit',{method:'POST',data:{
-        code:'w, h = map(int, input().split())\nprint(w * h)\n'
-      }});
-      assert.equal(next.body.status,'ACCEPTED');
-      assert.equal((await request('/learning/progress')).body.lessons[0].state,'COMPLETED');
-      assert.equal((await request('/users/me')).body.xp,55);
-      assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'PROBLEM'}}),2);
+      assert.equal((await request('/users/me')).body.xp,90);
+      let progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
+      assert.equal(progress.state,'IN_PROGRESS');
+      assert.equal(progress.exercisesDone,1);
+      const second=target.topic.exercises[1];
+      const secondSubmit=await request(`/problems/${second.id}/submit`,{method:'POST',data:{code:second.solution}});
+      assert.equal(secondSubmit.body.status,'ACCEPTED');
+      progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
+      assert.equal(progress.state,'IN_PROGRESS');
+      const third=target.topic.exercises[2];
+      const thirdSubmit=await request(`/problems/${third.id}/submit`,{method:'POST',data:{code:third.solution}});
+      assert.equal(thirdSubmit.body.status,'ACCEPTED');
+      progress=(await request('/learning/progress')).body.lessons.find(row=>row.lessonId===target.id);
+      assert.equal(progress.state,'COMPLETED');
+      assert.equal(progress.exercisesDone,3);
+      assert.equal((await request('/users/me')).body.xp,110);
+      assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'PROBLEM'}}),3);
+      assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'QUIZ'}}),4);
     });
     await t.test('copy mode exactness and simultaneous retries give a single reward',async()=>{
       const example=(await request('/copy-exercises/copy-if')).body.exercise;
@@ -545,7 +581,7 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       const results=await Promise.all([send(example.templateCode),send(example.templateCode)]);
       assert.ok(results.every(x=>x.status===200),JSON.stringify(results));
       assert.equal(results.filter(x=>x.body.rewarded).length,1);
-      assert.equal((await request('/users/me')).body.xp,60);
+      assert.equal((await request('/users/me')).body.xp,115);
       assert.equal(await prisma.rewardLedger.count({where:{userId:user.id,kind:'COPY'}}),1);
     });
     await t.test('rating and battle models do not alter learning XP or coins',async()=>{
@@ -612,9 +648,9 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
         const srv=failApp.listen(0,'127.0.0.1',()=>resolve(srv));
       });
       try{
-        const response=await fetch('http://127.0.0.1:'+otherServer.address().port+'/api/problems/py-double/submit',{
+        const response=await fetch('http://127.0.0.1:'+otherServer.address().port+'/api/problems/pcc-ch02-first-program-1/submit',{
           method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},
-          body:JSON.stringify({code:'print(int(input()) * 2)'})
+          body:JSON.stringify({code:'print("Hello, world!")\n# image failure run'})
         });
         assert.equal(response.status,503);
         assert.equal((await response.json()).error.code,'JUDGE_UNAVAILABLE');
@@ -637,7 +673,11 @@ test('isolated PostgreSQL migrations, HTTP Auth, learning rewards and real Docke
       const restored=(await request('/users/me')).body;
       assert.equal(restored.xp,before.xp);
       assert.equal(restored.coins,before.coins);
-      assert.equal(restored.completedLessons,1);
+      // The three intro quizzes are quiz-only lessons, so passing them completes
+      // them; the target lesson completes once its quiz and exercises are done.
+      const completedLessons=await prisma.lessonProgress.count({where:{userId:user.id,completedAt:{not:null}}});
+      assert.equal(completedLessons,4);
+      assert.equal(restored.completedLessons,completedLessons);
       const session=await prisma.authSession.findFirst({where:{tokenHash:createHash('sha256').update(token).digest('hex')}});
       await prisma.authSession.update({where:{id:session.id},data:{expiresAt:new Date(Date.now()-1000)}});
       assert.equal((await request('/users/me')).status,401);

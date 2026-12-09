@@ -127,7 +127,7 @@ try{
   assert.equal(edited.bio,'JWT end-to-end authenticated');
   const progress=expectStatus(await call(BASE,'/learning/progress',{token:alice.token}),200);
   assert.ok(Array.isArray(progress.lessons));
-  expectStatus(await call(BASE,'/learning/lessons/py-variables-lesson/start',{
+  expectStatus(await call(BASE,'/learning/lessons/pcc-intro-what-is-python/start',{
     method:'POST',token:alice.token}),200);
   expectStatus(await call(FAST,'/users/'+bob.user.id+'/progress',{token:alice.token}),403);
   expectStatus(await call(BASE,'/users/me',{method:'PATCH',token:alice.token,

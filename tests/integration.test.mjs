@@ -8,6 +8,13 @@ import { createApp } from "../server/app.js";
 import { readConfig } from "../server/config.js";
 import { resolveSession } from "../server/socket-auth.js";
 import { judgePython } from "../services/learning-backend/src/index.js";
+import {
+  exercisesForLesson,
+  exerciseRewards,
+  pythonLessons,
+  quizAnswers,
+  quizRewards,
+} from "../services/learning-backend/src/learning/pythonCourse.js";
 import { solutions } from "./solutions.mjs";
 const db = new URL(process.env.DATABASE_URL ?? "http://missing");
 if (
@@ -18,13 +25,9 @@ if (
     "Integration tests require an isolated localhost database ending in _test",
   );
 const prisma = new PrismaClient();
-const learningPack = JSON.parse(
-  await readFile("services/learning-backend/prisma/learning-pack.json", "utf8"),
-);
-const referenceSolutions = Object.fromEntries(
-  learningPack.lessons.flatMap((lesson) =>
-    lesson.problems.map((problem) => [problem.id, problem.referenceCode]),
-  ),
+const exerciseCount = pythonLessons.reduce(
+  (count, lesson) => count + exercisesForLesson(lesson.id).length,
+  0,
 );
 const serve = async (app) =>
   new Promise((resolve) => {
@@ -52,11 +55,11 @@ async function request(
     body: res.status === 204 ? null : await res.json(),
   };
 }
-const submit = (id, code = solutions[id] ?? referenceSolutions[id]) =>
+const submit = (id, code = solutions[id]) =>
   request(`/problems/${id}/submit`, { method: "POST", body: { code } });
 test(
   "PostgreSQL + HTTP + Docker integration",
-  { timeout: 240000 },
+  { timeout: 600000 },
   async (t) => {
     ({ server, url } = await serve(
       createApp({
@@ -86,8 +89,12 @@ test(
             m.checksum,
           );
         }
-        assert.equal(await prisma.problem.count(), 46);
-        assert.equal(await prisma.lesson.count(), 15);
+        assert.equal(await prisma.problem.count(), 187);
+        assert.equal(
+          await prisma.problem.count({ where: { isLessonExercise: true } }),
+          exerciseCount,
+        );
+        assert.equal(await prisma.lesson.count(), 62);
         assert.equal(await prisma.copyExercise.count(), 3);
       });
       await t.test(
@@ -186,13 +193,15 @@ test(
       const bank = (await request("/problems", { auth: null })).body.problems;
       const pythonBank = bank.filter((p) => p.language === "python");
       await t.test(
-        "published Python functions are public; SQL catalog and hidden tests stay private",
+        "published problems are public; lesson exercises and hidden tests stay private",
         async () => {
+          assert.equal(bank.length, 22);
           assert.ok(pythonBank.length > 0);
           for (const p of bank) {
-            assert.ok(p.starterCode);
-            if (p.language === "python") assert.ok(p.starterCode.startsWith("def "));
-            if (p.language === "sql") assert.match(p.starterCode, /select|with/i);
+            assert.equal(typeof p.starterCode, "string");
+            assert.equal(p.isLessonExercise, undefined);
+            if (p.language === "sql") assert.match(p.starterCode, /select/i);
+            else assert.equal(p.starterCode, "");
             assert.ok(p.examples.length >= 1);
             assert.ok(!("testCases" in p));
             assert.equal(
@@ -200,6 +209,18 @@ test(
               p.starterCode,
             );
           }
+          assert.ok(
+            bank.every((p) => p.format === "stdio" || p.format === "sql"),
+          );
+          assert.ok(!bank.some((p) => p.id.startsWith("pcc-")));
+          const exercise = await request("/problems/pcc-ch02-first-program-1", {
+            auth: null,
+          });
+          assert.equal(exercise.status, 200);
+          assert.equal(exercise.body.problem.examples.length, 1);
+          assert.equal(exercise.body.problem.functionName, "");
+          assert.equal(exercise.body.problem.testCases, undefined);
+          assert.ok(exercise.body.problem.statement.includes("## Input"));
           assert.ok(
             (
               await request("/problems?topic=sorting&difficulty=EASY")
@@ -210,92 +231,137 @@ test(
         },
       );
       await t.test(
-        "wrong and runtime-error submissions cannot award rewards or finish a lesson",
+        "locked lessons stay closed until the previous quiz passes; failed practices award nothing",
         async () => {
-          await request("/learning/lessons/py-variables-lesson/start", {
+          const [intro, next] = [pythonLessons[2], pythonLessons[3]];
+          const exercise = exercisesForLesson(next.id)[0];
+          const locked = await request(
+            `/learning/lessons/${next.id}/start`,
+            { method: "POST" },
+          );
+          assert.equal(locked.status, 409);
+          assert.equal(locked.body.error.code, "LESSON_LOCKED");
+          const quiz = await request(`/learning/lessons/${intro.id}/quiz`, {
             method: "POST",
+            body: { answers: quizAnswers(intro.id) },
           });
+          assert.equal(quiz.status, 200, JSON.stringify(quiz.body));
+          assert.equal(quiz.body.passed, true);
+          assert.equal(quiz.body.rewarded, true);
           assert.equal(
-            (await submit("py-double", "def double(n):\n    return 0")).body
-              .status,
-            "WRONG_ANSWER",
+            (await request(`/learning/lessons/${next.id}/start`, {
+              method: "POST",
+            })).status,
+            200,
           );
           assert.equal(
             (
               await submit(
-                "py-double",
-                "def double(n):\n    raise ValueError()",
+                exercise.id,
+                'print("definitely not the expected output")',
               )
             ).body.status,
+            "WRONG_ANSWER",
+          );
+          assert.equal(
+            (await submit(exercise.id, "raise ValueError()")).body.status,
             "RUNTIME_ERROR",
           );
-          assert.equal((await request("/users/me")).body.xp, 0);
-          assert.equal(
-            (await request("/learning/progress")).body.lessons[0].state,
-            "IN_PROGRESS",
+          const me = (await request("/users/me")).body;
+          assert.equal(me.xp, quizRewards.xp);
+          assert.equal(me.coins, quizRewards.coins);
+          const row = (await request("/learning/progress")).body.lessons.find(
+            (l) => l.lessonId === next.id,
           );
+          assert.equal(row.state, "IN_PROGRESS");
+          assert.equal(row.quizPassed, false);
+          assert.equal(row.exercisesDone, 0);
         },
       );
       await t.test(
         "concurrent first completions award exactly once",
         async () => {
+          const exercise = exercisesForLesson(pythonLessons[3].id)[0];
           const results = await Promise.all([
-            submit("py-double"),
-            submit("py-double"),
+            submit(exercise.id, exercise.solution),
+            submit(exercise.id, exercise.solution),
           ]);
           for (const r of results) {
             assert.equal(r.status, 200);
             assert.equal(r.body.status, "ACCEPTED");
           }
           assert.equal(results.filter((r) => r.body.rewarded).length, 1);
-          assert.equal((await request("/users/me")).body.xp, 20);
-          assert.equal((await submit("py-double")).body.earnedXp, 0);
           assert.equal(
-            (await request("/learning/progress")).body.lessons[0].state,
-            "IN_PROGRESS",
+            (await request("/users/me")).body.xp,
+            quizRewards.xp + exerciseRewards.xp,
           );
+          assert.equal(
+            (await submit(exercise.id, exercise.solution)).body.earnedXp,
+            0,
+          );
+          const row = (await request("/learning/progress")).body.lessons.find(
+            (l) => l.lessonId === pythonLessons[3].id,
+          );
+          assert.equal(row.state, "IN_PROGRESS");
+          assert.equal(row.exercisesTotal, 3);
+          assert.equal(row.exercisesDone, 1);
         },
       );
       await t.test(
-        "all 11 topics complete only after successful practices; all algorithm functions execute",
+        "all 58 topics complete only after their quiz and every practice; bank problems execute",
         async () => {
           const courses = (await request("/learning/courses")).body.courses;
-          assert.equal(courses[0].topics.length, 11);
-          const pythonLessonIds = [];
-          for (const topic of courses[0].topics) {
-            for (const l of topic.lessons) {
-              const lesson = (await request(`/learning/lessons/${l.id}`)).body
-                .lesson;
-              assert.ok(lesson.theoryMd);
-              const pythonProblems = lesson.problems.filter((item) => item.language === "python");
-              if (pythonProblems.length === 0) continue;
-              pythonLessonIds.push(l.id);
-              for (const p of pythonProblems) {
-                // Codeforces-style practice: an empty editor, any language.
-                assert.equal(p.starterCode, "");
-                const r = await submit(p.id);
-                assert.equal(r.status, 200, JSON.stringify(r.body));
-                assert.equal(r.body.status, "ACCEPTED", p.id);
-              }
+          const pythonCourse = courses.find((c) => c.id === "python-course");
+          assert.equal(pythonCourse.topics.length, 10);
+          assert.equal(
+            pythonCourse.topics.reduce((n, t) => n + t.exerciseCount, 0),
+            exerciseCount,
+          );
+          for (const lesson of pythonLessons) {
+            assert.equal(
+              (await request(`/learning/lessons/${lesson.id}/start`, {
+                method: "POST",
+              })).status,
+              200,
+              lesson.id,
+            );
+            const quiz = await request(`/learning/lessons/${lesson.id}/quiz`, {
+              method: "POST",
+              body: { answers: quizAnswers(lesson.id) },
+            });
+            assert.equal(quiz.status, 200, JSON.stringify(quiz.body));
+            assert.equal(quiz.body.passed, true, lesson.id);
+            for (const exercise of exercisesForLesson(lesson.id)) {
+              const r = await submit(exercise.id, exercise.solution);
+              assert.equal(r.status, 200, JSON.stringify(r.body));
+              assert.equal(r.body.status, "ACCEPTED", exercise.id);
             }
           }
           for (const p of pythonBank.filter((p) => !p.lessonId))
             assert.equal((await submit(p.id)).body.status, "ACCEPTED", p.id);
           const progress = (await request("/learning/progress")).body;
+          const pythonIds = new Set(pythonLessons.map((l) => l.id));
           assert.equal(
-            progress.lessons.filter((l) => l.state === "COMPLETED" && pythonLessonIds.includes(l.lessonId)).length,
-            pythonLessonIds.length,
+            progress.lessons.filter(
+              (l) => l.state === "COMPLETED" && pythonIds.has(l.lessonId),
+            ).length,
+            pythonLessons.length,
           );
-          assert.equal(progress.completedProblems.length, pythonBank.length);
+          assert.equal(
+            progress.completedProblems.length,
+            exerciseCount + pythonBank.length,
+          );
           const me = (await request("/users/me")).body;
-          assert.equal(
-            me.xp,
-            pythonBank.reduce((n, p) => n + p.rewardXp, 0),
-          );
-          assert.equal(
-            me.coins,
-            pythonBank.reduce((n, p) => n + p.rewardCoins, 0),
-          );
+          const expectedXp =
+            pythonLessons.length * quizRewards.xp +
+            exerciseCount * exerciseRewards.xp +
+            pythonBank.reduce((n, p) => n + p.rewardXp, 0);
+          const expectedCoins =
+            pythonLessons.length * quizRewards.coins +
+            exerciseCount * exerciseRewards.coins +
+            pythonBank.reduce((n, p) => n + p.rewardCoins, 0);
+          assert.equal(me.xp, expectedXp);
+          assert.equal(me.coins, expectedCoins);
           assert.equal(me.level, Math.floor(me.xp / 100) + 1);
         },
       );
@@ -374,11 +440,15 @@ test(
             }),
           );
           try {
-            const r = await request("/problems/py-double/submit", {
-              method: "POST",
-              body: { code: solutions["py-double"] },
-              base: broken.url,
-            });
+            const exercise = exercisesForLesson(pythonLessons[3].id)[0];
+            const r = await request(
+              `/problems/${exercise.id}/submit`,
+              {
+                method: "POST",
+                body: { code: exercise.solution },
+                base: broken.url,
+              },
+            );
             assert.equal(r.status, 503);
             assert.equal(r.body.error.code, "JUDGE_UNAVAILABLE");
             assert.equal(
@@ -420,13 +490,17 @@ test(
             prisma.copyCompletion.count({ where: { userId: user.id } }),
             prisma.rewardLedger.count({ where: { userId: user.id, kind: "COPY" } }),
           ]);
-          assert.equal(ledgerCount, pythonBank.length + 3, JSON.stringify({
-            pythonProblems: pythonBank.length,
-            problemCompletionCount,
-            copyCompletionCount,
-            copyLedgerCount,
+          assert.equal(
             ledgerCount,
-          }));
+            pythonLessons.length + exerciseCount + pythonBank.length + 3,
+            JSON.stringify({
+              pythonProblems: pythonBank.length,
+              problemCompletionCount,
+              copyCompletionCount,
+              copyLedgerCount,
+              ledgerCount,
+            }),
+          );
           assert.equal(
             (await request("/auth/logout", { method: "POST" })).status,
             204,
@@ -443,10 +517,10 @@ test(
           const restored = (await request("/users/me")).body;
           assert.equal(restored.xp, before.xp);
           assert.equal(restored.coins, before.coins);
-          assert.equal(restored.completedLessons, 11);
+          assert.equal(restored.completedLessons, pythonLessons.length);
           assert.equal(
             (await request("/learning/progress")).body.completedProblems.length,
-            pythonBank.length,
+            exerciseCount + pythonBank.length,
           );
         },
       );

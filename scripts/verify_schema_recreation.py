@@ -53,6 +53,7 @@ EXPECTED_PRISMA_MIGRATIONS = [
     "20261208160000_rating_seasons",
     "20261208170000_match_player_last_active",
     "20261208180000_battle_submissions",
+    "20261209120000_python_course",
 ]
 
 
