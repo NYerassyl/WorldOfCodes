@@ -29,7 +29,7 @@ Modules, in this order (the files are in `services/learning-backend/content/pyth
 | 2 | Introducing lists | written |
 | 3 | Working with lists | written |
 | 4 | `if` statements | planned |
-| 5 | Dictionaries | planned |
+| 5 | Dictionaries | written |
 | 6 | User input and `while` loops | planned |
 | 7 | Functions | planned |
 | 8 | Classes | planned |
