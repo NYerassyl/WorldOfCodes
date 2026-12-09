@@ -24,10 +24,10 @@
   "04-working-with-lists",
   "05-if-statements",
   "06-dictionaries",
-  "07-user-input-and-while-loops"
+  "07-user-input-and-while-loops",
+  "08-functions"
  ],
  "plannedModules": [
-  "08-functions",
   "09-classes",
   "10-files-and-exceptions"
  ]

@@ -31,7 +31,7 @@ Modules, in this order (the files are in `services/learning-backend/content/pyth
 | 4 | `if` statements | planned |
 | 5 | Dictionaries | written |
 | 6 | User input and `while` loops | planned |
-| 7 | Functions | planned |
+| 7 | Functions | written |
 | 8 | Classes | planned |
 | 9 | Files and exceptions (last module) | planned |
 
