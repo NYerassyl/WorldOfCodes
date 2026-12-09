@@ -1,0 +1,2126 @@
+{
+ "id": "pcc-ch06",
+ "order": 5,
+ "title": {
+  "en": "Dictionaries",
+  "kk": "Сөздіктер"
+ },
+ "summary": {
+  "en": "Connect pieces of information with keys: create, read, change and loop through dictionaries, and nest lists and dictionaries.",
+  "kk": "Ақпарат бөліктерін кілттермен байланыстырыңыз: сөздіктерді жасаңыз, оқыңыз, өзгертіңіз, олар бойынша айналыңыз және тізімдер мен сөздіктерді бір-біріне салыңыз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch06-dict-basics",
+   "title": {
+    "en": "A simple dictionary",
+    "kk": "Қарапайым сөздік"
+   },
+   "theory": {
+    "en": "# A simple dictionary\n\nA list stores items in order and you find them by a number. But some data is better described by **names**: a student has a name, an age and a city; a phone book links a person to a number. For such data Python has the **dictionary**.\n\n## Keys and values\n\nA dictionary is a collection of **key-value pairs**. The **key** is a label; the **value** is the data behind that label. Dictionaries are written in curly brackets:\n\n```python\nstudent = {\"name\": \"Asel\", \"age\": 16, \"city\": \"Almaty\"}\nprint(student)\n```\n\n```text\n{'name': 'Asel', 'age': 16, 'city': 'Almaty'}\n```\n\nEach pair is written as `key: value`, and the pairs are separated by commas. Here the keys are `\"name\"`, `\"age\"` and `\"city\"`. A value can be anything: text, a number, a list, even another dictionary.\n\n## Reading a value\n\nUse the key in square brackets, like an index in a list, but with the key instead of a number:\n\n```python\nprint(student[\"name\"])\nprint(student[\"age\"])\n```\n\n```text\nAsel\n16\n```\n\nNow the code explains itself: `student[\"city\"]` is much clearer than `student[2]`.\n\nYou can use the value like any other:\n\n```python\nprint(f\"{student['name']} lives in {student['city']}.\")\n```\n\n```text\nAsel lives in Almaty.\n```\n\nNotice the single quotes inside the f-string. They are needed because the outer quotes are double: using the same quotes inside would end the text.\n\n## Adding a new pair\n\nA dictionary grows when you assign a value to a **new key**:\n\n```python\nstudent[\"grade\"] = 10\nprint(student)\n```\n\n```text\n{'name': 'Asel', 'age': 16, 'city': 'Almaty', 'grade': 10}\n```\n\n## Starting with an empty dictionary\n\n```python\nphone_book = {}\nphone_book[\"Asel\"] = \"+7 700 111 22 33\"\nphone_book[\"Dias\"] = \"+7 701 444 55 66\"\nprint(phone_book)\n```\n\n```text\n{'Asel': '+7 700 111 22 33', 'Dias': '+7 701 444 55 66'}\n```\n\n`{}` is an empty dictionary. As with an empty list, it is a great start when the data arrives while the program runs.\n\n## Rules for keys\n\n- A key must be unique: one key has one value. If you assign to an existing key, the old value is replaced.\n- Keys are usually text or numbers.\n- The order of pairs is the order in which you added them.\n\n## Key points\n\n- A dictionary stores key-value pairs: `{\"key\": value}`.\n- Read a value with `my_dict[\"key\"]`.\n- Add a pair by assigning to a new key.\n- `{}` is an empty dictionary.\n- Use a dictionary when you want to find data by a name instead of a position.",
+    "kk": "# Қарапайым сөздік\n\nТізім элементтерді ретімен сақтайды, оларды нөмірімен табасыз. Бірақ кейбір деректі **атаулармен** сипаттаған жақсы: оқушының аты, жасы және қаласы бар; телефон кітапшасы адамды нөмірмен байланыстырады. Мұндай деректер үшін Python-да **сөздік** (dictionary) бар.\n\n## Кілттер мен мәндер\n\nСөздік — **кілт-мән жұптарының** жиыны. **Кілт** — белгі; **мән** — сол белгінің артындағы дерек. Сөздіктер ирек жақшада жазылады:\n\n```python\nstudent = {\"name\": \"Asel\", \"age\": 16, \"city\": \"Almaty\"}\nprint(student)\n```\n\n```text\n{'name': 'Asel', 'age': 16, 'city': 'Almaty'}\n```\n\nӘр жұп `кілт: мән` түрінде жазылады, жұптар үтірмен бөлінеді. Мұнда кілттер — `\"name\"`, `\"age\"` және `\"city\"`. Мән кез келген нәрсе болуы мүмкін: мәтін, сан, тізім, тіпті басқа сөздік.\n\n## Мәнді оқу\n\nКілтті шаршы жақшада қолданыңыз, тізімдегі индекс сияқты, бірақ нөмірдің орнына кілтпен:\n\n```python\nprint(student[\"name\"])\nprint(student[\"age\"])\n```\n\n```text\nAsel\n16\n```\n\nЕнді код өзін өзі түсіндіреді: `student[\"city\"]` `student[2]`-ден әлдеқайда анық.\n\nМәнді кез келген басқа мән сияқты қолдана аласыз:\n\n```python\nprint(f\"{student['name']} lives in {student['city']}.\")\n```\n\n```text\nAsel lives in Almaty.\n```\n\nf-мәтіннің ішіндегі дара тырнақшаларға назар аударыңыз. Олар қажет, себебі сыртқы тырнақшалар қос: ішінде де сондай тырнақша қолдансақ, мәтін бітіп қалар еді.\n\n## Жаңа жұп қосу\n\nСөздікке **жаңа кілтке** мән меншіктегенде жаңа жұп қосылады:\n\n```python\nstudent[\"grade\"] = 10\nprint(student)\n```\n\n```text\n{'name': 'Asel', 'age': 16, 'city': 'Almaty', 'grade': 10}\n```\n\n## Бос сөздіктен бастау\n\n```python\nphone_book = {}\nphone_book[\"Asel\"] = \"+7 700 111 22 33\"\nphone_book[\"Dias\"] = \"+7 701 444 55 66\"\nprint(phone_book)\n```\n\n```text\n{'Asel': '+7 700 111 22 33', 'Dias': '+7 701 444 55 66'}\n```\n\n`{}` — бос сөздік. Бос тізім сияқты, деректер бағдарлама жұмыс істеп тұрғанда келсе, бұл тамаша бастама.\n\n## Кілттерге қойылатын ережелер\n\n- Кілт бірегей болуы керек: бір кілттің бір мәні болады. Бар кілтке мән меншіктесеңіз, ескі мән ауыстырылады.\n- Кілттер әдетте мәтін немесе сандар.\n- Жұптардың реті — сіз қосқан реті.\n\n## Негізгі тұжырымдар\n\n- Сөздік кілт-мән жұптарын сақтайды: `{\"кілт\": мән}`.\n- Мәнді `my_dict[\"кілт\"]` арқылы оқыңыз.\n- Жұпты жаңа кілтке меншіктеу арқылы қосыңыз.\n- `{}` — бос сөздік.\n- Деректі орнымен емес, атымен табу керек болса, сөздікті қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does a dictionary store?",
+      "kk": "Сөздік нені сақтайды?"
+     },
+     "options": {
+      "en": [
+       "Only numbers",
+       "Key-value pairs",
+       "Only text",
+       "Items by position only"
+      ],
+      "kk": [
+       "Тек сандарды",
+       "Кілт-мән жұптарын",
+       "Тек мәтінді",
+       "Тек орны бойынша элементтерді"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each key points to a value.",
+      "kk": "Әр кілт бір мәнге нұсқайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Which brackets does a dictionary use?",
+      "kk": "Сөздік қандай жақшаларды қолданады?"
+     },
+     "options": {
+      "en": [
+       "Angle < >",
+       "Square [ ]",
+       "Round ( )",
+       "Curly { }"
+      ],
+      "kk": [
+       "Бұрыштық < >",
+       "Шаршы [ ]",
+       "Дөңгелек ( )",
+       "Ирек { }"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Dictionaries are written in curly brackets.",
+      "kk": "Сөздіктер ирек жақшада жазылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nstudent = {\"name\": \"Asel\", \"age\": 16}\nprint(student[\"age\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nstudent = {\"name\": \"Asel\", \"age\": 16}\nprint(student[\"age\"])\n```"
+     },
+     "options": {
+      "en": [
+       "16",
+       "An error",
+       "Asel",
+       "age"
+      ],
+      "kk": [
+       "16",
+       "Қате",
+       "Asel",
+       "age"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "student[\"age\"] reads the value of the key age.",
+      "kk": "student[\"age\"] age кілтінің мәнін оқиды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `student` after this code?\n\n```python\nstudent = {\"name\": \"Asel\"}\nstudent[\"city\"] = \"Almaty\"\n```",
+      "kk": "Бұл кодтан кейін `student` қандай?\n\n```python\nstudent = {\"name\": \"Asel\"}\nstudent[\"city\"] = \"Almaty\"\n```"
+     },
+     "options": {
+      "en": [
+       "{'city': 'Almaty'}",
+       "An error",
+       "{'name': 'Asel', 'city': 'Almaty'}",
+       "{'name': 'Asel'}"
+      ],
+      "kk": [
+       "{'city': 'Almaty'}",
+       "Қате",
+       "{'name': 'Asel', 'city': 'Almaty'}",
+       "{'name': 'Asel'}"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Assigning to a new key adds a pair.",
+      "kk": "Жаңа кілтке меншіктеу жұп қосады."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you write an empty dictionary?",
+      "kk": "Бос сөздікті қалай жазады?"
+     },
+     "options": {
+      "en": [
+       "\"\"",
+       "[]",
+       "()",
+       "{}"
+      ],
+      "kk": [
+       "\"\"",
+       "[]",
+       "()",
+       "{}"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "{} is an empty dictionary (while [] is an empty list).",
+      "kk": "{} — бос сөздік (ал [] — бос тізім)."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1}\nd[\"a\"] = 5\nprint(d[\"a\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1}\nd[\"a\"] = 5\nprint(d[\"a\"])\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "5",
+       "6",
+       "a"
+      ],
+      "kk": [
+       "1",
+       "5",
+       "6",
+       "a"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Assigning to an existing key replaces the value.",
+      "kk": "Бар кілтке меншіктеу мәнді ауыстырады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"x\": 10, \"y\": 20}\nprint(d[\"x\"] + d[\"y\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"x\": 10, \"y\": 20}\nprint(d[\"x\"] + d[\"y\"])\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "1020",
+       "30",
+       "xy"
+      ],
+      "kk": [
+       "Қате",
+       "1020",
+       "30",
+       "xy"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The values are numbers, so + adds them.",
+      "kk": "Мәндер — сандар, сондықтан + оларды қосады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a key in a dictionary?",
+      "kk": "Сөздіктегі кілт деген не?"
+     },
+     "options": {
+      "en": [
+       "The label that is used to find a value",
+       "The last value",
+       "The size of the dictionary",
+       "A special password"
+      ],
+      "kk": [
+       "Мәнді табу үшін қолданылатын белгі",
+       "Соңғы мән",
+       "Сөздіктің өлшемі",
+       "Арнайы құпия сөз"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A key is a name; the value is the data behind it.",
+      "kk": "Кілт — ат; мән — оның артындағы дерек."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is student[\"city\"] better than student[2]?",
+      "kk": "student[\"city\"] неге student[2]-ден жақсы?"
+     },
+     "options": {
+      "en": [
+       "It runs faster",
+       "It explains what is stored, so the code is easier to read",
+       "It uses less memory",
+       "Python does not accept numbers"
+      ],
+      "kk": [
+       "Ол жылдамырақ жұмыс істейді",
+       "Ол не сақталғанын түсіндіреді, сондықтан кодты оқу оңай",
+       "Ол жадты аз қолданады",
+       "Python сандарды қабылдамайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A name tells the reader what the value means.",
+      "kk": "Ат оқушыға мәннің мағынасын айтады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nprint(len(d))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nprint(len(d))\n```"
+     },
+     "options": {
+      "en": [
+       "ab",
+       "1",
+       "2",
+       "3"
+      ],
+      "kk": [
+       "ab",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "len() counts the key-value pairs.",
+      "kk": "len() кілт-мән жұптарын санайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch06-dict-basics-1",
+     "title": {
+      "en": "A student card",
+      "kk": "Оқушы картасы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create a dictionary `student` with the keys name (Asel), age (16) and city (Almaty). Print the name, then the age, each on its own line.",
+       "kk": "name (Asel), age (16) және city (Almaty) кілттері бар `student` сөздігін жасаңыз. Атын, содан кейін жасын шығарыңыз, әрқайсысын жеке жолға."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nAsel\n16\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nAsel\n16\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Asel\n16"
+      }
+     ],
+     "solution": "student = {\"name\": \"Asel\", \"age\": 16, \"city\": \"Almaty\"}\nprint(student[\"name\"])\nprint(student[\"age\"])\n"
+    },
+    {
+     "id": "pcc-ch06-dict-basics-2",
+     "title": {
+      "en": "A sentence from a dictionary",
+      "kk": "Сөздіктен сөйлем"
+     },
+     "statement": {
+      "legend": {
+       "en": "With the same kind of dictionary (name Asel, city Almaty) print the sentence `Asel lives in Almaty.` using an f-string that reads both values from the dictionary.",
+       "kk": "Дәл сондай сөздікпен (name Asel, city Almaty) екі мәнді сөздіктен оқитын f-мәтінмен `Asel lives in Almaty.` сөйлемін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nAsel lives in Almaty.\n```",
+       "kk": "Шығарыңыз:\n\n```text\nAsel lives in Almaty.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Asel lives in Almaty."
+      }
+     ],
+     "solution": "student = {\"name\": \"Asel\", \"city\": \"Almaty\"}\nprint(f\"{student['name']} lives in {student['city']}.\")\n"
+    },
+    {
+     "id": "pcc-ch06-dict-basics-3",
+     "title": {
+      "en": "Build a phone book",
+      "kk": "Телефон кітапшасын құру"
+     },
+     "statement": {
+      "legend": {
+       "en": "Start with an empty dictionary `phone_book`. Add Asel with 111 and Dias with 222. Print the whole dictionary.",
+       "kk": "Бос `phone_book` сөздігінен бастаңыз. Asel-ді 111 мәнімен, Dias-ты 222 мәнімен қосыңыз. Бүкіл сөздікті шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n{'Asel': 111, 'Dias': 222}\n```",
+       "kk": "Шығарыңыз:\n\n```text\n{'Asel': 111, 'Dias': 222}\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "{'Asel': 111, 'Dias': 222}"
+      }
+     ],
+     "solution": "phone_book = {}\nphone_book[\"Asel\"] = 111\nphone_book[\"Dias\"] = 222\nprint(phone_book)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch06-changing-dicts",
+   "title": {
+    "en": "Changing a dictionary",
+    "kk": "Сөздікті өзгерту"
+   },
+   "theory": {
+    "en": "# Changing a dictionary\n\nA dictionary is a living thing: you add pairs, change values and remove pairs while the program runs.\n\n## Changing a value\n\nAssign to an **existing** key and the old value is replaced:\n\n```python\ncar = {\"brand\": \"Toyota\", \"year\": 2015}\ncar[\"year\"] = 2020\nprint(car)\n```\n\n```text\n{'brand': 'Toyota', 'year': 2020}\n```\n\nThe same line `car[key] = value` **adds** a pair when the key is new and **changes** the value when the key already exists. Python decides on its own.\n\n## Doing math with values\n\nA value can be updated from its own old value:\n\n```python\nscore = {\"points\": 10}\nscore[\"points\"] = score[\"points\"] + 5\nprint(score[\"points\"])\n```\n\n```text\n15\n```\n\nRead it from right to left: take the old points, add 5, and save the result back under the same key.\n\n## Removing a pair: del\n\n```python\ncar = {\"brand\": \"Toyota\", \"year\": 2015, \"color\": \"red\"}\ndel car[\"color\"]\nprint(car)\n```\n\n```text\n{'brand': 'Toyota', 'year': 2015}\n```\n\n`del` removes the key together with its value, forever.\n\n## Removing and keeping the value: pop()\n\nIf you need the removed value, use `pop(key)`:\n\n```python\ncolor = car.pop(\"year\")\nprint(color)\nprint(car)\n```\n\n```text\n2015\n{'brand': 'Toyota'}\n```\n\nJust like `pop()` for lists, it takes the item out and gives it back.\n\n## Does the key exist? `in`\n\nThe word `in` checks whether a **key** is in a dictionary:\n\n```python\nprint(\"brand\" in car)\nprint(\"color\" in car)\n```\n\n```text\nTrue\nFalse\n```\n\nIt checks keys, not values. `\"Toyota\" in car` would be `False`, because `\"Toyota\"` is a value.\n\n## A dictionary of similar things\n\nYou can use one dictionary to keep many similar items. Here the keys are names and the values are their favorite languages:\n\n```python\nfavorites = {\n    \"asel\": \"Python\",\n    \"dias\": \"C++\",\n    \"madina\": \"Java\",\n}\nprint(len(favorites))\nprint(favorites[\"dias\"])\n```\n\n```text\n3\nC++\n```\n\nNotice the layout: one pair per line, with a comma after the last one. This is the same readable style as for long lists.\n\n## Key points\n\n- `my_dict[key] = value` adds a new pair or changes the value of an existing key.\n- A value can be calculated from its old value.\n- `del my_dict[key]` removes a pair; `my_dict.pop(key)` removes it and returns the value.\n- `key in my_dict` checks whether a key exists.\n- Write long dictionaries with one pair per line.",
+    "kk": "# Сөздікті өзгерту\n\nСөздік — тірі нәрсе: бағдарлама жұмыс істеп тұрғанда жұп қосасыз, мәндерді өзгертесіз және жұптарды жоясыз.\n\n## Мәнді өзгерту\n\n**Бар** кілтке меншіктесеңіз, ескі мән ауыстырылады:\n\n```python\ncar = {\"brand\": \"Toyota\", \"year\": 2015}\ncar[\"year\"] = 2020\nprint(car)\n```\n\n```text\n{'brand': 'Toyota', 'year': 2020}\n```\n\nСол `car[key] = value` жолы кілт жаңа болса жұп **қосады**, ал кілт бұрыннан бар болса, мәнді **өзгертеді**. Python мұны өзі шешеді.\n\n## Мәндермен есептеу\n\nМәнді өзінің ескі мәнінен жаңартуға болады:\n\n```python\nscore = {\"points\": 10}\nscore[\"points\"] = score[\"points\"] + 5\nprint(score[\"points\"])\n```\n\n```text\n15\n```\n\nОны оңнан солға қарай оқыңыз: ескі ұпайды ал, 5 қос, нәтижені сол кілттің астына қайта сақта.\n\n## Жұпты жою: del\n\n```python\ncar = {\"brand\": \"Toyota\", \"year\": 2015, \"color\": \"red\"}\ndel car[\"color\"]\nprint(car)\n```\n\n```text\n{'brand': 'Toyota', 'year': 2015}\n```\n\n`del` кілтті мәнімен бірге мәңгілікке жояды.\n\n## Жойып, мәнді сақтау: pop()\n\nЖойылған мән қажет болса, `pop(кілт)` қолданыңыз:\n\n```python\ncolor = car.pop(\"year\")\nprint(color)\nprint(car)\n```\n\n```text\n2015\n{'brand': 'Toyota'}\n```\n\nТізімдердегі `pop()` сияқты, ол элементті алып, оны сізге қайтарады.\n\n## Кілт бар ма? `in`\n\n`in` сөзі **кілттің** сөздікте бар-жоғын тексереді:\n\n```python\nprint(\"brand\" in car)\nprint(\"color\" in car)\n```\n\n```text\nTrue\nFalse\n```\n\nОл кілттерді тексереді, мәндерді емес. `\"Toyota\" in car` `False` болар еді, себебі `\"Toyota\"` — мән.\n\n## Ұқсас нәрселер сөздігі\n\nКөп ұқсас элементті бір сөздікте сақтауға болады. Мұнда кілттер — аттар, ал мәндер — олардың сүйікті тілдері:\n\n```python\nfavorites = {\n    \"asel\": \"Python\",\n    \"dias\": \"C++\",\n    \"madina\": \"Java\",\n}\nprint(len(favorites))\nprint(favorites[\"dias\"])\n```\n\n```text\n3\nC++\n```\n\nОрналасуына назар аударыңыз: әр жолға бір жұп, соңғысынан кейін үтір. Бұл ұзын тізімдердегідей оқуға жеңіл стиль.\n\n## Негізгі тұжырымдар\n\n- `my_dict[кілт] = мән` жаңа жұп қосады немесе бар кілттің мәнін өзгертеді.\n- Мәнді өзінің ескі мәнінен есептеуге болады.\n- `del my_dict[кілт]` жұпты жояды; `my_dict.pop(кілт)` оны жойып, мәнді қайтарады.\n- `кілт in my_dict` кілттің бар-жоғын тексереді.\n- Ұзын сөздіктерді әр жолға бір жұптан жазыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1}\nd[\"a\"] = 7\nprint(d)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1}\nd[\"a\"] = 7\nprint(d)\n```"
+     },
+     "options": {
+      "en": [
+       "{'a': 1}",
+       "{'a': 7}",
+       "{'a': 8}",
+       "{'a': 1, 'a': 7}"
+      ],
+      "kk": [
+       "{'a': 1}",
+       "{'a': 7}",
+       "{'a': 8}",
+       "{'a': 1, 'a': 7}"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The value of the existing key is replaced.",
+      "kk": "Бар кілттің мәні ауыстырылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nscore = {\"points\": 10}\nscore[\"points\"] = score[\"points\"] + 5\nprint(score[\"points\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nscore = {\"points\": 10}\nscore[\"points\"] = score[\"points\"] + 5\nprint(score[\"points\"])\n```"
+     },
+     "options": {
+      "en": [
+       "10",
+       "5",
+       "105",
+       "15"
+      ],
+      "kk": [
+       "10",
+       "5",
+       "105",
+       "15"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The old value 10 plus 5 is saved back.",
+      "kk": "Ескі мән 10-ға 5 қосылып, қайта сақталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1, \"b\": 2}\ndel d[\"a\"]\nprint(d)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1, \"b\": 2}\ndel d[\"a\"]\nprint(d)\n```"
+     },
+     "options": {
+      "en": [
+       "{'b': 2}",
+       "{'a': 1}",
+       "{}",
+       "{'a': 1, 'b': 2}"
+      ],
+      "kk": [
+       "{'b': 2}",
+       "{'a': 1}",
+       "{}",
+       "{'a': 1, 'b': 2}"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "del removes the key a with its value.",
+      "kk": "del a кілтін мәнімен бірге жояды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nx = d.pop(\"b\")\nprint(x)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nx = d.pop(\"b\")\nprint(x)\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "{'a': 1}",
+       "2",
+       "b"
+      ],
+      "kk": [
+       "1",
+       "{'a': 1}",
+       "2",
+       "b"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "pop returns the removed value.",
+      "kk": "pop жойылған мәнді қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"brand\": \"Toyota\"}\nprint(\"brand\" in d)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"brand\": \"Toyota\"}\nprint(\"brand\" in d)\n```"
+     },
+     "options": {
+      "en": [
+       "False",
+       "Toyota",
+       "An error",
+       "True"
+      ],
+      "kk": [
+       "False",
+       "Toyota",
+       "Қате",
+       "True"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "brand is a key of the dictionary.",
+      "kk": "brand — сөздіктің кілті."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"brand\": \"Toyota\"}\nprint(\"Toyota\" in d)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"brand\": \"Toyota\"}\nprint(\"Toyota\" in d)\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "brand",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "brand",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "in checks keys, and Toyota is a value.",
+      "kk": "in кілттерді тексереді, ал Toyota — мән."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `car[\"year\"] = 2020` do when the key year does not exist yet?",
+      "kk": "Егер year кілті әлі жоқ болса, `car[\"year\"] = 2020` не істейді?"
+     },
+     "options": {
+      "en": [
+       "Deletes the dictionary",
+       "Causes an error",
+       "Adds a new pair",
+       "Does nothing"
+      ],
+      "kk": [
+       "Сөздікті жояды",
+       "Қате шығарады",
+       "Жаңа жұп қосады",
+       "Ештеңе істемейді"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Assigning to a new key adds a pair.",
+      "kk": "Жаңа кілтке меншіктеу жұп қосады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1}\nd[\"b\"] = 2\nprint(len(d))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1}\nd[\"b\"] = 2\nprint(len(d))\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "3",
+       "ab",
+       "1"
+      ],
+      "kk": [
+       "2",
+       "3",
+       "ab",
+       "1"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "There are now two pairs.",
+      "kk": "Енді екі жұп бар."
+     }
+    },
+    {
+     "q": {
+      "en": "Which tool removes a pair and also gives you the value?",
+      "kk": "Қай құрал жұпты жойып, мәнді де береді?"
+     },
+     "options": {
+      "en": [
+       "del",
+       "pop()",
+       "in",
+       "len()"
+      ],
+      "kk": [
+       "del",
+       "pop()",
+       "in",
+       "len()"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "pop() removes and returns.",
+      "kk": "pop() жояды және қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfavorites = {\"asel\": \"Python\", \"dias\": \"C++\"}\nprint(favorites[\"dias\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfavorites = {\"asel\": \"Python\", \"dias\": \"C++\"}\nprint(favorites[\"dias\"])\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "Python",
+       "C++",
+       "dias"
+      ],
+      "kk": [
+       "Қате",
+       "Python",
+       "C++",
+       "dias"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The key dias points to C++.",
+      "kk": "dias кілті C++ мәніне нұсқайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch06-changing-dicts-1",
+     "title": {
+      "en": "Update the year",
+      "kk": "Жылды жаңарту"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `car` is `{\"brand\": \"Toyota\", \"year\": 2015}`. Change the year to 2020 and print the dictionary.",
+       "kk": "`car` сөздігі `{\"brand\": \"Toyota\", \"year\": 2015}`. Жылды 2020-ға өзгертіп, сөздікті шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n{'brand': 'Toyota', 'year': 2020}\n```",
+       "kk": "Шығарыңыз:\n\n```text\n{'brand': 'Toyota', 'year': 2020}\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "{'brand': 'Toyota', 'year': 2020}"
+      }
+     ],
+     "solution": "car = {\"brand\": \"Toyota\", \"year\": 2015}\ncar[\"year\"] = 2020\nprint(car)\n"
+    },
+    {
+     "id": "pcc-ch06-changing-dicts-2",
+     "title": {
+      "en": "Points",
+      "kk": "Ұпайлар"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `score` is `{\"points\": 10}`. Add 5 points twice with arithmetic on the value, then print the points.",
+       "kk": "`score` сөздігі `{\"points\": 10}`. Мәнмен есептеу арқылы екі рет 5 ұпай қосып, ұпайларды шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n20\n```",
+       "kk": "Шығарыңыз:\n\n```text\n20\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "20"
+      }
+     ],
+     "solution": "score = {\"points\": 10}\nscore[\"points\"] = score[\"points\"] + 5\nscore[\"points\"] = score[\"points\"] + 5\nprint(score[\"points\"])\n"
+    },
+    {
+     "id": "pcc-ch06-changing-dicts-3",
+     "title": {
+      "en": "Remove and check",
+      "kk": "Жою және тексеру"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `car` is `{\"brand\": \"Toyota\", \"year\": 2015, \"color\": \"red\"}`. Remove the color with `del`, then print whether `color` is a key and the dictionary itself.",
+       "kk": "`car` сөздігі `{\"brand\": \"Toyota\", \"year\": 2015, \"color\": \"red\"}`. `del` арқылы түсті жойып, `color` кілт екенін және сөздіктің өзін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nFalse\n{'brand': 'Toyota', 'year': 2015}\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nFalse\n{'brand': 'Toyota', 'year': 2015}\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "False\n{'brand': 'Toyota', 'year': 2015}"
+      }
+     ],
+     "solution": "car = {\"brand\": \"Toyota\", \"year\": 2015, \"color\": \"red\"}\ndel car[\"color\"]\nprint(\"color\" in car)\nprint(car)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch06-get-method",
+   "title": {
+    "en": "Missing keys and get()",
+    "kk": "Жоқ кілттер және get()"
+   },
+   "theory": {
+    "en": "# Missing keys and get()\n\nWhat happens if you ask for a key that is not in the dictionary?\n\n```python\nstudent = {\"name\": \"Asel\", \"age\": 16}\nprint(student[\"city\"])\n```\n\n```text\nKeyError: 'city'\n```\n\nThis is a `KeyError`: \"there is no key `'city'`\". Read it just like an `IndexError`. The error message names the missing key, which helps to find a typo.\n\n## A safe way: get()\n\nThe `get()` method asks for a key and does **not** crash if the key is missing:\n\n```python\nprint(student.get(\"name\"))\nprint(student.get(\"city\"))\n```\n\n```text\nAsel\nNone\n```\n\nFor a missing key `get()` returns `None`, a special value that means \"nothing here\". Your program keeps running.\n\n## A default value\n\nYou can pass a second argument, which is returned instead of `None` when the key is missing:\n\n```python\nprint(student.get(\"city\", \"unknown\"))\nprint(student.get(\"name\", \"unknown\"))\n```\n\n```text\nunknown\nAsel\n```\n\n`get(key, default)` reads: \"give me the value of this key, and if there is none, give me this default\". This is very handy for counting and settings.\n\n## Checking first\n\nAnother way is to test with `in`:\n\n```python\nif \"city\" in student:\n    print(student[\"city\"])\nelse:\n    print(\"No city in the card.\")\n```\n\n```text\nNo city in the card.\n```\n\nBoth ways are fine. Use `in` when you need to do something different for a missing key; use `get()` when a default value is enough.\n\n## Counting with get()\n\nA classic job: count how many times each word appears. With `get()` the code stays short, because a new word starts from 0:\n\n```python\nwords = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\", \"dog\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)\n```\n\n```text\n{'cat': 3, 'dog': 2, 'bird': 1}\n```\n\nRead the line inside the loop: take the current count of the word (or 0 when it is new), add 1, and save it back.\n\n## Key points\n\n- `my_dict[key]` with a missing key causes `KeyError`.\n- `my_dict.get(key)` returns `None` for a missing key.\n- `my_dict.get(key, default)` returns your default instead.\n- `key in my_dict` is another way to check before reading.\n- `counts[word] = counts.get(word, 0) + 1` is the standard way to count items.",
+    "kk": "# Жоқ кілттер және get()\n\nСөздікте жоқ кілтті сұрасаңыз не болады?\n\n```python\nstudent = {\"name\": \"Asel\", \"age\": 16}\nprint(student[\"city\"])\n```\n\n```text\nKeyError: 'city'\n```\n\nБұл — `KeyError`: «`'city'` кілті жоқ». Оны `IndexError` сияқты оқыңыз. Қате хабарламасы жоқ кілттің атын көрсетеді, бұл қате жазылуды табуға көмектеседі.\n\n## Қауіпсіз тәсіл: get()\n\n`get()` әдісі кілтті сұрайды және кілт жоқ болса **құламайды**:\n\n```python\nprint(student.get(\"name\"))\nprint(student.get(\"city\"))\n```\n\n```text\nAsel\nNone\n```\n\nЖоқ кілт үшін `get()` `None` қайтарады, бұл «мұнда ештеңе жоқ» дегенді білдіретін ерекше мән. Бағдарламаңыз жұмысын жалғастырады.\n\n## Әдепкі мән\n\nЕкінші аргумент бере аласыз, ол кілт жоқ болғанда `None` орнына қайтарылады:\n\n```python\nprint(student.get(\"city\", \"unknown\"))\nprint(student.get(\"name\", \"unknown\"))\n```\n\n```text\nunknown\nAsel\n```\n\n`get(кілт, әдепкі)` былай оқылады: «осы кілттің мәнін бер, ал жоқ болса, мына әдепкі мәнді бер». Бұл санау мен параметрлер үшін өте ыңғайлы.\n\n## Алдымен тексеру\n\nТағы бір тәсіл — `in` арқылы тексеру:\n\n```python\nif \"city\" in student:\n    print(student[\"city\"])\nelse:\n    print(\"No city in the card.\")\n```\n\n```text\nNo city in the card.\n```\n\nЕкі тәсіл де дұрыс. Жоқ кілт үшін басқа іс жасау керек болса `in` қолданыңыз; әдепкі мән жеткілікті болса `get()` қолданыңыз.\n\n## get() арқылы санау\n\nКлассикалық тапсырма: әр сөздің неше рет кездескенін санау. `get()` арқылы код қысқа болады, себебі жаңа сөз 0-ден басталады:\n\n```python\nwords = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\", \"dog\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)\n```\n\n```text\n{'cat': 3, 'dog': 2, 'bird': 1}\n```\n\nЦикл ішіндегі жолды оқыңыз: сөздің ағымдағы санын ал (жаңа болса 0), 1 қос, қайта сақта.\n\n## Негізгі тұжырымдар\n\n- Жоқ кілтпен `my_dict[кілт]` `KeyError` береді.\n- `my_dict.get(кілт)` жоқ кілт үшін `None` қайтарады.\n- `my_dict.get(кілт, әдепкі)` оның орнына сіздің әдепкі мәніңізді қайтарады.\n- `кілт in my_dict` оқымас бұрын тексерудің тағы бір жолы.\n- `counts[word] = counts.get(word, 0) + 1` — элементтерді санаудың стандартты тәсілі."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `d[\"missing\"]` cause when the key does not exist?",
+      "kk": "Кілт жоқ болғанда `d[\"missing\"]` нені тудырады?"
+     },
+     "options": {
+      "en": [
+       "It returns None",
+       "It returns 0",
+       "A KeyError",
+       "It adds the key"
+      ],
+      "kk": [
+       "None қайтарады",
+       "0 қайтарады",
+       "KeyError",
+       "Кілтті қосады"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Reading a missing key with brackets is an error.",
+      "kk": "Жоқ кілтті жақшамен оқу — қате."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1}\nprint(d.get(\"b\"))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1}\nprint(d.get(\"b\"))\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "None",
+       "b",
+       "An error"
+      ],
+      "kk": [
+       "0",
+       "None",
+       "b",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "get() returns None for a missing key.",
+      "kk": "get() жоқ кілт үшін None қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1}\nprint(d.get(\"b\", 0))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1}\nprint(d.get(\"b\", 0))\n```"
+     },
+     "options": {
+      "en": [
+       "None",
+       "b",
+       "1",
+       "0"
+      ],
+      "kk": [
+       "None",
+       "b",
+       "1",
+       "0"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The default value 0 is returned.",
+      "kk": "Әдепкі мән 0 қайтарылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1}\nprint(d.get(\"a\", 0))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1}\nprint(d.get(\"a\", 0))\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "None",
+       "1",
+       "a"
+      ],
+      "kk": [
+       "0",
+       "None",
+       "1",
+       "a"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The key exists, so its value is returned and the default is ignored.",
+      "kk": "Кілт бар, сондықтан оның мәні қайтарылады, әдепкі мән елеусіз қалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is None?",
+      "kk": "None деген не?"
+     },
+     "options": {
+      "en": [
+       "The number zero",
+       "An empty text",
+       "A special value that means nothing is here",
+       "An error"
+      ],
+      "kk": [
+       "Нөл саны",
+       "Бос мәтін",
+       "Мұнда ештеңе жоқ дегенді білдіретін ерекше мән",
+       "Қате"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "None is Python's way to say there is no value.",
+      "kk": "None — Python-ның мән жоқ екенін айту тәсілі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"name\": \"Asel\"}\nif \"age\" in d:\n    print(d[\"age\"])\nelse:\n    print(\"no age\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"name\": \"Asel\"}\nif \"age\" in d:\n    print(d[\"age\"])\nelse:\n    print(\"no age\")\n```"
+     },
+     "options": {
+      "en": [
+       "no age",
+       "age",
+       "Asel",
+       "A KeyError"
+      ],
+      "kk": [
+       "no age",
+       "age",
+       "Asel",
+       "KeyError"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "age is not a key, so the else block runs.",
+      "kk": "age кілт емес, сондықтан else блогы орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncounts = {}\ncounts[\"a\"] = counts.get(\"a\", 0) + 1\nprint(counts)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncounts = {}\ncounts[\"a\"] = counts.get(\"a\", 0) + 1\nprint(counts)\n```"
+     },
+     "options": {
+      "en": [
+       "{}",
+       "{'a': 0}",
+       "{'a': 1}",
+       "A KeyError"
+      ],
+      "kk": [
+       "{}",
+       "{'a': 0}",
+       "{'a': 1}",
+       "KeyError"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A new key starts from the default 0, then 1 is added.",
+      "kk": "Жаңа кілт әдепкі 0-ден басталып, 1 қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncounts = {}\nfor w in [\"x\", \"y\", \"x\"]:\n    counts[w] = counts.get(w, 0) + 1\nprint(counts)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncounts = {}\nfor w in [\"x\", \"y\", \"x\"]:\n    counts[w] = counts.get(w, 0) + 1\nprint(counts)\n```"
+     },
+     "options": {
+      "en": [
+       "{'x': 1, 'y': 1}",
+       "{'x': 2, 'y': 1}",
+       "{'x': 3}",
+       "{'x': 2}"
+      ],
+      "kk": [
+       "{'x': 1, 'y': 1}",
+       "{'x': 2, 'y': 1}",
+       "{'x': 3}",
+       "{'x': 2}"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "x appears twice and y once.",
+      "kk": "x екі рет, y бір рет кездеседі."
+     }
+    },
+    {
+     "q": {
+      "en": "When is `in` better than `get()`?",
+      "kk": "`in` қашан `get()`-ке қарағанда жақсы?"
+     },
+     "options": {
+      "en": [
+       "When you want a different action for a missing key",
+       "Never",
+       "When the dictionary is empty",
+       "When the key is a number"
+      ],
+      "kk": [
+       "Жоқ кілт үшін басқа әрекет керек болғанда",
+       "Ешқашан",
+       "Сөздік бос болғанда",
+       "Кілт сан болғанда"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "in lets you branch with if/else.",
+      "kk": "in if/else арқылы тармақтауға мүмкіндік береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the last line of a KeyError message?",
+      "kk": "KeyError хабарламасының соңғы жолында не жазылады?"
+     },
+     "options": {
+      "en": [
+       "The name of the missing key",
+       "The Python version",
+       "The file size",
+       "The list of all keys"
+      ],
+      "kk": [
+       "Жоқ кілттің аты",
+       "Python нұсқасы",
+       "Файл өлшемі",
+       "Барлық кілттер тізімі"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "For example KeyError: 'city' names the missing key.",
+      "kk": "Мысалы KeyError: 'city' жоқ кілттің атын атайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch06-get-method-1",
+     "title": {
+      "en": "Safe reading",
+      "kk": "Қауіпсіз оқу"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `student` is `{\"name\": \"Asel\", \"age\": 16}`. Use `get()` to print the city with the default `unknown`, then print the name with `get()` as well.",
+       "kk": "`student` сөздігі `{\"name\": \"Asel\", \"age\": 16}`. `get()` арқылы қаланы әдепкі `unknown` мәнімен, содан кейін атын да `get()` арқылы шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nunknown\nAsel\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nunknown\nAsel\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "unknown\nAsel"
+      }
+     ],
+     "solution": "student = {\"name\": \"Asel\", \"age\": 16}\nprint(student.get(\"city\", \"unknown\"))\nprint(student.get(\"name\"))\n"
+    },
+    {
+     "id": "pcc-ch06-get-method-2",
+     "title": {
+      "en": "Check first",
+      "kk": "Алдымен тексеру"
+     },
+     "statement": {
+      "legend": {
+       "en": "With the same dictionary, use an `if` and `in` to print the age if the key `age` exists, otherwise print `No age.` Then do the same check for the key `city`.",
+       "kk": "Сол сөздікпен `if` және `in` арқылы `age` кілті бар болса жасты, әйтпесе `No age.` шығарыңыз. Содан кейін `city` кілті үшін де осындай тексеруді жасаңыз (бар болса қаланы, әйтпесе `No city.`)."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n16\nNo city.\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n16\nNo city.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "16\nNo city."
+      }
+     ],
+     "solution": "student = {\"name\": \"Asel\", \"age\": 16}\nif \"age\" in student:\n    print(student[\"age\"])\nelse:\n    print(\"No age.\")\nif \"city\" in student:\n    print(student[\"city\"])\nelse:\n    print(\"No city.\")\n"
+    },
+    {
+     "id": "pcc-ch06-get-method-3",
+     "title": {
+      "en": "Count the words",
+      "kk": "Сөздерді санау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Count how many times each word appears in `words = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\", \"dog\"]` with a loop and `get()`. Print the dictionary of counts.",
+       "kk": "`words = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\", \"dog\"]` тізіміндегі әр сөздің неше рет кездесетінін цикл және `get()` арқылы санаңыз. Сандар сөздігін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n{'cat': 3, 'dog': 2, 'bird': 1}\n```",
+       "kk": "Шығарыңыз:\n\n```text\n{'cat': 3, 'dog': 2, 'bird': 1}\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "{'cat': 3, 'dog': 2, 'bird': 1}"
+      }
+     ],
+     "solution": "words = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\", \"dog\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch06-looping-dicts",
+   "title": {
+    "en": "Looping through a dictionary",
+    "kk": "Сөздік бойынша цикл"
+   },
+   "theory": {
+    "en": "# Looping through a dictionary\n\nA dictionary can hold thousands of pairs. A loop lets you visit all of them. There are three useful ways: through the pairs, through the keys and through the values.\n\n## All key-value pairs: items()\n\n```python\nuser = {\"name\": \"Asel\", \"city\": \"Almaty\", \"language\": \"Python\"}\nfor key, value in user.items():\n    print(f\"{key}: {value}\")\n```\n\n```text\nname: Asel\ncity: Almaty\nlanguage: Python\n```\n\n`items()` gives the pairs one by one. The loop line has **two** variable names, `key` and `value`, so each pair is split into its parts (this is the unpacking that you know from tuples). You can choose any names, but descriptive ones are better:\n\n```python\nfor field, answer in user.items():\n    print(f\"{field} -> {answer}\")\n```\n\nThe code is the same; only the names are different. Choose names that tell what is inside, such as `name, language` in a dictionary of favorites.\n\n## Only the keys: keys()\n\n```python\nfor key in user.keys():\n    print(key)\n```\n\n```text\nname\ncity\nlanguage\n```\n\nLooping through a dictionary directly gives the keys too, so `for key in user:` does the same. The explicit `.keys()` makes the intention clear.\n\n## Only the values: values()\n\n```python\nfor value in user.values():\n    print(value)\n```\n\n```text\nAsel\nAlmaty\nPython\n```\n\n## In a chosen order\n\nPairs come in the order in which they were added. To go in alphabetical order of the keys, wrap them with `sorted()`:\n\n```python\nages = {\"timur\": 17, \"asel\": 16, \"dias\": 18}\nfor name in sorted(ages):\n    print(f\"{name} {ages[name]}\")\n```\n\n```text\nasel 16\ndias 18\ntimur 17\n```\n\n`sorted(ages)` makes a sorted list of the keys, and inside the loop `ages[name]` reads the value.\n\n## Math with all the values\n\n`sum()`, `max()` and `min()` also work with `values()`:\n\n```python\nprint(sum(ages.values()))\nprint(max(ages.values()))\n```\n\n```text\n51\n18\n```\n\n## Do not change the size while looping\n\nDo not add or remove pairs of a dictionary **while** you loop through it: Python will stop with `RuntimeError: dictionary changed size during iteration`. If you need to change it, loop through a copy or a list of the keys, or build a new dictionary.\n\n## Key points\n\n- `for key, value in my_dict.items():` loops through pairs.\n- `my_dict.keys()` gives only the keys, `my_dict.values()` gives only the values.\n- `sorted(my_dict)` loops through the keys in alphabetical order.\n- `sum()`, `max()` and `min()` can be used with `values()`.\n- Do not change the number of pairs while looping through the dictionary.",
+    "kk": "# Сөздік бойынша цикл\n\nСөздікте мыңдаған жұп болуы мүмкін. Цикл олардың бәрін аралауға мүмкіндік береді. Үш пайдалы тәсіл бар: жұптар бойынша, кілттер бойынша және мәндер бойынша.\n\n## Барлық кілт-мән жұптары: items()\n\n```python\nuser = {\"name\": \"Asel\", \"city\": \"Almaty\", \"language\": \"Python\"}\nfor key, value in user.items():\n    print(f\"{key}: {value}\")\n```\n\n```text\nname: Asel\ncity: Almaty\nlanguage: Python\n```\n\n`items()` жұптарды бірінен соң бірін береді. Цикл жолында **екі** айнымалы аты бар, `key` және `value`, сондықтан әр жұп бөліктерге бөлінеді (бұл — кортеждерден білетін ашу). Кез келген атауды таңдауға болады, бірақ сипаттамалы аттар жақсырақ:\n\n```python\nfor field, answer in user.items():\n    print(f\"{field} -> {answer}\")\n```\n\nКод бірдей; тек аттары басқа. Ішінде не тұрғанын айтатын аттарды таңдаңыз, мысалы сүйікті тілдер сөздігінде `name, language`.\n\n## Тек кілттер: keys()\n\n```python\nfor key in user.keys():\n    print(key)\n```\n\n```text\nname\ncity\nlanguage\n```\n\nСөздікті тікелей айналу да кілттерді береді, сондықтан `for key in user:` да дәл солай істейді. Ашық `.keys()` ниетті анық етеді.\n\n## Тек мәндер: values()\n\n```python\nfor value in user.values():\n    print(value)\n```\n\n```text\nAsel\nAlmaty\nPython\n```\n\n## Таңдалған ретпен\n\nЖұптар қосылған ретімен келеді. Кілттерді әліпби ретімен айналу үшін оларды `sorted()` ішіне салыңыз:\n\n```python\nages = {\"timur\": 17, \"asel\": 16, \"dias\": 18}\nfor name in sorted(ages):\n    print(f\"{name} {ages[name]}\")\n```\n\n```text\nasel 16\ndias 18\ntimur 17\n```\n\n`sorted(ages)` кілттердің сұрыпталған тізімін жасайды, ал цикл ішінде `ages[name]` мәнді оқиды.\n\n## Барлық мәндермен есептеу\n\n`sum()`, `max()` және `min()` `values()`-пен де жұмыс істейді:\n\n```python\nprint(sum(ages.values()))\nprint(max(ages.values()))\n```\n\n```text\n51\n18\n```\n\n## Айналу кезінде өлшемді өзгертпеңіз\n\nСөздікті айналып жатқанда оған жұп **қоспаңыз** немесе жоймаңыз: Python `RuntimeError: dictionary changed size during iteration` қатесімен тоқтайды. Өзгерту керек болса, көшірме немесе кілттер тізімі бойынша айналыңыз, немесе жаңа сөздік құрыңыз.\n\n## Негізгі тұжырымдар\n\n- `for key, value in my_dict.items():` жұптар бойынша айналады.\n- `my_dict.keys()` тек кілттерді, `my_dict.values()` тек мәндерді береді.\n- `sorted(my_dict)` кілттер бойынша әліпби ретімен айналады.\n- `sum()`, `max()` және `min()` `values()`-пен қолданыла алады.\n- Сөздікті айналып жатқанда жұптар санын өзгертпеңіз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nfor k, v in d.items():\n    print(f\"{k}={v}\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nfor k, v in d.items():\n    print(f\"{k}={v}\")\n```"
+     },
+     "options": {
+      "en": [
+       "1, 2",
+       "a=1 and b=2 on separate lines",
+       "{'a': 1, 'b': 2}",
+       "a, b"
+      ],
+      "kk": [
+       "1, 2",
+       "a=1 және b=2 жеке жолдарда",
+       "{'a': 1, 'b': 2}",
+       "a, b"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "items() gives each key with its value.",
+      "kk": "items() әр кілтті мәнімен береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nfor v in d.values():\n    print(v)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nfor v in d.values():\n    print(v)\n```"
+     },
+     "options": {
+      "en": [
+       "a=1",
+       "Nothing",
+       "a and b",
+       "1 and 2, on separate lines"
+      ],
+      "kk": [
+       "a=1",
+       "Ештеңе шықпайды",
+       "a және b",
+       "1 және 2, жеке жолдарда"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "values() gives only the values.",
+      "kk": "values() тек мәндерді береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nfor k in d.keys():\n    print(k)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nfor k in d.keys():\n    print(k)\n```"
+     },
+     "options": {
+      "en": [
+       "a and b, on separate lines",
+       "a=1",
+       "Nothing",
+       "1 and 2"
+      ],
+      "kk": [
+       "a және b, жеке жолдарда",
+       "a=1",
+       "Ештеңе шықпайды",
+       "1 және 2"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "keys() gives only the keys.",
+      "kk": "keys() тек кілттерді береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 1}\nfor k in d:\n    print(k)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 1}\nfor k in d:\n    print(k)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "1",
+       "a",
+       "a 1"
+      ],
+      "kk": [
+       "Қате",
+       "1",
+       "a",
+       "a 1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Looping directly through a dictionary gives the keys.",
+      "kk": "Сөздікті тікелей айналу кілттерді береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nages = {\"timur\": 17, \"asel\": 16}\nfor n in sorted(ages):\n    print(n)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nages = {\"timur\": 17, \"asel\": 16}\nfor n in sorted(ages):\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "16, 17",
+       "17, 16",
+       "timur, asel",
+       "asel, timur"
+      ],
+      "kk": [
+       "16, 17",
+       "17, 16",
+       "timur, asel",
+       "asel, timur"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "sorted() puts the keys in alphabetical order.",
+      "kk": "sorted() кілттерді әліпби ретімен қояды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 4, \"b\": 6}\nprint(sum(d.values()))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 4, \"b\": 6}\nprint(sum(d.values()))\n```"
+     },
+     "options": {
+      "en": [
+       "6",
+       "10",
+       "ab",
+       "4"
+      ],
+      "kk": [
+       "6",
+       "10",
+       "ab",
+       "4"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "4 + 6 = 10.",
+      "kk": "4 + 6 = 10."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nd = {\"a\": 4, \"b\": 6}\nprint(max(d.values()))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nd = {\"a\": 4, \"b\": 6}\nprint(max(d.values()))\n```"
+     },
+     "options": {
+      "en": [
+       "10",
+       "4",
+       "6",
+       "b"
+      ],
+      "kk": [
+       "10",
+       "4",
+       "6",
+       "b"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "max() of the values is 6.",
+      "kk": "Мәндердің max() мәні — 6."
+     }
+    },
+    {
+     "q": {
+      "en": "What does the loop line `for k, v in d.items():` do with each pair?",
+      "kk": "`for k, v in d.items():` цикл жолы әр жұппен не істейді?"
+     },
+     "options": {
+      "en": [
+       "It splits the pair into the key (k) and the value (v)",
+       "It deletes the pair",
+       "It sorts the pair",
+       "It prints the pair"
+      ],
+      "kk": [
+       "Жұпты кілтке (k) және мәнге (v) бөледі",
+       "Жұпты жояды",
+       "Жұпты сұрыптайды",
+       "Жұпты шығарады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The pair is unpacked into two variables.",
+      "kk": "Жұп екі айнымалыға ашылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens if you add pairs to a dictionary while looping through it?",
+      "kk": "Сөздікті айналып жатқанда оған жұп қоссаңыз не болады?"
+     },
+     "options": {
+      "en": [
+       "The loop runs forever without errors",
+       "Python stops with a RuntimeError",
+       "The pairs are sorted",
+       "Nothing"
+      ],
+      "kk": [
+       "Цикл қатесіз мәңгі жұмыс істейді",
+       "Python RuntimeError-мен тоқтайды",
+       "Жұптар сұрыпталады",
+       "Ештеңе болмайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A dictionary must not change size while it is being iterated.",
+      "kk": "Сөздік айналып жатқанда өлшемі өзгермеуі керек."
+     }
+    },
+    {
+     "q": {
+      "en": "In which order do the pairs come when you loop through a dictionary?",
+      "kk": "Сөздікті айналғанда жұптар қандай ретпен келеді?"
+     },
+     "options": {
+      "en": [
+       "From the biggest value",
+       "Randomly",
+       "In the order in which they were added",
+       "Alphabetically"
+      ],
+      "kk": [
+       "Ең үлкен мәннен бастап",
+       "Кездейсоқ",
+       "Қосылған ретімен",
+       "Әліпби бойынша"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Python remembers the insertion order.",
+      "kk": "Python қосылу ретін есте сақтайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch06-looping-dicts-1",
+     "title": {
+      "en": "The whole card",
+      "kk": "Бүкіл карта"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `user` is `{\"name\": \"Asel\", \"city\": \"Almaty\", \"language\": \"Python\"}`. Loop through the pairs and print each as `key: value`.",
+       "kk": "`user` сөздігі `{\"name\": \"Asel\", \"city\": \"Almaty\", \"language\": \"Python\"}`. Жұптар бойынша айналып, әрқайсысын `key: value` түрінде шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nname: Asel\ncity: Almaty\nlanguage: Python\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nname: Asel\ncity: Almaty\nlanguage: Python\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "name: Asel\ncity: Almaty\nlanguage: Python"
+      }
+     ],
+     "solution": "user = {\"name\": \"Asel\", \"city\": \"Almaty\", \"language\": \"Python\"}\nfor key, value in user.items():\n    print(f\"{key}: {value}\")\n"
+    },
+    {
+     "id": "pcc-ch06-looping-dicts-2",
+     "title": {
+      "en": "Alphabetical ages",
+      "kk": "Әліпби бойынша жас"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `ages` is `{\"timur\": 17, \"asel\": 16, \"dias\": 18}`. Print each name with its age (like `asel 16`) in alphabetical order of the names.",
+       "kk": "`ages` сөздігі `{\"timur\": 17, \"asel\": 16, \"dias\": 18}`. Әр атты жасымен (мысалы `asel 16`) аттардың әліпби ретімен шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nasel 16\ndias 18\ntimur 17\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nasel 16\ndias 18\ntimur 17\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "asel 16\ndias 18\ntimur 17"
+      }
+     ],
+     "solution": "ages = {\"timur\": 17, \"asel\": 16, \"dias\": 18}\nfor name in sorted(ages):\n    print(f\"{name} {ages[name]}\")\n"
+    },
+    {
+     "id": "pcc-ch06-looping-dicts-3",
+     "title": {
+      "en": "Statistics of values",
+      "kk": "Мәндер статистикасы"
+     },
+     "statement": {
+      "legend": {
+       "en": "With the same `ages` dictionary print the sum, the biggest and the smallest age, each on its own line.",
+       "kk": "Сол `ages` сөздігімен жастардың қосындысын, ең үлкенін және ең кішісін, әрқайсысын жеке жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\n51\n18\n16\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\n51\n18\n16\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "51\n18\n16"
+      }
+     ],
+     "solution": "ages = {\"timur\": 17, \"asel\": 16, \"dias\": 18}\nprint(sum(ages.values()))\nprint(max(ages.values()))\nprint(min(ages.values()))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch06-list-of-dicts",
+   "title": {
+    "en": "A list of dictionaries",
+    "kk": "Сөздіктер тізімі"
+   },
+   "theory": {
+    "en": "# A list of dictionaries\n\nOne dictionary describes one thing: one student, one product, one car. What if you have many students? Put the dictionaries **in a list**:\n\n```python\nstudents = [\n    {\"name\": \"Asel\", \"grade\": 90},\n    {\"name\": \"Dias\", \"grade\": 75},\n    {\"name\": \"Madina\", \"grade\": 85},\n]\n```\n\nNow `students` is a list with three items, and each item is a dictionary. This is one of the most common shapes of data in real programs: a table of rows, where each row has named columns.\n\n## Reading\n\nFirst choose the item by its index, then the value by its key:\n\n```python\nprint(students[0])\nprint(students[1][\"name\"])\n```\n\n```text\n{'name': 'Asel', 'grade': 90}\nDias\n```\n\n## Looping through all the dictionaries\n\n```python\nfor student in students:\n    print(f\"{student['name']} has {student['grade']} points.\")\n```\n\n```text\nAsel has 90 points.\nDias has 75 points.\nMadina has 85 points.\n```\n\nOn each turn the variable `student` is one whole dictionary, so you use its keys inside the loop.\n\n## Doing math\n\n```python\ntotal = 0\nfor student in students:\n    total = total + student[\"grade\"]\nprint(total / len(students))\n```\n\n```text\n83.33333333333333\n```\n\nThe average grade. The long tail of digits is the same floating point behavior that you saw before; rounding is easy with `round()`:\n\n```python\nprint(round(total / len(students), 1))\n```\n\n```text\n83.3\n```\n\n## Searching\n\n```python\nfor student in students:\n    if student[\"grade\"] >= 85:\n        print(student[\"name\"])\n```\n\n```text\nAsel\nMadina\n```\n\n## Making many dictionaries in a loop\n\nYou can build the list from a loop too. Here is a list of 3 enemies, all alike:\n\n```python\naliens = []\nfor number in range(3):\n    alien = {\"color\": \"green\", \"points\": 5}\n    aliens.append(alien)\nprint(len(aliens))\nprint(aliens[0])\n```\n\n```text\n3\n{'color': 'green', 'points': 5}\n```\n\nEach `alien` is a new dictionary, created again on every turn of the loop. Then you can change some of them:\n\n```python\naliens[0][\"color\"] = \"red\"\nprint(aliens[0][\"color\"])\nprint(aliens[1][\"color\"])\n```\n\n```text\nred\ngreen\n```\n\n## Key points\n\n- A list of dictionaries is a table: one dictionary per row.\n- `rows[i][\"key\"]` reads one value: index first, key second.\n- Loop with `for row in rows:` and use the keys inside.\n- You can make many similar dictionaries in a loop and `append()` them.\n- `round(number, digits)` rounds a number.",
+    "kk": "# Сөздіктер тізімі\n\nБір сөздік бір нәрсені сипаттайды: бір оқушыны, бір тауарды, бір көлікті. Көп оқушы болса ше? Сөздіктерді **тізімге** салыңыз:\n\n```python\nstudents = [\n    {\"name\": \"Asel\", \"grade\": 90},\n    {\"name\": \"Dias\", \"grade\": 75},\n    {\"name\": \"Madina\", \"grade\": 85},\n]\n```\n\nЕнді `students` — үш элементі бар тізім, әр элемент — сөздік. Бұл — нақты бағдарламалардағы деректердің ең жиі кездесетін пішінінің бірі: жолдар кестесі, мұнда әр жолдың аты бар бағандары бар.\n\n## Оқу\n\nАлдымен элементті индекспен, содан кейін мәнді кілтпен таңдаңыз:\n\n```python\nprint(students[0])\nprint(students[1][\"name\"])\n```\n\n```text\n{'name': 'Asel', 'grade': 90}\nDias\n```\n\n## Барлық сөздіктер бойынша цикл\n\n```python\nfor student in students:\n    print(f\"{student['name']} has {student['grade']} points.\")\n```\n\n```text\nAsel has 90 points.\nDias has 75 points.\nMadina has 85 points.\n```\n\nӘр айналымда `student` айнымалысы — бір тұтас сөздік, сондықтан цикл ішінде оның кілттерін қолданасыз.\n\n## Есептеу\n\n```python\ntotal = 0\nfor student in students:\n    total = total + student[\"grade\"]\nprint(total / len(students))\n```\n\n```text\n83.33333333333333\n```\n\nОрташа баға. Ұзын цифрлар құйрығы — бұрын көрген бөлшек сандардың сол мінезі; дөңгелектеу `round()` арқылы оңай:\n\n```python\nprint(round(total / len(students), 1))\n```\n\n```text\n83.3\n```\n\n## Іздеу\n\n```python\nfor student in students:\n    if student[\"grade\"] >= 85:\n        print(student[\"name\"])\n```\n\n```text\nAsel\nMadina\n```\n\n## Циклде көп сөздік жасау\n\nТізімді циклмен де құруға болады. Міне, бірдей 3 жаудан тұратын тізім:\n\n```python\naliens = []\nfor number in range(3):\n    alien = {\"color\": \"green\", \"points\": 5}\n    aliens.append(alien)\nprint(len(aliens))\nprint(aliens[0])\n```\n\n```text\n3\n{'color': 'green', 'points': 5}\n```\n\nӘр `alien` — жаңа сөздік, цикл айналымында қайта жасалады. Содан кейін кейбірін өзгертуге болады:\n\n```python\naliens[0][\"color\"] = \"red\"\nprint(aliens[0][\"color\"])\nprint(aliens[1][\"color\"])\n```\n\n```text\nred\ngreen\n```\n\n## Негізгі тұжырымдар\n\n- Сөздіктер тізімі — кесте: әр жол — бір сөздік.\n- `rows[i][\"кілт\"]` бір мәнді оқиды: алдымен индекс, содан кейін кілт.\n- `for row in rows:` арқылы айналып, ішінде кілттерді қолданыңыз.\n- Циклде көптеген ұқсас сөздіктерді жасап, `append()` ете аласыз.\n- `round(сан, цифр)` санды дөңгелектейді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is a list of dictionaries good for?",
+      "kk": "Сөздіктер тізімі не үшін жақсы?"
+     },
+     "options": {
+      "en": [
+       "Storing one number",
+       "Storing a table: many rows, each with named columns",
+       "Sorting text",
+       "Printing a message"
+      ],
+      "kk": [
+       "Бір санды сақтау",
+       "Кестені сақтау: көп жол, әрқайсысының аты бар бағандары",
+       "Мәтінді сұрыптау",
+       "Хабарлама шығару"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each dictionary is one row of the table.",
+      "kk": "Әр сөздік — кестенің бір жолы."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nstudents = [{\"name\": \"Asel\"}, {\"name\": \"Dias\"}]\nprint(students[1][\"name\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nstudents = [{\"name\": \"Asel\"}, {\"name\": \"Dias\"}]\nprint(students[1][\"name\"])\n```"
+     },
+     "options": {
+      "en": [
+       "name",
+       "An error",
+       "Asel",
+       "Dias"
+      ],
+      "kk": [
+       "name",
+       "Қате",
+       "Asel",
+       "Dias"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Index 1 is the second dictionary, and its name is Dias.",
+      "kk": "1 индексі — екінші сөздік, оның name мәні — Dias."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nstudents = [{\"grade\": 90}, {\"grade\": 70}]\ntotal = 0\nfor s in students:\n    total = total + s[\"grade\"]\nprint(total)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nstudents = [{\"grade\": 90}, {\"grade\": 70}]\ntotal = 0\nfor s in students:\n    total = total + s[\"grade\"]\nprint(total)\n```"
+     },
+     "options": {
+      "en": [
+       "160",
+       "20",
+       "90",
+       "70"
+      ],
+      "kk": [
+       "160",
+       "20",
+       "90",
+       "70"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "90 + 70 = 160.",
+      "kk": "90 + 70 = 160."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nrows = [{\"x\": 1}, {\"x\": 2}, {\"x\": 3}]\nprint(len(rows))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nrows = [{\"x\": 1}, {\"x\": 2}, {\"x\": 3}]\nprint(len(rows))\n```"
+     },
+     "options": {
+      "en": [
+       "6",
+       "2",
+       "3",
+       "1"
+      ],
+      "kk": [
+       "6",
+       "2",
+       "3",
+       "1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The list has three dictionaries.",
+      "kk": "Тізімде үш сөздік бар."
+     }
+    },
+    {
+     "q": {
+      "en": "In `rows[0][\"name\"]`, what is read first?",
+      "kk": "`rows[0][\"name\"]` ішінде алдымен не оқылады?"
+     },
+     "options": {
+      "en": [
+       "The last item",
+       "The whole list",
+       "The key name",
+       "The first dictionary of the list (index 0)"
+      ],
+      "kk": [
+       "Соңғы элемент",
+       "Бүкіл тізім",
+       "name кілті",
+       "Тізімнің бірінші сөздігі (0 индексі)"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The index picks the dictionary; then the key picks the value.",
+      "kk": "Индекс сөздікті таңдайды; содан кейін кілт мәнді таңдайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nrows = [{\"a\": 1}, {\"a\": 5}, {\"a\": 9}]\nfor r in rows:\n    if r[\"a\"] > 4:\n        print(r[\"a\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nrows = [{\"a\": 1}, {\"a\": 5}, {\"a\": 9}]\nfor r in rows:\n    if r[\"a\"] > 4:\n        print(r[\"a\"])\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "5 and 9, on separate lines",
+       "9",
+       "1, 5, 9"
+      ],
+      "kk": [
+       "1",
+       "5 және 9, жеке жолдарда",
+       "9",
+       "1, 5, 9"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Only the rows with a greater than 4 are printed.",
+      "kk": "Тек a мәні 4-тен үлкен жолдар шығады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\naliens = []\nfor n in range(3):\n    aliens.append({\"color\": \"green\"})\naliens[0][\"color\"] = \"red\"\nprint(aliens[1][\"color\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\naliens = []\nfor n in range(3):\n    aliens.append({\"color\": \"green\"})\naliens[0][\"color\"] = \"red\"\nprint(aliens[1][\"color\"])\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "red",
+       "green",
+       "color"
+      ],
+      "kk": [
+       "Қате",
+       "red",
+       "green",
+       "color"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Each dictionary is separate; only the first one was changed.",
+      "kk": "Әр сөздік бөлек; тек біріншісі өзгертілді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(round(83.3333, 1))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(round(83.3333, 1))\n```"
+     },
+     "options": {
+      "en": [
+       "83.3",
+       "83",
+       "83.3333",
+       "84"
+      ],
+      "kk": [
+       "83.3",
+       "83",
+       "83.3333",
+       "84"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "round(number, 1) keeps one digit after the point.",
+      "kk": "round(сан, 1) нүктеден кейін бір цифр қалдырады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the average?\n\n```python\ngrades = [{\"g\": 80}, {\"g\": 100}]\ntotal = 0\nfor x in grades:\n    total = total + x[\"g\"]\nprint(total / len(grades))\n```",
+      "kk": "Орташа нешеге тең?\n\n```python\ngrades = [{\"g\": 80}, {\"g\": 100}]\ntotal = 0\nfor x in grades:\n    total = total + x[\"g\"]\nprint(total / len(grades))\n```"
+     },
+     "options": {
+      "en": [
+       "100",
+       "90.0",
+       "180",
+       "90"
+      ],
+      "kk": [
+       "100",
+       "90.0",
+       "180",
+       "90"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The sum is 180, divided by 2 gives 90.0 (division always returns a float).",
+      "kk": "Қосынды 180, 2-ге бөлсе 90.0 шығады (бөлу әрқашан float қайтарады)."
+     }
+    },
+    {
+     "q": {
+      "en": "Why do we create a new dictionary on every turn of the loop?",
+      "kk": "Цикл айналымында әр жолы неге жаңа сөздік жасаймыз?"
+     },
+     "options": {
+      "en": [
+       "To make the loop longer",
+       "To avoid using a list",
+       "So that every list item is a separate dictionary",
+       "Because Python forbids reusing"
+      ],
+      "kk": [
+       "Циклді ұзарту үшін",
+       "Тізім қолданбау үшін",
+       "Тізімнің әр элементі бөлек сөздік болу үшін",
+       "Python қайта қолдануға тыйым салады"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Creating the dictionary inside the loop gives a new object each time.",
+      "kk": "Сөздікті цикл ішінде жасау әр жолы жаңа нысан береді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch06-list-of-dicts-1",
+     "title": {
+      "en": "The class list",
+      "kk": "Сынып тізімі"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `students` holds three dictionaries: Asel with grade 90, Dias with grade 75, Madina with grade 85. Loop through it and print `Asel has 90 points.` for each student.",
+       "kk": "`students` тізімінде үш сөздік бар: Asel (баға 90), Dias (баға 75), Madina (баға 85). Тізім бойынша айналып, әр оқушы үшін `Asel has 90 points.` түрінде шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nAsel has 90 points.\nDias has 75 points.\nMadina has 85 points.\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nAsel has 90 points.\nDias has 75 points.\nMadina has 85 points.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Asel has 90 points.\nDias has 75 points.\nMadina has 85 points."
+      }
+     ],
+     "solution": "students = [\n    {\"name\": \"Asel\", \"grade\": 90},\n    {\"name\": \"Dias\", \"grade\": 75},\n    {\"name\": \"Madina\", \"grade\": 85},\n]\nfor student in students:\n    print(f\"{student['name']} has {student['grade']} points.\")\n"
+    },
+    {
+     "id": "pcc-ch06-list-of-dicts-2",
+     "title": {
+      "en": "Top students",
+      "kk": "Үздік оқушылар"
+     },
+     "statement": {
+      "legend": {
+       "en": "With the same list print the names of the students whose grade is at least 85, each on its own line, and then the average grade rounded to one digit.",
+       "kk": "Сол тізіммен бағасы кемінде 85 болатын оқушылардың аттарын әрқайсысын жеке жолға, содан кейін бір цифрға дейін дөңгелектелген орташа бағаны шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nAsel\nMadina\n83.3\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nAsel\nMadina\n83.3\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Asel\nMadina\n83.3"
+      }
+     ],
+     "solution": "students = [\n    {\"name\": \"Asel\", \"grade\": 90},\n    {\"name\": \"Dias\", \"grade\": 75},\n    {\"name\": \"Madina\", \"grade\": 85},\n]\ntotal = 0\nfor student in students:\n    total = total + student[\"grade\"]\n    if student[\"grade\"] >= 85:\n        print(student[\"name\"])\nprint(round(total / len(students), 1))\n"
+    },
+    {
+     "id": "pcc-ch06-list-of-dicts-3",
+     "title": {
+      "en": "An army of aliens",
+      "kk": "Жаулар әскері"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create an empty list `aliens`. In a loop with `range(3)` append a new dictionary `{\"color\": \"green\", \"points\": 5}` each time. Change the color of the first alien to red. Print the colors of all three, each on its own line.",
+       "kk": "Бос `aliens` тізімін жасаңыз. `range(3)` циклінде әр жолы жаңа `{\"color\": \"green\", \"points\": 5}` сөздігін қосыңыз. Бірінші жаудың түсін red-ке өзгертіңіз. Үшеуінің түсін әрқайсысын жеке жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nred\ngreen\ngreen\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nred\ngreen\ngreen\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "red\ngreen\ngreen"
+      }
+     ],
+     "solution": "aliens = []\nfor number in range(3):\n    aliens.append({\"color\": \"green\", \"points\": 5})\naliens[0][\"color\"] = \"red\"\nfor alien in aliens:\n    print(alien[\"color\"])\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch06-nesting",
+   "title": {
+    "en": "Lists and dictionaries inside dictionaries",
+    "kk": "Сөздіктің ішіндегі тізім мен сөздік"
+   },
+   "theory": {
+    "en": "# Lists and dictionaries inside dictionaries\n\nA value of a dictionary can be anything. Two combinations are especially useful: a **list** inside a dictionary and a **dictionary** inside a dictionary. Putting one structure into another is called **nesting**.\n\n## A list as a value\n\nOne key can have several values at once:\n\n```python\nperson = {\n    \"name\": \"Asel\",\n    \"languages\": [\"Python\", \"Java\", \"C++\"],\n}\nprint(person[\"languages\"])\nprint(person[\"languages\"][0])\n```\n\n```text\n['Python', 'Java', 'C++']\nPython\n```\n\nRead `person[\"languages\"][0]` from left to right: the key gives the list, then the index gives its first item.\n\nYou can loop through the list inside:\n\n```python\nfor language in person[\"languages\"]:\n    print(language)\n```\n\n```text\nPython\nJava\nC++\n```\n\nYou can add to it as to any list:\n\n```python\nperson[\"languages\"].append(\"Go\")\nprint(len(person[\"languages\"]))\n```\n\n```text\n4\n```\n\n## Many people, many languages\n\nA dictionary of lists connects a name with several values:\n\n```python\nfavorites = {\n    \"asel\": [\"Python\", \"Java\"],\n    \"dias\": [\"C++\"],\n    \"madina\": [\"Python\", \"Go\", \"Rust\"],\n}\nfor name, languages in favorites.items():\n    print(f\"{name} knows {len(languages)} language(s).\")\n```\n\n```text\nasel knows 2 language(s).\ndias knows 1 language(s).\nmadina knows 3 language(s).\n```\n\n## A dictionary in a dictionary\n\nWhen every item has its own details, the value can be a dictionary:\n\n```python\nusers = {\n    \"asel\": {\"city\": \"Almaty\", \"age\": 16},\n    \"dias\": {\"city\": \"Astana\", \"age\": 17},\n}\nprint(users[\"dias\"][\"city\"])\n```\n\n```text\nAstana\n```\n\nAgain read from left to right: `users[\"dias\"]` is a dictionary, and `[\"city\"]` picks a value from it. To loop through everything:\n\n```python\nfor username, info in users.items():\n    print(f\"{username}: {info['city']}, {info['age']}\")\n```\n\n```text\nasel: Almaty, 16\ndias: Astana, 17\n```\n\n## Do not nest too deep\n\nNesting is powerful, but every level makes the code harder to read. If you need three or four levels, stop and ask whether another structure would be simpler. Later in this course you will learn classes, which are often better for complex data.\n\n## Key points\n\n- Values of a dictionary can be lists or dictionaries.\n- Read a nested value step by step from left to right: `data[\"key\"][\"key2\"]` or `data[\"key\"][0]`.\n- Loop with `.items()` over the outer dictionary and use the inner structure inside the loop.\n- A list inside a dictionary can be changed with `append()` and the other list tools.\n- Avoid nesting that is too deep.",
+    "kk": "# Сөздіктің ішіндегі тізім мен сөздік\n\nСөздіктің мәні кез келген нәрсе бола алады. Екі үйлесім әсіресе пайдалы: сөздіктің ішіндегі **тізім** және сөздіктің ішіндегі **сөздік**. Бір құрылымды екіншісіне салуды **ұя салу** (nesting) дейді.\n\n## Мән ретінде тізім\n\nБір кілттің бірден бірнеше мәні болуы мүмкін:\n\n```python\nperson = {\n    \"name\": \"Asel\",\n    \"languages\": [\"Python\", \"Java\", \"C++\"],\n}\nprint(person[\"languages\"])\nprint(person[\"languages\"][0])\n```\n\n```text\n['Python', 'Java', 'C++']\nPython\n```\n\n`person[\"languages\"][0]` өрнегін солдан оңға қарай оқыңыз: кілт тізімді береді, содан кейін индекс оның бірінші элементін береді.\n\nІшіндегі тізім бойынша айналуға болады:\n\n```python\nfor language in person[\"languages\"]:\n    print(language)\n```\n\n```text\nPython\nJava\nC++\n```\n\nОған кез келген тізім сияқты қосуға болады:\n\n```python\nperson[\"languages\"].append(\"Go\")\nprint(len(person[\"languages\"]))\n```\n\n```text\n4\n```\n\n## Көп адам, көп тіл\n\nТізімдер сөздігі атты бірнеше мәнмен байланыстырады:\n\n```python\nfavorites = {\n    \"asel\": [\"Python\", \"Java\"],\n    \"dias\": [\"C++\"],\n    \"madina\": [\"Python\", \"Go\", \"Rust\"],\n}\nfor name, languages in favorites.items():\n    print(f\"{name} knows {len(languages)} language(s).\")\n```\n\n```text\nasel knows 2 language(s).\ndias knows 1 language(s).\nmadina knows 3 language(s).\n```\n\n## Сөздіктің ішіндегі сөздік\n\nӘр элементтің өз егжей-тегжейі болғанда, мән сөздік болуы мүмкін:\n\n```python\nusers = {\n    \"asel\": {\"city\": \"Almaty\", \"age\": 16},\n    \"dias\": {\"city\": \"Astana\", \"age\": 17},\n}\nprint(users[\"dias\"][\"city\"])\n```\n\n```text\nAstana\n```\n\nТағы да солдан оңға оқыңыз: `users[\"dias\"]` — сөздік, ал `[\"city\"]` одан мәнді таңдайды. Бәрін аралау үшін:\n\n```python\nfor username, info in users.items():\n    print(f\"{username}: {info['city']}, {info['age']}\")\n```\n\n```text\nasel: Almaty, 16\ndias: Astana, 17\n```\n\n## Тым терең ұя салмаңыз\n\nҰя салу күшті, бірақ әр деңгей кодты оқуды қиындатады. Үш-төрт деңгей керек болса, тоқтап, басқа құрылым қарапайымырақ па деп ойланыңыз. Курстың әрі қарайғы бөлігінде күрделі деректер үшін көбіне жақсырақ болатын кластарды үйренесіз.\n\n## Негізгі тұжырымдар\n\n- Сөздіктің мәндері тізім немесе сөздік болуы мүмкін.\n- Ұялы мәнді солдан оңға қадам-қадаммен оқыңыз: `data[\"key\"][\"key2\"]` немесе `data[\"key\"][0]`.\n- Сыртқы сөздік бойынша `.items()` арқылы айналып, ішіндегі құрылымды цикл ішінде қолданыңыз.\n- Сөздіктің ішіндегі тізімді `append()` және басқа тізім құралдарымен өзгертуге болады.\n- Тым терең ұя салудан аулақ болыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nperson = {\"languages\": [\"Python\", \"Java\"]}\nprint(person[\"languages\"][1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nperson = {\"languages\": [\"Python\", \"Java\"]}\nprint(person[\"languages\"][1])\n```"
+     },
+     "options": {
+      "en": [
+       "languages",
+       "Java",
+       "An error",
+       "Python"
+      ],
+      "kk": [
+       "languages",
+       "Java",
+       "Қате",
+       "Python"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The key gives the list; index 1 is the second item.",
+      "kk": "Кілт тізімді береді; 1 индексі — екінші элемент."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nperson = {\"languages\": [\"Python\"]}\nperson[\"languages\"].append(\"Go\")\nprint(len(person[\"languages\"]))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nperson = {\"languages\": [\"Python\"]}\nperson[\"languages\"].append(\"Go\")\nprint(len(person[\"languages\"]))\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "An error",
+       "1",
+       "2"
+      ],
+      "kk": [
+       "3",
+       "Қате",
+       "1",
+       "2"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The list inside the dictionary now has two items.",
+      "kk": "Сөздік ішіндегі тізімде енді екі элемент бар."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nusers = {\"asel\": {\"city\": \"Almaty\"}}\nprint(users[\"asel\"][\"city\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nusers = {\"asel\": {\"city\": \"Almaty\"}}\nprint(users[\"asel\"][\"city\"])\n```"
+     },
+     "options": {
+      "en": [
+       "Almaty",
+       "city",
+       "{'city': 'Almaty'}",
+       "asel"
+      ],
+      "kk": [
+       "Almaty",
+       "city",
+       "{'city': 'Almaty'}",
+       "asel"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "First the inner dictionary, then its key city.",
+      "kk": "Алдымен ішкі сөздік, содан кейін оның city кілті."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nusers = {\"asel\": {\"city\": \"Almaty\"}}\nprint(users[\"asel\"])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nusers = {\"asel\": {\"city\": \"Almaty\"}}\nprint(users[\"asel\"])\n```"
+     },
+     "options": {
+      "en": [
+       "Almaty",
+       "asel",
+       "{'city': 'Almaty'}",
+       "An error"
+      ],
+      "kk": [
+       "Almaty",
+       "asel",
+       "{'city': 'Almaty'}",
+       "Қате"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The value of asel is the whole inner dictionary.",
+      "kk": "asel мәні — бүкіл ішкі сөздік."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nfav = {\"a\": [\"x\", \"y\"], \"b\": [\"z\"]}\nfor name, langs in fav.items():\n    print(f\"{name} {len(langs)}\")\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nfav = {\"a\": [\"x\", \"y\"], \"b\": [\"z\"]}\nfor name, langs in fav.items():\n    print(f\"{name} {len(langs)}\")\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "1",
+       "3",
+       "2"
+      ],
+      "kk": [
+       "0",
+       "1",
+       "3",
+       "2"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "There are two pairs, so there are two lines.",
+      "kk": "Екі жұп бар, сондықтан екі жол."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfav = {\"a\": [\"x\", \"y\"], \"b\": [\"z\"]}\nfor name, langs in fav.items():\n    print(f\"{name}:{len(langs)}\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfav = {\"a\": [\"x\", \"y\"], \"b\": [\"z\"]}\nfor name, langs in fav.items():\n    print(f\"{name}:{len(langs)}\")\n```"
+     },
+     "options": {
+      "en": [
+       "a:b",
+       "a:2 and b:1 on separate lines",
+       "a:1 and b:2 on separate lines",
+       "x:2, z:1"
+      ],
+      "kk": [
+       "a:b",
+       "a:2 және b:1 жеке жолдарда",
+       "a:1 және b:2 жеке жолдарда",
+       "x:2, z:1"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "a has two languages and b has one.",
+      "kk": "a-да екі тіл, b-де бір тіл бар."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you read nested values?",
+      "kk": "Ұялы мәндерді қалай оқиды?"
+     },
+     "options": {
+      "en": [
+       "Only with a loop",
+       "From right to left",
+       "Step by step from left to right",
+       "All at once"
+      ],
+      "kk": [
+       "Тек цикл арқылы",
+       "Оңнан солға",
+       "Солдан оңға қадам-қадаммен",
+       "Бірден бәрін"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Each step gives the next structure: dictionary, list, value.",
+      "kk": "Әр қадам келесі құрылымды береді: сөздік, тізім, мән."
+     }
+    },
+    {
+     "q": {
+      "en": "Why should you avoid nesting that is too deep?",
+      "kk": "Тым терең ұя салудан неге аулақ болу керек?"
+     },
+     "options": {
+      "en": [
+       "The code becomes hard to read",
+       "The program becomes slower than light",
+       "It cannot be sorted",
+       "Python forbids more than two levels"
+      ],
+      "kk": [
+       "Код оқуға қиын болады",
+       "Бағдарлама жарықтан баяу болады",
+       "Оны сұрыптау мүмкін емес",
+       "Python екі деңгейден көпке тыйым салады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Every level adds more brackets to read.",
+      "kk": "Әр деңгей оқуға қосымша жақшалар қосады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `d[\"languages\"]` here?\n\n```python\nd = {\"name\": \"Asel\", \"languages\": [\"Python\", \"Java\"]}\n```",
+      "kk": "Мұнда `d[\"languages\"]` неге тең?\n\n```python\nd = {\"name\": \"Asel\", \"languages\": [\"Python\", \"Java\"]}\n```"
+     },
+     "options": {
+      "en": [
+       "The text languages",
+       "A list of two items",
+       "The number 2",
+       "The key name"
+      ],
+      "kk": [
+       "languages мәтіні",
+       "Екі элементті тізім",
+       "2 саны",
+       "name кілті"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The value of the key is a list.",
+      "kk": "Кілттің мәні — тізім."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nusers = {\"a\": {\"age\": 16}, \"b\": {\"age\": 18}}\ntotal = 0\nfor info in users.values():\n    total = total + info[\"age\"]\nprint(total)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nusers = {\"a\": {\"age\": 16}, \"b\": {\"age\": 18}}\ntotal = 0\nfor info in users.values():\n    total = total + info[\"age\"]\nprint(total)\n```"
+     },
+     "options": {
+      "en": [
+       "16",
+       "18",
+       "34",
+       "0"
+      ],
+      "kk": [
+       "16",
+       "18",
+       "34",
+       "0"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "values() gives the inner dictionaries; 16 + 18 = 34.",
+      "kk": "values() ішкі сөздіктерді береді; 16 + 18 = 34."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch06-nesting-1",
+     "title": {
+      "en": "Languages of a person",
+      "kk": "Адамның тілдері"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `person` is `{\"name\": \"Asel\", \"languages\": [\"Python\", \"Java\", \"C++\"]}`. Print each of her languages on its own line, then add Go to the list and print how many languages she has now.",
+       "kk": "`person` сөздігі `{\"name\": \"Asel\", \"languages\": [\"Python\", \"Java\", \"C++\"]}`. Оның әр тілін жеке жолға шығарыңыз, содан кейін тізімге Go қосып, енді қанша тілі барын шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nPython\nJava\nC++\n4\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nPython\nJava\nC++\n4\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Python\nJava\nC++\n4"
+      }
+     ],
+     "solution": "person = {\"name\": \"Asel\", \"languages\": [\"Python\", \"Java\", \"C++\"]}\nfor language in person[\"languages\"]:\n    print(language)\nperson[\"languages\"].append(\"Go\")\nprint(len(person[\"languages\"]))\n"
+    },
+    {
+     "id": "pcc-ch06-nesting-2",
+     "title": {
+      "en": "Users and cities",
+      "kk": "Пайдаланушылар және қалалар"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `users` is `{\"asel\": {\"city\": \"Almaty\", \"age\": 16}, \"dias\": {\"city\": \"Astana\", \"age\": 17}}`. Loop through it and print each user as `asel: Almaty, 16`.",
+       "kk": "`users` сөздігі `{\"asel\": {\"city\": \"Almaty\", \"age\": 16}, \"dias\": {\"city\": \"Astana\", \"age\": 17}}`. Бойымен айналып, әр пайдаланушыны `asel: Almaty, 16` түрінде шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nasel: Almaty, 16\ndias: Astana, 17\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nasel: Almaty, 16\ndias: Astana, 17\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "asel: Almaty, 16\ndias: Astana, 17"
+      }
+     ],
+     "solution": "users = {\n    \"asel\": {\"city\": \"Almaty\", \"age\": 16},\n    \"dias\": {\"city\": \"Astana\", \"age\": 17},\n}\nfor username, info in users.items():\n    print(f\"{username}: {info['city']}, {info['age']}\")\n"
+    },
+    {
+     "id": "pcc-ch06-nesting-3",
+     "title": {
+      "en": "Count the languages",
+      "kk": "Тілдерді санау"
+     },
+     "statement": {
+      "legend": {
+       "en": "The dictionary `favorites` is `{\"asel\": [\"Python\", \"Java\"], \"dias\": [\"C++\"], \"madina\": [\"Python\", \"Go\", \"Rust\"]}`. Print how many languages each person knows as `asel: 2`, one person per line.",
+       "kk": "`favorites` сөздігі `{\"asel\": [\"Python\", \"Java\"], \"dias\": [\"C++\"], \"madina\": [\"Python\", \"Go\", \"Rust\"]}`. Әр адамның қанша тіл білетінін `asel: 2` түрінде, әр адам жеке жолда шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nasel: 2\ndias: 1\nmadina: 3\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nasel: 2\ndias: 1\nmadina: 3\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "asel: 2\ndias: 1\nmadina: 3"
+      }
+     ],
+     "solution": "favorites = {\n    \"asel\": [\"Python\", \"Java\"],\n    \"dias\": [\"C++\"],\n    \"madina\": [\"Python\", \"Go\", \"Rust\"],\n}\nfor name, languages in favorites.items():\n    print(f\"{name}: {len(languages)}\")\n"
+    }
+   ]
+  }
+ ]
+}

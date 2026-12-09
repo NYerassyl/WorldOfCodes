@@ -1,0 +1,2478 @@
+{
+ "id": "pcc-ch04",
+ "order": 3,
+ "title": {
+  "en": "Working with lists",
+  "kk": "Тізімдермен жұмыс"
+ },
+ "summary": {
+  "en": "Loop through lists, make number series, build lists in one line, take slices, protect values with tuples and write tidy code.",
+  "kk": "Тізімдер бойынша айналыңыз, сандар қатарын жасаңыз, тізімді бір жолда құрыңыз, тілімдер алыңыз, мәндерді кортеждермен қорғаңыз және таза код жазыңыз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch04-for-loops",
+   "title": {
+    "en": "Looping through a list",
+    "kk": "Тізім бойынша цикл"
+   },
+   "theory": {
+    "en": "# Looping through a list\n\nYou often need to do the same thing with every item of a list: greet every student, print every price, check every answer. Writing a separate line for each item would be long and boring. A **loop** repeats actions for you.\n\n## The for loop\n\n```python\nnames = [\"Asel\", \"Dias\", \"Madina\"]\nfor name in names:\n    print(name)\n```\n\n```text\nAsel\nDias\nMadina\n```\n\nRead it like English: \"for every `name` in `names`, print `name`\". Python takes the items from the list one by one. Each time it puts the current item into the variable `name` and runs the indented block below. When the items are over, the loop stops.\n\nThe name after `for` is yours to choose. A good habit is to use a **singular** word for the item and a **plural** word for the list: `for cat in cats`, `for student in students`.\n\n## What belongs to the loop?\n\nLines that are **indented** (moved to the right by four spaces) after the `for` line belong to the loop and run for every item. The first line that is not indented is outside the loop and runs once, after the loop is finished:\n\n```python\nnames = [\"Asel\", \"Dias\", \"Madina\"]\nfor name in names:\n    print(f\"Hello, {name}!\")\n    print(\"Welcome to the course.\")\nprint(\"Everybody is greeted.\")\n```\n\n```text\nHello, Asel!\nWelcome to the course.\nHello, Dias!\nWelcome to the course.\nHello, Madina!\nWelcome to the course.\nEverybody is greeted.\n```\n\nThe two indented lines ran three times. The last line ran once.\n\n## The colon and the indentation\n\n- The `for` line must end with a **colon** `:`. Forgetting it is a classic mistake.\n- The body is the indented lines after it. In Python the indentation is not decoration: it is the way you tell Python which lines are inside. Use four spaces (the editor on this site does it when you press Tab).\n\n## Doing math inside a loop\n\nA loop can collect a result in a variable that was created before it:\n\n```python\nprices = [1200, 800, 1500]\ntotal = 0\nfor price in prices:\n    total = total + price\nprint(total)\n```\n\n```text\n3500\n```\n\n`total` starts at 0. On every turn the current price is added. After the loop it holds the sum of all prices. (Python also has a ready function for this, `sum(prices)`, which you will meet soon.)\n\n## Key points\n\n- `for item in items:` runs the indented block once for every item.\n- Use a singular name for the item and a plural name for the list.\n- The `for` line ends with a colon; the loop body is indented by four spaces.\n- Indented lines run for every item; the first non-indented line runs after the loop.\n- Create the accumulator (like `total = 0`) before the loop.",
+    "kk": "# Тізім бойынша цикл\n\nТізімнің әр элементімен бір әрекетті жасау жиі керек болады: әр оқушымен сәлемдесу, әр бағаны шығару, әр жауапты тексеру. Әр элемент үшін бөлек жол жазу ұзақ және жалықтырарлық. **Цикл** (loop) әрекеттерді сіз үшін қайталайды.\n\n## for циклі\n\n```python\nnames = [\"Asel\", \"Dias\", \"Madina\"]\nfor name in names:\n    print(name)\n```\n\n```text\nAsel\nDias\nMadina\n```\n\nОны ағылшынша оқығандай оқыңыз: «`names` ішіндегі әр `name` үшін `name` шығар». Python тізімнен элементтерді бірінен соң бірін алады. Әр жолы ағымдағы элементті `name` айнымалысына салып, төмендегі шегінген блокты орындайды. Элементтер біткенде цикл тоқтайды.\n\n`for`-дан кейінгі атауды өзіңіз таңдайсыз. Жақсы әдет: элемент үшін **жекеше** сөзді, тізім үшін **көпше** сөзді қолдану: `for cat in cats`, `for student in students`.\n\n## Цикл ішінде не бар?\n\n`for` жолынан кейінгі **шегінген** (оңға төрт бос орынға жылжытылған) жолдар циклге жатады және әр элемент үшін орындалады. Шегінбеген бірінші жол цикл тыс жерде, цикл біткен соң бір-ақ рет орындалады:\n\n```python\nnames = [\"Asel\", \"Dias\", \"Madina\"]\nfor name in names:\n    print(f\"Hello, {name}!\")\n    print(\"Welcome to the course.\")\nprint(\"Everybody is greeted.\")\n```\n\n```text\nHello, Asel!\nWelcome to the course.\nHello, Dias!\nWelcome to the course.\nHello, Madina!\nWelcome to the course.\nEverybody is greeted.\n```\n\nШегінген екі жол үш рет орындалды. Соңғы жол бір рет орындалды.\n\n## Қос нүкте және шегініс\n\n- `for` жолы **қос нүктемен** `:` аяқталуы керек. Оны ұмыту — классикалық қате.\n- Дене — одан кейінгі шегінген жолдар. Python-да шегініс сән үшін емес: ол қай жолдардың ішкі екенін Python-ға айтудың тәсілі. Төрт бос орын қолданыңыз (бұл сайттағы редактор Tab басқанда соны істейді).\n\n## Цикл ішінде есептеу\n\nЦикл нәтижені алдын ала жасалған айнымалыда жинай алады:\n\n```python\nprices = [1200, 800, 1500]\ntotal = 0\nfor price in prices:\n    total = total + price\nprint(total)\n```\n\n```text\n3500\n```\n\n`total` 0-ден басталады. Әр айналымда ағымдағы баға қосылады. Цикл біткен соң онда барлық бағалардың қосындысы тұрады. (Python-да бұған арналған дайын функция да бар, `sum(prices)`, оны жақында танисыз.)\n\n## Негізгі тұжырымдар\n\n- `for item in items:` шегінген блокты әр элемент үшін бір рет орындайды.\n- Элементке жекеше, тізімге көпше атау қолданыңыз.\n- `for` жолы қос нүктемен аяқталады; цикл денесі төрт бос орынмен шегінеді.\n- Шегінген жолдар әр элемент үшін орындалады; шегінбеген бірінші жол цикл біткен соң орындалады.\n- Жинағышты (мысалы `total = 0`) цикл алдында жасаңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in [1, 2, 3]:\n    print(n)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in [1, 2, 3]:\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "1 2 3 on one line",
+       "1, 2 and 3 each on its own line",
+       "[1, 2, 3]",
+       "3"
+      ],
+      "kk": [
+       "1 2 3 бір жолда",
+       "1, 2 және 3 әрқайсысы жеке жолда",
+       "[1, 2, 3]",
+       "3"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The loop runs print once for each item, and each print starts a new line.",
+      "kk": "Цикл print-ті әр элемент үшін бір рет орындайды, әр print жаңа жолдан бастайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What must the first line of a for loop end with?",
+      "kk": "for циклінің бірінші жолы немен аяқталуы керек?"
+     },
+     "options": {
+      "en": [
+       "A semicolon ;",
+       "A comma ,",
+       "A full stop .",
+       "A colon :"
+      ],
+      "kk": [
+       "Нүктелі үтір ;",
+       "Үтір ,",
+       "Нүкте .",
+       "Қос нүкте :"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The colon opens the block of the loop.",
+      "kk": "Қос нүкте цикл блогын ашады."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you tell Python which lines are inside the loop?",
+      "kk": "Python-ға қай жолдардың циклдің ішінде екенін қалай айтасыз?"
+     },
+     "options": {
+      "en": [
+       "With brackets { }",
+       "With the word inside",
+       "By indenting them",
+       "By writing them in capital letters"
+      ],
+      "kk": [
+       "{ } жақшаларымен",
+       "inside сөзімен",
+       "Оларды шегіндіру арқылы",
+       "Оларды бас әріптермен жазу арқылы"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "In Python the indentation defines the block.",
+      "kk": "Python-да блокты шегініс анықтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor x in [\"a\", \"b\"]:\n    print(x)\nprint(\"done\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor x in [\"a\", \"b\"]:\n    print(x)\nprint(\"done\")\n```"
+     },
+     "options": {
+      "en": [
+       "a, b, done, each on its own line",
+       "done, a, b",
+       "a, done, b",
+       "a, b"
+      ],
+      "kk": [
+       "a, b, done, әрқайсысы жеке жолда",
+       "done, a, b",
+       "a, done, b",
+       "a, b"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The last print is not indented, so it runs once after the loop.",
+      "kk": "Соңғы print шегінбеген, сондықтан цикл біткен соң бір рет орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nfor n in [5, 6, 7, 8]:\n    print(n)\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nfor n in [5, 6, 7, 8]:\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "4",
+       "8",
+       "26"
+      ],
+      "kk": [
+       "1",
+       "4",
+       "8",
+       "26"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "There are four items, so the body runs four times.",
+      "kk": "Төрт элемент бар, сондықтан дене төрт рет орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntotal = 0\nfor n in [1, 2, 3]:\n    total = total + n\nprint(total)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntotal = 0\nfor n in [1, 2, 3]:\n    total = total + n\nprint(total)\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "0",
+       "6",
+       "123"
+      ],
+      "kk": [
+       "3",
+       "0",
+       "6",
+       "123"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "total becomes 1, then 3, then 6.",
+      "kk": "total 1, содан 3, содан 6 болады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which pair of names follows the good habit?",
+      "kk": "Қай жұп аттар жақсы әдетке сәйкес?"
+     },
+     "options": {
+      "en": [
+       "for cats in cat",
+       "for cat in cats",
+       "for x in y",
+       "for cat in cat"
+      ],
+      "kk": [
+       "for cats in cat",
+       "for cat in cats",
+       "for x in y",
+       "for cat in cat"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A singular name for one item and a plural name for the list reads naturally.",
+      "kk": "Бір элементке жекеше, тізімге көпше ат табиғи оқылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor word in [\"go\", \"run\"]:\n    print(word.upper())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor word in [\"go\", \"run\"]:\n    print(word.upper())\n```"
+     },
+     "options": {
+      "en": [
+       "go and run",
+       "GO and RUN on separate lines",
+       "GORUN",
+       "word.upper()"
+      ],
+      "kk": [
+       "go және run",
+       "GO және RUN жеке жолдарда",
+       "GORUN",
+       "word.upper()"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each item is made uppercase and printed on its own line.",
+      "kk": "Әр элемент бас әріпке айналып, жеке жолға шығады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why do we create `total = 0` before the loop?",
+      "kk": "`total = 0` айнымалысын неге цикл алдында жасаймыз?"
+     },
+     "options": {
+      "en": [
+       "So the result can be collected during the loop and kept after it",
+       "Because Python forbids creating variables inside loops",
+       "To make the loop faster",
+       "To stop the loop"
+      ],
+      "kk": [
+       "Нәтижені цикл кезінде жинап, одан кейін сақтау үшін",
+       "Python цикл ішінде айнымалы жасауға тыйым салады",
+       "Циклді жылдамдату үшін",
+       "Циклді тоқтату үшін"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The variable must already exist so every turn can add to it, and it survives after the loop.",
+      "kk": "Әр айналым оған қосуы үшін айнымалы бұрыннан бар болуы керек, және ол цикл біткен соң да қалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens when the loop has gone through all the items?",
+      "kk": "Цикл барлық элементтерден өткенде не болады?"
+     },
+     "options": {
+      "en": [
+       "It starts again from the first item",
+       "The program crashes",
+       "The list is deleted",
+       "The loop stops and Python continues with the next line after it"
+      ],
+      "kk": [
+       "Бірінші элементтен қайта басталады",
+       "Бағдарлама құлайды",
+       "Тізім жойылады",
+       "Цикл тоқтап, Python одан кейінгі келесі жолға өтеді"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "When there are no more items, the loop ends normally.",
+      "kk": "Элементтер біткенде цикл қалыпты аяқталады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch04-for-loops-1",
+     "title": {
+      "en": "Greet everyone",
+      "kk": "Бәрімен сәлемдесу"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `names` holds Asel, Dias and Madina. Use a `for` loop to print a greeting for each person.",
+       "kk": "`names` тізімінде Asel, Dias және Madina бар. `for` циклімен әр адам үшін сәлемдесу шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello, Asel!\nHello, Dias!\nHello, Madina!"
+      }
+     ],
+     "solution": "names = [\"Asel\", \"Dias\", \"Madina\"]\nfor name in names:\n    print(f\"Hello, {name}!\")\n"
+    },
+    {
+     "id": "pcc-ch04-for-loops-2",
+     "title": {
+      "en": "Loop and finish",
+      "kk": "Цикл және аяқтау"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `fruits` holds apple, banana and cherry. Print every fruit in capital letters, then print the line Done after the loop.",
+       "kk": "`fruits` тізімінде apple, banana және cherry бар. Әр жемісті бас әріптермен шығарыңыз, содан кейін цикл біткен соң Done жолын шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nAPPLE\nBANANA\nCHERRY\nDone\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nAPPLE\nBANANA\nCHERRY\nDone\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "APPLE\nBANANA\nCHERRY\nDone"
+      }
+     ],
+     "solution": "fruits = [\"apple\", \"banana\", \"cherry\"]\nfor fruit in fruits:\n    print(fruit.upper())\nprint(\"Done\")\n"
+    },
+    {
+     "id": "pcc-ch04-for-loops-3",
+     "title": {
+      "en": "Total price",
+      "kk": "Жалпы баға"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `prices` is `[1200, 800, 1500, 500]`. Use a loop to calculate the sum of the prices and print it.",
+       "kk": "`prices` тізімі `[1200, 800, 1500, 500]`. Цикл арқылы бағалардың қосындысын есептеп, шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n4000\n```",
+       "kk": "Шығарыңыз:\n\n```text\n4000\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "4000"
+      }
+     ],
+     "solution": "prices = [1200, 800, 1500, 500]\ntotal = 0\nfor price in prices:\n    total = total + price\nprint(total)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch04-indentation-errors",
+   "title": {
+    "en": "Indentation errors",
+    "kk": "Шегініс қателері"
+   },
+   "theory": {
+    "en": "# Indentation errors\n\nPython uses indentation to understand the structure of your program, so wrong indentation is a very common mistake for beginners. The good news is that the error messages are clear and the fixes are simple.\n\n## Forgetting to indent\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\nprint(name)\n```\n\n```text\nIndentationError: expected an indented block after 'for' statement on line 2\n```\n\nPython read the colon and expected a block. But the next line is not moved to the right. Fix: indent the body.\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(name)\n```\n\n```text\nAsel\nDias\n```\n\n## Indenting too much\n\n```python\nmessage = \"Hello\"\n    print(message)\n```\n\n```text\nIndentationError: unexpected indent\n```\n\nThere is no loop or other block here, so Python does not understand why the line is moved. Remove the extra spaces.\n\n## Mixed up levels\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(name)\n  print(\"next\")\n```\n\n```text\nIndentationError: unindent does not match any outer indentation level\n```\n\nThe last line is indented by two spaces, but the block uses four. The lines of one block must be indented by exactly the same amount.\n\n## The silent mistake: it works, but it is wrong\n\nSometimes Python does not complain, but the program does not do what you wanted. Compare:\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(f\"Hello, {name}\")\nprint(\"Goodbye!\")\n```\n\n```text\nHello, Asel\nHello, Dias\nGoodbye!\n```\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(f\"Hello, {name}\")\n    print(\"Goodbye!\")\n```\n\n```text\nHello, Asel\nGoodbye!\nHello, Dias\nGoodbye!\n```\n\nBoth programs are valid, but the second one says goodbye twice. These are called **logic errors**: Python cannot warn you, because it does exactly what you wrote. Always ask: \"which lines should repeat, and which should run once?\"\n\n## Another classic: the missing colon\n\n```python\nfor name in names\n    print(name)\n```\n\n```text\nSyntaxError: expected ':'\n```\n\n## Tips\n\n- Always use **four spaces** per level. The editor on this site inserts them when you press Tab.\n- Do not mix tabs and spaces in one file.\n- After a line that ends with a colon, the next line must be indented.\n- After the block, return to the previous level to leave it.\n\n## Key points\n\n- `IndentationError: expected an indented block` means that a colon is not followed by an indented line.\n- `unexpected indent` means that a line is indented without a reason.\n- `unindent does not match` means that lines of one block are not aligned.\n- Wrong indentation can also silently change what the program does; check what should repeat.\n- A missing colon gives `SyntaxError: expected ':'`.",
+    "kk": "# Шегініс қателері\n\nPython бағдарламаңыздың құрылымын түсіну үшін шегіністі қолданады, сондықтан дұрыс емес шегініс — жаңадан бастаушылардың ең жиі қателерінің бірі. Жақсы жаңалық: қате хабарламалары түсінікті, ал түзету оңай.\n\n## Шегіністі ұмыту\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\nprint(name)\n```\n\n```text\nIndentationError: expected an indented block after 'for' statement on line 2\n```\n\nPython қос нүктені оқып, блок күтті. Бірақ келесі жол оңға жылжытылмаған. Түзету: денені шегіндіріңіз.\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(name)\n```\n\n```text\nAsel\nDias\n```\n\n## Тым көп шегіндіру\n\n```python\nmessage = \"Hello\"\n    print(message)\n```\n\n```text\nIndentationError: unexpected indent\n```\n\nМұнда цикл немесе басқа блок жоқ, сондықтан Python жолдың неге жылжытылғанын түсінбейді. Артық бос орындарды алып тастаңыз.\n\n## Деңгейлердің шатасуы\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(name)\n  print(\"next\")\n```\n\n```text\nIndentationError: unindent does not match any outer indentation level\n```\n\nСоңғы жол екі бос орынмен шегінген, ал блок төртеуін қолданады. Бір блоктың жолдары дәл бірдей шегінуі керек.\n\n## Үнсіз қате: жұмыс істейді, бірақ дұрыс емес\n\nКейде Python шағымданбайды, бірақ бағдарлама сіз қалағанды істемейді. Салыстырыңыз:\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(f\"Hello, {name}\")\nprint(\"Goodbye!\")\n```\n\n```text\nHello, Asel\nHello, Dias\nGoodbye!\n```\n\n```python\nnames = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(f\"Hello, {name}\")\n    print(\"Goodbye!\")\n```\n\n```text\nHello, Asel\nGoodbye!\nHello, Dias\nGoodbye!\n```\n\nЕкі бағдарлама да дұрыс жазылған, бірақ екіншісі екі рет қоштасады. Мұндай қателерді **логикалық қателер** дейді: Python ескерте алмайды, себебі ол сіз жазғанды дәл орындайды. Әрдайым сұраңыз: «қай жолдар қайталануы керек, ал қайсысы бір-ақ рет орындалуы керек?»\n\n## Тағы бір классика: қос нүктесіз\n\n```python\nfor name in names\n    print(name)\n```\n\n```text\nSyntaxError: expected ':'\n```\n\n## Кеңестер\n\n- Әр деңгейге әрдайым **төрт бос орын** қолданыңыз. Бұл сайттағы редактор Tab басқанда оларды қояды.\n- Бір файлда табуляция мен бос орынды араластырмаңыз.\n- Қос нүктемен аяқталған жолдан кейінгі жол шегінуі керек.\n- Блоктан шығу үшін алдыңғы деңгейге қайтыңыз.\n\n## Негізгі тұжырымдар\n\n- `IndentationError: expected an indented block` қос нүктеден кейін шегінген жол жоқ екенін білдіреді.\n- `unexpected indent` жолдың себепсіз шегінгенін білдіреді.\n- `unindent does not match` бір блоктың жолдары тураланбағанын білдіреді.\n- Дұрыс емес шегініс бағдарламаның не істейтінін үнсіз өзгертуі де мүмкін; не қайталану керегін тексеріңіз.\n- Қос нүкте жоқ болса, `SyntaxError: expected ':'` шығады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `IndentationError: expected an indented block` mean?",
+      "kk": "`IndentationError: expected an indented block` нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "A line after a colon is not indented",
+       "The list is empty",
+       "A variable is missing",
+       "The file is too long"
+      ],
+      "kk": [
+       "Қос нүктеден кейінгі жол шегінбеген",
+       "Тізім бос",
+       "Айнымалы жоқ",
+       "Файл тым ұзын"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "After a colon Python expects an indented block.",
+      "kk": "Қос нүктеден кейін Python шегінген блокты күтеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `unexpected indent` mean?",
+      "kk": "`unexpected indent` нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "The loop is too long",
+       "A line is indented but nothing opens a block",
+       "The code has no comments",
+       "A colon is missing"
+      ],
+      "kk": [
+       "Цикл тым ұзын",
+       "Жол шегінген, бірақ ешқандай блок ашылмаған",
+       "Кодта түсініктеме жоқ",
+       "Қос нүкте жоқ"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "There is no block, so the extra spaces make no sense to Python.",
+      "kk": "Блок жоқ, сондықтан артық бос орындар Python үшін мағынасыз."
+     }
+    },
+    {
+     "q": {
+      "en": "Which program says goodbye only once?\n\nA)\n```python\nfor n in [\"a\", \"b\"]:\n    print(n)\nprint(\"bye\")\n```\nB)\n```python\nfor n in [\"a\", \"b\"]:\n    print(n)\n    print(\"bye\")\n```",
+      "kk": "Қайсысы бір-ақ рет қоштасады?\n\nA)\n```python\nfor n in [\"a\", \"b\"]:\n    print(n)\nprint(\"bye\")\n```\nB)\n```python\nfor n in [\"a\", \"b\"]:\n    print(n)\n    print(\"bye\")\n```"
+     },
+     "options": {
+      "en": [
+       "Neither",
+       "Both",
+       "Only B",
+       "Only A"
+      ],
+      "kk": [
+       "Екеуі де емес",
+       "Екеуі де",
+       "Тек B",
+       "Тек A"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "In A the last line is outside the loop and runs once; in B it is repeated.",
+      "kk": "A-да соңғы жол циклден тыс және бір рет орындалады; B-де ол қайталанады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in [1, 2]:\n    print(n)\n    print(\"x\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in [1, 2]:\n    print(n)\n    print(\"x\")\n```"
+     },
+     "options": {
+      "en": [
+       "1, x, 2, x on separate lines",
+       "1, 2, x",
+       "x, 1, 2",
+       "1, 2"
+      ],
+      "kk": [
+       "1, x, 2, x жеке жолдарда",
+       "1, 2, x",
+       "x, 1, 2",
+       "1, 2"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Both lines are in the loop, so they repeat together for each item.",
+      "kk": "Екі жол да цикл ішінде, сондықтан әр элемент үшін бірге қайталанады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many spaces per level should you use?",
+      "kk": "Бір деңгейге неше бос орын қолдану керек?"
+     },
+     "options": {
+      "en": [
+       "1",
+       "2",
+       "4",
+       "10"
+      ],
+      "kk": [
+       "1",
+       "2",
+       "4",
+       "10"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Python style uses four spaces per indentation level.",
+      "kk": "Python стилі бір шегініс деңгейіне төрт бос орын қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What error does this give?\n\n```python\nfor n in [1, 2]\n    print(n)\n```",
+      "kk": "Бұл қандай қате береді?\n\n```python\nfor n in [1, 2]\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "IndentationError",
+       "NameError",
+       "IndexError",
+       "SyntaxError: expected ':'"
+      ],
+      "kk": [
+       "IndentationError",
+       "NameError",
+       "IndexError",
+       "SyntaxError: expected ':'"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The colon at the end of the for line is missing.",
+      "kk": "for жолының соңындағы қос нүкте жоқ."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a logic error?",
+      "kk": "Логикалық қате деген не?"
+     },
+     "options": {
+      "en": [
+       "A program that does not run because of a typo",
+       "A mistake that Python cannot notice because the code is valid, but it does the wrong thing",
+       "A missing colon",
+       "A very long line"
+      ],
+      "kk": [
+       "Қате жазылу салдарынан іске қосылмайтын бағдарлама",
+       "Python байқай алмайтын қате: код дұрыс, бірақ дұрыс емес нәрсе істейді",
+       "Түсіп қалған қос нүкте",
+       "Өте ұзын жол"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Python does what you wrote, not what you meant.",
+      "kk": "Python сіз ойлағанды емес, жазғаныңызды орындайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is it a bad idea to mix tabs and spaces?",
+      "kk": "Табуляция мен бос орынды араластыру неге жаман?"
+     },
+     "options": {
+      "en": [
+       "Tabs are not allowed in Python files at all",
+       "The lines can look aligned but Python treats them as different levels",
+       "The file becomes read-only",
+       "The computer becomes slower"
+      ],
+      "kk": [
+       "Python файлдарында табуляцияға мүлдем рұқсат жоқ",
+       "Жолдар тураланған сияқты көрінуі мүмкін, бірақ Python оларды әртүрлі деңгей деп санайды",
+       "Файл тек оқуға арналған болады",
+       "Компьютер баяулайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "They look the same on screen but are different characters.",
+      "kk": "Экранда олар бірдей көрінеді, бірақ олар әртүрлі таңбалар."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in [1, 2, 3]:\n    x = n\nprint(x)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in [1, 2, 3]:\n    x = n\nprint(x)\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "123",
+       "3",
+       "Nothing"
+      ],
+      "kk": [
+       "1",
+       "123",
+       "3",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The loop assigns x three times; after the loop x keeps the last value, 3.",
+      "kk": "Цикл x-ке үш рет мән береді; цикл біткен соң x соңғы мәнді, 3-ті сақтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Where does the block of a loop end?",
+      "kk": "Цикл блогы қайда аяқталады?"
+     },
+     "options": {
+      "en": [
+       "At the first empty line",
+       "At the first line that is indented less than the body",
+       "After exactly three lines",
+       "At the end of the list"
+      ],
+      "kk": [
+       "Бірінші бос жолда",
+       "Денеден аз шегінген бірінші жолда",
+       "Дәл үш жолдан кейін",
+       "Тізім соңында"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "When the indentation goes back to the previous level, the block is over.",
+      "kk": "Шегініс алдыңғы деңгейге қайтқанда, блок аяқталады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch04-indentation-errors-1",
+     "title": {
+      "en": "Fix the indentation",
+      "kk": "Шегіністі түзету"
+     },
+     "statement": {
+      "legend": {
+       "en": "This program crashes with an IndentationError. Fix it so that it prints each color.",
+       "kk": "Бұл бағдарлама IndentationError-мен құлайды. Әр түсті шығаратындай етіп түзетіңіз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nred\ngreen\nblue\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nred\ngreen\nblue\n```"
+      }
+     },
+     "starter": "colors = [\"red\", \"green\", \"blue\"]\nfor color in colors:\nprint(color)\n",
+     "cases": [
+      {
+       "input": "",
+       "output": "red\ngreen\nblue"
+      }
+     ],
+     "solution": "colors = [\"red\", \"green\", \"blue\"]\nfor color in colors:\n    print(color)\n"
+    },
+    {
+     "id": "pcc-ch04-indentation-errors-2",
+     "title": {
+      "en": "Say goodbye once",
+      "kk": "Бір рет қоштасу"
+     },
+     "statement": {
+      "legend": {
+       "en": "The program says Goodbye after every name, but it should say it only once at the end. Fix the indentation.",
+       "kk": "Бағдарлама әр атаудан кейін Goodbye дейді, бірақ ол соңында бір-ақ рет айтылуы керек. Шегіністі түзетіңіз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nHello, Asel\nHello, Dias\nGoodbye\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nHello, Asel\nHello, Dias\nGoodbye\n```"
+      }
+     },
+     "starter": "names = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(f\"Hello, {name}\")\n    print(\"Goodbye\")\n",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello, Asel\nHello, Dias\nGoodbye"
+      }
+     ],
+     "solution": "names = [\"Asel\", \"Dias\"]\nfor name in names:\n    print(f\"Hello, {name}\")\nprint(\"Goodbye\")\n"
+    },
+    {
+     "id": "pcc-ch04-indentation-errors-3",
+     "title": {
+      "en": "Two lines per item",
+      "kk": "Әр элементке екі жол"
+     },
+     "statement": {
+      "legend": {
+       "en": "For each animal in `animals` (cat, dog), print two lines inside the loop: `I like the cat.` and `Every day.` Use the animal in the first line.",
+       "kk": "`animals` (cat, dog) ішіндегі әр жануар үшін цикл ішінде екі жол шығарыңыз: `I like the cat.` және `Every day.` Бірінші жолда жануарды қолданыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nI like the cat.\nEvery day.\nI like the dog.\nEvery day.\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nI like the cat.\nEvery day.\nI like the dog.\nEvery day.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "I like the cat.\nEvery day.\nI like the dog.\nEvery day."
+      }
+     ],
+     "solution": "animals = [\"cat\", \"dog\"]\nfor animal in animals:\n    print(f\"I like the {animal}.\")\n    print(\"Every day.\")\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch04-range-numeric-lists",
+   "title": {
+    "en": "range() and numeric lists",
+    "kk": "range() және сандар тізімі"
+   },
+   "theory": {
+    "en": "# range() and numeric lists\n\nOften you need a series of numbers: 1 to 10, every second number, a countdown. Writing them by hand is silly. The `range()` function makes numbers for you.\n\n## range(): a series of numbers\n\n```python\nfor number in range(1, 5):\n    print(number)\n```\n\n```text\n1\n2\n3\n4\n```\n\nNotice: it starts at 1, but **stops before 5**. The end value is never included. This feels odd at first, but it is the same idea as indexes: `range(1, 5)` gives the numbers from 1 up to, but not including, 5.\n\nIf you give only one number, the series starts from 0:\n\n```python\nfor number in range(3):\n    print(number)\n```\n\n```text\n0\n1\n2\n```\n\n`range(3)` repeats three times: a handy way to do something a given number of times.\n\n## The step\n\nA third number is the **step**: how much to add each time.\n\n```python\nfor number in range(2, 11, 2):\n    print(number)\n```\n\n```text\n2\n4\n6\n8\n10\n```\n\nA negative step counts backwards:\n\n```python\nfor number in range(5, 0, -1):\n    print(number)\n```\n\n```text\n5\n4\n3\n2\n1\n```\n\n## Making a list: list()\n\n`range()` produces numbers one by one. To get a real list, wrap it with `list()`:\n\n```python\nnumbers = list(range(1, 6))\nprint(numbers)\n```\n\n```text\n[1, 2, 3, 4, 5]\n```\n\n## Building a list in a loop\n\nYou can fill a list with calculated values. Here are the first five squares (a square is a number multiplied by itself):\n\n```python\nsquares = []\nfor value in range(1, 6):\n    squares.append(value ** 2)\nprint(squares)\n```\n\n```text\n[1, 4, 9, 16, 25]\n```\n\n## Simple statistics: min, max and sum\n\nPython has ready functions for a list of numbers:\n\n```python\ndigits = [4, 9, 1, 7]\nprint(min(digits))\nprint(max(digits))\nprint(sum(digits))\n```\n\n```text\n1\n9\n21\n```\n\n## Key points\n\n- `range(stop)` counts from 0 up to `stop - 1`.\n- `range(start, stop)` goes from `start` up to `stop - 1`; the end is never included.\n- `range(start, stop, step)` changes the jump; a negative step counts down.\n- `list(range(...))` creates a real list of numbers.\n- `min()`, `max()` and `sum()` work with a list of numbers.",
+    "kk": "# range() және сандар тізімі\n\nКөбіне сандар қатары қажет болады: 1-ден 10-ға дейін, әр екінші сан, кері санақ. Оларды қолмен жазу — ақымақтық. `range()` функциясы сандарды сіз үшін жасайды.\n\n## range(): сандар қатары\n\n```python\nfor number in range(1, 5):\n    print(number)\n```\n\n```text\n1\n2\n3\n4\n```\n\nНазар аударыңыз: ол 1-ден басталады, бірақ **5-ке дейін тоқтайды**. Соңғы мән ешқашан кірмейді. Алғашқыда бұл біртүрлі көрінеді, бірақ идеясы индекстердегідей: `range(1, 5)` 1-ден бастап 5-ке дейінгі (5-ті қоспағанда) сандарды береді.\n\nБір ғана сан берсеңіз, қатар 0-ден басталады:\n\n```python\nfor number in range(3):\n    print(number)\n```\n\n```text\n0\n1\n2\n```\n\n`range(3)` үш рет қайталайды: бір нәрсені берілген рет істеудің ыңғайлы тәсілі.\n\n## Қадам\n\nҮшінші сан — **қадам**: әр жолы қанша қосу керек.\n\n```python\nfor number in range(2, 11, 2):\n    print(number)\n```\n\n```text\n2\n4\n6\n8\n10\n```\n\nТеріс қадам кері санайды:\n\n```python\nfor number in range(5, 0, -1):\n    print(number)\n```\n\n```text\n5\n4\n3\n2\n1\n```\n\n## Тізім жасау: list()\n\n`range()` сандарды бір-бірлеп береді. Нағыз тізім алу үшін оны `list()` ішіне салыңыз:\n\n```python\nnumbers = list(range(1, 6))\nprint(numbers)\n```\n\n```text\n[1, 2, 3, 4, 5]\n```\n\n## Циклде тізім құру\n\nТізімді есептелген мәндермен толтыруға болады. Міне, алғашқы бес квадрат (квадрат — санның өзіне көбейтіндісі):\n\n```python\nsquares = []\nfor value in range(1, 6):\n    squares.append(value ** 2)\nprint(squares)\n```\n\n```text\n[1, 4, 9, 16, 25]\n```\n\n## Қарапайым статистика: min, max және sum\n\nPython-да сандар тізіміне арналған дайын функциялар бар:\n\n```python\ndigits = [4, 9, 1, 7]\nprint(min(digits))\nprint(max(digits))\nprint(sum(digits))\n```\n\n```text\n1\n9\n21\n```\n\n## Негізгі тұжырымдар\n\n- `range(stop)` 0-ден `stop - 1`-ге дейін санайды.\n- `range(start, stop)` `start`-тан `stop - 1`-ге дейін жүреді; соңы ешқашан кірмейді.\n- `range(start, stop, step)` секірісті өзгертеді; теріс қадам кері санайды.\n- `list(range(...))` сандардың нағыз тізімін жасайды.\n- `min()`, `max()` және `sum()` сандар тізімімен жұмыс істейді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in range(1, 4):\n    print(n)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in range(1, 4):\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "1, 2, 3, 4",
+       "2, 3, 4",
+       "1, 2, 3",
+       "0, 1, 2, 3"
+      ],
+      "kk": [
+       "1, 2, 3, 4",
+       "2, 3, 4",
+       "1, 2, 3",
+       "0, 1, 2, 3"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "range stops before the end value 4.",
+      "kk": "range соңғы мән 4-ке жетпей тоқтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(list(range(3)))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(list(range(3)))\n```"
+     },
+     "options": {
+      "en": [
+       "[0, 1, 2]",
+       "[1, 2, 3]",
+       "[0, 1, 2, 3]",
+       "[3]"
+      ],
+      "kk": [
+       "[0, 1, 2]",
+       "[1, 2, 3]",
+       "[0, 1, 2, 3]",
+       "[3]"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "With one number, range starts from 0 and stops before it.",
+      "kk": "Бір сан берілсе, range 0-ден басталып, сол санға жетпей тоқтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(list(range(2, 9, 3)))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(list(range(2, 9, 3)))\n```"
+     },
+     "options": {
+      "en": [
+       "[2, 5, 8]",
+       "[2, 3, 4]",
+       "[3, 6, 9]",
+       "[2, 5, 8, 11]"
+      ],
+      "kk": [
+       "[2, 5, 8]",
+       "[2, 3, 4]",
+       "[3, 6, 9]",
+       "[2, 5, 8, 11]"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Start at 2 and add 3 each time while the number is less than 9.",
+      "kk": "2-ден бастап, сан 9-дан кіші болғанша әр жолы 3 қосу."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(list(range(3, 0, -1)))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(list(range(3, 0, -1)))\n```"
+     },
+     "options": {
+      "en": [
+       "[0, 1, 2, 3]",
+       "[3, 2, 1, 0]",
+       "[1, 2, 3]",
+       "[3, 2, 1]"
+      ],
+      "kk": [
+       "[0, 1, 2, 3]",
+       "[3, 2, 1, 0]",
+       "[1, 2, 3]",
+       "[3, 2, 1]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "It counts down from 3 and stops before 0.",
+      "kk": "Ол 3-тен кері санап, 0-ге жетпей тоқтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "How many times does this print hi?\n\n```python\nfor n in range(5):\n    print(\"hi\")\n```",
+      "kk": "Бұл hi сөзін неше рет шығарады?\n\n```python\nfor n in range(5):\n    print(\"hi\")\n```"
+     },
+     "options": {
+      "en": [
+       "4",
+       "5",
+       "6",
+       "0"
+      ],
+      "kk": [
+       "4",
+       "5",
+       "6",
+       "0"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "range(5) gives five values: 0, 1, 2, 3, 4.",
+      "kk": "range(5) бес мән береді: 0, 1, 2, 3, 4."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nsquares = []\nfor n in range(1, 4):\n    squares.append(n ** 2)\nprint(squares)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nsquares = []\nfor n in range(1, 4):\n    squares.append(n ** 2)\nprint(squares)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3]",
+       "[1, 4, 9]",
+       "[1, 4, 9, 16]",
+       "[2, 4, 6]"
+      ],
+      "kk": [
+       "[1, 2, 3]",
+       "[1, 4, 9]",
+       "[1, 4, 9, 16]",
+       "[2, 4, 6]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The loop appends 1, 4 and 9.",
+      "kk": "Цикл 1, 4 және 9 қосады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndigits = [4, 9, 1, 7]\nprint(max(digits))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndigits = [4, 9, 1, 7]\nprint(max(digits))\n```"
+     },
+     "options": {
+      "en": [
+       "4",
+       "1",
+       "9",
+       "21"
+      ],
+      "kk": [
+       "4",
+       "1",
+       "9",
+       "21"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "max() returns the biggest value.",
+      "kk": "max() ең үлкен мәнді қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(sum([1, 2, 3, 4]))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(sum([1, 2, 3, 4]))\n```"
+     },
+     "options": {
+      "en": [
+       "10",
+       "4",
+       "24",
+       "[1, 2, 3, 4]"
+      ],
+      "kk": [
+       "10",
+       "4",
+       "24",
+       "[1, 2, 3, 4]"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "sum() adds all the numbers.",
+      "kk": "sum() барлық сандарды қосады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndigits = [4, 9, 1, 7]\nprint(min(digits))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndigits = [4, 9, 1, 7]\nprint(min(digits))\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "4",
+       "9",
+       "21"
+      ],
+      "kk": [
+       "1",
+       "4",
+       "9",
+       "21"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "min() returns the smallest value.",
+      "kk": "min() ең кіші мәнді қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why do we write list(range(1, 6)) instead of just range(1, 6) when we need a list?",
+      "kk": "Тізім керек болғанда неге жай range(1, 6) емес, list(range(1, 6)) деп жазамыз?"
+     },
+     "options": {
+      "en": [
+       "range cannot take numbers",
+       "range gives numbers one by one; list() collects them into a real list",
+       "list() makes the numbers bigger",
+       "It is only a style rule"
+      ],
+      "kk": [
+       "range сан қабылдамайды",
+       "range сандарды бір-бірлеп береді; list() оларды нағыз тізімге жинайды",
+       "list() сандарды үлкейтеді",
+       "Бұл тек стиль ережесі"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "range is a series of numbers; list() turns it into a list.",
+      "kk": "range — сандар қатары; list() оны тізімге айналдырады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch04-range-numeric-lists-1",
+     "title": {
+      "en": "Count to five",
+      "kk": "Бес-ке дейін санау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Use a `for` loop with `range()` to print the numbers from 1 to 5, each on its own line.",
+       "kk": "`for` циклін және `range()` қолданып, 1-ден 5-ке дейінгі сандарды әрқайсысын жеке жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 5 lines:\n\n```text\n1\n2\n3\n4\n5\n```",
+       "kk": "5 жол шығарыңыз:\n\n```text\n1\n2\n3\n4\n5\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "1\n2\n3\n4\n5"
+      }
+     ],
+     "solution": "for number in range(1, 6):\n    print(number)\n"
+    },
+    {
+     "id": "pcc-ch04-range-numeric-lists-2",
+     "title": {
+      "en": "Even numbers",
+      "kk": "Жұп сандар"
+     },
+     "statement": {
+      "legend": {
+       "en": "Print the even numbers from 2 to 10 using `range()` with a step, each on its own line.",
+       "kk": "Қадамы бар `range()` арқылы 2-ден 10-ға дейінгі жұп сандарды әрқайсысын жеке жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 5 lines:\n\n```text\n2\n4\n6\n8\n10\n```",
+       "kk": "5 жол шығарыңыз:\n\n```text\n2\n4\n6\n8\n10\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "2\n4\n6\n8\n10"
+      }
+     ],
+     "solution": "for number in range(2, 11, 2):\n    print(number)\n"
+    },
+    {
+     "id": "pcc-ch04-range-numeric-lists-3",
+     "title": {
+      "en": "Squares and statistics",
+      "kk": "Квадраттар және статистика"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the list of squares of the numbers from 1 to 5 using a loop. Print the list, then its smallest value, its biggest value and its sum, each on its own line.",
+       "kk": "Циклмен 1-ден 5-ке дейінгі сандардың квадраттар тізімін жасаңыз. Тізімді, содан кейін оның ең кіші мәнін, ең үлкен мәнін және қосындысын шығарыңыз, әрқайсысын жеке жолға."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\n[1, 4, 9, 16, 25]\n1\n25\n55\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\n[1, 4, 9, 16, 25]\n1\n25\n55\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[1, 4, 9, 16, 25]\n1\n25\n55"
+      }
+     ],
+     "solution": "squares = []\nfor value in range(1, 6):\n    squares.append(value ** 2)\nprint(squares)\nprint(min(squares))\nprint(max(squares))\nprint(sum(squares))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch04-list-comprehensions",
+   "title": {
+    "en": "List comprehensions",
+    "kk": "Тізім генераторлары (comprehensions)"
+   },
+   "theory": {
+    "en": "# List comprehensions\n\nYou already know how to build a list in a loop:\n\n```python\nsquares = []\nfor value in range(1, 6):\n    squares.append(value ** 2)\nprint(squares)\n```\n\n```text\n[1, 4, 9, 16, 25]\n```\n\nPython has a shorter way to write exactly the same thing, called a **list comprehension**:\n\n```python\nsquares = [value ** 2 for value in range(1, 6)]\nprint(squares)\n```\n\n```text\n[1, 4, 9, 16, 25]\n```\n\n## How to read it\n\nSquare brackets mean \"a new list\". Inside, read from left to right:\n\n`[ value ** 2   for value in range(1, 6) ]`\n\n1. **`for value in range(1, 6)`**: take each `value` from the range;\n2. **`value ** 2`**: for each one, compute this and put the result in the list.\n\nThe expression that produces the item comes first, and the loop comes after it. It is like the sentence \"squares of all values from 1 to 5\".\n\n## More examples\n\nMake every name uppercase:\n\n```python\nnames = [\"asel\", \"dias\"]\nbig_names = [name.upper() for name in names]\nprint(big_names)\n```\n\n```text\n['ASEL', 'DIAS']\n```\n\nDouble every number:\n\n```python\nnumbers = [1, 2, 3]\ndoubled = [n * 2 for n in numbers]\nprint(doubled)\n```\n\n```text\n[2, 4, 6]\n```\n\n## When not to use it\n\nA comprehension is good for a short, simple idea that fits on one line. If you need several steps, or the line becomes hard to read, use a normal loop. Remember \"readability counts\": a clear loop is better than a clever one-liner.\n\n## Key points\n\n- `[expression for item in items]` builds a new list in one line.\n- It is the same as creating an empty list, looping and appending.\n- The expression goes first; the `for` part follows.\n- Use it only while it stays easy to read; otherwise write a normal loop.",
+    "kk": "# Тізім генераторлары (list comprehensions)\n\nЦиклде тізім құруды сіз бұрыннан білесіз:\n\n```python\nsquares = []\nfor value in range(1, 6):\n    squares.append(value ** 2)\nprint(squares)\n```\n\n```text\n[1, 4, 9, 16, 25]\n```\n\nPython-да дәл осыны жазудың қысқа жолы бар, оны **тізім генераторы** (list comprehension) дейді:\n\n```python\nsquares = [value ** 2 for value in range(1, 6)]\nprint(squares)\n```\n\n```text\n[1, 4, 9, 16, 25]\n```\n\n## Оны қалай оқу керек\n\nШаршы жақша «жаңа тізім» дегенді білдіреді. Ішінде солдан оңға қарай оқыңыз:\n\n`[ value ** 2   for value in range(1, 6) ]`\n\n1. **`for value in range(1, 6)`**: ауқымнан әр `value`-ны ал;\n2. **`value ** 2`**: әрқайсысы үшін мұны есепте де, нәтижені тізімге сал.\n\nЭлементті жасайтын өрнек алдымен тұрады, цикл одан кейін. Бұл «1-ден 5-ке дейінгі барлық мәндердің квадраттары» деген сөйлем сияқты.\n\n## Тағы мысалдар\n\nӘр атауды бас әріппен жазу:\n\n```python\nnames = [\"asel\", \"dias\"]\nbig_names = [name.upper() for name in names]\nprint(big_names)\n```\n\n```text\n['ASEL', 'DIAS']\n```\n\nӘр санды екі еселеу:\n\n```python\nnumbers = [1, 2, 3]\ndoubled = [n * 2 for n in numbers]\nprint(doubled)\n```\n\n```text\n[2, 4, 6]\n```\n\n## Қашан қолданбау керек\n\nГенератор бір жолға сыятын қысқа, қарапайым идея үшін жақсы. Бірнеше қадам керек болса немесе жол оқуға қиын болып кетсе, қарапайым цикл қолданыңыз. «Оқылымдылық маңызды» дегенді есте сақтаңыз: түсінікті цикл ақылды бір жолдан жақсы.\n\n## Негізгі тұжырымдар\n\n- `[өрнек for элемент in элементтер]` жаңа тізімді бір жолда құрады.\n- Бұл бос тізім жасап, айналып, `append` істеумен бірдей.\n- Өрнек алдымен тұрады; `for` бөлігі одан кейін.\n- Оны тек оқуға оңай болып тұрғанда қолданыңыз; әйтпесе қарапайым цикл жазыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint([n * 2 for n in [1, 2, 3]])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint([n * 2 for n in [1, 2, 3]])\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3]",
+       "[2, 4, 6]",
+       "[2, 4, 6, 8]",
+       "[1, 4, 9]"
+      ],
+      "kk": [
+       "[1, 2, 3]",
+       "[2, 4, 6]",
+       "[2, 4, 6, 8]",
+       "[1, 4, 9]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each number is multiplied by 2.",
+      "kk": "Әр сан 2-ге көбейтіледі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint([n ** 2 for n in range(1, 4)])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint([n ** 2 for n in range(1, 4)])\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 4, 9, 16]",
+       "[1, 2, 3]",
+       "[0, 1, 4]",
+       "[1, 4, 9]"
+      ],
+      "kk": [
+       "[1, 4, 9, 16]",
+       "[1, 2, 3]",
+       "[0, 1, 4]",
+       "[1, 4, 9]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "range(1, 4) gives 1, 2, 3, and each is squared.",
+      "kk": "range(1, 4) 1, 2, 3 береді, әрқайсысы квадратталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint([w.upper() for w in [\"a\", \"b\"]])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint([w.upper() for w in [\"a\", \"b\"]])\n```"
+     },
+     "options": {
+      "en": [
+       "['A', 'B']",
+       "['a', 'b']",
+       "A B",
+       "['AB']"
+      ],
+      "kk": [
+       "['A', 'B']",
+       "['a', 'b']",
+       "A B",
+       "['AB']"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Every item is made uppercase and the result is a list.",
+      "kk": "Әр элемент бас әріпке айналады, нәтиже — тізім."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a list comprehension?",
+      "kk": "Тізім генераторы деген не?"
+     },
+     "options": {
+      "en": [
+       "A way to delete a list",
+       "A comment about a list",
+       "A short way to build a new list in one line",
+       "A kind of loop that never stops"
+      ],
+      "kk": [
+       "Тізімді жою тәсілі",
+       "Тізім туралы түсініктеме",
+       "Жаңа тізімді бір жолда құрудың қысқа тәсілі",
+       "Ешқашан тоқтамайтын цикл түрі"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "It builds a list from a loop-like expression in one line.",
+      "kk": "Ол цикл тәрізді өрнектен тізімді бір жолда құрады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which part of `[value ** 2 for value in range(1, 6)]` makes the items?",
+      "kk": "`[value ** 2 for value in range(1, 6)]` ішінде элементтерді қай бөлік жасайды?"
+     },
+     "options": {
+      "en": [
+       "for value in range(1, 6)",
+       "The square brackets",
+       "value ** 2",
+       "range"
+      ],
+      "kk": [
+       "for value in range(1, 6)",
+       "Шаршы жақшалар",
+       "value ** 2",
+       "range"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The expression at the beginning is computed for each value.",
+      "kk": "Басындағы өрнек әр мән үшін есептеледі."
+     }
+    },
+    {
+     "q": {
+      "en": "Which sentence describes `[n + 1 for n in nums]`?",
+      "kk": "`[n + 1 for n in nums]` өрнегін қай сөйлем сипаттайды?"
+     },
+     "options": {
+      "en": [
+       "A new list where every number of nums is increased by 1",
+       "A list that contains only the number 1",
+       "The sum of nums and 1",
+       "A loop that prints n + 1"
+      ],
+      "kk": [
+       "nums-тың әр саны 1-ге үлкейтілген жаңа тізім",
+       "Тек 1 санынан тұратын тізім",
+       "nums пен 1-дің қосындысы",
+       "n + 1 шығаратын цикл"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "It builds a new list with n + 1 for each number.",
+      "kk": "Ол әр сан үшін n + 1 болатын жаңа тізімді құрады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint([n for n in range(3)])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint([n for n in range(3)])\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3]",
+       "[0, 1, 2]",
+       "[0, 1, 2, 3]",
+       "[3]"
+      ],
+      "kk": [
+       "[1, 2, 3]",
+       "[0, 1, 2]",
+       "[0, 1, 2, 3]",
+       "[3]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "It simply collects the numbers 0, 1 and 2.",
+      "kk": "Ол жай ғана 0, 1 және 2 сандарын жинайды."
+     }
+    },
+    {
+     "q": {
+      "en": "When is a normal loop better than a comprehension?",
+      "kk": "Қарапайым цикл тізім генераторынан қашан жақсы?"
+     },
+     "options": {
+      "en": [
+       "Never",
+       "Always",
+       "When the idea needs several steps or the one-liner is hard to read",
+       "Only for numbers"
+      ],
+      "kk": [
+       "Ешқашан",
+       "Әрқашан",
+       "Идея бірнеше қадамды қажет еткенде немесе бір жол оқуға қиын болғанда",
+       "Тек сандар үшін"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Readability counts: choose the clearest form.",
+      "kk": "Оқылымдылық маңызды: ең түсінікті түрін таңдаңыз."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `result`?\n\n```python\nresult = [n for n in [4, 5, 6]]\n```",
+      "kk": "`result` неге тең?\n\n```python\nresult = [n for n in [4, 5, 6]]\n```"
+     },
+     "options": {
+      "en": [
+       "[4, 5, 6]",
+       "4",
+       "[6]",
+       "[]"
+      ],
+      "kk": [
+       "[4, 5, 6]",
+       "4",
+       "[6]",
+       "[]"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "It copies every item into a new list.",
+      "kk": "Ол әр элементті жаңа тізімге көшіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(sum([n * 2 for n in [1, 2, 3]]))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(sum([n * 2 for n in [1, 2, 3]]))\n```"
+     },
+     "options": {
+      "en": [
+       "6",
+       "12",
+       "[2, 4, 6]",
+       "3"
+      ],
+      "kk": [
+       "6",
+       "12",
+       "[2, 4, 6]",
+       "3"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The list is [2, 4, 6] and its sum is 12.",
+      "kk": "Тізім [2, 4, 6], оның қосындысы 12."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch04-list-comprehensions-1",
+     "title": {
+      "en": "Cubes",
+      "kk": "Куб сандар"
+     },
+     "statement": {
+      "legend": {
+       "en": "Use a list comprehension to create the list of cubes (a number multiplied by itself three times, `n ** 3`) of the numbers 1 to 5. Print the list.",
+       "kk": "Тізім генераторын қолданып, 1-ден 5-ке дейінгі сандардың кубтар тізімін (санның үш рет өзіне көбейтіндісі, `n ** 3`) жасаңыз. Тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n[1, 8, 27, 64, 125]\n```",
+       "kk": "Шығарыңыз:\n\n```text\n[1, 8, 27, 64, 125]\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[1, 8, 27, 64, 125]"
+      }
+     ],
+     "solution": "cubes = [n ** 3 for n in range(1, 6)]\nprint(cubes)\n"
+    },
+    {
+     "id": "pcc-ch04-list-comprehensions-2",
+     "title": {
+      "en": "Loud names",
+      "kk": "Қатты аттар"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `names` holds asel, dias and madina. Use a list comprehension with `title()` to create a list of names with a capital first letter and print it.",
+       "kk": "`names` тізімінде asel, dias және madina бар. `title()` қолданатын тізім генераторымен бас әріппен басталатын аттар тізімін жасап, шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n['Asel', 'Dias', 'Madina']\n```",
+       "kk": "Шығарыңыз:\n\n```text\n['Asel', 'Dias', 'Madina']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['Asel', 'Dias', 'Madina']"
+      }
+     ],
+     "solution": "names = [\"asel\", \"dias\", \"madina\"]\nprint([name.title() for name in names])\n"
+    },
+    {
+     "id": "pcc-ch04-list-comprehensions-3",
+     "title": {
+      "en": "Even numbers list",
+      "kk": "Жұп сандар тізімі"
+     },
+     "statement": {
+      "legend": {
+       "en": "Use a list comprehension to create the list of the first six even numbers starting from 2 (`2 * n` for n from 1 to 6). Print the list and its sum on separate lines.",
+       "kk": "Тізім генераторымен 2-ден басталатын алғашқы алты жұп санның тізімін жасаңыз (n 1-ден 6-ға дейін, `2 * n`). Тізімді және оның қосындысын жеке жолдарға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n[2, 4, 6, 8, 10, 12]\n42\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n[2, 4, 6, 8, 10, 12]\n42\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[2, 4, 6, 8, 10, 12]\n42"
+      }
+     ],
+     "solution": "evens = [2 * n for n in range(1, 7)]\nprint(evens)\nprint(sum(evens))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch04-slices",
+   "title": {
+    "en": "Slices",
+    "kk": "Тілімдер (slices)"
+   },
+   "theory": {
+    "en": "# Slices\n\nSometimes you do not need the whole list, only a piece of it: the first three results, the last two items, every second element. A **slice** takes a part of a list.\n\n## The basic slice\n\nWrite two indexes in square brackets, separated by a colon: `[start:stop]`. The slice starts at `start` and stops **before** `stop`, exactly like `range()`:\n\n```python\nplayers = [\"Asel\", \"Dias\", \"Madina\", \"Timur\", \"Aigerim\"]\nprint(players[0:3])\nprint(players[1:4])\n```\n\n```text\n['Asel', 'Dias', 'Madina']\n['Dias', 'Madina', 'Timur']\n```\n\nA slice is a **new list**. The original list stays the same.\n\n## Skipping the start or the end\n\nIf you leave out the start, the slice begins at the beginning. If you leave out the end, it goes to the very end:\n\n```python\nprint(players[:3])\nprint(players[2:])\n```\n\n```text\n['Asel', 'Dias', 'Madina']\n['Madina', 'Timur', 'Aigerim']\n```\n\n`players[:3]` means \"the first three\". `players[2:]` means \"everything from index 2\".\n\n## Negative numbers: from the end\n\n```python\nprint(players[-3:])\nprint(players[:-1])\n```\n\n```text\n['Madina', 'Timur', 'Aigerim']\n['Asel', 'Dias', 'Madina', 'Timur']\n```\n\n`players[-3:]` is \"the last three items\". `players[:-1]` is \"everything except the last\".\n\n## A step in a slice\n\nA third number is the step, as in `range()`:\n\n```python\nprint(players[::2])\nprint(players[::-1])\n```\n\n```text\n['Asel', 'Madina', 'Aigerim']\n['Aigerim', 'Timur', 'Madina', 'Dias', 'Asel']\n```\n\n`[::2]` takes every second item. `[::-1]` goes backwards, so it gives a reversed copy of the list.\n\n## Looping through a slice\n\nA slice is a list, so you can loop through it:\n\n```python\nfor player in players[:3]:\n    print(player)\n```\n\n```text\nAsel\nDias\nMadina\n```\n\n## Copying a list\n\nA slice without numbers, `[:]`, makes a full copy:\n\n```python\ncopy = players[:]\ncopy.append(\"New\")\nprint(len(players))\nprint(len(copy))\n```\n\n```text\n5\n6\n```\n\nThe copy and the original are independent. Be careful: `copy = players` does **not** copy. It gives the same list a second name, so a change through one name is visible through the other:\n\n```python\nalias = players\nalias.append(\"New\")\nprint(len(players))\n```\n\n```text\n6\n```\n\n## Key points\n\n- `my_list[start:stop]` returns a new list from `start` up to `stop - 1`.\n- A missing start means \"from the beginning\"; a missing stop means \"to the end\".\n- Negative numbers count from the end: `[-3:]` is the last three.\n- `[::2]` takes every second item; `[::-1]` reverses.\n- `[:]` makes a copy; `copy = original` only makes a second name.",
+    "kk": "# Тілімдер (slices)\n\nКейде бүкіл тізім емес, оның бір бөлігі ғана керек: алғашқы үш нәтиже, соңғы екі элемент, әр екінші элемент. **Тілім** (slice) тізімнің бір бөлігін алады.\n\n## Негізгі тілім\n\nШаршы жақшаға екі индексті қос нүктемен бөліп жазыңыз: `[start:stop]`. Тілім `start`-тан басталып, `stop`-қа **жетпей** тоқтайды, дәл `range()` сияқты:\n\n```python\nplayers = [\"Asel\", \"Dias\", \"Madina\", \"Timur\", \"Aigerim\"]\nprint(players[0:3])\nprint(players[1:4])\n```\n\n```text\n['Asel', 'Dias', 'Madina']\n['Dias', 'Madina', 'Timur']\n```\n\nТілім — **жаңа тізім**. Түпнұсқа тізім өзгеріссіз қалады.\n\n## Басын немесе соңын жіберіп кету\n\nБасын жазбасаңыз, тілім бастан басталады. Соңын жазбасаңыз, ең соңына дейін барады:\n\n```python\nprint(players[:3])\nprint(players[2:])\n```\n\n```text\n['Asel', 'Dias', 'Madina']\n['Madina', 'Timur', 'Aigerim']\n```\n\n`players[:3]` «алғашқы үшеуі» дегенді білдіреді. `players[2:]` «2 индексінен бастап бәрі» дегенді білдіреді.\n\n## Теріс сандар: соңынан санау\n\n```python\nprint(players[-3:])\nprint(players[:-1])\n```\n\n```text\n['Madina', 'Timur', 'Aigerim']\n['Asel', 'Dias', 'Madina', 'Timur']\n```\n\n`players[-3:]` — «соңғы үш элемент». `players[:-1]` — «соңғысынан басқа бәрі».\n\n## Тілімдегі қадам\n\nҮшінші сан — `range()`-дегідей қадам:\n\n```python\nprint(players[::2])\nprint(players[::-1])\n```\n\n```text\n['Asel', 'Madina', 'Aigerim']\n['Aigerim', 'Timur', 'Madina', 'Dias', 'Asel']\n```\n\n`[::2]` әр екінші элементті алады. `[::-1]` кері қарай жүреді, сондықтан тізімнің төңкерілген көшірмесін береді.\n\n## Тілім бойынша цикл\n\nТілім — тізім, сондықтан оның бойымен айналуға болады:\n\n```python\nfor player in players[:3]:\n    print(player)\n```\n\n```text\nAsel\nDias\nMadina\n```\n\n## Тізімді көшіру\n\nСандарсыз тілім, `[:]`, толық көшірме жасайды:\n\n```python\ncopy = players[:]\ncopy.append(\"New\")\nprint(len(players))\nprint(len(copy))\n```\n\n```text\n5\n6\n```\n\nКөшірме мен түпнұсқа бір-бірінен тәуелсіз. Абай болыңыз: `copy = players` көшірмейді. Ол сол тізімге екінші ат береді, сондықтан бір ат арқылы жасалған өзгеріс екіншісінде де көрінеді:\n\n```python\nalias = players\nalias.append(\"New\")\nprint(len(players))\n```\n\n```text\n6\n```\n\n## Негізгі тұжырымдар\n\n- `my_list[start:stop]` `start`-тан `stop - 1`-ге дейінгі жаңа тізімді қайтарады.\n- Басы жоқ — «бастан»; соңы жоқ — «соңына дейін».\n- Теріс сандар соңынан санайды: `[-3:]` — соңғы үшеуі.\n- `[::2]` әр екінші элементті алады; `[::-1]` төңкереді.\n- `[:]` көшірме жасайды; `copy = original` тек екінші ат береді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[1:3])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[1:3])\n```"
+     },
+     "options": {
+      "en": [
+       "[10, 20, 30]",
+       "[20, 30]",
+       "[20, 30, 40]",
+       "[30, 40]"
+      ],
+      "kk": [
+       "[10, 20, 30]",
+       "[20, 30]",
+       "[20, 30, 40]",
+       "[30, 40]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The slice starts at index 1 and stops before index 3.",
+      "kk": "Тілім 1 индексінен басталып, 3 индексіне жетпей тоқтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[:2])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[:2])\n```"
+     },
+     "options": {
+      "en": [
+       "[10, 20, 30]",
+       "[30, 40, 50]",
+       "[10]",
+       "[10, 20]"
+      ],
+      "kk": [
+       "[10, 20, 30]",
+       "[30, 40, 50]",
+       "[10]",
+       "[10, 20]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "[:2] means the first two items.",
+      "kk": "[:2] алғашқы екі элементті білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[3:])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[3:])\n```"
+     },
+     "options": {
+      "en": [
+       "[40, 50]",
+       "[10, 20, 30]",
+       "[30, 40, 50]",
+       "[50]"
+      ],
+      "kk": [
+       "[40, 50]",
+       "[10, 20, 30]",
+       "[30, 40, 50]",
+       "[50]"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "From index 3 to the end.",
+      "kk": "3 индексінен соңына дейін."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[-2:])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[-2:])\n```"
+     },
+     "options": {
+      "en": [
+       "[10, 20]",
+       "[40, 50]",
+       "[30, 40, 50]",
+       "[50]"
+      ],
+      "kk": [
+       "[10, 20]",
+       "[40, 50]",
+       "[30, 40, 50]",
+       "[50]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "[-2:] is the last two items.",
+      "kk": "[-2:] — соңғы екі элемент."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[::2])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[::2])\n```"
+     },
+     "options": {
+      "en": [
+       "[10, 30, 50]",
+       "[20, 40]",
+       "[10, 20]",
+       "[10, 30]"
+      ],
+      "kk": [
+       "[10, 30, 50]",
+       "[20, 40]",
+       "[10, 20]",
+       "[10, 30]"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Every second item starting from the first.",
+      "kk": "Біріншіден бастап әр екінші элемент."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint([1, 2, 3][::-1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint([1, 2, 3][::-1])\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3]",
+       "[2, 1]",
+       "[3]",
+       "[3, 2, 1]"
+      ],
+      "kk": [
+       "[1, 2, 3]",
+       "[2, 1]",
+       "[3]",
+       "[3, 2, 1]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "A step of -1 reads the list backwards.",
+      "kk": "-1 қадамы тізімді кері оқиды."
+     }
+    },
+    {
+     "q": {
+      "en": "How many items does `nums` have after this code?\n\n```python\nnums = [1, 2, 3]\npart = nums[:2]\npart.append(9)\n```",
+      "kk": "Бұл кодтан кейін `nums`-та неше элемент бар?\n\n```python\nnums = [1, 2, 3]\npart = nums[:2]\npart.append(9)\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "4",
+       "3",
+       "1"
+      ],
+      "kk": [
+       "2",
+       "4",
+       "3",
+       "1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A slice is a new list, so changing it does not change nums.",
+      "kk": "Тілім — жаңа тізім, сондықтан оны өзгерту nums-ты өзгертпейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\na = [1, 2]\nb = a\nb.append(3)\nprint(len(a))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\na = [1, 2]\nb = a\nb.append(3)\nprint(len(a))\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "3",
+       "1",
+       "An error"
+      ],
+      "kk": [
+       "2",
+       "3",
+       "1",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "b = a gives the same list a second name, so the append is visible through a.",
+      "kk": "b = a сол тізімге екінші ат береді, сондықтан append a арқылы да көрінеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which expression makes an independent copy of `a`?",
+      "kk": "Қай өрнек `a`-ның тәуелсіз көшірмесін жасайды?"
+     },
+     "options": {
+      "en": [
+       "a",
+       "b = a",
+       "a[:]",
+       "a + 1"
+      ],
+      "kk": [
+       "a",
+       "b = a",
+       "a[:]",
+       "a + 1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A full slice creates a new list with the same items.",
+      "kk": "Толық тілім сол элементтері бар жаңа тізім жасайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Where does a slice [2:5] stop?",
+      "kk": "[2:5] тілімі қайда тоқтайды?"
+     },
+     "options": {
+      "en": [
+       "At index 5, including it",
+       "Before index 5",
+       "At index 2",
+       "At the end of the list"
+      ],
+      "kk": [
+       "5 индексінде, оны қоса",
+       "5 индексіне жетпей",
+       "2 индексінде",
+       "Тізім соңында"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Like range(), the end is not included.",
+      "kk": "range() сияқты, соңы кірмейді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch04-slices-1",
+     "title": {
+      "en": "The podium",
+      "kk": "Подиум"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `places` holds Asel, Dias, Madina, Timur and Aigerim in the order of the result. Print the first three names (the podium) as a list.",
+       "kk": "`places` тізімінде нәтиже тәртібімен Asel, Dias, Madina, Timur және Aigerim бар. Алғашқы үш атты (подиум) тізім түрінде шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n['Asel', 'Dias', 'Madina']\n```",
+       "kk": "Шығарыңыз:\n\n```text\n['Asel', 'Dias', 'Madina']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['Asel', 'Dias', 'Madina']"
+      }
+     ],
+     "solution": "places = [\"Asel\", \"Dias\", \"Madina\", \"Timur\", \"Aigerim\"]\nprint(places[:3])\n"
+    },
+    {
+     "id": "pcc-ch04-slices-2",
+     "title": {
+      "en": "Last two and reversed",
+      "kk": "Соңғы екеуі және кері"
+     },
+     "statement": {
+      "legend": {
+       "en": "With the same `places` list, print the last two names as a list, then print the whole list in reverse order.",
+       "kk": "Сол `places` тізімімен соңғы екі атты тізім түрінде шығарыңыз, содан кейін бүкіл тізімді кері тәртіппен шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n['Timur', 'Aigerim']\n['Aigerim', 'Timur', 'Madina', 'Dias', 'Asel']\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n['Timur', 'Aigerim']\n['Aigerim', 'Timur', 'Madina', 'Dias', 'Asel']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['Timur', 'Aigerim']\n['Aigerim', 'Timur', 'Madina', 'Dias', 'Asel']"
+      }
+     ],
+     "solution": "places = [\"Asel\", \"Dias\", \"Madina\", \"Timur\", \"Aigerim\"]\nprint(places[-2:])\nprint(places[::-1])\n"
+    },
+    {
+     "id": "pcc-ch04-slices-3",
+     "title": {
+      "en": "A safe copy",
+      "kk": "Қауіпсіз көшірме"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `original` is `[1, 2, 3]`. Make a real copy with a slice, append 4 to the copy only, and print the original and then the copy.",
+       "kk": "`original` тізімі `[1, 2, 3]`. Тілім арқылы нағыз көшірме жасап, 4-ті тек көшірмеге қосыңыз да, алдымен түпнұсқаны, содан кейін көшірмені шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n[1, 2, 3]\n[1, 2, 3, 4]\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n[1, 2, 3]\n[1, 2, 3, 4]\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[1, 2, 3]\n[1, 2, 3, 4]"
+      }
+     ],
+     "solution": "original = [1, 2, 3]\ncopy = original[:]\ncopy.append(4)\nprint(original)\nprint(copy)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch04-tuples",
+   "title": {
+    "en": "Tuples",
+    "kk": "Кортеждер (tuples)"
+   },
+   "theory": {
+    "en": "# Tuples\n\nLists are made to change. But sometimes you have values that must **never** change: the size of a window, the days of the week, the coordinates of a point. For such values Python has **tuples**.\n\n## What is a tuple?\n\nA tuple looks like a list, but it uses **round brackets** instead of square ones:\n\n```python\nsize = (1920, 1080)\nprint(size[0])\nprint(size[1])\n```\n\n```text\n1920\n1080\n```\n\nItems are read by index, exactly as in a list.\n\n## A tuple cannot be changed\n\nIf you try to change an item, Python stops you:\n\n```python\nsize[0] = 800\n```\n\n```text\nTypeError: 'tuple' object does not support item assignment\n```\n\nThis is the whole point of a tuple: it is a promise that the values will stay as they are. Python protects the promise, so nobody can change the values by mistake. Tuples also have no `append()`, `remove()` or `sort()`.\n\n## A tuple with one item\n\nIt is the comma that makes a tuple, not the brackets. A tuple with one item needs a comma:\n\n```python\none = (5,)\nnot_a_tuple = (5)\nprint(type(one))\nprint(type(not_a_tuple))\n```\n\n```text\n<class 'tuple'>\n<class 'int'>\n```\n\n`type()` shows what kind of value you have. Without the comma, `(5)` is just the number 5 in brackets.\n\n## Looping through a tuple\n\nLoops work as usual:\n\n```python\ndays = (\"Mon\", \"Tue\", \"Wed\")\nfor day in days:\n    print(day)\n```\n\n```text\nMon\nTue\nWed\n```\n\n## Unpacking\n\nYou can split a tuple into separate variables in one line:\n\n```python\npoint = (3, 7)\nx, y = point\nprint(x)\nprint(y)\n```\n\n```text\n3\n7\n```\n\nThis is the same trick as `width, height = 8, 3` that you saw earlier: the right side is a tuple even without brackets.\n\n## Replacing a whole tuple\n\nYou cannot change one item, but you can give the variable a **new tuple**:\n\n```python\nsize = (1920, 1080)\nsize = (800, 600)\nprint(size)\n```\n\n```text\n(800, 600)\n```\n\nThe old tuple is replaced entirely. That is allowed.\n\n## Key points\n\n- A tuple is written in round brackets: `(1, 2, 3)`.\n- It is read like a list but cannot be changed.\n- Trying to change an item gives `TypeError`.\n- A tuple with one item needs a comma: `(5,)`.\n- `x, y = point` unpacks a tuple into variables.\n- A variable can be assigned a new tuple.",
+    "kk": "# Кортеждер (tuples)\n\nТізімдер өзгеру үшін жасалған. Бірақ кейде ешқашан **өзгермеуі** тиіс мәндер болады: терезе өлшемі, апта күндері, нүктенің координаталары. Мұндай мәндер үшін Python-да **кортеждер** (tuple) бар.\n\n## Кортеж деген не?\n\nКортеж тізімге ұқсайды, бірақ шаршы жақшаның орнына **дөңгелек жақша** қолданады:\n\n```python\nsize = (1920, 1080)\nprint(size[0])\nprint(size[1])\n```\n\n```text\n1920\n1080\n```\n\nЭлементтер тізімдегідей индекс арқылы оқылады.\n\n## Кортежді өзгертуге болмайды\n\nЭлементті өзгертуге тырыссаңыз, Python тоқтатады:\n\n```python\nsize[0] = 800\n```\n\n```text\nTypeError: 'tuple' object does not support item assignment\n```\n\nКортеждің бүкіл мәні осында: ол — мәндердің өзгеріссіз қалатынына берілген уәде. Python уәдені қорғайды, сондықтан ешкім мәндерді байқаусызда өзгерте алмайды. Кортеждерде `append()`, `remove()` немесе `sort()` де жоқ.\n\n## Бір элементті кортеж\n\nКортежді жақша емес, үтір жасайды. Бір элементті кортежге үтір қажет:\n\n```python\none = (5,)\nnot_a_tuple = (5)\nprint(type(one))\nprint(type(not_a_tuple))\n```\n\n```text\n<class 'tuple'>\n<class 'int'>\n```\n\n`type()` қандай мән екенін көрсетеді. Үтірсіз `(5)` — жай ғана жақшадағы 5 саны.\n\n## Кортеж бойынша цикл\n\nЦиклдер әдеттегідей жұмыс істейді:\n\n```python\ndays = (\"Mon\", \"Tue\", \"Wed\")\nfor day in days:\n    print(day)\n```\n\n```text\nMon\nTue\nWed\n```\n\n## Ашу (unpacking)\n\nКортежді бір жолда бөлек айнымалыларға бөлуге болады:\n\n```python\npoint = (3, 7)\nx, y = point\nprint(x)\nprint(y)\n```\n\n```text\n3\n7\n```\n\nБұл сіз бұрын көрген `width, height = 8, 3` тәсілімен бірдей: оң жағы жақшасыз да кортеж.\n\n## Бүкіл кортежді ауыстыру\n\nБір элементті өзгерте алмайсыз, бірақ айнымалыға **жаңа кортеж** бере аласыз:\n\n```python\nsize = (1920, 1080)\nsize = (800, 600)\nprint(size)\n```\n\n```text\n(800, 600)\n```\n\nЕскі кортеж толығымен ауыстырылды. Бұған рұқсат.\n\n## Негізгі тұжырымдар\n\n- Кортеж дөңгелек жақшада жазылады: `(1, 2, 3)`.\n- Ол тізімдей оқылады, бірақ өзгертілмейді.\n- Элементті өзгертуге тырысу `TypeError` береді.\n- Бір элементті кортежге үтір керек: `(5,)`.\n- `x, y = point` кортежді айнымалыларға ашады.\n- Айнымалыға жаңа кортеж меншіктеуге болады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Which brackets does a tuple use?",
+      "kk": "Кортеж қандай жақшаларды қолданады?"
+     },
+     "options": {
+      "en": [
+       "Square [ ]",
+       "Round ( )",
+       "Curly { }",
+       "Angle < >"
+      ],
+      "kk": [
+       "Шаршы [ ]",
+       "Дөңгелек ( )",
+       "Ирек { }",
+       "Бұрыштық < >"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Tuples use round brackets.",
+      "kk": "Кортеждер дөңгелек жақшаны қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nsize = (800, 600)\nprint(size[1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nsize = (800, 600)\nprint(size[1])\n```"
+     },
+     "options": {
+      "en": [
+       "(800, 600)",
+       "An error",
+       "800",
+       "600"
+      ],
+      "kk": [
+       "(800, 600)",
+       "Қате",
+       "800",
+       "600"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "A tuple is read by index like a list.",
+      "kk": "Кортеж тізімдей индекс арқылы оқылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens here?\n\n```python\nsize = (800, 600)\nsize[0] = 1\n```",
+      "kk": "Мұнда не болады?\n\n```python\nsize = (800, 600)\nsize[0] = 1\n```"
+     },
+     "options": {
+      "en": [
+       "TypeError, because a tuple cannot be changed",
+       "Nothing happens",
+       "size becomes (1, 600)",
+       "size becomes (1,)"
+      ],
+      "kk": [
+       "TypeError, себебі кортежді өзгертуге болмайды",
+       "Ештеңе болмайды",
+       "size (1, 600) болады",
+       "size (1,) болады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Tuples do not support item assignment.",
+      "kk": "Кортеждер элементке меншіктеуді қолдамайды."
+     }
+    },
+    {
+     "q": {
+      "en": "When is a tuple a good choice?",
+      "kk": "Кортеж қашан жақсы таңдау?"
+     },
+     "options": {
+      "en": [
+       "For sorting data",
+       "For removing items",
+       "For values that must not change",
+       "For a list that grows all the time"
+      ],
+      "kk": [
+       "Деректерді сұрыптау үшін",
+       "Элементтерді жою үшін",
+       "Өзгермеуі тиіс мәндер үшін",
+       "Үнемі өсіп отыратын тізім үшін"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A tuple is protected from changes.",
+      "kk": "Кортеж өзгерістерден қорғалған."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the type of `(5)`?",
+      "kk": "`(5)` қандай түрде?"
+     },
+     "options": {
+      "en": [
+       "str",
+       "tuple",
+       "list",
+       "int"
+      ],
+      "kk": [
+       "str",
+       "tuple",
+       "list",
+       "int"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Without a comma the brackets do not make a tuple; it is just the number 5.",
+      "kk": "Үтірсіз жақша кортеж жасамайды; бұл жай 5 саны."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you write a tuple with one item, 5?",
+      "kk": "5 мәні бар бір элементті кортежді қалай жазады?"
+     },
+     "options": {
+      "en": [
+       "[5]",
+       "(5,)",
+       "{5}",
+       "(5)"
+      ],
+      "kk": [
+       "[5]",
+       "(5,)",
+       "{5}",
+       "(5)"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The comma makes it a tuple.",
+      "kk": "Үтір оны кортеж етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nx, y = (3, 7)\nprint(x + y)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nx, y = (3, 7)\nprint(x + y)\n```"
+     },
+     "options": {
+      "en": [
+       "(3, 7)",
+       "37",
+       "10",
+       "3"
+      ],
+      "kk": [
+       "(3, 7)",
+       "37",
+       "10",
+       "3"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "x is 3 and y is 7, so the sum is 10.",
+      "kk": "x = 3, y = 7, сондықтан қосынды 10."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nsize = (1, 2)\nsize = (5, 6)\nprint(size)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nsize = (1, 2)\nsize = (5, 6)\nprint(size)\n```"
+     },
+     "options": {
+      "en": [
+       "(5, 6)",
+       "(1, 2, 5, 6)",
+       "An error",
+       "(1, 2)"
+      ],
+      "kk": [
+       "(5, 6)",
+       "(1, 2, 5, 6)",
+       "Қате",
+       "(1, 2)"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Assigning a whole new tuple to the variable is allowed.",
+      "kk": "Айнымалыға жаңа кортежді толық меншіктеуге болады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nfor d in (\"a\", \"b\", \"c\"):\n    print(d)\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nfor d in (\"a\", \"b\", \"c\"):\n    print(d)\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "3",
+       "2",
+       "0"
+      ],
+      "kk": [
+       "1",
+       "3",
+       "2",
+       "0"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A loop visits every item of a tuple.",
+      "kk": "Цикл кортеждің әр элементін аралайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Which of these does NOT work with the tuple `t = (1, 2)`?",
+      "kk": "`t = (1, 2)` кортежімен қайсысы ІСТЕМЕЙДІ?"
+     },
+     "options": {
+      "en": [
+       "t[0]",
+       "len(t)",
+       "t.append(3)",
+       "for x in t:"
+      ],
+      "kk": [
+       "t[0]",
+       "len(t)",
+       "t.append(3)",
+       "for x in t:"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A tuple cannot grow, so it has no append().",
+      "kk": "Кортеж өспейді, сондықтан онда append() жоқ."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch04-tuples-1",
+     "title": {
+      "en": "Screen size",
+      "kk": "Экран өлшемі"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the tuple `size` with 1920 and 1080. Print its two values, each on its own line.",
+       "kk": "1920 және 1080 мәндері бар `size` кортежін жасаңыз. Оның екі мәнін әрқайсысын жеке жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n1920\n1080\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n1920\n1080\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "1920\n1080"
+      }
+     ],
+     "solution": "size = (1920, 1080)\nprint(size[0])\nprint(size[1])\n"
+    },
+    {
+     "id": "pcc-ch04-tuples-2",
+     "title": {
+      "en": "Unpack a point",
+      "kk": "Нүктені ашу"
+     },
+     "statement": {
+      "legend": {
+       "en": "The tuple `point` is `(3, 7)`. Unpack it into `x` and `y` and print the line `x=3 y=7` using an f-string.",
+       "kk": "`point` кортежі `(3, 7)`. Оны `x` және `y` айнымалыларына ашып, f-мәтінмен `x=3 y=7` жолын шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nx=3 y=7\n```",
+       "kk": "Шығарыңыз:\n\n```text\nx=3 y=7\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "x=3 y=7"
+      }
+     ],
+     "solution": "point = (3, 7)\nx, y = point\nprint(f\"x={x} y={y}\")\n"
+    },
+    {
+     "id": "pcc-ch04-tuples-3",
+     "title": {
+      "en": "Days of the week",
+      "kk": "Апта күндері"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the tuple `days` with Mon, Tue and Wed. Print each day with a loop, then replace the tuple with a new one holding Thu and Fri and print it.",
+       "kk": "Mon, Tue және Wed мәндері бар `days` кортежін жасаңыз. Әр күнді цикл арқылы шығарыңыз, содан кейін кортежді Thu және Fri бар жаңасымен ауыстырып, оны шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nMon\nTue\nWed\n('Thu', 'Fri')\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nMon\nTue\nWed\n('Thu', 'Fri')\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Mon\nTue\nWed\n('Thu', 'Fri')"
+      }
+     ],
+     "solution": "days = (\"Mon\", \"Tue\", \"Wed\")\nfor day in days:\n    print(day)\ndays = (\"Thu\", \"Fri\")\nprint(days)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch04-code-style",
+   "title": {
+    "en": "Writing readable code",
+    "kk": "Оқуға жеңіл код жазу"
+   },
+   "theory": {
+    "en": "# Writing readable code\n\nAs your programs grow, style starts to matter. Code is read much more often than written: by teammates, by your teacher and by you next month. Python programmers follow common rules, so every program feels familiar. These rules are written in a guide called **PEP 8**, which you met in \"The Zen of Python\".\n\n## Indentation\n\nUse **four spaces** per level. Never mix tabs and spaces in the same file.\n\n## Line length\n\nTry to keep lines under about 79 characters. Short lines fit on any screen and are easy to compare side by side. If a list is long, split it over several lines inside the brackets; Python allows this:\n\n```python\nlanguages = [\n    \"Python\",\n    \"JavaScript\",\n    \"Java\",\n    \"C++\",\n]\nprint(len(languages))\n```\n\n```text\n4\n```\n\nPutting a comma after the last item is allowed and makes it easier to add new items later.\n\n## Blank lines\n\nUse blank lines to separate parts of your program: one block of code that does one job, then a blank line, then the next job. Do not use too many; one blank line is enough.\n\n## Spaces around operators\n\nPut one space on both sides of `=`, `+`, `-` and other operators; do not put spaces inside brackets:\n\n```python\ntotal = price * count + delivery\nnames = [\"Asel\", \"Dias\"]\n```\n\nCompare with the hard to read `total=price*count+delivery`.\n\n## Names\n\n- Variables and functions: `snake_case` (`student_name`, `total_price`).\n- Constants: `CAPITAL_LETTERS` (`MAX_SPEED`).\n- A name should tell what the value is. Avoid `l`, `O` and `I` as names, because they look like numbers.\n\n## Comments\n\nWrite a comment for the **why**, not for the **what**. Keep it short and up to date.\n\n## Consistency beats perfection\n\nThe most important rule: be **consistent**. If a project already has its own style, follow it. A little tidy habit every day makes you a better programmer than a perfect rule that you forget.\n\n## A before and after\n\nHard to read:\n\n```python\na=[1,2,3]\nb=0\nfor i in a:\n b=b+i\nprint(b)\n```\n\n```text\n6\n```\n\nEasy to read:\n\n```python\nnumbers = [1, 2, 3]\ntotal = 0\nfor number in numbers:\n    total = total + number\nprint(total)\n```\n\n```text\n6\n```\n\nThe same result, but the second version explains itself.\n\n## Key points\n\n- Follow PEP 8: four spaces, short lines, snake_case names.\n- Put spaces around operators and after commas.\n- Split a long list over several lines.\n- Use blank lines to separate jobs; do not overuse them.\n- Choose names that tell what the value is.\n- Be consistent.",
+    "kk": "# Оқуға жеңіл код жазу\n\nБағдарламаларыңыз өскен сайын стиль маңызды бола бастайды. Кодты жазғаннан гөрі оқиды: командаластар, мұғалім және бір айдан кейін сіздің өзіңіз. Python бағдарламашылары ортақ ережелерді ұстанады, сондықтан әр бағдарлама таныс көрінеді. Бұл ережелер «Python дзені» тақырыбында кездескен **PEP 8** нұсқаулығында жазылған.\n\n## Шегініс\n\nБір деңгейге **төрт бос орын** қолданыңыз. Бір файлда табуляция мен бос орынды ешқашан араластырмаңыз.\n\n## Жол ұзындығы\n\nЖолдарды шамамен 79 таңбадан қысқа ұстауға тырысыңыз. Қысқа жолдар кез келген экранға сыяды және оларды қатар салыстыру оңай. Тізім ұзын болса, оны жақшаның ішінде бірнеше жолға бөліңіз; Python бұған рұқсат береді:\n\n```python\nlanguages = [\n    \"Python\",\n    \"JavaScript\",\n    \"Java\",\n    \"C++\",\n]\nprint(len(languages))\n```\n\n```text\n4\n```\n\nСоңғы элементтен кейін үтір қоюға болады, ол кейін жаңа элемент қосуды жеңілдетеді.\n\n## Бос жолдар\n\nБағдарламаңыздың бөліктерін бөлу үшін бос жолдарды қолданыңыз: бір жұмысты істейтін код блогы, содан кейін бос жол, содан кейін келесі жұмыс. Тым көп қоймаңыз; бір бос жол жеткілікті.\n\n## Амалдардың айналасындағы бос орындар\n\n`=`, `+`, `-` және басқа амалдардың екі жағына бір бос орыннан қойыңыз; жақшаның ішіне бос орын қоймаңыз:\n\n```python\ntotal = price * count + delivery\nnames = [\"Asel\", \"Dias\"]\n```\n\nОқуға қиын `total=price*count+delivery` деп жазумен салыстырыңыз.\n\n## Атаулар\n\n- Айнымалылар мен функциялар: `snake_case` (`student_name`, `total_price`).\n- Тұрақтылар: `БАС_ӘРІППЕН` (`MAX_SPEED`).\n- Ат мәннің не екенін айтуы керек. `l`, `O` және `I` атауларынан аулақ болыңыз, себебі олар цифрларға ұқсайды.\n\n## Түсініктемелер\n\nТүсініктемені «не» үшін емес, «неге» үшін жазыңыз. Оны қысқа әрі өзекті ұстаңыз.\n\n## Біркелкілік мінсіздіктен маңызды\n\nЕң маңызды ереже: **біркелкі** болыңыз. Жобаның өз стилі болса, соны ұстаныңыз. Күн сайынғы аздаған тазалық әдеті сіз ұмытатын мінсіз ережеден гөрі жақсырақ бағдарламашы етеді.\n\n## Дейін және кейін\n\nОқуға қиын:\n\n```python\na=[1,2,3]\nb=0\nfor i in a:\n b=b+i\nprint(b)\n```\n\n```text\n6\n```\n\nОқуға жеңіл:\n\n```python\nnumbers = [1, 2, 3]\ntotal = 0\nfor number in numbers:\n    total = total + number\nprint(total)\n```\n\n```text\n6\n```\n\nНәтиже бірдей, бірақ екінші нұсқа өзін өзі түсіндіреді.\n\n## Негізгі тұжырымдар\n\n- PEP 8-ді ұстаныңыз: төрт бос орын, қысқа жолдар, snake_case атаулар.\n- Амалдардың айналасына және үтірден кейін бос орын қойыңыз.\n- Ұзын тізімді бірнеше жолға бөліңіз.\n- Жұмыстарды бөлу үшін бос жолдарды қолданыңыз; асыра қоймаңыз.\n- Мәннің не екенін айтатын атау таңдаңыз.\n- Біркелкі болыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "How many spaces should one indentation level use?",
+      "kk": "Бір шегініс деңгейі неше бос орын қолдануы керек?"
+     },
+     "options": {
+      "en": [
+       "3",
+       "4",
+       "1",
+       "8"
+      ],
+      "kk": [
+       "3",
+       "4",
+       "1",
+       "8"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "PEP 8 recommends four spaces.",
+      "kk": "PEP 8 төрт бос орынды ұсынады."
+     }
+    },
+    {
+     "q": {
+      "en": "About how long should a line be at most, according to PEP 8?",
+      "kk": "PEP 8 бойынша жол шамамен ең көбі қанша болуы керек?"
+     },
+     "options": {
+      "en": [
+       "About 20 characters",
+       "About 500 characters",
+       "There is no advice",
+       "About 79 characters"
+      ],
+      "kk": [
+       "Шамамен 20 таңба",
+       "Шамамен 500 таңба",
+       "Кеңес жоқ",
+       "Шамамен 79 таңба"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Short lines are easy to read and compare.",
+      "kk": "Қысқа жолдарды оқу және салыстыру оңай."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line follows the recommended style?",
+      "kk": "Қай жол ұсынылған стильге сәйкес?"
+     },
+     "options": {
+      "en": [
+       "total = price * count",
+       "Total = Price*Count",
+       "total  =price* count",
+       "total=price*count"
+      ],
+      "kk": [
+       "total = price * count",
+       "Total = Price*Count",
+       "total  =price* count",
+       "total=price*count"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "One space around the operators and snake_case names.",
+      "kk": "Амалдардың айналасында бір бос орын және snake_case атаулар."
+     }
+    },
+    {
+     "q": {
+      "en": "Which name is best for a constant?",
+      "kk": "Тұрақты үшін қай ат ең жақсы?"
+     },
+     "options": {
+      "en": [
+       "maxSpeed",
+       "max speed",
+       "MAX_SPEED",
+       "ms"
+      ],
+      "kk": [
+       "maxSpeed",
+       "max speed",
+       "MAX_SPEED",
+       "ms"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Constants use capital letters with underscores.",
+      "kk": "Тұрақтылар төменгі сызығы бар бас әріптерді қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = [\n    \"a\",\n    \"b\",\n]\nprint(len(items))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = [\n    \"a\",\n    \"b\",\n]\nprint(len(items))\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "An error",
+       "3",
+       "2"
+      ],
+      "kk": [
+       "1",
+       "Қате",
+       "3",
+       "2"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "A list can be split over several lines, and a comma after the last item is allowed. It has two items.",
+      "kk": "Тізімді бірнеше жолға бөлуге болады, соңғы элементтен кейінгі үтірге рұқсат. Онда екі элемент бар."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the most important style rule?",
+      "kk": "Ең маңызды стиль ережесі қайсы?"
+     },
+     "options": {
+      "en": [
+       "Use as many comments as possible",
+       "Be consistent",
+       "Use the shortest names",
+       "Write everything in one line"
+      ],
+      "kk": [
+       "Мүмкіндігінше көп түсініктеме қолдану",
+       "Біркелкі болу",
+       "Ең қысқа атауларды қолдану",
+       "Бәрін бір жолға жазу"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A consistent style makes code predictable and easy to read.",
+      "kk": "Біркелкі стиль кодты болжамды әрі оқуға жеңіл етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Why should names like l or O be avoided?",
+      "kk": "l немесе O сияқты атаулардан неге аулақ болу керек?"
+     },
+     "options": {
+      "en": [
+       "They slow the program down",
+       "Python forbids them",
+       "They look like the numbers 1 and 0",
+       "They are too long"
+      ],
+      "kk": [
+       "Олар бағдарламаны баяулатады",
+       "Python оларға тыйым салады",
+       "Олар 1 және 0 сандарына ұқсайды",
+       "Олар тым ұзын"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "They are easy to confuse with digits.",
+      "kk": "Оларды цифрлармен шатастыру оңай."
+     }
+    },
+    {
+     "q": {
+      "en": "What should a comment mostly explain?",
+      "kk": "Түсініктеме көбіне нені түсіндіруі керек?"
+     },
+     "options": {
+      "en": [
+       "Why something is done",
+       "The file name",
+       "The Python version",
+       "Every line"
+      ],
+      "kk": [
+       "Бір нәрсенің неліктен істелетінін",
+       "Файл атын",
+       "Python нұсқасын",
+       "Әр жолды"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Good comments say why; the code already shows what.",
+      "kk": "Жақсы түсініктеме себебін айтады; не істелетінін код көрсетіп тұр."
+     }
+    },
+    {
+     "q": {
+      "en": "What do blank lines help with?",
+      "kk": "Бос жолдар неге көмектеседі?"
+     },
+     "options": {
+      "en": [
+       "They make the program faster",
+       "They separate parts of the program that do different jobs",
+       "They delete comments",
+       "They are required between all lines"
+      ],
+      "kk": [
+       "Олар бағдарламаны жылдамдатады",
+       "Олар бағдарламаның әртүрлі жұмыс істейтін бөліктерін бөледі",
+       "Олар түсініктемелерді жояды",
+       "Олар барлық жолдардың арасында міндетті"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A blank line is a small pause between ideas.",
+      "kk": "Бос жол — идеялар арасындағы шағын үзіліс."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line is the easiest to read?",
+      "kk": "Қай жолды оқу ең оңай?"
+     },
+     "options": {
+      "en": [
+       "A=[ 1,2 ,3 ]",
+       "a=[1,2,3]",
+       "numbers = [1, 2, 3]",
+       "n=[1,2,3]"
+      ],
+      "kk": [
+       "A=[ 1,2 ,3 ]",
+       "a=[1,2,3]",
+       "numbers = [1, 2, 3]",
+       "n=[1,2,3]"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A clear name and spaces after commas and around = make it readable.",
+      "kk": "Анық ат, үтірден кейінгі және = айналасындағы бос орындар оқуды жеңілдетеді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch04-code-style-1",
+     "title": {
+      "en": "A tidy receipt",
+      "kk": "Реттелген чек"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write a readable program: variables `price = 250`, `count = 4` and `delivery = 300`, then calculate the total (price times count, plus delivery) in a variable `total` and print `Total: 1300` with an f-string. Use clear names and spaces around operators.",
+       "kk": "Оқуға жеңіл бағдарлама жазыңыз: `price = 250`, `count = 4` және `delivery = 300` айнымалылары, содан кейін жалпы соманы (баға × саны + жеткізу) `total` айнымалысында есептеп, f-мәтінмен `Total: 1300` шығарыңыз. Анық атауларды және амалдардың айналасындағы бос орындарды қолданыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nTotal: 1300\n```",
+       "kk": "Шығарыңыз:\n\n```text\nTotal: 1300\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Total: 1300"
+      }
+     ],
+     "solution": "price = 250\ncount = 4\ndelivery = 300\ntotal = price * count + delivery\nprint(f\"Total: {total}\")\n"
+    },
+    {
+     "id": "pcc-ch04-code-style-2",
+     "title": {
+      "en": "A long list",
+      "kk": "Ұзын тізім"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the list `languages` with Python, JavaScript, Java and C++, written on several lines inside the brackets, one item per line. Print its length.",
+       "kk": "Python, JavaScript, Java және C++ мәндері бар `languages` тізімін жақшаның ішінде бірнеше жолға, әр жолға бір элементтен жазып жасаңыз. Оның ұзындығын шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n4\n```",
+       "kk": "Шығарыңыз:\n\n```text\n4\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "4"
+      }
+     ],
+     "solution": "languages = [\n    \"Python\",\n    \"JavaScript\",\n    \"Java\",\n    \"C++\",\n]\nprint(len(languages))\n"
+    },
+    {
+     "id": "pcc-ch04-code-style-3",
+     "title": {
+      "en": "Constant and snake_case",
+      "kk": "Тұрақты және snake_case"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create a constant `MAX_SPEED = 120` and a variable `current_speed = 95`. Print how much speed is left before the limit as `Left: 25`.",
+       "kk": "`MAX_SPEED = 120` тұрақтысын және `current_speed = 95` айнымалысын жасаңыз. Шектеуге дейін қанша жылдамдық қалғанын `Left: 25` түрінде шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nLeft: 25\n```",
+       "kk": "Шығарыңыз:\n\n```text\nLeft: 25\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Left: 25"
+      }
+     ],
+     "solution": "MAX_SPEED = 120\ncurrent_speed = 95\nprint(f\"Left: {MAX_SPEED - current_speed}\")\n"
+    }
+   ]
+  }
+ ]
+}

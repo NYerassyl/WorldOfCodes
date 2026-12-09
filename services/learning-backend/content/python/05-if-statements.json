@@ -1,0 +1,2126 @@
+{
+ "id": "pcc-ch05",
+ "order": 4,
+ "title": {
+  "en": "if statements",
+  "kk": "if операторлары"
+ },
+ "summary": {
+  "en": "Teach your program to decide: compare values, combine conditions, choose between options and work with lists.",
+  "kk": "Бағдарламаңызды шешім қабылдауға үйретіңіз: мәндерді салыстырыңыз, шарттарды біріктіріңіз, нұсқалар арасынан таңдаңыз және тізімдермен жұмыс істеңіз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch05-conditional-tests",
+   "title": {
+    "en": "Conditional tests",
+    "kk": "Шартты тексерулер"
+   },
+   "theory": {
+    "en": "# Conditional tests\n\nProgramming is not only about repeating things. Programs also **make decisions**: show a discount only to students, say \"access denied\" if the password is wrong, give a prize only to the winner. To decide, a program asks a question that has exactly two possible answers: **yes** or **no**. In Python these answers are called `True` and `False`.\n\n## True and False\n\n```python\nprint(5 > 3)\nprint(5 < 3)\n```\n\n```text\nTrue\nFalse\n```\n\n`True` and `False` are special values (the first letter is capital, and they have no quotes). Such values belong to the type `bool`, named after the mathematician George Boole. A question that gives `True` or `False` is called a **conditional test**.\n\n## Comparing: ==\n\nTo ask \"are these equal?\", use **two** equals signs `==`:\n\n```python\ncar = \"audi\"\nprint(car == \"audi\")\nprint(car == \"bmw\")\n```\n\n```text\nTrue\nFalse\n```\n\nDo not mix them up: a single `=` **assigns** a value, a double `==` **compares**. This is a very common beginner mistake.\n\n## Not equal: !=\n\n```python\nprint(car != \"bmw\")\n```\n\n```text\nTrue\n```\n\n`!=` means \"is not equal to\": the test is `True` when the values are different.\n\n## Ignoring case\n\nFor Python, `\"Audi\"` and `\"audi\"` are different texts:\n\n```python\ncar = \"Audi\"\nprint(car == \"audi\")\nprint(car.lower() == \"audi\")\n```\n\n```text\nFalse\nTrue\n```\n\nWhen case does not matter, convert the text with `lower()` before comparing, as you learned in the lessons about strings.\n\n## Comparing numbers\n\nYou can use all the usual comparisons:\n\n- `==` equal, `!=` not equal\n- `<` less than, `>` greater than\n- `<=` less than or equal to, `>=` greater than or equal to\n\n```python\nage = 18\nprint(age >= 18)\nprint(age == 17)\nprint(age < 18)\n```\n\n```text\nTrue\nFalse\nFalse\n```\n\n## Key points\n\n- A conditional test gives `True` or `False`.\n- `==` compares, `=` assigns.\n- `!=` means not equal.\n- Texts are compared exactly, including letter case: use `lower()` to ignore it.\n- Numbers can be compared with `<`, `>`, `<=` and `>=`.",
+    "kk": "# Шартты тексерулер\n\nБағдарламалау тек нәрселерді қайталау емес. Бағдарламалар **шешім де қабылдайды**: жеңілдікті тек студенттерге көрсету, құпия сөз қате болса «қолжетімсіз» деу, жүлдені тек жеңімпазға беру. Шешу үшін бағдарлама тек екі мүмкін жауабы бар сұрақ қояды: **иә** немесе **жоқ**. Python-да бұл жауаптар `True` және `False` деп аталады.\n\n## True және False\n\n```python\nprint(5 > 3)\nprint(5 < 3)\n```\n\n```text\nTrue\nFalse\n```\n\n`True` және `False` — ерекше мәндер (бірінші әрпі бас әріп, тырнақшасыз). Мұндай мәндер математик Джордж Булдың атымен аталған `bool` түріне жатады. `True` немесе `False` беретін сұрақты **шартты тексеру** дейді.\n\n## Салыстыру: ==\n\n«Бұлар тең бе?» деп сұрау үшін **екі** теңдік белгісін `==` қолданыңыз:\n\n```python\ncar = \"audi\"\nprint(car == \"audi\")\nprint(car == \"bmw\")\n```\n\n```text\nTrue\nFalse\n```\n\nШатастырмаңыз: жалғыз `=` мәнді **меншіктейді**, қос `==` **салыстырады**. Бұл — бастаушылардың өте жиі қателесетін жері.\n\n## Тең емес: !=\n\n```python\nprint(car != \"bmw\")\n```\n\n```text\nTrue\n```\n\n`!=` «тең емес» дегенді білдіреді: мәндер әртүрлі болса, тексеру `True` болады.\n\n## Регистрді елемеу\n\nPython үшін `\"Audi\"` және `\"audi\"` — әртүрлі мәтіндер:\n\n```python\ncar = \"Audi\"\nprint(car == \"audi\")\nprint(car.lower() == \"audi\")\n```\n\n```text\nFalse\nTrue\n```\n\nРегистр маңызды емес болса, мәтін туралы сабақтардан білетіндей, салыстырмас бұрын мәтінді `lower()` арқылы түрлендіріңіз.\n\n## Сандарды салыстыру\n\nБарлық әдеттегі салыстыруларды қолдануға болады:\n\n- `==` тең, `!=` тең емес\n- `<` кіші, `>` үлкен\n- `<=` кіші немесе тең, `>=` үлкен немесе тең\n\n```python\nage = 18\nprint(age >= 18)\nprint(age == 17)\nprint(age < 18)\n```\n\n```text\nTrue\nFalse\nFalse\n```\n\n## Негізгі тұжырымдар\n\n- Шартты тексеру `True` немесе `False` береді.\n- `==` салыстырады, `=` меншіктейді.\n- `!=` тең емес дегенді білдіреді.\n- Мәтіндер регистрін қоса дәл салыстырылады: оны елемеу үшін `lower()` қолданыңыз.\n- Сандарды `<`, `>`, `<=` және `>=` арқылы салыстыруға болады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(7 > 3)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(7 > 3)\n```"
+     },
+     "options": {
+      "en": [
+       "7",
+       "False",
+       "True",
+       "3"
+      ],
+      "kk": [
+       "7",
+       "False",
+       "True",
+       "3"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "7 is greater than 3, so the test is True.",
+      "kk": "7 саны 3-тен үлкен, сондықтан тексеру True."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the difference between = and ==?",
+      "kk": "= және == арасындағы айырмашылық қандай?"
+     },
+     "options": {
+      "en": [
+       "There is none",
+       "= assigns a value; == compares two values",
+       "= compares; == assigns",
+       "== is used only with text"
+      ],
+      "kk": [
+       "Айырмашылық жоқ",
+       "= мән меншіктейді; == екі мәнді салыстырады",
+       "= салыстырады; == меншіктейді",
+       "== тек мәтінмен қолданылады"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A single = stores a value in a variable; == asks whether two values are equal.",
+      "kk": "Жалғыз = мәнді айнымалыда сақтайды; == екі мәннің тең екенін сұрайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncar = \"audi\"\nprint(car == \"bmw\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncar = \"audi\"\nprint(car == \"bmw\")\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "audi",
+       "False",
+       "bmw"
+      ],
+      "kk": [
+       "True",
+       "audi",
+       "False",
+       "bmw"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The two texts are different.",
+      "kk": "Екі мәтін әртүрлі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"Python\" == \"python\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"Python\" == \"python\")\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "Python",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "Python",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Texts are compared exactly, including capital letters.",
+      "kk": "Мәтіндер регистрін қоса дәл салыстырылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"Python\".lower() == \"python\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"Python\".lower() == \"python\")\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "python",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "python",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "lower() makes both texts equal.",
+      "kk": "lower() екі мәтінді бірдей етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(4 != 5)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(4 != 5)\n```"
+     },
+     "options": {
+      "en": [
+       "False",
+       "True",
+       "4",
+       "5"
+      ],
+      "kk": [
+       "False",
+       "True",
+       "4",
+       "5"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "4 and 5 are different, so != gives True.",
+      "kk": "4 және 5 әртүрлі, сондықтан != True береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nage = 18\nprint(age >= 18)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nage = 18\nprint(age >= 18)\n```"
+     },
+     "options": {
+      "en": [
+       "False",
+       "18",
+       "An error",
+       "True"
+      ],
+      "kk": [
+       "False",
+       "18",
+       "Қате",
+       "True"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": ">= means greater than or equal to, and 18 equals 18.",
+      "kk": ">= үлкен немесе тең дегенді білдіреді, ал 18 = 18."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(10 < 10)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(10 < 10)\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "10",
+       "0"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "10",
+       "0"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "10 is not less than 10.",
+      "kk": "10 саны 10-нан кіші емес."
+     }
+    },
+    {
+     "q": {
+      "en": "What are the two values of the type bool?",
+      "kk": "bool түрінің екі мәні қандай?"
+     },
+     "options": {
+      "en": [
+       "yes and no",
+       "1 and 2",
+       "True and False",
+       "on and off"
+      ],
+      "kk": [
+       "yes және no",
+       "1 және 2",
+       "True және False",
+       "on және off"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "True and False, written with a capital first letter and without quotes.",
+      "kk": "True және False, бас әріппен және тырнақшасыз жазылады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line is a conditional test?",
+      "kk": "Қай жол шартты тексеру?"
+     },
+     "options": {
+      "en": [
+       "x = 5",
+       "print(x)",
+       "x + 5",
+       "x == 5"
+      ],
+      "kk": [
+       "x = 5",
+       "print(x)",
+       "x + 5",
+       "x == 5"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "x == 5 asks a question and gives True or False.",
+      "kk": "x == 5 сұрақ қояды да, True немесе False береді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch05-conditional-tests-1",
+     "title": {
+      "en": "Is it Audi?",
+      "kk": "Бұл Audi ма?"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `car` holds the text audi. Print the result of the test `car == \"audi\"`, then the result of `car == \"bmw\"`.",
+       "kk": "`car` айнымалысында audi мәтіні тұр. `car == \"audi\"` тексеруінің нәтижесін, содан кейін `car == \"bmw\"` нәтижесін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nTrue\nFalse\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nTrue\nFalse\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "True\nFalse"
+      }
+     ],
+     "solution": "car = \"audi\"\nprint(car == \"audi\")\nprint(car == \"bmw\")\n"
+    },
+    {
+     "id": "pcc-ch05-conditional-tests-2",
+     "title": {
+      "en": "Ignore the case",
+      "kk": "Регистрді елемеу"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `answer` holds the text YES. Print whether it equals the text yes when letter case is ignored.",
+       "kk": "`answer` айнымалысында YES мәтіні тұр. Әріп регистрі ескерілмегенде оның yes мәтініне тең екенін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nTrue\n```",
+       "kk": "Шығарыңыз:\n\n```text\nTrue\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "True"
+      }
+     ],
+     "solution": "answer = \"YES\"\nprint(answer.lower() == \"yes\")\n"
+    },
+    {
+     "id": "pcc-ch05-conditional-tests-3",
+     "title": {
+      "en": "Number tests",
+      "kk": "Сандық тексерулер"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `age` is 17. Print the results of four tests, one per line: `age == 17`, `age != 17`, `age >= 18` and `age < 18`.",
+       "kk": "`age` айнымалысы 17. Төрт тексеру нәтижесін жеке жолдарға шығарыңыз: `age == 17`, `age != 17`, `age >= 18` және `age < 18`."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nTrue\nFalse\nFalse\nTrue\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nTrue\nFalse\nFalse\nTrue\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "True\nFalse\nFalse\nTrue"
+      }
+     ],
+     "solution": "age = 17\nprint(age == 17)\nprint(age != 17)\nprint(age >= 18)\nprint(age < 18)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch05-multiple-conditions",
+   "title": {
+    "en": "Combining conditions",
+    "kk": "Шарттарды біріктіру"
+   },
+   "theory": {
+    "en": "# Combining conditions\n\nReal questions often have several parts: \"Is the user older than 12 **and** younger than 18?\", \"Is today Saturday **or** Sunday?\". Python combines conditions with the words `and`, `or` and `not`.\n\n## and: both must be true\n\n```python\nage = 15\nprint(age > 12 and age < 18)\nprint(age > 12 and age < 15)\n```\n\n```text\nTrue\nFalse\n```\n\n`a and b` is `True` only when **both** parts are `True`. In the second line the first part is true, but the second is false, so the whole test is false.\n\n## or: at least one must be true\n\n```python\nday = \"Sunday\"\nprint(day == \"Saturday\" or day == \"Sunday\")\nprint(day == \"Monday\" or day == \"Tuesday\")\n```\n\n```text\nTrue\nFalse\n```\n\n`a or b` is `True` when **at least one** part is `True`.\n\n## not: the opposite\n\n```python\nraining = False\nprint(not raining)\n```\n\n```text\nTrue\n```\n\n`not` turns `True` into `False` and `False` into `True`.\n\n## A table to remember\n\n- `True and True` is `True`; `True or True` is `True`\n- `True and False` is `False`; `True or False` is `True`\n- `False and True` is `False`; `False or True` is `True`\n- `False and False` is `False`; `False or False` is `False`\n\n## Is the value in a list? `in`\n\nTo check whether a list contains an item, use `in`:\n\n```python\nlanguages = [\"Python\", \"Java\", \"C++\"]\nprint(\"Java\" in languages)\nprint(\"Go\" in languages)\n```\n\n```text\nTrue\nFalse\n```\n\nAnd `not in` checks that something is **missing**:\n\n```python\nprint(\"Go\" not in languages)\n```\n\n```text\nTrue\n```\n\n`in` also works with text: `\"py\" in \"python\"` is `True`.\n\n## Brackets for clarity\n\nWhen a test has several parts, brackets make it easier to read and remove doubts about the order:\n\n```python\nage = 20\nhas_ticket = True\nprint((age >= 18) and has_ticket)\n```\n\n```text\nTrue\n```\n\nA boolean variable such as `has_ticket` can be used directly in a test, no need to write `has_ticket == True`.\n\n## Key points\n\n- `a and b` is true only if both are true.\n- `a or b` is true if at least one is true.\n- `not a` gives the opposite.\n- `item in my_list` checks whether the item is in the list; `not in` checks that it is missing.\n- Use brackets to make complex tests clear.",
+    "kk": "# Шарттарды біріктіру\n\nНақты сұрақтар көбіне бірнеше бөліктен тұрады: «Пайдаланушы 12-ден үлкен **және** 18-ден кіші ме?», «Бүгін сенбі **немесе** жексенбі ме?». Python шарттарды `and`, `or` және `not` сөздерімен біріктіреді.\n\n## and: екеуі де ақиқат болуы керек\n\n```python\nage = 15\nprint(age > 12 and age < 18)\nprint(age > 12 and age < 15)\n```\n\n```text\nTrue\nFalse\n```\n\n`a and b` тек **екі** бөлік те `True` болғанда ғана `True`. Екінші жолда бірінші бөлік дұрыс, ал екіншісі жалған, сондықтан бүкіл тексеру жалған.\n\n## or: кемінде біреуі ақиқат болуы керек\n\n```python\nday = \"Sunday\"\nprint(day == \"Saturday\" or day == \"Sunday\")\nprint(day == \"Monday\" or day == \"Tuesday\")\n```\n\n```text\nTrue\nFalse\n```\n\n`a or b` **кемінде бір** бөлік `True` болғанда `True`.\n\n## not: керісінше\n\n```python\nraining = False\nprint(not raining)\n```\n\n```text\nTrue\n```\n\n`not` `True`-ны `False`-қа, `False`-ты `True`-ға айналдырады.\n\n## Есте сақтайтын кесте\n\n- `True and True` — `True`; `True or True` — `True`\n- `True and False` — `False`; `True or False` — `True`\n- `False and True` — `False`; `False or True` — `True`\n- `False and False` — `False`; `False or False` — `False`\n\n## Мән тізімде бар ма? `in`\n\nТізімде элемент бар-жоғын тексеру үшін `in` қолданыңыз:\n\n```python\nlanguages = [\"Python\", \"Java\", \"C++\"]\nprint(\"Java\" in languages)\nprint(\"Go\" in languages)\n```\n\n```text\nTrue\nFalse\n```\n\nАл `not in` бірдеңенің **жоқ** екенін тексереді:\n\n```python\nprint(\"Go\" not in languages)\n```\n\n```text\nTrue\n```\n\n`in` мәтінмен де жұмыс істейді: `\"py\" in \"python\"` — `True`.\n\n## Анықтық үшін жақшалар\n\nТексеруде бірнеше бөлік болса, жақшалар оны оқуды жеңілдетіп, ретке қатысты күмәнді жояды:\n\n```python\nage = 20\nhas_ticket = True\nprint((age >= 18) and has_ticket)\n```\n\n```text\nTrue\n```\n\n`has_ticket` сияқты логикалық айнымалыны тексеруде тікелей қолдануға болады, `has_ticket == True` деп жазудың қажеті жоқ.\n\n## Негізгі тұжырымдар\n\n- `a and b` тек екеуі де ақиқат болғанда ақиқат.\n- `a or b` кемінде біреуі ақиқат болса ақиқат.\n- `not a` керісін береді.\n- `item in my_list` элементтің тізімде бар-жоғын тексереді; `not in` оның жоқтығын тексереді.\n- Күрделі тексерулерді анық ету үшін жақша қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(True and False)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(True and False)\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "None",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "None",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "and needs both parts to be True.",
+      "kk": "and екі бөліктің де True болуын талап етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(True or False)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(True or False)\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "None",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "None",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "or needs at least one True part.",
+      "kk": "or кемінде бір True бөлікті талап етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(not True)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(not True)\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "not True",
+       "An error",
+       "False"
+      ],
+      "kk": [
+       "True",
+       "not True",
+       "Қате",
+       "False"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "not gives the opposite value.",
+      "kk": "not қарама-қарсы мәнді береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nage = 15\nprint(age > 12 and age < 18)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nage = 15\nprint(age > 12 and age < 18)\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "15",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "15",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "15 is between 12 and 18.",
+      "kk": "15 саны 12 мен 18 арасында."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nday = \"Monday\"\nprint(day == \"Saturday\" or day == \"Sunday\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nday = \"Monday\"\nprint(day == \"Saturday\" or day == \"Sunday\")\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "Monday",
+       "An error",
+       "False"
+      ],
+      "kk": [
+       "True",
+       "Monday",
+       "Қате",
+       "False"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Both parts are false.",
+      "kk": "Екі бөлік те жалған."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nlangs = [\"Python\", \"Java\"]\nprint(\"Java\" in langs)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nlangs = [\"Python\", \"Java\"]\nprint(\"Java\" in langs)\n```"
+     },
+     "options": {
+      "en": [
+       "False",
+       "True",
+       "Java",
+       "1"
+      ],
+      "kk": [
+       "False",
+       "True",
+       "Java",
+       "1"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Java is an item of the list.",
+      "kk": "Java — тізім элементі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nlangs = [\"Python\", \"Java\"]\nprint(\"Go\" not in langs)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nlangs = [\"Python\", \"Java\"]\nprint(\"Go\" not in langs)\n```"
+     },
+     "options": {
+      "en": [
+       "False",
+       "Go",
+       "True",
+       "An error"
+      ],
+      "kk": [
+       "False",
+       "Go",
+       "True",
+       "Қате"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Go is missing from the list, so not in is True.",
+      "kk": "Go тізімде жоқ, сондықтан not in — True."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"py\" in \"python\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"py\" in \"python\")\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "py",
+       "An error"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "py",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "in also checks whether a piece of text is inside another text.",
+      "kk": "in мәтін бөлігінің басқа мәтіннің ішінде бар-жоғын да тексереді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\na = True\nb = False\nprint(a and not b)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\na = True\nb = False\nprint(a and not b)\n```"
+     },
+     "options": {
+      "en": [
+       "False",
+       "True",
+       "None",
+       "An error"
+      ],
+      "kk": [
+       "False",
+       "True",
+       "None",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "not b is True, and True and True is True.",
+      "kk": "not b — True, ал True and True — True."
+     }
+    },
+    {
+     "q": {
+      "en": "Which test checks that x is between 1 and 10 (both included)?",
+      "kk": "Қай тексеру x-тің 1 мен 10 арасында (екеуін қоса) екенін тексереді?"
+     },
+     "options": {
+      "en": [
+       "x >= 1 or x <= 10",
+       "x >= 1 and x <= 10",
+       "x > 1 and x < 10",
+       "x == 1 and x == 10"
+      ],
+      "kk": [
+       "x >= 1 or x <= 10",
+       "x >= 1 and x <= 10",
+       "x > 1 and x < 10",
+       "x == 1 and x == 10"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Both conditions must hold, and >= and <= include the borders.",
+      "kk": "Екі шарт та орындалуы керек, ал >= және <= шекараларды қосады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch05-multiple-conditions-1",
+     "title": {
+      "en": "Teen age",
+      "kk": "Жасөспірім жасы"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `age` is 15. Print whether it is greater than 12 and less than 18.",
+       "kk": "`age` айнымалысы 15. Оның 12-ден үлкен және 18-ден кіші екенін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nTrue\n```",
+       "kk": "Шығарыңыз:\n\n```text\nTrue\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "True"
+      }
+     ],
+     "solution": "age = 15\nprint(age > 12 and age < 18)\n"
+    },
+    {
+     "id": "pcc-ch05-multiple-conditions-2",
+     "title": {
+      "en": "Weekend or not",
+      "kk": "Демалыс па, жоқ па"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `day` is Friday. Print whether it is a weekend (Saturday or Sunday), then print whether it is NOT a weekend.",
+       "kk": "`day` айнымалысы Friday. Оның демалыс күні (Saturday немесе Sunday) екенін, содан кейін демалыс күні ЕМЕС екенін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nFalse\nTrue\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nFalse\nTrue\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "False\nTrue"
+      }
+     ],
+     "solution": "day = \"Friday\"\nweekend = day == \"Saturday\" or day == \"Sunday\"\nprint(weekend)\nprint(not weekend)\n"
+    },
+    {
+     "id": "pcc-ch05-multiple-conditions-3",
+     "title": {
+      "en": "Is it on the list?",
+      "kk": "Тізімде бар ма?"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `languages` holds Python, Java and C++. Print whether Java is in the list and whether Go is NOT in the list.",
+       "kk": "`languages` тізімінде Python, Java және C++ бар. Java-ның тізімде бар екенін және Go-ның тізімде ЖОҚ екенін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nTrue\nTrue\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nTrue\nTrue\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "True\nTrue"
+      }
+     ],
+     "solution": "languages = [\"Python\", \"Java\", \"C++\"]\nprint(\"Java\" in languages)\nprint(\"Go\" not in languages)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch05-if-else",
+   "title": {
+    "en": "if and if-else",
+    "kk": "if және if-else"
+   },
+   "theory": {
+    "en": "# if and if-else\n\nNow we can use `True` and `False` to make decisions. The `if` statement runs a block of code **only when** a condition is true.\n\n## The if statement\n\n```python\nage = 19\nif age >= 18:\n    print(\"You are old enough to vote.\")\nprint(\"Done.\")\n```\n\n```text\nYou are old enough to vote.\nDone.\n```\n\nThe structure is the same as in a loop:\n\n1. the word `if`;\n2. a condition;\n3. a **colon** `:`;\n4. an **indented block** that runs only when the condition is `True`.\n\nWhen the condition is false, Python skips the block and goes on:\n\n```python\nage = 16\nif age >= 18:\n    print(\"You are old enough to vote.\")\nprint(\"Done.\")\n```\n\n```text\nDone.\n```\n\nThe last line is not indented, so it runs every time. Several indented lines can belong to one `if`.\n\n## if-else: two ways\n\nOften you want one action when the test is true and another action when it is false. Add `else`:\n\n```python\nage = 16\nif age >= 18:\n    print(\"You can vote.\")\nelse:\n    print(\"Sorry, you are too young to vote.\")\n```\n\n```text\nSorry, you are too young to vote.\n```\n\nExactly **one** of the two blocks always runs: the `if` block when the condition is true, otherwise the `else` block. The word `else` has no condition and also needs a colon.\n\n## Examples that you will meet often\n\nCheck a password:\n\n```python\npassword = \"python123\"\nif password == \"python123\":\n    print(\"Welcome!\")\nelse:\n    print(\"Wrong password.\")\n```\n\n```text\nWelcome!\n```\n\nCheck even or odd. The operator `%` gives the **remainder** of a division. A number is even when its remainder after dividing by 2 is 0:\n\n```python\nnumber = 7\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n```\n\n```text\nOdd\n```\n\n## Common mistakes\n\n- Forgetting the colon: `SyntaxError: expected ':'`.\n- Forgetting the indentation: `IndentationError`.\n- Using `=` instead of `==` in the condition: `if age = 18:` is a `SyntaxError`.\n\n## Key points\n\n- `if condition:` runs the indented block only when the condition is `True`.\n- `else:` runs when the condition is `False`; exactly one block runs.\n- Use `==` for comparison inside the condition.\n- `%` gives the remainder: `number % 2 == 0` checks that a number is even.\n- Lines that are not indented run in any case.",
+    "kk": "# if және if-else\n\nЕнді шешім қабылдау үшін `True` және `False` қолдана аламыз. `if` операторы кодтың блогын шарт ақиқат болғанда **ғана** орындайды.\n\n## if операторы\n\n```python\nage = 19\nif age >= 18:\n    print(\"You are old enough to vote.\")\nprint(\"Done.\")\n```\n\n```text\nYou are old enough to vote.\nDone.\n```\n\nҚұрылымы циклдегідей:\n\n1. `if` сөзі;\n2. шарт;\n3. **қос нүкте** `:`;\n4. шарт `True` болғанда ғана орындалатын **шегінген блок**.\n\nШарт жалған болса, Python блокты өткізіп жібереді де, әрі қарай жүреді:\n\n```python\nage = 16\nif age >= 18:\n    print(\"You are old enough to vote.\")\nprint(\"Done.\")\n```\n\n```text\nDone.\n```\n\nСоңғы жол шегінбеген, сондықтан әр жолы орындалады. Бір `if`-ке бірнеше шегінген жол жатуы мүмкін.\n\n## if-else: екі жол\n\nКөбіне тексеру ақиқат болғанда бір әрекет, жалған болғанда басқа әрекет қажет. `else` қосыңыз:\n\n```python\nage = 16\nif age >= 18:\n    print(\"You can vote.\")\nelse:\n    print(\"Sorry, you are too young to vote.\")\n```\n\n```text\nSorry, you are too young to vote.\n```\n\nЕкі блоктың **дәл біреуі** әрқашан орындалады: шарт ақиқат болса `if` блогы, әйтпесе `else` блогы. `else` сөзінің шарты жоқ, және оған да қос нүкте керек.\n\n## Жиі кездесетін мысалдар\n\nҚұпия сөзді тексеру:\n\n```python\npassword = \"python123\"\nif password == \"python123\":\n    print(\"Welcome!\")\nelse:\n    print(\"Wrong password.\")\n```\n\n```text\nWelcome!\n```\n\nЖұп немесе тақты тексеру. `%` амалы бөлудің **қалдығын** береді. Сан 2-ге бөлгенде қалдық 0 болса, ол жұп:\n\n```python\nnumber = 7\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n```\n\n```text\nOdd\n```\n\n## Жиі қателер\n\n- Қос нүктені ұмыту: `SyntaxError: expected ':'`.\n- Шегіністі ұмыту: `IndentationError`.\n- Шартта `==` орнына `=` қолдану: `if age = 18:` — `SyntaxError`.\n\n## Негізгі тұжырымдар\n\n- `if шарт:` шегінген блокты шарт `True` болғанда ғана орындайды.\n- `else:` шарт `False` болғанда орындалады; дәл бір блок орындалады.\n- Шарттың ішінде салыстыру үшін `==` қолданыңыз.\n- `%` қалдықты береді: `number % 2 == 0` санның жұп екенін тексереді.\n- Шегінбеген жолдар кез келген жағдайда орындалады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nage = 20\nif age >= 18:\n    print(\"adult\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nage = 20\nif age >= 18:\n    print(\"adult\")\n```"
+     },
+     "options": {
+      "en": [
+       "adult",
+       "Nothing",
+       "age",
+       "An error"
+      ],
+      "kk": [
+       "adult",
+       "Ештеңе шықпайды",
+       "age",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The condition is true, so the block runs.",
+      "kk": "Шарт ақиқат, сондықтан блок орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nage = 10\nif age >= 18:\n    print(\"adult\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nage = 10\nif age >= 18:\n    print(\"adult\")\n```"
+     },
+     "options": {
+      "en": [
+       "adult",
+       "child",
+       "age",
+       "Nothing"
+      ],
+      "kk": [
+       "adult",
+       "child",
+       "age",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The condition is false and there is no else, so nothing happens.",
+      "kk": "Шарт жалған, ал else жоқ, сондықтан ештеңе болмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nn = 5\nif n > 10:\n    print(\"big\")\nelse:\n    print(\"small\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nn = 5\nif n > 10:\n    print(\"big\")\nelse:\n    print(\"small\")\n```"
+     },
+     "options": {
+      "en": [
+       "big",
+       "small",
+       "Both",
+       "Nothing"
+      ],
+      "kk": [
+       "big",
+       "small",
+       "Екеуі де",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "5 is not greater than 10, so the else block runs.",
+      "kk": "5 саны 10-нан үлкен емес, сондықтан else блогы орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nif 3 > 1:\n    print(\"a\")\nprint(\"b\")\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nif 3 > 1:\n    print(\"a\")\nprint(\"b\")\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "0",
+       "3",
+       "2"
+      ],
+      "kk": [
+       "1",
+       "0",
+       "3",
+       "2"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The block prints a, and the unindented line always prints b.",
+      "kk": "Блок a шығарады, ал шегінбеген жол әрқашан b шығарады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line has a mistake?",
+      "kk": "Қай жолда қате бар?"
+     },
+     "options": {
+      "en": [
+       "if age >= 18:",
+       "if age == 18:",
+       "if age = 18:",
+       "if age != 18:"
+      ],
+      "kk": [
+       "if age >= 18:",
+       "if age == 18:",
+       "if age = 18:",
+       "if age != 18:"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A single = assigns; a condition needs ==.",
+      "kk": "Жалғыз = меншіктейді; шартқа == керек."
+     }
+    },
+    {
+     "q": {
+      "en": "In an if-else, how many blocks run?",
+      "kk": "if-else ішінде неше блок орындалады?"
+     },
+     "options": {
+      "en": [
+       "Always both",
+       "None",
+       "Exactly one",
+       "Always the else block"
+      ],
+      "kk": [
+       "Әрқашан екеуі де",
+       "Бірде-бірі емес",
+       "Дәл біреуі",
+       "Әрқашан else блогы"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "If the condition is true the if block runs; otherwise the else block runs.",
+      "kk": "Шарт ақиқат болса if блогы, әйтпесе else блогы орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `7 % 2` give?",
+      "kk": "`7 % 2` нені береді?"
+     },
+     "options": {
+      "en": [
+       "3",
+       "3.5",
+       "1",
+       "0"
+      ],
+      "kk": [
+       "3",
+       "3.5",
+       "1",
+       "0"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "7 divided by 2 is 3 with a remainder of 1.",
+      "kk": "7-ні 2-ге бөлгенде 3 шығады, қалдық 1."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnumber = 8\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnumber = 8\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n```"
+     },
+     "options": {
+      "en": [
+       "Odd",
+       "Even",
+       "8",
+       "0"
+      ],
+      "kk": [
+       "Odd",
+       "Even",
+       "8",
+       "0"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "8 % 2 is 0, so the number is even.",
+      "kk": "8 % 2 = 0, сондықтан сан жұп."
+     }
+    },
+    {
+     "q": {
+      "en": "What does the else line need at its end?",
+      "kk": "else жолының соңында не керек?"
+     },
+     "options": {
+      "en": [
+       "A condition",
+       "A colon",
+       "A comma",
+       "Nothing"
+      ],
+      "kk": [
+       "Шарт",
+       "Қос нүкте",
+       "Үтір",
+       "Ештеңе"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "else has no condition but still ends with a colon.",
+      "kk": "else-тің шарты жоқ, бірақ қос нүктемен аяқталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\npassword = \"abc\"\nif password == \"abc\":\n    print(\"Welcome\")\nelse:\n    print(\"Wrong\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\npassword = \"abc\"\nif password == \"abc\":\n    print(\"Welcome\")\nelse:\n    print(\"Wrong\")\n```"
+     },
+     "options": {
+      "en": [
+       "Wrong",
+       "Welcome",
+       "abc",
+       "Nothing"
+      ],
+      "kk": [
+       "Wrong",
+       "Welcome",
+       "abc",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The password matches, so Welcome is printed.",
+      "kk": "Құпия сөз сәйкес, сондықтан Welcome шығады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch05-if-else-1",
+     "title": {
+      "en": "Can vote",
+      "kk": "Дауыс бере алады"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `age` is 19. If the age is 18 or more, print `You can vote.`",
+       "kk": "`age` айнымалысы 19. Егер жас 18 немесе одан көп болса, `You can vote.` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nYou can vote.\n```",
+       "kk": "Шығарыңыз:\n\n```text\nYou can vote.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "You can vote."
+      }
+     ],
+     "solution": "age = 19\nif age >= 18:\n    print(\"You can vote.\")\n"
+    },
+    {
+     "id": "pcc-ch05-if-else-2",
+     "title": {
+      "en": "Even or odd",
+      "kk": "Жұп па, тақ па"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `number` is 7. Print `Even` if the number is even and `Odd` otherwise.",
+       "kk": "`number` айнымалысы 7. Сан жұп болса `Even`, әйтпесе `Odd` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nOdd\n```",
+       "kk": "Шығарыңыз:\n\n```text\nOdd\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Odd"
+      }
+     ],
+     "solution": "number = 7\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n"
+    },
+    {
+     "id": "pcc-ch05-if-else-3",
+     "title": {
+      "en": "Password check",
+      "kk": "Құпия сөзді тексеру"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `password` is python123. If it equals python123 print `Welcome!` and then `Access granted.`; otherwise print `Wrong password.` Finally, always print `Bye.`",
+       "kk": "`password` айнымалысы python123. Егер ол python123-ке тең болса, `Welcome!` және `Access granted.` шығарыңыз; әйтпесе `Wrong password.` шығарыңыз. Соңында әрқашан `Bye.` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nWelcome!\nAccess granted.\nBye.\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nWelcome!\nAccess granted.\nBye.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Welcome!\nAccess granted.\nBye."
+      }
+     ],
+     "solution": "password = \"python123\"\nif password == \"python123\":\n    print(\"Welcome!\")\n    print(\"Access granted.\")\nelse:\n    print(\"Wrong password.\")\nprint(\"Bye.\")\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch05-elif-chains",
+   "title": {
+    "en": "The if-elif-else chain",
+    "kk": "if-elif-else тізбегі"
+   },
+   "theory": {
+    "en": "# The if-elif-else chain\n\n`if-else` chooses between two options. Often there are more than two: a ticket price for a child, a student, an adult and a pensioner; a grade from a score; a traffic light. For several options use `elif`, short for \"else if\".\n\n## A chain\n\n```python\nage = 12\nif age < 4:\n    print(\"Free\")\nelif age < 18:\n    print(\"Child ticket: 500\")\nelse:\n    print(\"Adult ticket: 1000\")\n```\n\n```text\nChild ticket: 500\n```\n\nPython checks the conditions **from top to bottom**:\n\n1. `age < 4`: false, move on;\n2. `age < 18`: true, run this block and **skip everything else** in the chain.\n\nOnly **one** block of a chain runs, the first whose condition is true. If none is true, the `else` block runs.\n\n## The order matters\n\nBecause the first true condition wins, the order of the conditions is part of the logic. Compare:\n\n```python\nscore = 95\nif score >= 50:\n    print(\"Pass\")\nelif score >= 90:\n    print(\"Excellent\")\n```\n\n```text\nPass\n```\n\nThe score 95 is also a good score, but the first test `score >= 50` was already true, so `elif` was never checked. Put the strictest condition first:\n\n```python\nscore = 95\nif score >= 90:\n    print(\"Excellent\")\nelif score >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Try again\")\n```\n\n```text\nExcellent\n```\n\n## Several elif blocks\n\nYou can use as many `elif` blocks as you need:\n\n```python\nday = 3\nif day == 1:\n    name = \"Monday\"\nelif day == 2:\n    name = \"Tuesday\"\nelif day == 3:\n    name = \"Wednesday\"\nelse:\n    name = \"Another day\"\nprint(name)\n```\n\n```text\nWednesday\n```\n\nHere each block sets a variable, and `print` after the chain shows it. This is a very common pattern: decide a value first, use it afterwards.\n\n## Is else required?\n\nNo. If you know exactly which cases exist, you may end the chain with `elif` and leave out `else`. But an `else` is a good safety net for unexpected values: it catches everything that you did not think about. Use `else` when \"everything else\" has a meaning.\n\n## Key points\n\n- `elif` adds more options between `if` and `else`.\n- Python checks from top to bottom and runs only the first true block.\n- The order of conditions matters: put the strictest first.\n- `else` is optional and catches everything that is left.\n- A chain can set a variable that is used after it.",
+    "kk": "# if-elif-else тізбегі\n\n`if-else` екі нұсқаның арасынан таңдайды. Көбіне екіден көп нұсқа болады: бала, студент, ересек және зейнеткер үшін билет бағасы; ұпайдан баға; бағдаршам. Бірнеше нұсқа үшін `elif` қолданыңыз, ол «else if» (әйтпесе, егер) дегеннің қысқасы.\n\n## Тізбек\n\n```python\nage = 12\nif age < 4:\n    print(\"Free\")\nelif age < 18:\n    print(\"Child ticket: 500\")\nelse:\n    print(\"Adult ticket: 1000\")\n```\n\n```text\nChild ticket: 500\n```\n\nPython шарттарды **жоғарыдан төмен қарай** тексереді:\n\n1. `age < 4`: жалған, әрі қарай жүреді;\n2. `age < 18`: ақиқат, осы блокты орындап, тізбектің **қалғанының бәрін өткізіп жібереді**.\n\nТізбектің **бір ғана** блогы орындалады: шарты бірінші ақиқат болған блок. Ешқайсысы ақиқат болмаса, `else` блогы орындалады.\n\n## Реттің маңызы бар\n\nБірінші ақиқат шарт жеңетіндіктен, шарттардың реті логиканың бір бөлігі. Салыстырыңыз:\n\n```python\nscore = 95\nif score >= 50:\n    print(\"Pass\")\nelif score >= 90:\n    print(\"Excellent\")\n```\n\n```text\nPass\n```\n\n95 ұпайы — жақсы нәтиже, бірақ бірінші `score >= 50` тексеруі ақиқат болып қойды, сондықтан `elif` ешқашан тексерілмеді. Ең қатаң шартты бірінші қойыңыз:\n\n```python\nscore = 95\nif score >= 90:\n    print(\"Excellent\")\nelif score >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Try again\")\n```\n\n```text\nExcellent\n```\n\n## Бірнеше elif блогы\n\nҚанша `elif` қажет болса, сонша қолдануға болады:\n\n```python\nday = 3\nif day == 1:\n    name = \"Monday\"\nelif day == 2:\n    name = \"Tuesday\"\nelif day == 3:\n    name = \"Wednesday\"\nelse:\n    name = \"Another day\"\nprint(name)\n```\n\n```text\nWednesday\n```\n\nМұнда әр блок айнымалыға мән береді, ал тізбектен кейінгі `print` оны көрсетеді. Бұл — өте жиі кездесетін үлгі: алдымен мәнді шешіп, содан кейін қолдану.\n\n## else міндетті ме?\n\nЖоқ. Қандай жағдайлар бар екенін дәл білсеңіз, тізбекті `elif`-пен аяқтап, `else`-ті қалдырып кетуге болады. Бірақ `else` — күтпеген мәндерге арналған жақсы сақтандыру: ол сіз ойламаған бәрін ұстайды. «Қалғанының бәрі» мағыналы болса, `else` қолданыңыз.\n\n## Негізгі тұжырымдар\n\n- `elif` `if` пен `else` арасына қосымша нұсқалар қосады.\n- Python жоғарыдан төмен қарай тексеріп, тек бірінші ақиқат блокты орындайды.\n- Шарттар реті маңызды: ең қатаңын бірінші қойыңыз.\n- `else` міндетті емес, ол қалғанының бәрін ұстайды.\n- Тізбек өзінен кейін қолданылатын айнымалыға мән бере алады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nn = 5\nif n < 3:\n    print(\"a\")\nelif n < 10:\n    print(\"b\")\nelse:\n    print(\"c\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nn = 5\nif n < 3:\n    print(\"a\")\nelif n < 10:\n    print(\"b\")\nelse:\n    print(\"c\")\n```"
+     },
+     "options": {
+      "en": [
+       "c",
+       "b",
+       "b and c",
+       "a"
+      ],
+      "kk": [
+       "c",
+       "b",
+       "b және c",
+       "a"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "5 is not less than 3, but it is less than 10.",
+      "kk": "5 саны 3-тен кіші емес, бірақ 10-нан кіші."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nn = 20\nif n < 3:\n    print(\"a\")\nelif n < 10:\n    print(\"b\")\nelse:\n    print(\"c\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nn = 20\nif n < 3:\n    print(\"a\")\nelif n < 10:\n    print(\"b\")\nelse:\n    print(\"c\")\n```"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "a",
+       "b",
+       "c"
+      ],
+      "kk": [
+       "Ештеңе шықпайды",
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Neither test is true, so else runs.",
+      "kk": "Тексерулердің ешқайсысы ақиқат емес, сондықтан else орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many blocks of an if-elif-else chain run?",
+      "kk": "if-elif-else тізбегінің неше блогы орындалады?"
+     },
+     "options": {
+      "en": [
+       "Exactly one",
+       "At least two",
+       "None",
+       "All of them"
+      ],
+      "kk": [
+       "Дәл біреуі",
+       "Кемінде екеуі",
+       "Бірде-бірі",
+       "Барлығы"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Only the first block whose condition is true runs.",
+      "kk": "Шарты ақиқат болған бірінші блок қана орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nscore = 95\nif score >= 50:\n    print(\"Pass\")\nelif score >= 90:\n    print(\"Excellent\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nscore = 95\nif score >= 50:\n    print(\"Pass\")\nelif score >= 90:\n    print(\"Excellent\")\n```"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "Excellent",
+       "Pass",
+       "Pass and Excellent"
+      ],
+      "kk": [
+       "Ештеңе шықпайды",
+       "Excellent",
+       "Pass",
+       "Pass және Excellent"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The first condition is already true, so elif is skipped.",
+      "kk": "Бірінші шарт ақиқат, сондықтан elif өткізіліп кетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Why does the order of conditions matter?",
+      "kk": "Шарттар реті неге маңызды?"
+     },
+     "options": {
+      "en": [
+       "Because else must come first",
+       "It does not matter",
+       "Python reads from bottom to top",
+       "The first true condition wins and the rest are skipped"
+      ],
+      "kk": [
+       "Себебі else бірінші тұруы керек",
+       "Маңызы жоқ",
+       "Python төменнен жоғары оқиды",
+       "Бірінші ақиқат шарт жеңеді, қалғандары өткізіледі"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Python stops at the first true condition.",
+      "kk": "Python бірінші ақиқат шартта тоқтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nday = 2\nif day == 1:\n    name = \"Mon\"\nelif day == 2:\n    name = \"Tue\"\nelse:\n    name = \"?\"\nprint(name)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nday = 2\nif day == 1:\n    name = \"Mon\"\nelif day == 2:\n    name = \"Tue\"\nelse:\n    name = \"?\"\nprint(name)\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "Tue",
+       "Mon",
+       "?"
+      ],
+      "kk": [
+       "2",
+       "Tue",
+       "Mon",
+       "?"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "day == 2 is true, so name becomes Tue.",
+      "kk": "day == 2 ақиқат, сондықтан name Tue болады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does elif stand for?",
+      "kk": "elif нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "elapsed if",
+       "equal if",
+       "else if",
+       "end if"
+      ],
+      "kk": [
+       "elapsed if",
+       "equal if",
+       "else if (әйтпесе, егер)",
+       "end if (if соңы)"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "elif is short for else if.",
+      "kk": "elif — else if дегеннің қысқасы."
+     }
+    },
+    {
+     "q": {
+      "en": "Is else required at the end of an elif chain?",
+      "kk": "elif тізбегінің соңында else міндетті ме?"
+     },
+     "options": {
+      "en": [
+       "No, it is optional",
+       "No, it is forbidden",
+       "Yes, always",
+       "Yes, but only when there is an elif"
+      ],
+      "kk": [
+       "Жоқ, ол міндетті емес",
+       "Жоқ, ол тыйым салынған",
+       "Иә, әрқашан",
+       "Иә, бірақ тек elif болса"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "else is optional; it is a safety net for everything else.",
+      "kk": "else міндетті емес; ол қалғанының бәріне арналған сақтандыру."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nscore = 70\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelif score >= 50:\n    print(\"C\")\nelse:\n    print(\"D\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nscore = 70\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelif score >= 50:\n    print(\"C\")\nelse:\n    print(\"D\")\n```"
+     },
+     "options": {
+      "en": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "kk": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "70 is not at least 90 but it is at least 70.",
+      "kk": "70 саны 90-нан кем емес, бірақ 70-тен кем емес."
+     }
+    },
+    {
+     "q": {
+      "en": "Which condition should come first in a chain that tests score >= 50 and score >= 90?",
+      "kk": "score >= 50 және score >= 90 тексеретін тізбекте қай шарт бірінші тұруы керек?"
+     },
+     "options": {
+      "en": [
+       "else",
+       "score >= 50",
+       "score >= 90",
+       "It does not matter"
+      ],
+      "kk": [
+       "else",
+       "score >= 50",
+       "score >= 90",
+       "Маңызы жоқ"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The strictest test must come first, otherwise it is never reached.",
+      "kk": "Ең қатаң тексеру бірінші тұруы керек, әйтпесе оған ешқашан жетпейді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch05-elif-chains-1",
+     "title": {
+      "en": "Ticket price",
+      "kk": "Билет бағасы"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `age` is 12. Print `Free` for age under 4, `Child: 500` for age under 18, and `Adult: 1000` otherwise.",
+       "kk": "`age` айнымалысы 12. 4-тен кіші жас үшін `Free`, 18-ден кіші жас үшін `Child: 500`, қалғанында `Adult: 1000` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nChild: 500\n```",
+       "kk": "Шығарыңыз:\n\n```text\nChild: 500\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Child: 500"
+      }
+     ],
+     "solution": "age = 12\nif age < 4:\n    print(\"Free\")\nelif age < 18:\n    print(\"Child: 500\")\nelse:\n    print(\"Adult: 1000\")\n"
+    },
+    {
+     "id": "pcc-ch05-elif-chains-2",
+     "title": {
+      "en": "Grade",
+      "kk": "Баға"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `score` is 84. Print A for 90 and more, B for 75 and more, C for 50 and more, and D otherwise.",
+       "kk": "`score` айнымалысы 84. 90 және одан көп болса A, 75 және одан көп болса B, 50 және одан көп болса C, әйтпесе D шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nB\n```",
+       "kk": "Шығарыңыз:\n\n```text\nB\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "B"
+      }
+     ],
+     "solution": "score = 84\nif score >= 90:\n    print(\"A\")\nelif score >= 75:\n    print(\"B\")\nelif score >= 50:\n    print(\"C\")\nelse:\n    print(\"D\")\n"
+    },
+    {
+     "id": "pcc-ch05-elif-chains-3",
+     "title": {
+      "en": "Traffic light",
+      "kk": "Бағдаршам"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `light` is yellow. Set a variable `action` to Stop for red, Wait for yellow, Go for green and Check for anything else. Print `action`.",
+       "kk": "`light` айнымалысы yellow. `action` айнымалысына red үшін Stop, yellow үшін Wait, green үшін Go, басқасы үшін Check мәнін беріңіз. `action` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nWait\n```",
+       "kk": "Шығарыңыз:\n\n```text\nWait\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Wait"
+      }
+     ],
+     "solution": "light = \"yellow\"\nif light == \"red\":\n    action = \"Stop\"\nelif light == \"yellow\":\n    action = \"Wait\"\nelif light == \"green\":\n    action = \"Go\"\nelse:\n    action = \"Check\"\nprint(action)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch05-multiple-ifs",
+   "title": {
+    "en": "Several separate ifs",
+    "kk": "Бірнеше бөлек if"
+   },
+   "theory": {
+    "en": "# Several separate ifs\n\nThe `if-elif-else` chain stops at the first true condition. That is exactly what we want when only **one** option can be true, like a single age group. But sometimes **several** things can be true at the same time, and you want to react to each one.\n\n## Pizza toppings\n\nA customer can ask for mushrooms **and** extra cheese **and** pepperoni. These are independent questions, so we use separate `if` statements:\n\n```python\ntoppings = [\"mushrooms\", \"cheese\"]\n\nif \"mushrooms\" in toppings:\n    print(\"Adding mushrooms.\")\nif \"pepperoni\" in toppings:\n    print(\"Adding pepperoni.\")\nif \"cheese\" in toppings:\n    print(\"Adding extra cheese.\")\n\nprint(\"Your pizza is ready!\")\n```\n\n```text\nAdding mushrooms.\nAdding extra cheese.\nYour pizza is ready!\n```\n\nEach `if` is checked on its own, whatever happened with the others. If we wrote them as `if-elif`, only the mushrooms would be added, because the first true condition would stop the chain.\n\n## How to choose\n\n- Only one result is possible, and the conditions exclude each other (age groups, grades, days): use **`if-elif-else`**.\n- More than one result is possible, and each one must be checked: use **several `if` statements**.\n\nCompare the two programs with the same data:\n\n```python\nscore = 95\n\nif score >= 50:\n    print(\"Passed\")\nif score >= 90:\n    print(\"Excellent\")\n```\n\n```text\nPassed\nExcellent\n```\n\nHere a high score is both \"passed\" and \"excellent\", so two ifs describe the situation correctly. With `elif` the second line would never be reached.\n\n## Counting with ifs\n\nSeparate ifs inside a loop are very useful for counting different groups at once:\n\n```python\nnumbers = [3, 8, 15, 20, 7]\neven = 0\nbig = 0\nfor number in numbers:\n    if number % 2 == 0:\n        even = even + 1\n    if number > 10:\n        big = big + 1\nprint(even)\nprint(big)\n```\n\n```text\n2\n2\n```\n\nThe number 20 is even **and** big, so both counters grow. This works because the two `if` statements are independent.\n\n## Key points\n\n- Use `if-elif-else` when exactly one of several options must be chosen.\n- Use separate `if` statements when several conditions may be true together.\n- Each separate `if` is checked every time.\n- Counters inside loops often use several independent `if` statements.",
+    "kk": "# Бірнеше бөлек if\n\n`if-elif-else` тізбегі бірінші ақиқат шартта тоқтайды. Бұл тек **бір** нұсқа ақиқат бола алғанда, мысалы жас тобында, дәл керек нәрсе. Бірақ кейде **бірнеше** нәрсе бір мезгілде ақиқат болады және әрқайсысына жауап беру керек.\n\n## Пицца қоспалары\n\nКлиент саңырауқұлақты **және** қосымша ірімшікті **және** пепперониді сұрай алады. Бұлар тәуелсіз сұрақтар, сондықтан бөлек `if` операторларын қолданамыз:\n\n```python\ntoppings = [\"mushrooms\", \"cheese\"]\n\nif \"mushrooms\" in toppings:\n    print(\"Adding mushrooms.\")\nif \"pepperoni\" in toppings:\n    print(\"Adding pepperoni.\")\nif \"cheese\" in toppings:\n    print(\"Adding extra cheese.\")\n\nprint(\"Your pizza is ready!\")\n```\n\n```text\nAdding mushrooms.\nAdding extra cheese.\nYour pizza is ready!\n```\n\nӘр `if` басқаларында не болғанына қарамай, өз алдына тексеріледі. Оларды `if-elif` түрінде жазсақ, тек саңырауқұлақ қосылар еді, себебі бірінші ақиқат шарт тізбекті тоқтатады.\n\n## Қалай таңдау керек\n\n- Тек бір нәтиже мүмкін және шарттар бір-бірін жоққа шығарады (жас топтары, бағалар, күндер): **`if-elif-else`** қолданыңыз.\n- Бірнеше нәтиже мүмкін және әрқайсысын тексеру керек: **бірнеше `if` операторын** қолданыңыз.\n\nБірдей деректермен екі бағдарламаны салыстырыңыз:\n\n```python\nscore = 95\n\nif score >= 50:\n    print(\"Passed\")\nif score >= 90:\n    print(\"Excellent\")\n```\n\n```text\nPassed\nExcellent\n```\n\nМұнда жоғары ұпай «өтті» де, «тамаша» да болады, сондықтан екі if жағдайды дұрыс сипаттайды. `elif` болса, екінші жолға ешқашан жетпес еді.\n\n## if-пен санау\n\nЦикл ішіндегі бөлек if-тер бірнеше топты бір мезгілде санау үшін өте пайдалы:\n\n```python\nnumbers = [3, 8, 15, 20, 7]\neven = 0\nbig = 0\nfor number in numbers:\n    if number % 2 == 0:\n        even = even + 1\n    if number > 10:\n        big = big + 1\nprint(even)\nprint(big)\n```\n\n```text\n2\n2\n```\n\n20 саны жұп **және** үлкен, сондықтан екі санауыш та өседі. Бұл екі `if` операторы тәуелсіз болғандықтан жұмыс істейді.\n\n## Негізгі тұжырымдар\n\n- Бірнеше нұсқаның дәл біреуін таңдау керек болса, `if-elif-else` қолданыңыз.\n- Бірнеше шарт бірге ақиқат болуы мүмкін болса, бөлек `if` операторларын қолданыңыз.\n- Әр бөлек `if` әр жолы тексеріледі.\n- Цикл ішіндегі санауыштар көбіне бірнеше тәуелсіз `if` қолданады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nn = 12\nif n > 5:\n    print(\"a\")\nif n > 10:\n    print(\"b\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nn = 12\nif n > 5:\n    print(\"a\")\nif n > 10:\n    print(\"b\")\n```"
+     },
+     "options": {
+      "en": [
+       "a",
+       "b",
+       "a and b on separate lines",
+       "Nothing"
+      ],
+      "kk": [
+       "a",
+       "b",
+       "a және b жеке жолдарда",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Both separate ifs are true, and each runs.",
+      "kk": "Екі бөлек if те ақиқат, және әрқайсысы орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nn = 12\nif n > 5:\n    print(\"a\")\nelif n > 10:\n    print(\"b\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nn = 12\nif n > 5:\n    print(\"a\")\nelif n > 10:\n    print(\"b\")\n```"
+     },
+     "options": {
+      "en": [
+       "a",
+       "b",
+       "a and b",
+       "Nothing"
+      ],
+      "kk": [
+       "a",
+       "b",
+       "a және b",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "With elif only the first true block runs.",
+      "kk": "elif болғанда тек бірінші ақиқат блок орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "When should you use several separate if statements?",
+      "kk": "Бірнеше бөлек if операторын қашан қолдану керек?"
+     },
+     "options": {
+      "en": [
+       "When only one option can be true",
+       "When several conditions may be true together",
+       "Never",
+       "Only inside loops"
+      ],
+      "kk": [
+       "Тек бір нұсқа ақиқат бола алғанда",
+       "Бірнеше шарт бірге ақиқат болуы мүмкін болғанда",
+       "Ешқашан",
+       "Тек цикл ішінде"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Separate ifs are checked independently.",
+      "kk": "Бөлек if-тер тәуелсіз тексеріледі."
+     }
+    },
+    {
+     "q": {
+      "en": "When should you use if-elif-else?",
+      "kk": "if-elif-else қашан қолдану керек?"
+     },
+     "options": {
+      "en": [
+       "When several results are possible at the same time",
+       "When exactly one of the options must be chosen",
+       "To repeat code",
+       "To sort a list"
+      ],
+      "kk": [
+       "Бірнеше нәтиже бір мезгілде мүмкін болғанда",
+       "Нұсқалардың дәл біреуін таңдау керек болғанда",
+       "Кодты қайталау үшін",
+       "Тізімді сұрыптау үшін"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The chain picks one block only.",
+      "kk": "Тізбек тек бір блокты таңдайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntoppings = [\"cheese\"]\nif \"mushrooms\" in toppings:\n    print(\"M\")\nif \"cheese\" in toppings:\n    print(\"C\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntoppings = [\"cheese\"]\nif \"mushrooms\" in toppings:\n    print(\"M\")\nif \"cheese\" in toppings:\n    print(\"C\")\n```"
+     },
+     "options": {
+      "en": [
+       "M",
+       "M and C",
+       "Nothing",
+       "C"
+      ],
+      "kk": [
+       "M",
+       "M және C",
+       "Ештеңе шықпайды",
+       "C"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Only the second if is true.",
+      "kk": "Тек екінші if ақиқат."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncount = 0\nfor n in [1, 2, 3, 4]:\n    if n % 2 == 0:\n        count = count + 1\nprint(count)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncount = 0\nfor n in [1, 2, 3, 4]:\n    if n % 2 == 0:\n        count = count + 1\nprint(count)\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "4",
+       "10",
+       "0"
+      ],
+      "kk": [
+       "2",
+       "4",
+       "10",
+       "0"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Two numbers (2 and 4) are even.",
+      "kk": "Екі сан (2 және 4) жұп."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nsmall = 0\nbig = 0\nfor n in [3, 8, 15]:\n    if n < 10:\n        small = small + 1\n    if n >= 10:\n        big = big + 1\nprint(f\"{small} {big}\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nsmall = 0\nbig = 0\nfor n in [3, 8, 15]:\n    if n < 10:\n        small = small + 1\n    if n >= 10:\n        big = big + 1\nprint(f\"{small} {big}\")\n```"
+     },
+     "options": {
+      "en": [
+       "1 2",
+       "3 0",
+       "2 1",
+       "0 3"
+      ],
+      "kk": [
+       "1 2",
+       "3 0",
+       "2 1",
+       "0 3"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "3 and 8 are small; 15 is big.",
+      "kk": "3 және 8 — кіші; 15 — үлкен."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the danger of writing independent questions as an elif chain?",
+      "kk": "Тәуелсіз сұрақтарды elif тізбегі түрінде жазудың қауіпі қандай?"
+     },
+     "options": {
+      "en": [
+       "It is slower",
+       "Only the first true answer is used and the others are ignored",
+       "Python shows an error",
+       "Nothing, they are the same"
+      ],
+      "kk": [
+       "Ол баяу жұмыс істейді",
+       "Тек бірінші ақиқат жауап қолданылып, қалғандары елеусіз қалады",
+       "Python қате көрсетеді",
+       "Ештеңе, олар бірдей"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The chain stops at the first true condition.",
+      "kk": "Тізбек бірінші ақиқат шартта тоқтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nif True:\n    print(\"a\")\nif True:\n    print(\"b\")\nif False:\n    print(\"c\")\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nif True:\n    print(\"a\")\nif True:\n    print(\"b\")\nif False:\n    print(\"c\")\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "3",
+       "0",
+       "2"
+      ],
+      "kk": [
+       "1",
+       "3",
+       "0",
+       "2"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Two of the three separate ifs are true.",
+      "kk": "Үш бөлек if-тің екеуі ақиқат."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `print(\"Your pizza is ready!\")` do in the pizza example when it is NOT indented?",
+      "kk": "Пицца мысалында `print(\"Your pizza is ready!\")` шегінбесе не істейді?"
+     },
+     "options": {
+      "en": [
+       "It runs once after all the ifs",
+       "It runs only when the toppings list is empty",
+       "It never runs",
+       "It runs for every topping"
+      ],
+      "kk": [
+       "Барлық if-тен кейін бір рет орындалады",
+       "Тек қоспалар тізімі бос болғанда орындалады",
+       "Ешқашан орындалмайды",
+       "Әр қоспа үшін орындалады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "An unindented line is outside the ifs and always runs once.",
+      "kk": "Шегінбеген жол if-тердің сыртында және әрқашан бір рет орындалады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch05-multiple-ifs-1",
+     "title": {
+      "en": "Pizza order",
+      "kk": "Пицца тапсырысы"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `toppings` holds mushrooms and cheese. Use three separate ifs to print `Adding mushrooms.`, `Adding pepperoni.` and `Adding extra cheese.` for the toppings that are in the list, then print `Your pizza is ready!`",
+       "kk": "`toppings` тізімінде mushrooms және cheese бар. Үш бөлек if арқылы тізімдегі қоспалар үшін `Adding mushrooms.`, `Adding pepperoni.` және `Adding extra cheese.` шығарыңыз, содан кейін `Your pizza is ready!` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nAdding mushrooms.\nAdding extra cheese.\nYour pizza is ready!\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nAdding mushrooms.\nAdding extra cheese.\nYour pizza is ready!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Adding mushrooms.\nAdding extra cheese.\nYour pizza is ready!"
+      }
+     ],
+     "solution": "toppings = [\"mushrooms\", \"cheese\"]\nif \"mushrooms\" in toppings:\n    print(\"Adding mushrooms.\")\nif \"pepperoni\" in toppings:\n    print(\"Adding pepperoni.\")\nif \"cheese\" in toppings:\n    print(\"Adding extra cheese.\")\nprint(\"Your pizza is ready!\")\n"
+    },
+    {
+     "id": "pcc-ch05-multiple-ifs-2",
+     "title": {
+      "en": "Even and big",
+      "kk": "Жұп және үлкен"
+     },
+     "statement": {
+      "legend": {
+       "en": "For the list `numbers = [3, 8, 15, 20, 7, 12]` count how many numbers are even and how many are greater than 10, using two separate ifs in one loop. Print the two counts on separate lines.",
+       "kk": "`numbers = [3, 8, 15, 20, 7, 12]` тізімі үшін бір циклде екі бөлек if қолданып, қанша санның жұп екенін және қанша санның 10-нан үлкен екенін санаңыз. Екі санды жеке жолдарға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n3\n3\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n3\n3\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "3\n3"
+      }
+     ],
+     "solution": "numbers = [3, 8, 15, 20, 7, 12]\neven = 0\nbig = 0\nfor number in numbers:\n    if number % 2 == 0:\n        even = even + 1\n    if number > 10:\n        big = big + 1\nprint(even)\nprint(big)\n"
+    },
+    {
+     "id": "pcc-ch05-multiple-ifs-3",
+     "title": {
+      "en": "Two labels",
+      "kk": "Екі белгі"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `score` is 95. With two separate ifs print `Passed` if the score is at least 50 and `Excellent` if it is at least 90.",
+       "kk": "`score` айнымалысы 95. Екі бөлек if арқылы ұпай кемінде 50 болса `Passed`, кемінде 90 болса `Excellent` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nPassed\nExcellent\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nPassed\nExcellent\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Passed\nExcellent"
+      }
+     ],
+     "solution": "score = 95\nif score >= 50:\n    print(\"Passed\")\nif score >= 90:\n    print(\"Excellent\")\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch05-if-with-lists",
+   "title": {
+    "en": "Using if with lists",
+    "kk": "Тізімдермен if қолдану"
+   },
+   "theory": {
+    "en": "# Using if with lists\n\nLoops and `if` statements work very well together. A loop visits every item, and an `if` decides what to do with each one.\n\n## Special items\n\n```python\nrequested = [\"mushrooms\", \"green peppers\", \"extra cheese\"]\nfor item in requested:\n    if item == \"green peppers\":\n        print(\"Sorry, we are out of green peppers.\")\n    else:\n        print(f\"Adding {item}.\")\nprint(\"Finished making your pizza!\")\n```\n\n```text\nAdding mushrooms.\nSorry, we are out of green peppers.\nAdding extra cheese.\nFinished making your pizza!\n```\n\nFor every item the loop asks a question and chooses what to print.\n\n## Is the list empty?\n\nAn empty list counts as **false** and a list with at least one item counts as **true**. So you can test a list directly:\n\n```python\ntoppings = []\nif toppings:\n    print(\"We have toppings.\")\nelse:\n    print(\"Are you sure you want a plain pizza?\")\n```\n\n```text\nAre you sure you want a plain pizza?\n```\n\n`if toppings:` means \"if the list is not empty\". This is shorter than `if len(toppings) > 0:` and is the style Python programmers use. The same trick works for text: an empty text `\"\"` is false.\n\n## Filtering: building a new list with if\n\nTogether with `append()` an `if` can pick only the items you need:\n\n```python\nnumbers = [5, 12, 8, 21, 3]\nbig_numbers = []\nfor number in numbers:\n    if number > 7:\n        big_numbers.append(number)\nprint(big_numbers)\n```\n\n```text\n[12, 8, 21]\n```\n\nPython can also do this in one line, with the comprehension that you know and an `if` at the end:\n\n```python\nprint([number for number in numbers if number > 7])\n```\n\n```text\n[12, 8, 21]\n```\n\n## Checking against another list\n\nYou can check every item of one list against another list with `in`:\n\n```python\navailable = [\"mushrooms\", \"olives\", \"cheese\"]\nrequested = [\"mushrooms\", \"pineapple\", \"cheese\"]\nfor item in requested:\n    if item in available:\n        print(f\"Adding {item}.\")\n    else:\n        print(f\"Sorry, we don't have {item}.\")\n```\n\n```text\nAdding mushrooms.\nSorry, we don't have pineapple.\nAdding cheese.\n```\n\n## Key points\n\n- A loop with an `if` inside handles every item and treats special items differently.\n- An empty list is false, a non-empty list is true: `if my_list:`.\n- A loop with `if` and `append()` filters items into a new list.\n- A comprehension can end with `if condition` to filter.\n- `item in other_list` compares two lists.",
+    "kk": "# Тізімдермен if қолдану\n\nЦиклдер мен `if` операторлары бірге өте жақсы жұмыс істейді. Цикл әр элементті аралайды, ал `if` әр элементпен не істеу керегін шешеді.\n\n## Ерекше элементтер\n\n```python\nrequested = [\"mushrooms\", \"green peppers\", \"extra cheese\"]\nfor item in requested:\n    if item == \"green peppers\":\n        print(\"Sorry, we are out of green peppers.\")\n    else:\n        print(f\"Adding {item}.\")\nprint(\"Finished making your pizza!\")\n```\n\n```text\nAdding mushrooms.\nSorry, we are out of green peppers.\nAdding extra cheese.\nFinished making your pizza!\n```\n\nЦикл әр элемент үшін сұрақ қойып, не шығаруды таңдайды.\n\n## Тізім бос па?\n\nБос тізім **жалған**, ал кемінде бір элементі бар тізім **ақиқат** болып саналады. Сондықтан тізімді тікелей тексеруге болады:\n\n```python\ntoppings = []\nif toppings:\n    print(\"We have toppings.\")\nelse:\n    print(\"Are you sure you want a plain pizza?\")\n```\n\n```text\nAre you sure you want a plain pizza?\n```\n\n`if toppings:` «тізім бос емес болса» дегенді білдіреді. Бұл `if len(toppings) > 0:` дегеннен қысқа және Python бағдарламашылары қолданатын стиль. Дәл осы тәсіл мәтінге де жұмыс істейді: бос мәтін `\"\"` жалған.\n\n## Сүзу: if арқылы жаңа тізім құру\n\n`append()` қосылса, `if` тек керек элементтерді таңдай алады:\n\n```python\nnumbers = [5, 12, 8, 21, 3]\nbig_numbers = []\nfor number in numbers:\n    if number > 7:\n        big_numbers.append(number)\nprint(big_numbers)\n```\n\n```text\n[12, 8, 21]\n```\n\nPython мұны бір жолда да істей алады: өзіңіз білетін генератордың соңына `if` қосасыз:\n\n```python\nprint([number for number in numbers if number > 7])\n```\n\n```text\n[12, 8, 21]\n```\n\n## Басқа тізіммен салыстыру\n\nБір тізімнің әр элементін `in` арқылы басқа тізіммен салыстыруға болады:\n\n```python\navailable = [\"mushrooms\", \"olives\", \"cheese\"]\nrequested = [\"mushrooms\", \"pineapple\", \"cheese\"]\nfor item in requested:\n    if item in available:\n        print(f\"Adding {item}.\")\n    else:\n        print(f\"Sorry, we don't have {item}.\")\n```\n\n```text\nAdding mushrooms.\nSorry, we don't have pineapple.\nAdding cheese.\n```\n\n## Негізгі тұжырымдар\n\n- Ішінде `if` бар цикл әр элементті өңдеп, ерекше элементтерге басқаша қарайды.\n- Бос тізім жалған, бос емес тізім ақиқат: `if my_list:`.\n- `if` және `append()` бар цикл элементтерді жаңа тізімге сүзеді.\n- Генератор сүзу үшін `if шарт` деп аяқтала алады.\n- `item in other_list` екі тізімді салыстырады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in [1, 2, 3, 4]:\n    if n % 2 == 0:\n        print(n)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in [1, 2, 3, 4]:\n    if n % 2 == 0:\n        print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "1 and 3",
+       "2 and 4, on separate lines",
+       "1, 2, 3, 4",
+       "Nothing"
+      ],
+      "kk": [
+       "1 және 3",
+       "2 және 4, жеке жолдарда",
+       "1, 2, 3, 4",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Only even numbers are printed.",
+      "kk": "Тек жұп сандар шығады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = []\nif items:\n    print(\"full\")\nelse:\n    print(\"empty\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = []\nif items:\n    print(\"full\")\nelse:\n    print(\"empty\")\n```"
+     },
+     "options": {
+      "en": [
+       "[]",
+       "Nothing",
+       "full",
+       "empty"
+      ],
+      "kk": [
+       "[]",
+       "Ештеңе шықпайды",
+       "full",
+       "empty"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "An empty list counts as false.",
+      "kk": "Бос тізім жалған болып саналады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = [\"a\"]\nif items:\n    print(\"full\")\nelse:\n    print(\"empty\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = [\"a\"]\nif items:\n    print(\"full\")\nelse:\n    print(\"empty\")\n```"
+     },
+     "options": {
+      "en": [
+       "full",
+       "empty",
+       "a",
+       "Nothing"
+      ],
+      "kk": [
+       "full",
+       "empty",
+       "a",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A list with an item counts as true.",
+      "kk": "Элементі бар тізім ақиқат болып саналады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `if my_list:` check?",
+      "kk": "`if my_list:` нені тексереді?"
+     },
+     "options": {
+      "en": [
+       "That the list contains numbers",
+       "That the list is sorted",
+       "That the list is not empty",
+       "That the list has exactly one item"
+      ],
+      "kk": [
+       "Тізімде сандар барын",
+       "Тізім сұрыпталғанын",
+       "Тізім бос емес екенін",
+       "Тізімде дәл бір элемент барын"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A non-empty list is true.",
+      "kk": "Бос емес тізім ақиқат."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [5, 12, 8, 21, 3]\nbig = []\nfor n in nums:\n    if n > 7:\n        big.append(n)\nprint(big)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [5, 12, 8, 21, 3]\nbig = []\nfor n in nums:\n    if n > 7:\n        big.append(n)\nprint(big)\n```"
+     },
+     "options": {
+      "en": [
+       "[12, 21]",
+       "[3, 5]",
+       "[5, 12, 8, 21, 3]",
+       "[12, 8, 21]"
+      ],
+      "kk": [
+       "[12, 21]",
+       "[3, 5]",
+       "[5, 12, 8, 21, 3]",
+       "[12, 8, 21]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Only the numbers greater than 7 are appended.",
+      "kk": "Тек 7-ден үлкен сандар қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint([n for n in [1, 2, 3, 4, 5] if n > 3])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint([n for n in [1, 2, 3, 4, 5] if n > 3])\n```"
+     },
+     "options": {
+      "en": [
+       "[5]",
+       "[4, 5]",
+       "[1, 2, 3]",
+       "[3, 4, 5]"
+      ],
+      "kk": [
+       "[5]",
+       "[4, 5]",
+       "[1, 2, 3]",
+       "[3, 4, 5]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The if at the end keeps only the numbers greater than 3.",
+      "kk": "Соңындағы if тек 3-тен үлкен сандарды қалдырады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\navailable = [\"a\", \"b\"]\nfor x in [\"a\", \"c\"]:\n    if x in available:\n        print(\"yes\")\n    else:\n        print(\"no\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\navailable = [\"a\", \"b\"]\nfor x in [\"a\", \"c\"]:\n    if x in available:\n        print(\"yes\")\n    else:\n        print(\"no\")\n```"
+     },
+     "options": {
+      "en": [
+       "no, no",
+       "no, yes",
+       "yes, no",
+       "yes, yes"
+      ],
+      "kk": [
+       "no, no",
+       "no, yes",
+       "yes, no",
+       "yes, yes"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "a is available, c is not.",
+      "kk": "a бар, c жоқ."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the shortest correct way to check that `toppings` is not empty?",
+      "kk": "`toppings` тізімінің бос емес екенін тексерудің ең қысқа дұрыс жолы қайсы?"
+     },
+     "options": {
+      "en": [
+       "if toppings:",
+       "if toppings == []:",
+       "if toppings = 1:",
+       "if len(toppings) == 0:"
+      ],
+      "kk": [
+       "if toppings:",
+       "if toppings == []:",
+       "if toppings = 1:",
+       "if len(toppings) == 0:"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "if toppings: is true for a non-empty list.",
+      "kk": "if toppings: бос емес тізім үшін ақиқат."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nfor name in [\"Asel\", \"Dias\", \"Madina\"]:\n    if name == \"Dias\":\n        print(\"special\")\n    else:\n        print(\"normal\")\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nfor name in [\"Asel\", \"Dias\", \"Madina\"]:\n    if name == \"Dias\":\n        print(\"special\")\n    else:\n        print(\"normal\")\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "3",
+       "2",
+       "0"
+      ],
+      "kk": [
+       "1",
+       "3",
+       "2",
+       "0"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each of the three names prints exactly one line.",
+      "kk": "Үш аттың әрқайсысы дәл бір жол шығарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `\"\"` (empty text) in an if test?",
+      "kk": "if тексеруінде `\"\"` (бос мәтін) қандай?"
+     },
+     "options": {
+      "en": [
+       "None",
+       "True",
+       "False",
+       "An error"
+      ],
+      "kk": [
+       "None",
+       "True",
+       "False",
+       "Қате"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Empty text counts as false, like an empty list.",
+      "kk": "Бос мәтін бос тізім сияқты жалған болып саналады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch05-if-with-lists-1",
+     "title": {
+      "en": "Out of stock",
+      "kk": "Қоймада жоқ"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `requested` holds mushrooms, green peppers and extra cheese. For each item print `Adding <item>.` but for green peppers print `Sorry, we are out of green peppers.` At the end print `Finished making your pizza!`",
+       "kk": "`requested` тізімінде mushrooms, green peppers және extra cheese бар. Әр элемент үшін `Adding <item>.` шығарыңыз, ал green peppers үшін `Sorry, we are out of green peppers.` шығарыңыз. Соңында `Finished making your pizza!` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nAdding mushrooms.\nSorry, we are out of green peppers.\nAdding extra cheese.\nFinished making your pizza!\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nAdding mushrooms.\nSorry, we are out of green peppers.\nAdding extra cheese.\nFinished making your pizza!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Adding mushrooms.\nSorry, we are out of green peppers.\nAdding extra cheese.\nFinished making your pizza!"
+      }
+     ],
+     "solution": "requested = [\"mushrooms\", \"green peppers\", \"extra cheese\"]\nfor item in requested:\n    if item == \"green peppers\":\n        print(\"Sorry, we are out of green peppers.\")\n    else:\n        print(f\"Adding {item}.\")\nprint(\"Finished making your pizza!\")\n"
+    },
+    {
+     "id": "pcc-ch05-if-with-lists-2",
+     "title": {
+      "en": "Empty or not",
+      "kk": "Бос па, жоқ па"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `toppings` is empty. Use `if toppings:` to print `We have toppings.`, and otherwise print `Are you sure you want a plain pizza?`",
+       "kk": "`toppings` тізімі бос. `if toppings:` арқылы `We have toppings.` шығарыңыз, әйтпесе `Are you sure you want a plain pizza?` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nAre you sure you want a plain pizza?\n```",
+       "kk": "Шығарыңыз:\n\n```text\nAre you sure you want a plain pizza?\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Are you sure you want a plain pizza?"
+      }
+     ],
+     "solution": "toppings = []\nif toppings:\n    print(\"We have toppings.\")\nelse:\n    print(\"Are you sure you want a plain pizza?\")\n"
+    },
+    {
+     "id": "pcc-ch05-if-with-lists-3",
+     "title": {
+      "en": "Filter the list",
+      "kk": "Тізімді сүзу"
+     },
+     "statement": {
+      "legend": {
+       "en": "From `numbers = [5, 12, 8, 21, 3, 30]` build a new list `big_numbers` with the numbers greater than 10 using a loop and `append()`. Print the new list.",
+       "kk": "`numbers = [5, 12, 8, 21, 3, 30]` тізімінен цикл және `append()` арқылы 10-нан үлкен сандардан тұратын жаңа `big_numbers` тізімін жасаңыз. Жаңа тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n[12, 21, 30]\n```",
+       "kk": "Шығарыңыз:\n\n```text\n[12, 21, 30]\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[12, 21, 30]"
+      }
+     ],
+     "solution": "numbers = [5, 12, 8, 21, 3, 30]\nbig_numbers = []\nfor number in numbers:\n    if number > 10:\n        big_numbers.append(number)\nprint(big_numbers)\n"
+    }
+   ]
+  }
+ ]
+}

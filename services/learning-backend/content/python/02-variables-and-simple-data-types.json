@@ -1,0 +1,2482 @@
+{
+ "id": "pcc-ch02",
+ "order": 1,
+ "title": {
+  "en": "Variables and simple data types",
+  "kk": "Айнымалылар және қарапайым деректер түрлері"
+ },
+ "summary": {
+  "en": "Write and run your first programs, store values in variables, work with text and numbers, and learn to write clean, readable code.",
+  "kk": "Алғашқы бағдарламаларыңызды жазып іске қосыңыз, мәндерді айнымалыларда сақтаңыз, мәтін мен сандармен жұмыс істеңіз және таза, оқуға жеңіл код жазуды үйреніңіз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch02-first-program",
+   "title": {
+    "en": "Your first program",
+    "kk": "Алғашқы бағдарлама"
+   },
+   "theory": {
+    "en": "# Your first program\n\nA Python program is just a **text file** with instructions. By tradition, files with Python code end with `.py`, for example `hello_world.py`. Here is the smallest useful program:\n\n```python\nprint(\"Hello, Python world!\")\n```\n\nRun it, and you will see:\n\n```text\nHello, Python world!\n```\n\n## What did we write?\n\n- `print` is a **function**: a ready-made command that shows something on the screen.\n- The parentheses `( )` hold what you give to the command. It is called the **argument**.\n- `\"Hello, Python world!\"` is **text**. Text must be wrapped in quotes so that Python knows where it starts and where it ends. You can use double quotes `\"...\"` or single quotes `'...'`; the result is the same.\n\nThe quotes are not shown on the screen. They are only a fence around the text.\n\n## Python reads from top to bottom\n\nPython executes the lines in order, one after another:\n\n```python\nprint(\"First line\")\nprint(\"Second line\")\nprint(\"Third line\")\n```\n\n```text\nFirst line\nSecond line\nThird line\n```\n\nEvery `print` starts a new line. If you call `print()` with empty parentheses, it prints an empty line:\n\n```python\nprint(\"Hello\")\nprint()\nprint(\"Goodbye\")\n```\n\n```text\nHello\n\nGoodbye\n```\n\n## Python is picky about spelling\n\nPython distinguishes **uppercase** and **lowercase** letters. `print` works, but `Print` or `PRINT` do not. A missing quote or bracket also breaks the program. Compare:\n\n```python\nPrint(\"Hello\")\n```\n\n```text\nNameError: name 'Print' is not defined\n```\n\nThis is not a disaster: Python tells you what it did not understand. Fix the spelling and run the program again.\n\n## Running programs\n\nOn this site you write code in the editor and press **Run** or **Submit**. On your own computer you save the file and start it with a command such as `python hello_world.py`. In both cases the interpreter reads the file from top to bottom.\n\n## Key points\n\n- A Python program is a text file, usually named with `.py`.\n- `print(\"text\")` shows text on the screen; the quotes are not shown.\n- Text must be in quotes (`\"...\"` or `'...'`).\n- Lines run from top to bottom; each `print` starts a new line.\n- `print()` prints an empty line.\n- Spelling and letter case matter: `print` is not `Print`.",
+    "kk": "# Алғашқы бағдарламаңыз\n\nPython бағдарламасы — нұсқаулары бар қарапайым **мәтіндік файл**. Дәстүр бойынша Python коды бар файлдар `.py` деп аяқталады, мысалы `hello_world.py`. Міне, ең қысқа пайдалы бағдарлама:\n\n```python\nprint(\"Hello, Python world!\")\n```\n\nІске қосыңыз, мынаны көресіз:\n\n```text\nHello, Python world!\n```\n\n## Біз не жаздық?\n\n- `print` — **функция**, яғни экранға бірдеңе шығаратын дайын команда.\n- Жақшалар `( )` командаға беретін нәрсені ұстап тұрады. Оны **аргумент** дейді.\n- `\"Hello, Python world!\"` — **мәтін**. Python мәтіннің қайда басталып, қайда аяқталатынын білуі үшін, мәтін тырнақшаға алынуы керек. Қос тырнақша `\"...\"` немесе дара тырнақша `'...'` қолдануға болады; нәтиже бірдей.\n\nТырнақша экранда көрінбейді. Ол мәтіннің айналасындағы қоршау ғана.\n\n## Python жоғарыдан төмен қарай оқиды\n\nPython жолдарды бірінен соң бірін ретімен орындайды:\n\n```python\nprint(\"First line\")\nprint(\"Second line\")\nprint(\"Third line\")\n```\n\n```text\nFirst line\nSecond line\nThird line\n```\n\nӘрбір `print` жаңа жолдан бастайды. Бос жақшамен `print()` шақырсаңыз, ол бос жолды шығарады:\n\n```python\nprint(\"Hello\")\nprint()\nprint(\"Goodbye\")\n```\n\n```text\nHello\n\nGoodbye\n```\n\n## Python емлеге өте талапшыл\n\nPython **бас** және **кіші** әріптерді ажыратады. `print` жұмыс істейді, ал `Print` немесе `PRINT` істемейді. Тырнақша мен жақшаның түсіп қалуы да бағдарламаны бұзады. Салыстырыңыз:\n\n```python\nPrint(\"Hello\")\n```\n\n```text\nNameError: name 'Print' is not defined\n```\n\nБұл апат емес: Python нені түсінбегенін айтып тұр. Емлені түзетіп, бағдарламаны қайта іске қосыңыз.\n\n## Бағдарламаларды іске қосу\n\nОсы сайтта кодты редакторға жазып, **Іске қосу** немесе **Жіберу** батырмасын басасыз. Өз компьютеріңізде файлды сақтап, `python hello_world.py` сияқты командамен іске қосасыз. Екі жағдайда да интерпретатор файлды жоғарыдан төмен қарай оқиды.\n\n## Негізгі тұжырымдар\n\n- Python бағдарламасы — мәтіндік файл, әдетте `.py` деп аталады.\n- `print(\"мәтін\")` мәтінді экранға шығарады; тырнақша көрсетілмейді.\n- Мәтін тырнақшада болуы керек (`\"...\"` немесе `'...'`).\n- Жолдар жоғарыдан төмен қарай орындалады; әр `print` жаңа жолдан бастайды.\n- `print()` бос жол шығарады.\n- Емле мен әріп регистрі маңызды: `print` және `Print` — әртүрлі нәрсе."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Which ending do Python files usually have?",
+      "kk": "Python файлдары әдетте қандай аяқталады?"
+     },
+     "options": {
+      "en": [
+       ".py",
+       ".pt",
+       ".pyth",
+       ".doc"
+      ],
+      "kk": [
+       ".py",
+       ".pt",
+       ".pyth",
+       ".doc"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "By tradition Python files end with .py.",
+      "kk": "Дәстүр бойынша Python файлдары .py деп аяқталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does print do?",
+      "kk": "print не істейді?"
+     },
+     "options": {
+      "en": [
+       "It deletes a file",
+       "It saves a file",
+       "It shows what is in the parentheses on the screen",
+       "It starts a new program"
+      ],
+      "kk": [
+       "Файлды жояды",
+       "Файлды сақтайды",
+       "Жақшадағыны экранға шығарады",
+       "Жаңа бағдарлама іске қосады"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "print is the command that shows something on the screen.",
+      "kk": "print — экранға бірдеңе шығаратын команда."
+     }
+    },
+    {
+     "q": {
+      "en": "What appears on the screen?\n\n```python\nprint(\"Python rocks\")\n```",
+      "kk": "Экранда не шығады?\n\n```python\nprint(\"Python rocks\")\n```"
+     },
+     "options": {
+      "en": [
+       "\"Python rocks\"",
+       "Python rocks",
+       "print Python rocks",
+       "Nothing"
+      ],
+      "kk": [
+       "\"Python rocks\"",
+       "Python rocks",
+       "print Python rocks",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The quotes only mark the text and are not shown.",
+      "kk": "Тырнақша тек мәтінді белгілейді, көрсетілмейді."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines will this program print?\n\n```python\nprint(\"A\")\nprint(\"B\")\n```",
+      "kk": "Бұл бағдарлама неше жол шығарады?\n\n```python\nprint(\"A\")\nprint(\"B\")\n```"
+     },
+     "options": {
+      "en": [
+       "One line: AB",
+       "No lines",
+       "One line: A B",
+       "Two lines: A and B"
+      ],
+      "kk": [
+       "Бір жол: AB",
+       "Бірде-бір жол емес",
+       "Бір жол: A B",
+       "Екі жол: A және B"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Each print starts a new line.",
+      "kk": "Әр print жаңа жолдан бастайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Why does text need quotes?",
+      "kk": "Мәтінге тырнақша не үшін керек?"
+     },
+     "options": {
+      "en": [
+       "They show where the text starts and ends",
+       "They make the text bold",
+       "They make the text run faster",
+       "They hide the text from the user"
+      ],
+      "kk": [
+       "Мәтіннің қайда басталып, қайда аяқталатынын көрсетеді",
+       "Мәтінді қалың етеді",
+       "Мәтінді жылдамырақ орындатады",
+       "Мәтінді пайдаланушыдан жасырады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Without quotes Python would try to read the words as commands or names.",
+      "kk": "Тырнақшасыз Python сөздерді команда немесе атау деп оқуға тырысады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why does this line fail?\n\n```python\nPrint(\"Hi\")\n```",
+      "kk": "Бұл жол неге қате береді?\n\n```python\nPrint(\"Hi\")\n```"
+     },
+     "options": {
+      "en": [
+       "Text cannot contain the letter H",
+       "Brackets are not allowed",
+       "Python distinguishes uppercase and lowercase letters",
+       "Hi is too short"
+      ],
+      "kk": [
+       "Мәтінде H әрпі болмауы керек",
+       "Жақшаға рұқсат жоқ",
+       "Python бас және кіші әріптерді ажыратады",
+       "Hi тым қысқа"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Python knows print, but not Print.",
+      "kk": "Python print дегенді біледі, ал Print дегенді білмейді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line is printed first?\n\n```python\nprint(\"one\")\nprint(\"two\")\n```",
+      "kk": "Қай жол бірінші шығады?\n\n```python\nprint(\"one\")\nprint(\"two\")\n```"
+     },
+     "options": {
+      "en": [
+       "two",
+       "one",
+       "Both at the same time",
+       "It depends on the computer"
+      ],
+      "kk": [
+       "two",
+       "one",
+       "Екеуі бір мезгілде",
+       "Компьютерге байланысты"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Python runs lines from top to bottom.",
+      "kk": "Python жолдарды жоғарыдан төмен қарай орындайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does print() with empty parentheses do?",
+      "kk": "Бос жақшалы print() не істейді?"
+     },
+     "options": {
+      "en": [
+       "It causes an error",
+       "It closes the program",
+       "It prints the word empty",
+       "It prints an empty line"
+      ],
+      "kk": [
+       "Қате шығарады",
+       "Бағдарламаны жабады",
+       "«empty» сөзін шығарады",
+       "Бос жол шығарады"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "An empty print() just moves to a new line.",
+      "kk": "Бос print() жай ғана жаңа жолға өтеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line is correct Python?",
+      "kk": "Қай жол дұрыс Python?"
+     },
+     "options": {
+      "en": [
+       "print(\"Hi\")",
+       "print(Hi)",
+       "print \"Hi\"",
+       "prnt(\"Hi\")"
+      ],
+      "kk": [
+       "print(\"Hi\")",
+       "print(Hi)",
+       "print \"Hi\"",
+       "prnt(\"Hi\")"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Text goes in quotes inside the parentheses of print, and the name is spelled correctly.",
+      "kk": "Мәтін print жақшасының ішінде тырнақшада тұрады, атауы дұрыс жазылған."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this program print?\n\n```python\nprint('It works')\n```",
+      "kk": "Бұл бағдарлама не шығарады?\n\n```python\nprint('It works')\n```"
+     },
+     "options": {
+      "en": [
+       "'It works'",
+       "It works",
+       "print It works",
+       "An error"
+      ],
+      "kk": [
+       "'It works'",
+       "It works",
+       "print It works",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Single quotes work exactly like double quotes, and are not shown.",
+      "kk": "Дара тырнақша қос тырнақшамен бірдей жұмыс істейді және көрсетілмейді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch02-first-program-1",
+     "title": {
+      "en": "Hello, world!",
+      "kk": "Сәлем, әлем!"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write a program that prints the greeting Hello, world!",
+       "kk": "Hello, world! сәлемдесуін шығаратын бағдарлама жазыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print the line Hello, world! exactly as shown, including the comma and the exclamation mark.",
+       "kk": "Hello, world! жолын вергул мен леп белгісімен бірге дәл осылай шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello, world!"
+      }
+     ],
+     "solution": "print(\"Hello, world!\")\n"
+    },
+    {
+     "id": "pcc-ch02-first-program-2",
+     "title": {
+      "en": "Three lines",
+      "kk": "Үш жол"
+     },
+     "statement": {
+      "legend": {
+       "en": "Print three separate lines with three print commands.",
+       "kk": "Үш print командасымен үш бөлек жол шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print these three lines in this order:\n\n```text\nI am learning Python\nI write code\nPython is fun\n```",
+       "kk": "Мына үш жолды осы ретпен шығарыңыз:\n\n```text\nI am learning Python\nI write code\nPython is fun\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "I am learning Python\nI write code\nPython is fun"
+      }
+     ],
+     "solution": "print(\"I am learning Python\")\nprint(\"I write code\")\nprint(\"Python is fun\")\n"
+    },
+    {
+     "id": "pcc-ch02-first-program-3",
+     "title": {
+      "en": "A blank line",
+      "kk": "Бос жол"
+     },
+     "statement": {
+      "legend": {
+       "en": "Print two words with an empty line between them.",
+       "kk": "Екі сөзді олардың арасында бос жолмен шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nHello\n\nGoodbye\n```\n\nThere is one empty line between the words.",
+       "kk": "Мынаны шығарыңыз:\n\n```text\nHello\n\nGoodbye\n```\n\nСөздердің арасында бір бос жол бар."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello\n\nGoodbye"
+      }
+     ],
+     "solution": "print(\"Hello\")\nprint()\nprint(\"Goodbye\")\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch02-variables",
+   "title": {
+    "en": "Variables",
+    "kk": "Айнымалылар"
+   },
+   "theory": {
+    "en": "# Variables\n\nA **variable** is a name that points to a value. Think of it as a label stuck on a box: the label has a name, and the box holds something. In Python we create a variable with the equals sign:\n\n```python\nmessage = \"Hello, Python world!\"\nprint(message)\n```\n\n```text\nHello, Python world!\n```\n\nThe first line **assigns** the text to the name `message`. The second line prints whatever `message` holds.\n\nImportant: in Python `=` does not mean \"equal\" as in mathematics. It means \"put the value on the right into the name on the left\".\n\n## Why do we need variables?\n\nYou can use one variable many times and change it in a single place. And a variable can change while the program runs. Python always uses the **latest** value:\n\n```python\nmessage = \"Hello\"\nprint(message)\nmessage = \"Goodbye\"\nprint(message)\n```\n\n```text\nHello\nGoodbye\n```\n\nA variable can also take the value of another variable:\n\n```python\nx = 10\ny = x\nx = 20\nprint(y)\nprint(x)\n```\n\n```text\n10\n20\n```\n\n`y` received the value 10 at the moment of copying, so changing `x` later does not change `y`.\n\n## Naming rules\n\n- Names may contain letters, digits and underscores `_`.\n- A name cannot start with a digit: `1st_place` is wrong, `place_1` is fine.\n- No spaces: write `student_name`, not `student name`.\n- Letter case matters: `age` and `Age` are different names.\n- Do not use Python's own words, such as `print`, as names.\n\n## Choose good names\n\nPython programmers write names in lowercase, with underscores between the words (this style is called **snake_case**). Choose names that explain themselves: `student_name` is better than `sn`, and `price` is better than `p`. A good name is the best comment.\n\n## The most common error: NameError\n\nIf you use a name that does not exist, Python stops with a `NameError`:\n\n```python\nmessage = \"Hello\"\nprint(mesage)\n```\n\n```text\nNameError: name 'mesage' is not defined\n```\n\nUsually this is a typo, or you tried to use a variable before creating it. Look at the last line of the error: it names the exact word that Python did not know.\n\n## Key points\n\n- A variable is a name for a value; `=` assigns a value to a name.\n- A variable can change; Python uses the latest value.\n- Names: letters, digits and `_`; no spaces; cannot start with a digit; letter case matters.\n- Use clear snake_case names.\n- `NameError` means Python does not know the name (a typo, or it was not created yet).",
+    "kk": "# Айнымалылар\n\n**Айнымалы** — мәнге нұсқайтын атау. Оны қораптың үстіне жапсырылған жапсырма деп елестетіңіз: жапсырмада ат жазулы, ал қорапта бірдеңе жатыр. Python-да айнымалыны теңдік белгісімен жасаймыз:\n\n```python\nmessage = \"Hello, Python world!\"\nprint(message)\n```\n\n```text\nHello, Python world!\n```\n\nБірінші жол мәтінді `message` атына **меншіктейді**. Екінші жол `message` ұстап тұрған нәрсені шығарады.\n\nМаңызды: Python-да `=` математикадағыдай «тең» дегенді білдірмейді. Ол «оң жақтағы мәнді сол жақтағы атқа сал» дегенді білдіреді.\n\n## Айнымалы не үшін керек?\n\nБір айнымалыны көп рет қолдануға және оны бір-ақ жерде өзгертуге болады. Сонымен қатар айнымалы бағдарлама жұмыс істеп тұрғанда өзгере алады. Python әрқашан **соңғы** мәнді қолданады:\n\n```python\nmessage = \"Hello\"\nprint(message)\nmessage = \"Goodbye\"\nprint(message)\n```\n\n```text\nHello\nGoodbye\n```\n\nАйнымалы басқа айнымалының мәнін де ала алады:\n\n```python\nx = 10\ny = x\nx = 20\nprint(y)\nprint(x)\n```\n\n```text\n10\n20\n```\n\n`y` мәнді көшірген сәтте 10 алды, сондықтан кейін `x`-ті өзгерту `y`-ке әсер етпейді.\n\n## Атау ережелері\n\n- Атта әріптер, цифрлар және төменгі сызық `_` болуы мүмкін.\n- Ат цифрдан басталмайды: `1st_place` қате, `place_1` дұрыс.\n- Бос орын болмайды: `student name` емес, `student_name` деп жазыңыз.\n- Әріп регистрі маңызды: `age` және `Age` — әртүрлі атаулар.\n- Python-ның өз сөздерін, мысалы `print`, ат ретінде қолданбаңыз.\n\n## Жақсы атау таңдаңыз\n\nPython бағдарламашылары атауларды кіші әріппен жазады, сөздердің арасына төменгі сызық қояды (бұл стильді **snake_case** дейді). Өзін өзі түсіндіретін атау таңдаңыз: `student_name` — `sn`-ден, `price` — `p`-дан жақсы. Жақсы атау — ең жақсы түсініктеме.\n\n## Ең жиі кездесетін қате: NameError\n\nЖоқ атты қолдансаңыз, Python `NameError` қатесімен тоқтайды:\n\n```python\nmessage = \"Hello\"\nprint(mesage)\n```\n\n```text\nNameError: name 'mesage' is not defined\n```\n\nӘдетте бұл — қате жазылған сөз немесе айнымалыны жасамай тұрып қолдану. Қатенің соңғы жолына қараңыз: онда Python білмеген нақты сөз аталған.\n\n## Негізгі тұжырымдар\n\n- Айнымалы — мәннің аты; `=` мәнді атқа меншіктейді.\n- Айнымалы өзгере алады; Python соңғы мәнді қолданады.\n- Атаулар: әріптер, цифрлар және `_`; бос орынсыз; цифрдан басталмайды; регистр маңызды.\n- Түсінікті snake_case атауларын қолданыңыз.\n- `NameError` — Python атауды білмейді дегені (қате жазылған немесе әлі жасалмаған)."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does the = sign do in Python?",
+      "kk": "Python-да = белгісі не істейді?"
+     },
+     "options": {
+      "en": [
+       "It compares two values",
+       "It puts the value on the right into the name on the left",
+       "It adds two numbers",
+       "It prints a value"
+      ],
+      "kk": [
+       "Екі мәнді салыстырады",
+       "Оң жақтағы мәнді сол жақтағы атқа салады",
+       "Екі санды қосады",
+       "Мәнді шығарады"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "= is assignment: it stores a value under a name.",
+      "kk": "= — меншіктеу: ол мәнді атпен сақтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this program print?\n\n```python\na = 3\na = 5\nprint(a)\n```",
+      "kk": "Бұл бағдарлама не шығарады?\n\n```python\na = 3\na = 5\nprint(a)\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "8",
+       "a",
+       "5"
+      ],
+      "kk": [
+       "3",
+       "8",
+       "a",
+       "5"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The variable holds the latest value: 5.",
+      "kk": "Айнымалы соңғы мәнді ұстайды: 5."
+     }
+    },
+    {
+     "q": {
+      "en": "Which variable name is valid?",
+      "kk": "Қай айнымалы аты дұрыс?"
+     },
+     "options": {
+      "en": [
+       "2nd_place",
+       "my name",
+       "user_name",
+       "user-name"
+      ],
+      "kk": [
+       "2nd_place",
+       "my name",
+       "user_name",
+       "user-name"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Names may use letters, digits and underscores, and cannot start with a digit or contain spaces or a hyphen.",
+      "kk": "Атта әріптер, цифрлар және төменгі сызық болады; цифрдан басталмайды, бос орын мен дефис болмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Which name follows the recommended Python style?",
+      "kk": "Қай ат ұсынылатын Python стиліне сәйкес?"
+     },
+     "options": {
+      "en": [
+       "StudentName",
+       "student_name",
+       "student name",
+       "STUDENT-NAME"
+      ],
+      "kk": [
+       "StudentName",
+       "student_name",
+       "student name",
+       "STUDENT-NAME"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Python uses lowercase words joined by underscores (snake_case).",
+      "kk": "Python төменгі сызықпен біріктірілген кіші әріпті сөздерді (snake_case) қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What usually causes a NameError?",
+      "kk": "NameError әдетте неден шығады?"
+     },
+     "options": {
+      "en": [
+       "Using a name that was not created or is misspelled",
+       "Putting text in quotes",
+       "Using the = sign",
+       "Printing an empty line"
+      ],
+      "kk": [
+       "Жасалмаған немесе қате жазылған атты қолданудан",
+       "Мәтінді тырнақшаға алудан",
+       "= белгісін қолданудан",
+       "Бос жол шығарудан"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Python does not know the name, so it stops with NameError.",
+      "kk": "Python атауды білмейді, сондықтан NameError-мен тоқтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this program print?\n\n```python\nx = 10\ny = x\nx = 20\nprint(y)\n```",
+      "kk": "Бұл бағдарлама не шығарады?\n\n```python\nx = 10\ny = x\nx = 20\nprint(y)\n```"
+     },
+     "options": {
+      "en": [
+       "10",
+       "20",
+       "30",
+       "x"
+      ],
+      "kk": [
+       "10",
+       "20",
+       "30",
+       "x"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "y copied the value 10; changing x afterwards does not change y.",
+      "kk": "y 10 мәнін көшірді; кейін x-ті өзгерту y-ке әсер етпейді."
+     }
+    },
+    {
+     "q": {
+      "en": "Can a variable name contain a space?",
+      "kk": "Айнымалы атында бос орын болуы мүмкін бе?"
+     },
+     "options": {
+      "en": [
+       "Yes, always",
+       "Yes, if it is in quotes",
+       "No, use an underscore instead",
+       "Only in capital letters"
+      ],
+      "kk": [
+       "Иә, әрқашан",
+       "Иә, егер тырнақшада болса",
+       "Жоқ, оның орнына төменгі сызық қолданыңыз",
+       "Тек бас әріптермен"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A space would split the name into two words, so we use _.",
+      "kk": "Бос орын атауды екі сөзге бөліп жібереді, сондықтан _ қолданамыз."
+     }
+    },
+    {
+     "q": {
+      "en": "Why are descriptive names such as student_name better than sn?",
+      "kk": "student_name секілді сипаттамалы атаулар неге sn-ден жақсы?"
+     },
+     "options": {
+      "en": [
+       "They run faster",
+       "They use less memory",
+       "They are required by Python",
+       "They make the code easier to read"
+      ],
+      "kk": [
+       "Олар жылдамырақ жұмыс істейді",
+       "Олар жадты аз қолданады",
+       "Оларды Python талап етеді",
+       "Олар кодты оқуды жеңілдетеді"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Code is read more often than written, so clear names save time.",
+      "kk": "Кодты жазғаннан гөрі жиі оқиды, сондықтан түсінікті атаулар уақыт үнемдейді."
+     }
+    },
+    {
+     "q": {
+      "en": "Are age and Age the same variable?",
+      "kk": "age және Age бір айнымалы ма?"
+     },
+     "options": {
+      "en": [
+       "Yes, Python ignores letter case",
+       "Yes, but only in print",
+       "No, Python distinguishes letter case",
+       "No, one of them is an error"
+      ],
+      "kk": [
+       "Иә, Python регистрге мән бермейді",
+       "Иә, бірақ тек print ішінде",
+       "Жоқ, Python регистрді ажыратады",
+       "Жоқ, олардың бірі қате"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Uppercase and lowercase letters make different names.",
+      "kk": "Бас және кіші әріптер әртүрлі атау жасайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this program print?\n\n```python\ncity = \"Almaty\"\nprint(city)\n```",
+      "kk": "Бұл бағдарлама не шығарады?\n\n```python\ncity = \"Almaty\"\nprint(city)\n```"
+     },
+     "options": {
+      "en": [
+       "city",
+       "\"Almaty\"",
+       "NameError",
+       "Almaty"
+      ],
+      "kk": [
+       "city",
+       "\"Almaty\"",
+       "NameError",
+       "Almaty"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "print(city) shows the value stored in city, without quotes.",
+      "kk": "print(city) city ішіндегі мәнді тырнақшасыз көрсетеді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch02-variables-1",
+     "title": {
+      "en": "Two cities",
+      "kk": "Екі қала"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create a variable `city` that holds the text Almaty and print it. Then assign the text Astana to the same variable and print it again.",
+       "kk": "Мәні Almaty мәтіні болатын `city` айнымалысын жасап, оны шығарыңыз. Содан кейін сол айнымалыға Astana мәтінін меншіктеп, қайта шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print two lines:\n\n```text\nAlmaty\nAstana\n```",
+       "kk": "Екі жол шығарыңыз:\n\n```text\nAlmaty\nAstana\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Almaty\nAstana"
+      }
+     ],
+     "solution": "city = \"Almaty\"\nprint(city)\ncity = \"Astana\"\nprint(city)\n"
+    },
+    {
+     "id": "pcc-ch02-variables-2",
+     "title": {
+      "en": "Copy a value",
+      "kk": "Мәнді көшіру"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create `x` with the value 5. Copy it into `y` (`y = x`). Then change `x` to 9. Print `y` first, then `x`.",
+       "kk": "`x` айнымалысын 5 мәнімен жасаңыз. Оны `y`-ке көшіріңіз (`y = x`). Содан кейін `x`-ті 9-ға өзгертіңіз. Алдымен `y`, одан кейін `x` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print two lines:\n\n```text\n5\n9\n```",
+       "kk": "Екі жол шығарыңыз:\n\n```text\n5\n9\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "5\n9"
+      }
+     ],
+     "solution": "x = 5\ny = x\nx = 9\nprint(y)\nprint(x)\n"
+    },
+    {
+     "id": "pcc-ch02-variables-3",
+     "title": {
+      "en": "Reverse order",
+      "kk": "Кері тәртіп"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create two variables: `first` with the text Hello and `second` with the text World. Print `second` and then `first`, each on its own line.",
+       "kk": "Екі айнымалы жасаңыз: мәтіні Hello болатын `first` және мәтіні World болатын `second`. Алдымен `second`, содан кейін `first` шығарыңыз, әрқайсысын жеке жолға."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print two lines:\n\n```text\nWorld\nHello\n```",
+       "kk": "Екі жол шығарыңыз:\n\n```text\nWorld\nHello\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "World\nHello"
+      }
+     ],
+     "solution": "first = \"Hello\"\nsecond = \"World\"\nprint(second)\nprint(first)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch02-strings",
+   "title": {
+    "en": "Strings",
+    "kk": "Мәтіндер (strings)"
+   },
+   "theory": {
+    "en": "# Strings\n\nA **string** is a piece of text. Names, messages, e-mail addresses and whole sentences are strings. In Python a string always sits inside quotes, single or double:\n\n```python\ngreeting = \"Hello\"\nfarewell = 'Goodbye'\n```\n\nBoth forms work the same. Having two kinds of quotes is handy when the text itself contains a quote:\n\n```python\nmessage = \"It's a good day\"\nphrase = 'She said \"Hi\"'\n```\n\nDigits in quotes are also a string, not a number: `\"42\"` is text.\n\n## Methods: actions on a value\n\nA **method** is an action that belongs to a value. You call it with a dot after the value, followed by parentheses:\n\n```python\nname = \"ada lovelace\"\nprint(name.title())\n```\n\n```text\nAda Lovelace\n```\n\n`title()` made every word start with a capital letter. The dot says \"do this to `name`\", and the parentheses are the place where a method can receive extra information (here it needs none).\n\n## Changing case\n\n```python\nname = \"Ada Lovelace\"\nprint(name.upper())\nprint(name.lower())\n```\n\n```text\nADA LOVELACE\nada lovelace\n```\n\n- `title()` — Each Word Starts With A Capital Letter.\n- `upper()` — ALL LETTERS ARE CAPITAL.\n- `lower()` — all letters are small.\n\n`lower()` is very useful when you compare text: people may write \"YES\", \"Yes\" or \"yes\", but after `lower()` all of them look the same.\n\n## A method does not change the original\n\nMethods give you a **new** string; the old one stays as it was:\n\n```python\nword = \"python\"\nword.upper()\nprint(word)\n```\n\n```text\npython\n```\n\nTo keep the result, assign it back to the variable or store it in a new one:\n\n```python\nword = word.upper()\nprint(word)\n```\n\n```text\nPYTHON\n```\n\n## Key points\n\n- A string is text inside single or double quotes.\n- Use the other kind of quotes when the text contains a quote.\n- `\"42\"` in quotes is text, not a number.\n- A method is an action called with a dot: `text.upper()`.\n- `title()`, `upper()` and `lower()` change letter case.\n- A method returns a new string; assign it if you want to keep it.",
+    "kk": "# Мәтіндер (strings)\n\n**Мәтін** (string) — жазудың бір бөлігі. Аттар, хабарламалар, электрондық пошта мекенжайлары және тұтас сөйлемдер — мәтіндер. Python-да мәтін әрқашан тырнақшаның ішінде тұрады: дара немесе қос:\n\n```python\ngreeting = \"Hello\"\nfarewell = 'Goodbye'\n```\n\nЕкі түрі де бірдей жұмыс істейді. Екі түрлі тырнақшаның болуы мәтіннің өзінде тырнақша болғанда ыңғайлы:\n\n```python\nmessage = \"It's a good day\"\nphrase = 'She said \"Hi\"'\n```\n\nТырнақшадағы сандар да мәтін болады, сан емес: `\"42\"` — мәтін.\n\n## Әдістер: мәнге қолданылатын әрекеттер\n\n**Әдіс** (method) — мәнге тиесілі әрекет. Оны мәннен кейін нүкте қойып, артынан жақша жазып шақырамыз:\n\n```python\nname = \"ada lovelace\"\nprint(name.title())\n```\n\n```text\nAda Lovelace\n```\n\n`title()` әр сөздің бірінші әрпін бас әріп етті. Нүкте «мұны `name`-ге істе» дегенді білдіреді, ал жақша — әдіс қосымша ақпарат ала алатын орын (мұнда ол керек емес).\n\n## Әріп регистрін өзгерту\n\n```python\nname = \"Ada Lovelace\"\nprint(name.upper())\nprint(name.lower())\n```\n\n```text\nADA LOVELACE\nada lovelace\n```\n\n- `title()` — Әр Сөздің Бірінші Әрпі Бас Әріп.\n- `upper()` — БАРЛЫҚ ӘРІП БАС ӘРІП.\n- `lower()` — барлық әріп кіші әріп.\n\n`lower()` мәтінді салыстырғанда өте пайдалы: адамдар «YES», «Yes» немесе «yes» деп жазуы мүмкін, бірақ `lower()`-ден кейін бәрі бірдей көрінеді.\n\n## Әдіс түпнұсқаны өзгертпейді\n\nӘдіс **жаңа** мәтін береді; ескісі өзгеріссіз қалады:\n\n```python\nword = \"python\"\nword.upper()\nprint(word)\n```\n\n```text\npython\n```\n\nНәтижені сақтау үшін оны айнымалыға қайта меншіктеңіз немесе жаңа айнымалыда сақтаңыз:\n\n```python\nword = word.upper()\nprint(word)\n```\n\n```text\nPYTHON\n```\n\n## Негізгі тұжырымдар\n\n- Мәтін — дара немесе қос тырнақшадағы жазу.\n- Мәтіннің ішінде тырнақша болса, екінші түрлі тырнақшаны қолданыңыз.\n- Тырнақшадағы `\"42\"` — мәтін, сан емес.\n- Әдіс — нүкте арқылы шақырылатын әрекет: `text.upper()`.\n- `title()`, `upper()` және `lower()` әріп регистрін өзгертеді.\n- Әдіс жаңа мәтін қайтарады; сақтағыңыз келсе, оны меншіктеңіз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is a string?",
+      "kk": "Мәтін (string) дегеніміз не?"
+     },
+     "options": {
+      "en": [
+       "Text inside single or double quotes",
+       "A whole number",
+       "A kind of loop",
+       "A file on your computer"
+      ],
+      "kk": [
+       "Дара немесе қос тырнақшадағы жазу",
+       "Бүтін сан",
+       "Циклдің бір түрі",
+       "Компьютердегі файл"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A string is text. In Python it is written in quotes.",
+      "kk": "Мәтін — жазу. Python-да ол тырнақшада жазылады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line is valid Python for text that contains an apostrophe?",
+      "kk": "Апострофы бар мәтін үшін қай жол дұрыс Python?"
+     },
+     "options": {
+      "en": [
+       "'It's fine'",
+       "\"It's fine\"",
+       "\"It's fine'",
+       "'It''s fine"
+      ],
+      "kk": [
+       "'It's fine'",
+       "\"It's fine\"",
+       "\"It's fine'",
+       "'It''s fine"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Wrap the text in double quotes so the apostrophe does not end it.",
+      "kk": "Апостроф мәтінді аяқтамауы үшін, мәтінді қос тырнақшаға алыңыз."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"python\".upper())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"python\".upper())\n```"
+     },
+     "options": {
+      "en": [
+       "python",
+       "Python",
+       "PYTHON",
+       "upper"
+      ],
+      "kk": [
+       "python",
+       "Python",
+       "PYTHON",
+       "upper"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "upper() makes every letter capital.",
+      "kk": "upper() барлық әріпті бас әріп етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"ada lovelace\".title())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"ada lovelace\".title())\n```"
+     },
+     "options": {
+      "en": [
+       "ADA LOVELACE",
+       "ada lovelace",
+       "Ada lovelace",
+       "Ada Lovelace"
+      ],
+      "kk": [
+       "ADA LOVELACE",
+       "ada lovelace",
+       "Ada lovelace",
+       "Ada Lovelace"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "title() capitalizes the first letter of every word.",
+      "kk": "title() әр сөздің бірінші әрпін бас әріп етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"HELLO\".lower())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"HELLO\".lower())\n```"
+     },
+     "options": {
+      "en": [
+       "hello",
+       "HELLO",
+       "Hello",
+       "lower"
+      ],
+      "kk": [
+       "hello",
+       "HELLO",
+       "Hello",
+       "lower"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "lower() makes every letter small.",
+      "kk": "lower() барлық әріпті кіші әріп етеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Is \"42\" a number or a string?",
+      "kk": "\"42\" — сан ба, әлде мәтін бе?"
+     },
+     "options": {
+      "en": [
+       "A number, because it has only digits",
+       "A string, because it is in quotes",
+       "Both at the same time",
+       "Neither; it causes an error"
+      ],
+      "kk": [
+       "Сан, өйткені онда тек цифрлар бар",
+       "Мәтін, өйткені ол тырнақшада",
+       "Екеуі де бір мезгілде",
+       "Екеуі де емес; қате шығады"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Quotes make it text, even if it looks like a number.",
+      "kk": "Тырнақша оны мәтін етеді, сан сияқты көрінсе де."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ns = \"abc\"\ns.upper()\nprint(s)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ns = \"abc\"\ns.upper()\nprint(s)\n```"
+     },
+     "options": {
+      "en": [
+       "ABC",
+       "Abc",
+       "abc",
+       "Nothing"
+      ],
+      "kk": [
+       "ABC",
+       "Abc",
+       "abc",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The method returned a new string, but the result was not stored, so s stayed the same.",
+      "kk": "Әдіс жаңа мәтін қайтарды, бірақ нәтиже сақталмады, сондықтан s өзгермеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ns = \"abc\"\ns = s.upper()\nprint(s)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ns = \"abc\"\ns = s.upper()\nprint(s)\n```"
+     },
+     "options": {
+      "en": [
+       "abc",
+       "Abc",
+       "s",
+       "ABC"
+      ],
+      "kk": [
+       "abc",
+       "Abc",
+       "s",
+       "ABC"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The new string was assigned back to s, so s now holds ABC.",
+      "kk": "Жаңа мәтін s-ке қайта меншіктелді, сондықтан s енді ABC ұстайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does the dot mean in text.upper()?",
+      "kk": "text.upper() ішіндегі нүкте нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "Call the method upper on the value in text",
+       "End the sentence",
+       "Multiply text by upper",
+       "Make text a decimal number"
+      ],
+      "kk": [
+       "text ішіндегі мәнге upper әдісін шақыр",
+       "Сөйлемді аяқта",
+       "text-ті upper-ге көбейт",
+       "text-ті ондық санға айналдыр"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The dot connects a value with a method that works on it.",
+      "kk": "Нүкте мәнді оған жұмыс істейтін әдіспен байланыстырады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is lower() helpful when you compare answers such as YES, Yes and yes?",
+      "kk": "YES, Yes және yes сияқты жауаптарды салыстырғанда lower() не үшін пайдалы?"
+     },
+     "options": {
+      "en": [
+       "It deletes wrong answers",
+       "It makes all of them the same, so they can be compared easily",
+       "It translates the text",
+       "It counts the letters"
+      ],
+      "kk": [
+       "Қате жауаптарды жояды",
+       "Олардың бәрін бірдей етеді, сондықтан оларды оңай салыстыруға болады",
+       "Мәтінді аударады",
+       "Әріптерді санайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "After lower(), all three spellings become yes.",
+      "kk": "lower()-ден кейін үш жазылу да yes болады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch02-strings-1",
+     "title": {
+      "en": "Title case",
+      "kk": "Бас әріптермен"
+     },
+     "statement": {
+      "legend": {
+       "en": "A variable `name` holds the text ada lovelace in small letters. Print it so that every word starts with a capital letter.",
+       "kk": "`name` айнымалысында ada lovelace мәтіні кіші әріптермен тұр. Оны әр сөз бас әріппен басталатындай етіп шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nAda Lovelace\n```",
+       "kk": "Шығарыңыз:\n\n```text\nAda Lovelace\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Ada Lovelace"
+      }
+     ],
+     "solution": "name = \"ada lovelace\"\nprint(name.title())\n"
+    },
+    {
+     "id": "pcc-ch02-strings-2",
+     "title": {
+      "en": "Three cases",
+      "kk": "Үш регистр"
+     },
+     "statement": {
+      "legend": {
+       "en": "A variable `word` holds PyThOn. Print it in capital letters, then in small letters, then in title case, each on its own line.",
+       "kk": "`word` айнымалысында PyThOn тұр. Оны алдымен бас әріптермен, содан кейін кіші әріптермен, содан кейін title регистрімен шығарыңыз, әрқайсысын жеке жолға."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print three lines:\n\n```text\nPYTHON\npython\nPython\n```",
+       "kk": "Үш жол шығарыңыз:\n\n```text\nPYTHON\npython\nPython\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "PYTHON\npython\nPython"
+      }
+     ],
+     "solution": "word = \"PyThOn\"\nprint(word.upper())\nprint(word.lower())\nprint(word.title())\n"
+    },
+    {
+     "id": "pcc-ch02-strings-3",
+     "title": {
+      "en": "Quotes inside text",
+      "kk": "Мәтіндегі тырнақша"
+     },
+     "statement": {
+      "legend": {
+       "en": "Print two lines whose text contains quotes: one with an apostrophe and one with double quotes. Choose the right kind of quotes for each string.",
+       "kk": "Мәтінінде тырнақша бар екі жол шығарыңыз: бірінде апостроф, екіншісінде қос тырнақша. Әр мәтінге дұрыс тырнақша түрін таңдаңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nIt's a good day\nShe said \"Hi\"\n```",
+       "kk": "Шығарыңыз:\n\n```text\nIt's a good day\nShe said \"Hi\"\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "It's a good day\nShe said \"Hi\""
+      }
+     ],
+     "solution": "print(\"It's a good day\")\nprint('She said \"Hi\"')\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch02-using-strings",
+   "title": {
+    "en": "Joining strings and cleaning text",
+    "kk": "Мәтіндерді біріктіру және тазалау"
+   },
+   "theory": {
+    "en": "# Joining strings and cleaning text\n\n## Putting variables inside text: f-strings\n\nOften you want to build a sentence from pieces. Put the letter `f` before the opening quote and write variable names inside curly braces:\n\n```python\nfirst_name = \"ada\"\nlast_name = \"lovelace\"\nfull_name = f\"{first_name} {last_name}\"\nprint(full_name)\n```\n\n```text\nada lovelace\n```\n\nPython replaces each `{...}` with the real value. You can call methods inside the braces too:\n\n```python\nprint(f\"Hello, {full_name.title()}!\")\n```\n\n```text\nHello, Ada Lovelace!\n```\n\nYou can also join strings with `+`:\n\n```python\nprint(\"Hello, \" + \"Ada\")\n```\n\n```text\nHello, Ada\n```\n\nf-strings are usually clearer than `+`, so prefer them.\n\n## New lines and tabs\n\nTwo special symbols can sit inside a string:\n\n- `\\n` starts a new line;\n- `\\t` adds a tab (a wide space).\n\n```python\nprint(\"Languages:\\nPython\\nC++\")\n```\n\n```text\nLanguages:\nPython\nC++\n```\n\n## Whitespace\n\n**Whitespace** means spaces, tabs and line breaks. Extra spaces at the edges of a text are invisible, yet they matter: `\"python\"` and `\"python \"` are different strings. Three methods remove them:\n\n```python\ntext = \"  python  \"\nprint(f\"[{text.rstrip()}]\")\nprint(f\"[{text.lstrip()}]\")\nprint(f\"[{text.strip()}]\")\n```\n\n```text\n[  python]\n[python  ]\n[python]\n```\n\n`rstrip()` removes spaces on the right, `lstrip()` on the left and `strip()` on both sides. Brackets in the output help us to see where the text really ends.\n\n## Removing a prefix or a suffix\n\n```python\nurl = \"https://python.org\"\nprint(url.removeprefix(\"https://\"))\n```\n\n```text\npython.org\n```\n\n`removesuffix()` works the same way for the end of a string.\n\n## Avoiding quote errors\n\nQuotes must match. If you open a string with `\"`, close it with `\"`. The apostrophe is the classic trap: in `'Python isn't hard'` the apostrophe ends the string too early and Python reports a `SyntaxError`. Wrap such text in double quotes: `\"Python isn't hard\"`.\n\n## Key points\n\n- `f\"... {variable} ...\"` puts values into text; it is the clearest way to build messages.\n- `+` joins strings, but only strings (numbers must be converted first, see the next topics).\n- `\\n` is a new line and `\\t` is a tab.\n- `strip()`, `lstrip()` and `rstrip()` remove spaces from the edges.\n- `removeprefix()` and `removesuffix()` cut a known start or end.\n- Quotes must match; use the other kind of quotes around text with an apostrophe.",
+    "kk": "# Мәтіндерді біріктіру және тазалау\n\n## Айнымалыларды мәтінге қою: f-мәтіндер\n\nКөбіне бөліктерден сөйлем құрастыру керек болады. Ашатын тырнақшаның алдына `f` әрпін қойып, айнымалы аттарын ирек жақшаның ішіне жазыңыз:\n\n```python\nfirst_name = \"ada\"\nlast_name = \"lovelace\"\nfull_name = f\"{first_name} {last_name}\"\nprint(full_name)\n```\n\n```text\nada lovelace\n```\n\nPython әр `{...}` орнына нақты мәнді қояды. Ирек жақшаның ішінде әдістерді де шақыруға болады:\n\n```python\nprint(f\"Hello, {full_name.title()}!\")\n```\n\n```text\nHello, Ada Lovelace!\n```\n\nМәтіндерді `+` арқылы да біріктіруге болады:\n\n```python\nprint(\"Hello, \" + \"Ada\")\n```\n\n```text\nHello, Ada\n```\n\nf-мәтіндер әдетте `+`-тан түсініктірек, сондықтан оларды таңдаңыз.\n\n## Жаңа жол мен табуляция\n\nМәтіннің ішінде екі ерекше белгі тұра алады:\n\n- `\\n` — жаңа жолдың басы;\n- `\\t` — табуляция (кең бос орын).\n\n```python\nprint(\"Languages:\\nPython\\nC++\")\n```\n\n```text\nLanguages:\nPython\nC++\n```\n\n## Бос таңбалар (whitespace)\n\n**Whitespace** — бос орындар, табуляциялар және жол үзілімдері. Мәтіннің шетіндегі артық бос орындар көрінбейді, бірақ маңызды: `\"python\"` және `\"python \"` — әртүрлі мәтіндер. Оларды үш әдіс жояды:\n\n```python\ntext = \"  python  \"\nprint(f\"[{text.rstrip()}]\")\nprint(f\"[{text.lstrip()}]\")\nprint(f\"[{text.strip()}]\")\n```\n\n```text\n[  python]\n[python  ]\n[python]\n```\n\n`rstrip()` оң жақтағы бос орындарды, `lstrip()` сол жақтағыны, `strip()` екі жақтағыны да алып тастайды. Шығыстағы жақшалар мәтіннің шын мәнінде қайда аяқталатынын көруге көмектеседі.\n\n## Префикс немесе суффикс алып тастау\n\n```python\nurl = \"https://python.org\"\nprint(url.removeprefix(\"https://\"))\n```\n\n```text\npython.org\n```\n\n`removesuffix()` мәтіннің соңына қатысты дәл солай жұмыс істейді.\n\n## Тырнақша қателерінен аулақ болу\n\nТырнақшалар сәйкес болуы керек. Мәтінді `\"` деп ашсаңыз, `\"` деп жабыңыз. Апостроф — классикалық тұзақ: `'Python isn't hard'` ішінде апостроф мәтінді ерте аяқтап қояды, ал Python `SyntaxError` туралы хабарлайды. Мұндай мәтінді қос тырнақшаға алыңыз: `\"Python isn't hard\"`.\n\n## Негізгі тұжырымдар\n\n- `f\"... {айнымалы} ...\"` мәндерді мәтінге қояды; бұл хабарлама құрастырудың ең түсінікті жолы.\n- `+` мәтіндерді біріктіреді, бірақ тек мәтіндерді (сандарды алдымен түрлендіру керек, келесі тақырыптарда көреміз).\n- `\\n` — жаңа жол, `\\t` — табуляция.\n- `strip()`, `lstrip()` және `rstrip()` шеттегі бос орындарды алып тастайды.\n- `removeprefix()` және `removesuffix()` белгілі басын немесе соңын қияды.\n- Тырнақшалар сәйкес болуы керек; апострофы бар мәтінге екінші түрлі тырнақша қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does the letter f before a string's opening quote do?",
+      "kk": "Мәтіннің ашатын тырнақшасының алдындағы f әрпі не істейді?"
+     },
+     "options": {
+      "en": [
+       "It makes the text faster",
+       "It lets you put variables inside curly braces in the text",
+       "It makes the text a number",
+       "It deletes the text"
+      ],
+      "kk": [
+       "Мәтінді жылдамырақ етеді",
+       "Мәтіннің ішінде ирек жақшаға айнымалылар қоюға мүмкіндік береді",
+       "Мәтінді санға айналдырады",
+       "Мәтінді жояды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "An f-string replaces {name} with the value of the variable.",
+      "kk": "f-мәтін {name} орнына айнымалының мәнін қояды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nname = \"Ali\"\nprint(f\"Hello, {name}!\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nname = \"Ali\"\nprint(f\"Hello, {name}!\")\n```"
+     },
+     "options": {
+      "en": [
+       "Hello, Ali!",
+       "Hello, {name}!",
+       "Hello, name!",
+       "Hello, !"
+      ],
+      "kk": [
+       "Hello, Ali!",
+       "Hello, {name}!",
+       "Hello, name!",
+       "Hello, !"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "{name} is replaced by the value Ali.",
+      "kk": "{name} орнына Ali мәні қойылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"Hello, \" + \"Ali\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"Hello, \" + \"Ali\")\n```"
+     },
+     "options": {
+      "en": [
+       "Hello,Ali",
+       "Hello, + Ali",
+       "Hello, Ali",
+       "HelloAli"
+      ],
+      "kk": [
+       "Hello,Ali",
+       "Hello, + Ali",
+       "Hello, Ali",
+       "HelloAli"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "+ joins the two strings; the space is part of the first one.",
+      "kk": "+ екі мәтінді біріктіреді; бос орын бірінші мәтіннің құрамында."
+     }
+    },
+    {
+     "q": {
+      "en": "What does \\n do inside a string?",
+      "kk": "Мәтіннің ішіндегі \\n не істейді?"
+     },
+     "options": {
+      "en": [
+       "Deletes the next letter",
+       "Writes the letter n",
+       "Adds a tab",
+       "Starts a new line"
+      ],
+      "kk": [
+       "Келесі әріпті жояды",
+       "n әрпін жазады",
+       "Табуляция қосады",
+       "Жаңа жолдан бастайды"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "\\n is the new line symbol.",
+      "kk": "\\n — жаңа жол белгісі."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does this print?\n\n```python\nprint(\"A\\nB\")\n```",
+      "kk": "Бұл неше жол шығарады?\n\n```python\nprint(\"A\\nB\")\n```"
+     },
+     "options": {
+      "en": [
+       "One line",
+       "Two lines",
+       "Three lines",
+       "No lines"
+      ],
+      "kk": [
+       "Бір жол",
+       "Екі жол",
+       "Үш жол",
+       "Ешбір жол"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "\\n splits the output into two lines: A and B.",
+      "kk": "\\n шығысты екі жолға бөледі: A және B."
+     }
+    },
+    {
+     "q": {
+      "en": "Which method removes spaces from both ends of a string?",
+      "kk": "Қай әдіс мәтіннің екі шетіндегі бос орындарды алып тастайды?"
+     },
+     "options": {
+      "en": [
+       "lower()",
+       "title()",
+       "strip()",
+       "upper()"
+      ],
+      "kk": [
+       "lower()",
+       "title()",
+       "strip()",
+       "upper()"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "strip() removes whitespace from the left and from the right.",
+      "kk": "strip() сол және оң жақтағы бос таңбаларды алып тастайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntext = \"  hi  \"\nprint(f\"[{text.lstrip()}]\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntext = \"  hi  \"\nprint(f\"[{text.lstrip()}]\")\n```"
+     },
+     "options": {
+      "en": [
+       "[hi]",
+       "[  hi  ]",
+       "[  hi]",
+       "[hi  ]"
+      ],
+      "kk": [
+       "[hi]",
+       "[  hi  ]",
+       "[  hi]",
+       "[hi  ]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "lstrip() removes spaces only on the left, so the two spaces on the right stay.",
+      "kk": "lstrip() бос орындарды тек сол жақтан алады, сондықтан оң жақтағы екі бос орын қалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"https://site.org\".removeprefix(\"https://\"))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"https://site.org\".removeprefix(\"https://\"))\n```"
+     },
+     "options": {
+      "en": [
+       "site.org",
+       "https://site.org",
+       "https://",
+       "removeprefix"
+      ],
+      "kk": [
+       "site.org",
+       "https://site.org",
+       "https://",
+       "removeprefix"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "removeprefix() cuts the given start off the string.",
+      "kk": "removeprefix() берілген басын мәтіннен қияды."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line causes a SyntaxError because of quotes?",
+      "kk": "Қай жол тырнақша салдарынан SyntaxError береді?"
+     },
+     "options": {
+      "en": [
+       "print(\"It isn't hard\")",
+       "print('It isn\\'t hard')",
+       "print('It isn't hard')",
+       "print(\"It is hard\")"
+      ],
+      "kk": [
+       "print(\"It isn't hard\")",
+       "print('It isn\\'t hard')",
+       "print('It isn't hard')",
+       "print(\"It is hard\")"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The apostrophe ends the single-quoted string too early.",
+      "kk": "Апостроф дара тырнақшалы мәтінді ерте аяқтап қояды."
+     }
+    },
+    {
+     "q": {
+      "en": "Why are f-strings usually better than joining with + ?",
+      "kk": "f-мәтіндер неге әдетте + арқылы біріктіруден жақсы?"
+     },
+     "options": {
+      "en": [
+       "They are clearer and you do not have to join pieces by hand",
+       "They run on every computer ever made",
+       "They can never contain spaces",
+       "They make numbers disappear"
+      ],
+      "kk": [
+       "Олар түсініктірек және бөліктерді қолмен біріктірудің қажеті жоқ",
+       "Олар бұрын жасалған әрбір компьютерде жұмыс істейді",
+       "Оларда ешқашан бос орын болмайды",
+       "Олар сандарды жоғалтады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "In an f-string you see the whole sentence at once.",
+      "kk": "f-мәтінде сіз бүкіл сөйлемді бірден көресіз."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch02-using-strings-1",
+     "title": {
+      "en": "A personal greeting",
+      "kk": "Жеке сәлемдесу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Variables `first_name` and `last_name` hold ada and lovelace. Use an f-string and the `title()` method to print a greeting.",
+       "kk": "`first_name` және `last_name` айнымалыларында ada және lovelace тұр. f-мәтін мен `title()` әдісін қолданып, сәлемдесуді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nHello, Ada Lovelace!\n```",
+       "kk": "Шығарыңыз:\n\n```text\nHello, Ada Lovelace!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello, Ada Lovelace!"
+      }
+     ],
+     "solution": "first_name = \"ada\"\nlast_name = \"lovelace\"\nprint(f\"Hello, {first_name.title()} {last_name.title()}!\")\n"
+    },
+    {
+     "id": "pcc-ch02-using-strings-2",
+     "title": {
+      "en": "One print, four lines",
+      "kk": "Бір print, төрт жол"
+     },
+     "statement": {
+      "legend": {
+       "en": "Use only one `print` call and the `\\n` symbol to show four lines.",
+       "kk": "Төрт жол көрсету үшін тек бір `print` шақыруын және `\\n` белгісін қолданыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nLanguages:\nPython\nC++\nJava\n```",
+       "kk": "Шығарыңыз:\n\n```text\nLanguages:\nPython\nC++\nJava\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Languages:\nPython\nC++\nJava"
+      }
+     ],
+     "solution": "print(\"Languages:\\nPython\\nC++\\nJava\")\n"
+    },
+    {
+     "id": "pcc-ch02-using-strings-3",
+     "title": {
+      "en": "Clean the address",
+      "kk": "Мекенжайды тазалау"
+     },
+     "statement": {
+      "legend": {
+       "en": "The variable `url` contains spaces at both ends and the prefix `https://`. Remove the spaces and the prefix, then print the result.",
+       "kk": "`url` айнымалысының екі шетінде бос орындар және `https://` префиксі бар. Бос орындар мен префиксті алып тастап, нәтижені шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\npython.org\n```",
+       "kk": "Шығарыңыз:\n\n```text\npython.org\n```"
+      }
+     },
+     "starter": "url = \"  https://python.org  \"\n",
+     "cases": [
+      {
+       "input": "",
+       "output": "python.org"
+      }
+     ],
+     "solution": "url = \"  https://python.org  \"\nprint(url.strip().removeprefix(\"https://\"))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch02-numbers",
+   "title": {
+    "en": "Numbers",
+    "kk": "Сандар"
+   },
+   "theory": {
+    "en": "# Numbers\n\n## Integers\n\nWhole numbers, positive or negative, are **integers**: `5`, `0`, `-12`. Python calculates with them like a calculator, using `+`, `-`, `*` (multiply), `/` (divide) and `**` (power):\n\n```python\nprint(2 + 3)\nprint(7 - 10)\nprint(4 * 5)\nprint(2 ** 3)\n```\n\n```text\n5\n-3\n20\n8\n```\n\nThe order of operations is the same as in mathematics: power first, then multiplication and division, then addition and subtraction. Use parentheses to choose the order yourself:\n\n```python\nprint(2 + 3 * 4)\nprint((2 + 3) * 4)\n```\n\n```text\n14\n20\n```\n\n## Floats\n\nA number with a decimal point is a **float**: `3.14`, `0.5`, `2.0`. The division `/` always gives a float, even when the result looks whole:\n\n```python\nprint(10 / 2)\nprint(7 / 2)\nprint(1 + 2.0)\n```\n\n```text\n5.0\n3.5\n3.0\n```\n\nWhen an integer and a float meet in one calculation, the result is a float.\n\nOne surprise that exists in every programming language: computers keep decimals in binary form, and some of them cannot be stored exactly.\n\n```python\nprint(0.1 + 0.2)\n```\n\n```text\n0.30000000000000004\n```\n\nDo not panic. The error is microscopic, and later you will learn how to round results.\n\n## Underscores in long numbers\n\nUnderscores make big numbers easier to read. Python ignores them:\n\n```python\npopulation = 19_000_000\nprint(population)\n```\n\n```text\n19000000\n```\n\n## Several variables in one line\n\n```python\nwidth, height = 8, 3\nx = y = z = 0\n```\n\nThe values go to the names in order: `width` becomes 8 and `height` becomes 3.\n\n## Constants\n\nA **constant** is a value that should never change. Python has no special tool for it, so programmers agree to write the name in **capital letters**:\n\n```python\nMAX_USERS = 100\n```\n\nIt is a promise to other programmers: do not change this value.\n\n## Numbers and text together\n\nYou cannot join text and a number with `+`:\n\n```python\nage = 17\nprint(\"Age: \" + age)\n```\n\n```text\nTypeError: can only concatenate str (not \"int\") to str\n```\n\nConvert the number to text with `str()`, or use an f-string:\n\n```python\nprint(\"Age: \" + str(age))\nprint(f\"Age: {age}\")\n```\n\n```text\nAge: 17\nAge: 17\n```\n\n## Key points\n\n- Integers are whole numbers; floats have a decimal point.\n- Operators: `+`, `-`, `*`, `/`, `**`; parentheses change the order.\n- `/` always returns a float.\n- Decimals can show tiny inexact digits, such as `0.30000000000000004`.\n- `19_000_000` is the same as `19000000`.\n- `a, b = 1, 2` assigns several variables at once.\n- Constants are written in CAPITAL_LETTERS by convention.\n- Use `str()` or an f-string to put a number into text.",
+    "kk": "# Сандар\n\n## Бүтін сандар\n\nОң немесе теріс бүтін сандар — **бүтін сандар** (integer): `5`, `0`, `-12`. Python олармен калькулятор сияқты есептейді: `+`, `-`, `*` (көбейту), `/` (бөлу) және `**` (дәреже):\n\n```python\nprint(2 + 3)\nprint(7 - 10)\nprint(4 * 5)\nprint(2 ** 3)\n```\n\n```text\n5\n-3\n20\n8\n```\n\nАмалдардың реті математикадағыдай: алдымен дәреже, сосын көбейту мен бөлу, сосын қосу мен азайту. Ретті өзіңіз таңдау үшін жақша қолданыңыз:\n\n```python\nprint(2 + 3 * 4)\nprint((2 + 3) * 4)\n```\n\n```text\n14\n20\n```\n\n## Бөлшек сандар\n\nОндық үтірі (нүктесі) бар сан — **бөлшек сан** (float): `3.14`, `0.5`, `2.0`. Бөлу `/` нәтиже бүтін сияқты көрінсе де, әрқашан float береді:\n\n```python\nprint(10 / 2)\nprint(7 / 2)\nprint(1 + 2.0)\n```\n\n```text\n5.0\n3.5\n3.0\n```\n\nБір есепте бүтін сан мен бөлшек сан кездессе, нәтиже бөлшек сан болады.\n\nБарлық бағдарламалау тілінде бар бір тосын жайт: компьютерлер ондық бөлшектерді екілік түрде сақтайды, ал олардың кейбірін дәл сақтау мүмкін емес.\n\n```python\nprint(0.1 + 0.2)\n```\n\n```text\n0.30000000000000004\n```\n\nҮрейленбеңіз. Қате микроскопиялық, ал нәтижені қалай дөңгелектеуді кейін үйренесіз.\n\n## Ұзын сандардағы төменгі сызық\n\nТөменгі сызық үлкен сандарды оқуды жеңілдетеді. Python оларды елемейді:\n\n```python\npopulation = 19_000_000\nprint(population)\n```\n\n```text\n19000000\n```\n\n## Бір жолда бірнеше айнымалы\n\n```python\nwidth, height = 8, 3\nx = y = z = 0\n```\n\nМәндер аттарға ретімен беріледі: `width` 8 болады, `height` 3 болады.\n\n## Тұрақтылар\n\n**Тұрақты** (constant) — ешқашан өзгермеуі керек мән. Python-да ол үшін арнайы құрал жоқ, сондықтан бағдарламашылар атты **бас әріптермен** жазуға келіседі:\n\n```python\nMAX_USERS = 100\n```\n\nБұл — басқа бағдарламашыларға берілген уәде: бұл мәнді өзгертпеңіз.\n\n## Сандар мен мәтін бірге\n\nМәтін мен санды `+` арқылы біріктіруге болмайды:\n\n```python\nage = 17\nprint(\"Age: \" + age)\n```\n\n```text\nTypeError: can only concatenate str (not \"int\") to str\n```\n\nСанды `str()` арқылы мәтінге айналдырыңыз немесе f-мәтін қолданыңыз:\n\n```python\nprint(\"Age: \" + str(age))\nprint(f\"Age: {age}\")\n```\n\n```text\nAge: 17\nAge: 17\n```\n\n## Негізгі тұжырымдар\n\n- Бүтін сандар — бүтін мәндер; бөлшек сандарда ондық нүкте бар.\n- Амалдар: `+`, `-`, `*`, `/`, `**`; жақша ретті өзгертеді.\n- `/` әрқашан бөлшек сан қайтарады.\n- Ондық бөлшектерде `0.30000000000000004` сияқты ұсақ дәлсіздік болуы мүмкін.\n- `19_000_000` және `19000000` — бірдей.\n- `a, b = 1, 2` бірнеше айнымалыны бірден меншіктейді.\n- Тұрақтылар келісім бойынша БАС_ӘРІППЕН жазылады.\n- Санды мәтінге қою үшін `str()` немесе f-мәтін қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `2 + 3 * 4` give?",
+      "kk": "`2 + 3 * 4` қандай нәтиже береді?"
+     },
+     "options": {
+      "en": [
+       "20",
+       "24",
+       "14",
+       "9"
+      ],
+      "kk": [
+       "20",
+       "24",
+       "14",
+       "9"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Multiplication goes first: 3 * 4 = 12, then 2 + 12 = 14.",
+      "kk": "Алдымен көбейту: 3 * 4 = 12, сосын 2 + 12 = 14."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `2 ** 3` give?",
+      "kk": "`2 ** 3` қандай нәтиже береді?"
+     },
+     "options": {
+      "en": [
+       "8",
+       "6",
+       "5",
+       "9"
+      ],
+      "kk": [
+       "8",
+       "6",
+       "5",
+       "9"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "** is the power operator: 2 * 2 * 2 = 8.",
+      "kk": "** — дәреже амалы: 2 * 2 * 2 = 8."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `print(10 / 2)` show?",
+      "kk": "`print(10 / 2)` не көрсетеді?"
+     },
+     "options": {
+      "en": [
+       "5",
+       "5.0",
+       "2",
+       "20"
+      ],
+      "kk": [
+       "5",
+       "5.0",
+       "2",
+       "20"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The division / always returns a float.",
+      "kk": "Бөлу / әрқашан float қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `(2 + 3) * 4` give?",
+      "kk": "`(2 + 3) * 4` қандай нәтиже береді?"
+     },
+     "options": {
+      "en": [
+       "14",
+       "9",
+       "24",
+       "20"
+      ],
+      "kk": [
+       "14",
+       "9",
+       "24",
+       "20"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The parentheses make the addition go first: 5 * 4 = 20.",
+      "kk": "Жақша қосуды алдымен орындатады: 5 * 4 = 20."
+     }
+    },
+    {
+     "q": {
+      "en": "Which value is a float?",
+      "kk": "Қай мән float (бөлшек сан)?"
+     },
+     "options": {
+      "en": [
+       "3.0",
+       "3",
+       "\"3.0\"",
+       "three"
+      ],
+      "kk": [
+       "3.0",
+       "3",
+       "\"3.0\"",
+       "three"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A number with a decimal point is a float. \"3.0\" in quotes is text.",
+      "kk": "Ондық нүктесі бар сан — float. Тырнақшадағы \"3.0\" — мәтін."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `print(0.1 + 0.2)` show?",
+      "kk": "`print(0.1 + 0.2)` не көрсетеді?"
+     },
+     "options": {
+      "en": [
+       "0.3",
+       "0.30000000000000004",
+       "0.2",
+       "An error"
+      ],
+      "kk": [
+       "0.3",
+       "0.30000000000000004",
+       "0.2",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Some decimals cannot be stored exactly in a computer, so a tiny difference appears.",
+      "kk": "Кейбір ондық бөлшектерді компьютерде дәл сақтау мүмкін емес, сондықтан ұсақ айырмашылық пайда болады."
+     }
+    },
+    {
+     "q": {
+      "en": "How does Python read `1_000_000`?",
+      "kk": "Python `1_000_000` дегенді қалай оқиды?"
+     },
+     "options": {
+      "en": [
+       "As the number 1",
+       "As the text 1.000.000",
+       "As an error",
+       "As the number 1000000"
+      ],
+      "kk": [
+       "1 саны ретінде",
+       "1.000.000 мәтіні ретінде",
+       "Қате ретінде",
+       "1000000 саны ретінде"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Underscores are ignored; they only help people to read long numbers.",
+      "kk": "Төменгі сызықтар елеусіз қалады; олар ұзын сандарды оқуға ғана көмектеседі."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `y` after this line?\n\n```python\nx, y = 4, 7\n```",
+      "kk": "Бұл жолдан кейін `y` неге тең?\n\n```python\nx, y = 4, 7\n```"
+     },
+     "options": {
+      "en": [
+       "4",
+       "11",
+       "7",
+       "An error"
+      ],
+      "kk": [
+       "4",
+       "11",
+       "7",
+       "Қате"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The values are assigned in order: x gets 4 and y gets 7.",
+      "kk": "Мәндер ретімен меншіктеледі: x 4 алады, y 7 алады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which name follows the convention for a constant?",
+      "kk": "Қай ат тұрақты үшін келісімге сәйкес?"
+     },
+     "options": {
+      "en": [
+       "MAX_USERS",
+       "maxUsers",
+       "max users",
+       "max-users"
+      ],
+      "kk": [
+       "MAX_USERS",
+       "maxUsers",
+       "max users",
+       "max-users"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Constants are written in capital letters with underscores.",
+      "kk": "Тұрақтылар төменгі сызығы бар бас әріптермен жазылады."
+     }
+    },
+    {
+     "q": {
+      "en": "`age = 17`. Which line prints Age: 17 without an error?",
+      "kk": "`age = 17`. Қай жол қатесіз Age: 17 шығарады?"
+     },
+     "options": {
+      "en": [
+       "print(\"Age: \" - age)",
+       "print(\"Age: \" * age)",
+       "print(\"Age: \" + str(age))",
+       "print(Age: age)"
+      ],
+      "kk": [
+       "print(\"Age: \" - age)",
+       "print(\"Age: \" * age)",
+       "print(\"Age: \" + str(age))",
+       "print(Age: age)"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "str(age) turns the number into text, so + can join the two strings.",
+      "kk": "str(age) санды мәтінге айналдырады, сондықтан + екі мәтінді біріктіре алады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch02-numbers-1",
+     "title": {
+      "en": "Order of operations",
+      "kk": "Амалдар реті"
+     },
+     "statement": {
+      "legend": {
+       "en": "Calculate 7 multiplied by the sum of 3 and 2, minus 4, and print the result.",
+       "kk": "3 пен 2-нің қосындысын 7-ге көбейтіп, 4-ті азайтыңыз да, нәтижені шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print one number.",
+       "kk": "Бір сан шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "31"
+      }
+     ],
+     "solution": "print(7 * (3 + 2) - 4)\n"
+    },
+    {
+     "id": "pcc-ch02-numbers-2",
+     "title": {
+      "en": "Four operations",
+      "kk": "Төрт амал"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create variables `a = 12` and `b = 5`. Print their sum, difference, product and quotient, each on its own line.",
+       "kk": "`a = 12` және `b = 5` айнымалыларын жасаңыз. Олардың қосындысын, айырмасын, көбейтіндісін және бөліндісін шығарыңыз, әрқайсысын жеке жолға."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print four lines:\n\n```text\n17\n7\n60\n2.4\n```",
+       "kk": "Төрт жол шығарыңыз:\n\n```text\n17\n7\n60\n2.4\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "17\n7\n60\n2.4"
+      }
+     ],
+     "solution": "a = 12\nb = 5\nprint(a + b)\nprint(a - b)\nprint(a * b)\nprint(a / b)\n"
+    },
+    {
+     "id": "pcc-ch02-numbers-3",
+     "title": {
+      "en": "A rectangle",
+      "kk": "Тіктөртбұрыш"
+     },
+     "statement": {
+      "legend": {
+       "en": "Use multiple assignment: `width, height = 8, 3`. Print the area of the rectangle, then its perimeter.",
+       "kk": "Көп меншіктеуді қолданыңыз: `width, height = 8, 3`. Тіктөртбұрыштың ауданын, содан кейін периметрін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print two lines:\n\n```text\n24\n22\n```",
+       "kk": "Екі жол шығарыңыз:\n\n```text\n24\n22\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "24\n22"
+      }
+     ],
+     "solution": "width, height = 8, 3\nprint(width * height)\nprint(2 * (width + height))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch02-comments",
+   "title": {
+    "en": "Comments",
+    "kk": "Түсініктемелер"
+   },
+   "theory": {
+    "en": "# Comments\n\nA **comment** is a note for people. Python ignores everything after the `#` sign up to the end of the line:\n\n```python\n# Say hello to the world\nprint(\"Hello, world!\")\n```\n\n```text\nHello, world!\n```\n\nThe comment line does nothing; only the `print` runs. A comment can also sit at the end of a code line:\n\n```python\nprint(\"Hi\")  # a short greeting\n```\n\n## What should a comment say?\n\nGood comments explain **why** you did something, or describe an important idea that is not obvious from the code. Bad comments just repeat the code:\n\n```python\nx = x + 1   # add one to x\n```\n\nThis comment adds nothing: anyone can see that. Compare:\n\n```python\nattempts = attempts + 1   # the user has three tries in total\n```\n\nHere the comment gives a reason that the code cannot show.\n\nThe best way to need fewer comments is to choose clear names and write simple code. Then the code explains itself, and comments are left for the real surprises.\n\n## Comments for the top of a program\n\nIt is a good habit to start a file with one or two lines that say what the program does and, perhaps, who wrote it:\n\n```python\n# Greeting program\n# Prints a welcome message for new students\nprint(\"Welcome!\")\n```\n\nFor a longer note, start every line with `#`.\n\n## Commenting out code\n\nPutting `#` in front of a line **switches it off** without deleting it. Programmers do this to test their program without a line, or to keep an old idea:\n\n```python\nprint(\"One\")\n# print(\"Two\")\nprint(\"Three\")\n```\n\n```text\nOne\nThree\n```\n\n## Keep comments up to date\n\nIf the code changes but the comment does not, the comment starts to lie, and a wrong comment is worse than no comment. When you change code, check the comment next to it.\n\n## Key points\n\n- A comment starts with `#`; Python ignores it.\n- Comments explain why, not what.\n- Clear names reduce the need for comments.\n- `#` in front of a line switches that line off (commenting out).\n- Outdated comments mislead readers; update them with the code.",
+    "kk": "# Түсініктемелер\n\n**Түсініктеме** (comment) — адамдарға арналған жазба. Python `#` белгісінен кейінгі жол соңына дейінгінің бәрін елемейді:\n\n```python\n# Say hello to the world\nprint(\"Hello, world!\")\n```\n\n```text\nHello, world!\n```\n\nТүсініктеме жолы ештеңе істемейді; тек `print` орындалады. Түсініктеме код жолының соңында да тұра алады:\n\n```python\nprint(\"Hi\")  # a short greeting\n```\n\n## Түсініктемеде не жазылу керек?\n\nЖақсы түсініктеме бір нәрсені **неліктен** істегеніңізді түсіндіреді немесе коддан көрінбейтін маңызды идеяны сипаттайды. Жаман түсініктеме кодты жай қайталайды:\n\n```python\nx = x + 1   # add one to x\n```\n\nБұл түсініктеме ештеңе қоспайды: мұны кез келген адам көреді. Салыстырыңыз:\n\n```python\nattempts = attempts + 1   # the user has three tries in total\n```\n\nМұнда түсініктеме код көрсете алмайтын себепті береді.\n\nТүсініктеме аз қажет болуы үшін ең жақсы жол — анық атаулар таңдап, қарапайым код жазу. Сонда код өзін өзі түсіндіреді, ал түсініктемелер шынайы тосын жайттарға қалады.\n\n## Бағдарламаның басындағы түсініктемелер\n\nФайлды бағдарламаның не істейтінін (және, мүмкін, кім жазғанын) айтатын бір-екі жолмен бастау — жақсы әдет:\n\n```python\n# Greeting program\n# Prints a welcome message for new students\nprint(\"Welcome!\")\n```\n\nҰзынырақ жазба үшін әр жолды `#` белгісімен бастаңыз.\n\n## Кодты түсініктемеге айналдыру\n\nЖолдың алдына `#` қою оны өшірмей-ақ **сөндіреді**. Бағдарламалаушылар мұны бағдарламаны бір жолсыз сынау үшін немесе ескі идеяны сақтау үшін жасайды:\n\n```python\nprint(\"One\")\n# print(\"Two\")\nprint(\"Three\")\n```\n\n```text\nOne\nThree\n```\n\n## Түсініктемелерді жаңартып отырыңыз\n\nКод өзгеріп, түсініктеме өзгермесе, түсініктеме өтірік айта бастайды, ал қате түсініктеме түсініктемесізден де жаман. Кодты өзгертсеңіз, оның жанындағы түсініктемені тексеріңіз.\n\n## Негізгі тұжырымдар\n\n- Түсініктеме `#` белгісінен басталады; Python оны елемейді.\n- Түсініктеме «не» емес, «неге» дегенді түсіндіреді.\n- Анық атаулар түсініктеменің қажеттілігін азайтады.\n- Жолдың алдындағы `#` сол жолды сөндіреді (түсініктемеге айналдыру).\n- Ескірген түсініктеме оқушыны адастырады; оны кодпен бірге жаңартыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Which symbol starts a comment in Python?",
+      "kk": "Python-да түсініктемені қай белгі бастайды?"
+     },
+     "options": {
+      "en": [
+       "#",
+       "//",
+       "--",
+       "**"
+      ],
+      "kk": [
+       "#",
+       "//",
+       "--",
+       "**"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "In Python a comment starts with the hash sign #.",
+      "kk": "Python-да түсініктеме # белгісінен басталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this program print?\n\n```python\n# print(\"A\")\nprint(\"B\")\n```",
+      "kk": "Бұл бағдарлама не шығарады?\n\n```python\n# print(\"A\")\nprint(\"B\")\n```"
+     },
+     "options": {
+      "en": [
+       "A and B",
+       "A",
+       "B",
+       "Nothing"
+      ],
+      "kk": [
+       "A және B",
+       "A",
+       "B",
+       "Ештеңе шықпайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The first line is a comment, so Python ignores it.",
+      "kk": "Бірінші жол — түсініктеме, сондықтан Python оны елемейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What should a good comment mostly explain?",
+      "kk": "Жақсы түсініктеме көбіне нені түсіндіруі керек?"
+     },
+     "options": {
+      "en": [
+       "Every single line of code",
+       "Why you did something",
+       "The weather",
+       "How to spell Python"
+      ],
+      "kk": [
+       "Кодтың әр жолын",
+       "Бір нәрсені неліктен істегеніңізді",
+       "Ауа райын",
+       "Python сөзін қалай жазу керегін"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Code already shows what happens; a comment explains why.",
+      "kk": "Код не болатынын көрсетіп тұр; түсініктеме неліктен екенін түсіндіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which comment is the least useful?",
+      "kk": "Қай түсініктеме ең аз пайдалы?"
+     },
+     "options": {
+      "en": [
+       "# the user has three tries",
+       "# prices come from the 2024 price list",
+       "# add one to x   (next to x = x + 1)",
+       "# the file must exist before this step"
+      ],
+      "kk": [
+       "# пайдаланушыда үш мүмкіндік бар",
+       "# бағалар 2024 жылғы прайс-парақтан алынған",
+       "# x-ке бір қос   (x = x + 1 жанында)",
+       "# бұл қадамға дейін файл болуы керек"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "It only repeats what the code already says.",
+      "kk": "Ол кодта айтылғанды жай қайталайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Does a comment change how the program works?",
+      "kk": "Түсініктеме бағдарламаның жұмысын өзгертеді ме?"
+     },
+     "options": {
+      "en": [
+       "Yes, it makes it slower",
+       "Yes, it is a command",
+       "Only at the end of a line",
+       "No, Python ignores it"
+      ],
+      "kk": [
+       "Иә, оны баяулатады",
+       "Иә, ол — команда",
+       "Тек жол соңында",
+       "Жоқ, Python оны елемейді"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Comments are only for people.",
+      "kk": "Түсініктемелер тек адамдарға арналған."
+     }
+    },
+    {
+     "q": {
+      "en": "What does commenting out a line mean?",
+      "kk": "Жолды түсініктемеге айналдыру деген не?"
+     },
+     "options": {
+      "en": [
+       "Deleting it forever",
+       "Moving it to another file",
+       "Writing it twice",
+       "Adding # in front of it so that Python skips it"
+      ],
+      "kk": [
+       "Оны мәңгілікке жою",
+       "Оны басқа файлға көшіру",
+       "Оны екі рет жазу",
+       "Алдына # қойып, Python оны өткізіп жіберетіндей ету"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "A # in front switches the line off but keeps it for later.",
+      "kk": "Алдындағы # жолды сөндіреді, бірақ оны кейін үшін сақтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you write a comment that needs several lines?",
+      "kk": "Бірнеше жолды қажет ететін түсініктемені қалай жазады?"
+     },
+     "options": {
+      "en": [
+       "Start every line with #",
+       "Write # only once at the top of the file",
+       "Use three quotes in every line",
+       "It is not possible"
+      ],
+      "kk": [
+       "Әр жолды # белгісімен бастайды",
+       "# белгісін файлдың басында бір-ақ рет жазады",
+       "Әр жолда үш тырнақша қолданады",
+       "Бұл мүмкін емес"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Every comment line begins with its own #.",
+      "kk": "Әр түсініктеме жолы өз # белгісімен басталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the problem with an outdated comment?",
+      "kk": "Ескірген түсініктеменің мәселесі қандай?"
+     },
+     "options": {
+      "en": [
+       "It makes Python crash",
+       "It is harmless",
+       "It misleads the reader",
+       "It deletes the code"
+      ],
+      "kk": [
+       "Python-ды құлатады",
+       "Ол зиянсыз",
+       "Оқушыны адастырады",
+       "Кодты жояды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A comment that does not match the code gives people wrong information.",
+      "kk": "Кодқа сәйкес келмейтін түсініктеме адамдарға қате ақпарат береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the best way to reduce the number of comments you need?",
+      "kk": "Қажетті түсініктемелер санын азайтудың ең жақсы жолы қандай?"
+     },
+     "options": {
+      "en": [
+       "Write longer lines",
+       "Choose clear names and write simple code",
+       "Use only capital letters",
+       "Remove all spaces"
+      ],
+      "kk": [
+       "Ұзынырақ жолдар жазу",
+       "Анық атаулар таңдап, қарапайым код жазу",
+       "Тек бас әріптерді қолдану",
+       "Барлық бос орындарды алып тастау"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Self-explaining code needs fewer comments.",
+      "kk": "Өзін өзі түсіндіретін кодқа түсініктеме аз керек."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this program print?\n\n```python\nprint(\"One\")\n# print(\"Two\")\nprint(\"Three\")\n```",
+      "kk": "Бұл бағдарлама не шығарады?\n\n```python\nprint(\"One\")\n# print(\"Two\")\nprint(\"Three\")\n```"
+     },
+     "options": {
+      "en": [
+       "One, Two, Three",
+       "One, Three",
+       "Two",
+       "Three"
+      ],
+      "kk": [
+       "One, Two, Three",
+       "One, Three",
+       "Two",
+       "Three"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The middle line is switched off by #.",
+      "kk": "Ортаңғы жолды # сөндірген."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch02-comments-1",
+     "title": {
+      "en": "Switch off a line",
+      "kk": "Жолды сөндіру"
+     },
+     "statement": {
+      "legend": {
+       "en": "The program below prints three words, but the middle one must not appear. Do not delete the line: turn it into a comment.",
+       "kk": "Төмендегі бағдарлама үш сөз шығарады, бірақ ортаңғысы шықпауы керек. Жолды жоймаңыз: оны түсініктемеге айналдырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print two lines:\n\n```text\nReady\nGo\n```",
+       "kk": "Екі жол шығарыңыз:\n\n```text\nReady\nGo\n```"
+      }
+     },
+     "starter": "print(\"Ready\")\nprint(\"Stop\")\nprint(\"Go\")\n",
+     "cases": [
+      {
+       "input": "",
+       "output": "Ready\nGo"
+      }
+     ],
+     "solution": "print(\"Ready\")\n# print(\"Stop\")\nprint(\"Go\")\n"
+    },
+    {
+     "id": "pcc-ch02-comments-2",
+     "title": {
+      "en": "Fix the note",
+      "kk": "Жазбаны түзету"
+     },
+     "statement": {
+      "legend": {
+       "en": "This program crashes because one line is a note for people, but it is not marked as a comment. Fix it.",
+       "kk": "Бұл бағдарлама құлайды, себебі бір жол адамдарға арналған жазба, бірақ ол түсініктеме ретінде белгіленбеген. Оны түзетіңіз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print two lines:\n\n```text\nHi!\nBye!\n```",
+       "kk": "Екі жол шығарыңыз:\n\n```text\nHi!\nBye!\n```"
+      }
+     },
+     "starter": "# Greeting program\nprint(\"Hi!\")\nThis line is only a note\nprint(\"Bye!\")\n",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hi!\nBye!"
+      }
+     ],
+     "solution": "# Greeting program\nprint(\"Hi!\")\n# This line is only a note\nprint(\"Bye!\")\n"
+    },
+    {
+     "id": "pcc-ch02-comments-3",
+     "title": {
+      "en": "Hours in a week",
+      "kk": "Аптадағы сағаттар"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write a comment that says what the program does, then calculate how many hours there are in a week (7 days of 24 hours) and print the number.",
+       "kk": "Бағдарламаның не істейтінін айтатын түсініктеме жазыңыз, сосын аптада неше сағат бар екенін есептеп (24 сағаттан 7 күн), санды шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print one number.",
+       "kk": "Бір сан шығарыңыз."
+      },
+      "note": {
+       "en": "The tests check the printed number only; the comment is for you and your readers.",
+       "kk": "Тесттер тек шығарылған санды тексереді; түсініктеме сізге және оқушыларыңызға арналған."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "168"
+      }
+     ],
+     "solution": "# Calculates the number of hours in a week\nhours_in_week = 7 * 24\nprint(hours_in_week)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch02-zen",
+   "title": {
+    "en": "The Zen of Python",
+    "kk": "Python дзені"
+   },
+   "theory": {
+    "en": "# The Zen of Python\n\nPython has a short philosophy of 19 principles. They were written by Tim Peters, a long-time Python developer, and are known as **the Zen of Python**. Python even hides them inside itself. Run this line:\n\n```python\nimport this\n```\n\nand Python prints the whole text. (`import` loads extra code that Python keeps in \"modules\"; you will meet it properly later. The module called `this` was made only to show the Zen.)\n\n## Principles worth remembering\n\n- **Beautiful is better than ugly.** Tidy, well-arranged code is a goal in itself.\n- **Explicit is better than implicit.** Say clearly what you mean. A reader should not have to guess.\n- **Simple is better than complex.** When two solutions work, choose the simpler one.\n- **Readability counts.** Other people, and you yourself in a month, will read your code. Make it easy.\n- **Errors should never pass silently.** Do not hide problems; let them be seen and fix them.\n- **There should be one obvious way to do it.** Python tries to offer one clear way to do a thing, so everyone writes similar code.\n- **Now is better than never.** Start with a working simple version; do not wait for the perfect one.\n\n## Two programs, one result\n\nBoth of these programs compute the area of a circle:\n\n```python\na = 3.14159\nb = 5\nc = a * b * b\n```\n\n```python\npi = 3.14159\nradius = 5\narea = pi * radius * radius\n```\n\nThe computer does not care. A human does: in the second version you immediately see what each name means. That is \"readability counts\" in practice.\n\n## A style guide: PEP 8\n\nPython programmers agree on a common style, written in a document called **PEP 8**. (PEP means *Python Enhancement Proposal*.) Its main ideas:\n\n- indent code with 4 spaces;\n- write names in lowercase with underscores (`student_name`);\n- keep lines reasonably short (about 79 characters);\n- put spaces around operators: `x = 5 + 3`.\n\nCode that follows PEP 8 looks familiar to every Python programmer, and the code in this course follows it.\n\n## Key points\n\n- `import this` prints the Zen of Python, 19 short principles.\n- Prefer simple, explicit and readable code.\n- Do not hide errors, and do not wait for perfection.\n- PEP 8 is the style guide: 4 spaces, snake_case names, short lines.",
+    "kk": "# Python дзені\n\nPython-ның 19 қағидадан тұратын қысқа философиясы бар. Оны Python-ның көпжылдық әзірлеушісі Тим Питерс жазған, ол **Python дзені** (The Zen of Python) деп аталады. Python оны өз ішіне жасырып та қойған. Мына жолды іске қосыңыз:\n\n```python\nimport this\n```\n\nPython бүкіл мәтінді шығарады. (`import` Python «модульдерде» сақтайтын қосымша кодты жүктейді; оны кейін толық үйренесіз. `this` деген модуль тек Дзенді көрсету үшін жасалған.)\n\n## Есте сақтауға тұрарлық қағидалар\n\n- **Beautiful is better than ugly (Әдемі — ұсқынсыздан артық).** Жинақы, жақсы реттелген код — өз алдына мақсат.\n- **Explicit is better than implicit (Анық — жасырыннан артық).** Нені меңзегеніңізді ашық айтыңыз. Оқушы болжап отырмауы керек.\n- **Simple is better than complex (Қарапайым — күрделіден артық).** Екі шешім де жұмыс істесе, қарапайымын таңдаңыз.\n- **Readability counts (Оқылымдылық маңызды).** Кодыңызды басқа адамдар, ал бір айдан кейін өзіңіз оқисыз. Оны жеңіл етіңіз.\n- **Errors should never pass silently (Қателер үнсіз өтпеуі керек).** Мәселелерді жасырмаңыз; олар көрінсін, сосын түзетіңіз.\n- **There should be one obvious way to do it (Мұны істеудің бір айқын жолы болуы керек).** Python бір нәрсені істеудің бір түсінікті жолын ұсынуға тырысады, сондықтан барлығы ұқсас код жазады.\n- **Now is better than never (Қазір — ешқашаннан артық).** Жұмыс істейтін қарапайым нұсқадан бастаңыз; мінсізін күтпеңіз.\n\n## Екі бағдарлама, бір нәтиже\n\nМына екі бағдарлама да шеңбердің ауданын есептейді:\n\n```python\na = 3.14159\nb = 5\nc = a * b * b\n```\n\n```python\npi = 3.14159\nradius = 5\narea = pi * radius * radius\n```\n\nКомпьютерге бәрібір. Адамға бәрібір емес: екінші нұсқада әр атаудың мағынасы бірден көрінеді. Бұл — «оқылымдылық маңызды» дегеннің іс жүзіндегі мысалы.\n\n## Стиль нұсқаулығы: PEP 8\n\nPython бағдарламашылары **PEP 8** деген құжатта жазылған ортақ стильге келісген. (PEP — *Python Enhancement Proposal*, «Python-ды жетілдіру ұсынысы».) Басты идеялары:\n\n- кодты 4 бос орынмен шегіндіру;\n- атауларды төменгі сызықпен кіші әріптерде жазу (`student_name`);\n- жолдарды қысқа ұстау (шамамен 79 таңба);\n- амалдардың айналасына бос орын қою: `x = 5 + 3`.\n\nPEP 8-ге сай код әрбір Python бағдарламашысына таныс көрінеді, және осы курстағы код соған сәйкес.\n\n## Негізгі тұжырымдар\n\n- `import this` Python дзенін, яғни 19 қысқа қағиданы шығарады.\n- Қарапайым, анық және оқуға жеңіл кодты қалаңыз.\n- Қателерді жасырмаңыз және мінсіздікті күтпеңіз.\n- PEP 8 — стиль нұсқаулығы: 4 бос орын, snake_case атаулар, қысқа жолдар."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `import this` show?",
+      "kk": "`import this` нені көрсетеді?"
+     },
+     "options": {
+      "en": [
+       "A list of your files",
+       "The current time",
+       "A random joke",
+       "The Zen of Python"
+      ],
+      "kk": [
+       "Файлдарыңыздың тізімін",
+       "Ағымдағы уақытты",
+       "Кездейсоқ әзілді",
+       "Python дзенін"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The module this prints the Zen of Python.",
+      "kk": "this модулі Python дзенін шығарады."
+     }
+    },
+    {
+     "q": {
+      "en": "Who wrote the Zen of Python?",
+      "kk": "Python дзенін кім жазды?"
+     },
+     "options": {
+      "en": [
+       "Tim Peters",
+       "Guido van Rossum's cat",
+       "Bill Gates",
+       "Ada Lovelace"
+      ],
+      "kk": [
+       "Тим Питерс",
+       "Гвидо ван Россумның мысығы",
+       "Билл Гейтс",
+       "Ада Лавлейс"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Tim Peters, a long-time Python developer, wrote it.",
+      "kk": "Оны Python-ның көпжылдық әзірлеушісі Тим Питерс жазды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does “Readability counts” mean?",
+      "kk": "«Readability counts» нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "Code should be as short as possible, even if nobody understands it",
+       "Code is read by people, so it should be easy to read",
+       "Only the computer needs to understand the code",
+       "Comments are forbidden"
+      ],
+      "kk": [
+       "Код ешкім түсінбесе де, мүмкіндігінше қысқа болуы тиіс",
+       "Кодты адамдар оқиды, сондықтан оны оқу оңай болуы тиіс",
+       "Кодты тек компьютер түсінуі керек",
+       "Түсініктемелерге тыйым салынған"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "People read code far more often than they write it.",
+      "kk": "Адамдар кодты жазғаннан әлдеқайда жиі оқиды."
+     }
+    },
+    {
+     "q": {
+      "en": "Two solutions both work. What does the Zen advise?",
+      "kk": "Екі шешім де жұмыс істейді. Дзен не кеңес береді?"
+     },
+     "options": {
+      "en": [
+       "Choose the more complicated one",
+       "Choose the longer one",
+       "Choose the simpler one",
+       "Choose the one with more comments"
+      ],
+      "kk": [
+       "Күрделірегін таңдау",
+       "Ұзынырағын таңдау",
+       "Қарапайымырағын таңдау",
+       "Түсініктемесі көбірегін таңдау"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "“Simple is better than complex.”",
+      "kk": "«Қарапайым — күрделіден артық»."
+     }
+    },
+    {
+     "q": {
+      "en": "What does “Errors should never pass silently” suggest?",
+      "kk": "«Errors should never pass silently» нені ұсынады?"
+     },
+     "options": {
+      "en": [
+       "Hide errors from users",
+       "Do not hide problems; let them be seen and fix them",
+       "Turn the sound off",
+       "Never run the program"
+      ],
+      "kk": [
+       "Қателерді пайдаланушылардан жасыру",
+       "Мәселелерді жасырмау; олар көрінсін, сосын түзету",
+       "Дыбысты өшіру",
+       "Бағдарламаны ешқашан іске қоспау"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A hidden problem is much harder to find later.",
+      "kk": "Жасырылған мәселені кейін табу әлдеқайда қиын."
+     }
+    },
+    {
+     "q": {
+      "en": "Which version follows “Readability counts” better?",
+      "kk": "Қай нұсқа «Readability counts» қағидасына жақсырақ сәйкес?"
+     },
+     "options": {
+      "en": [
+       "c = a * b * b",
+       "x1 = y1 * y2 * y2",
+       "area = pi * radius * radius",
+       "q = w * e * e"
+      ],
+      "kk": [
+       "c = a * b * b",
+       "x1 = y1 * y2 * y2",
+       "area = pi * radius * radius",
+       "q = w * e * e"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Meaningful names explain what the calculation does.",
+      "kk": "Мағыналы атаулар есептің не істейтінін түсіндіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "“Explicit is better than implicit.” Which choice follows it?",
+      "kk": "«Explicit is better than implicit.» Қай таңдау соған сай?"
+     },
+     "options": {
+      "en": [
+       "Say clearly what you mean, so the reader does not need to guess",
+       "Leave important things unsaid",
+       "Use secret abbreviations",
+       "Never name variables"
+      ],
+      "kk": [
+       "Нені меңзегеніңізді анық айту, сонда оқушы болжап отырмайды",
+       "Маңызды нәрселерді айтпай қалдыру",
+       "Құпия қысқартуларды қолдану",
+       "Айнымалыларға ешқашан ат қоймау"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Clear, direct code is easier to understand than code full of hidden assumptions.",
+      "kk": "Анық, тікелей код жасырын болжамдарға толы кодтан түсінікті."
+     }
+    },
+    {
+     "q": {
+      "en": "What does PEP stand for?",
+      "kk": "PEP аббревиатурасы нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "Python Easy Program",
+       "Python Enhancement Proposal",
+       "Print Every Page",
+       "Programming Entry Point"
+      ],
+      "kk": [
+       "Python Easy Program",
+       "Python Enhancement Proposal",
+       "Print Every Page",
+       "Programming Entry Point"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "PEP means Python Enhancement Proposal.",
+      "kk": "PEP — Python Enhancement Proposal дегенді білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What is PEP 8?",
+      "kk": "PEP 8 дегеніміз не?"
+     },
+     "options": {
+      "en": [
+       "A Python game",
+       "A list of errors",
+       "The version number of Python",
+       "The Python style guide"
+      ],
+      "kk": [
+       "Python ойыны",
+       "Қателер тізімі",
+       "Python нұсқасының нөмірі",
+       "Python стиль нұсқаулығы"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "PEP 8 describes how to format Python code so that it looks familiar to everyone.",
+      "kk": "PEP 8 Python кодын барлығына таныс болатындай етіп қалай рәсімдеу керегін сипаттайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does “Now is better than never” encourage you to do?",
+      "kk": "«Now is better than never» сізді нені істеуге шақырады?"
+     },
+     "options": {
+      "en": [
+       "Start with a simple working version instead of waiting for a perfect one",
+       "Never finish anything",
+       "Do everything at the last minute",
+       "Write only comments"
+      ],
+      "kk": [
+       "Мінсіз нұсқаны күтпей, жұмыс істейтін қарапайым нұсқадан бастау",
+       "Ешнәрсені аяқтамау",
+       "Бәрін соңғы минутта істеу",
+       "Тек түсініктеме жазу"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A working first version can be improved; an idea that never starts cannot.",
+      "kk": "Жұмыс істейтін алғашқы нұсқаны жақсартуға болады; ешқашан басталмаған идеяны жақсартуға болмайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch02-zen-1",
+     "title": {
+      "en": "Three principles",
+      "kk": "Үш қағида"
+     },
+     "statement": {
+      "legend": {
+       "en": "Print three principles from the Zen of Python, each on its own line.",
+       "kk": "Python дзенінің үш қағидасын шығарыңыз, әрқайсысын жеке жолға."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print exactly:\n\n```text\nSimple is better than complex.\nReadability counts.\nNow is better than never.\n```",
+       "kk": "Дәл мынаны шығарыңыз:\n\n```text\nSimple is better than complex.\nReadability counts.\nNow is better than never.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Simple is better than complex.\nReadability counts.\nNow is better than never."
+      }
+     ],
+     "solution": "print(\"Simple is better than complex.\")\nprint(\"Readability counts.\")\nprint(\"Now is better than never.\")\n"
+    },
+    {
+     "id": "pcc-ch02-zen-2",
+     "title": {
+      "en": "Readable names",
+      "kk": "Оқылымды атаулар"
+     },
+     "statement": {
+      "legend": {
+       "en": "The starter code computes a total with unclear names. Rewrite it with the readable names `price_per_pen`, `pens` and `total`, and print the result in an f-string.",
+       "kk": "Бастапқы код жалпы соманы түсініксіз атаулармен есептейді. Оны `price_per_pen`, `pens` және `total` деген оқылымды атаулармен қайта жазып, нәтижені f-мәтінмен шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nTotal: 600\n```",
+       "kk": "Шығарыңыз:\n\n```text\nTotal: 600\n```"
+      }
+     },
+     "starter": "a = 150\nb = 4\nc = a * b\nprint(c)\n",
+     "cases": [
+      {
+       "input": "",
+       "output": "Total: 600"
+      }
+     ],
+     "solution": "price_per_pen = 150\npens = 4\ntotal = price_per_pen * pens\nprint(f\"Total: {total}\")\n"
+    },
+    {
+     "id": "pcc-ch02-zen-3",
+     "title": {
+      "en": "The Easter egg",
+      "kk": "Жасырын сыйлық"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the one-line program that makes Python print its own philosophy.",
+       "kk": "Python-ның өз философиясын шығарттыратын бір жолдық бағдарлама жазыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "The program prints the Zen of Python. You do not need to type the text yourself.",
+       "kk": "Бағдарлама Python дзенін шығарады. Мәтінді өзіңіз теруіңіз қажет емес."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "The Zen of Python, by Tim Peters\n\nBeautiful is better than ugly.\nExplicit is better than implicit.\nSimple is better than complex.\nComplex is better than complicated.\nFlat is better than nested.\nSparse is better than dense.\nReadability counts.\nSpecial cases aren't special enough to break the rules.\nAlthough practicality beats purity.\nErrors should never pass silently.\nUnless explicitly silenced.\nIn the face of ambiguity, refuse the temptation to guess.\nThere should be one-- and preferably only one --obvious way to do it.\nAlthough that way may not be obvious at first unless you're Dutch.\nNow is better than never.\nAlthough never is often better than *right* now.\nIf the implementation is hard to explain, it's a bad idea.\nIf the implementation is easy to explain, it may be a good idea.\nNamespaces are one honking great idea -- let's do more of those!"
+      }
+     ],
+     "solution": "import this\n"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1846 @@
+{
+ "id": "pcc-ch07",
+ "order": 6,
+ "title": {
+  "en": "User input and while loops",
+  "kk": "Пайдаланушы енгізуі және while циклдері"
+ },
+ "summary": {
+  "en": "Make programs interactive: read input, split it into values, repeat until a condition changes and control loops with break and continue.",
+  "kk": "Бағдарламаларды интерактивті етіңіз: енгізуді оқыңыз, оны мәндерге бөліңіз, шарт өзгергенше қайталаңыз және циклдерді break және continue арқылы басқарыңыз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch07-input-function",
+   "title": {
+    "en": "The input() function",
+    "kk": "input() функциясы"
+   },
+   "theory": {
+    "en": "# The input() function\n\nSo far every value in your programs was written in the code. Real programs talk to people: they ask a name, a number, an answer. The `input()` function **pauses** the program, waits for the user to type something and press Enter, and gives the typed text back.\n\n## A first example\n\n```python\nname = input(\"What is your name? \")\nprint(f\"Hello, {name}!\")\n```\n\nIf the user types `Asel`, the whole conversation on the screen looks like this:\n\n```text\nWhat is your name? Asel\nHello, Asel!\n```\n\nThe text inside the brackets is the **prompt**: it is shown to the user so that they know what to type. A space at the end of the prompt makes the screen look neat, because the typed text does not stick to the question mark.\n\nEverything the user types is stored in the variable `name`. The program continues only after Enter.\n\n## input() without a prompt\n\nThe prompt is optional. Many programs, and many tasks on competition sites, use plain `input()` and expect that **nothing else** is printed besides the answer:\n\n```python\nname = input()\nprint(f\"Hello, {name}!\")\n```\n\n```text\nAsel\nHello, Asel!\n```\n\nOn this site the exercises read their data from the input in exactly this way. Where an exercise says \"print only the result\", do not print any prompt, because a prompt would be a part of your output.\n\n## input() always gives text\n\nThis is the most important fact about `input()`: whatever the user types, you get a **string**, even if they type a number. That is why you cannot calculate with it directly:\n\n```python\nage = input()\nprint(age + 1)\n```\n\n```text\nTypeError: can only concatenate str (not \"int\") to str\n```\n\nPython cannot add a number to a text. The value must be converted first.\n\n## Converting: int() and float()\n\n`int()` turns a text with a whole number into an integer, `float()` turns a text into a number with a decimal point:\n\n```python\nage = int(input())\nprint(age + 1)\n```\n\n```text\n17\n```\n\n(the user typed `16`)\n\n```python\nprice = float(input())\nprint(price * 2)\n```\n\n```text\n5.0\n```\n\n(the user typed `2.5`)\n\nIf the text is not a number, for example `abc`, the conversion stops the program with `ValueError: invalid literal for int() with base 10: 'abc'`. You will learn how to handle this in the chapter about exceptions.\n\n## Several inputs\n\nEvery call to `input()` reads **one line**. To read two numbers, call it twice:\n\n```python\na = int(input())\nb = int(input())\nprint(a + b)\n```\n\n```text\n7\n```\n\n(the user typed `3` and then `4` on separate lines)\n\n## Text tools still work\n\nThe result of `input()` is a normal string, so everything you know applies:\n\n```python\ntext = input()\nprint(text.upper())\n```\n\n```text\nHELLO\n```\n\n(the user typed `hello`)\n\n## Key points\n\n- `input()` pauses the program and returns what the user typed, as text.\n- The optional text in the brackets is the prompt; it is printed before the question.\n- The result is always a string: convert it with `int()` or `float()` to calculate.\n- Each `input()` call reads one line.\n- In exercises on this site print only the result, without any prompt.",
+    "kk": "# input() функциясы\n\nОсы уақытқа дейін бағдарламаларыңыздағы әр мән кодта жазылатын. Нақты бағдарламалар адамдармен сөйлеседі: ат, сан, жауап сұрайды. `input()` функциясы бағдарламаны **тоқтатады**, пайдаланушының бірдеңе теріп, Enter басуын күтеді және терілген мәтінді қайтарады.\n\n## Алғашқы мысал\n\n```python\nname = input(\"What is your name? \")\nprint(f\"Hello, {name}!\")\n```\n\nПайдаланушы `Asel` деп терсе, экрандағы бүкіл сөйлесу былай көрінеді:\n\n```text\nWhat is your name? Asel\nHello, Asel!\n```\n\nЖақшаның ішіндегі мәтін — **шақыру** (prompt): ол пайдаланушыға не теру керегін білу үшін көрсетіледі. Шақырудың соңындағы бос орын экранды жинақы етеді, себебі терілген мәтін сұрақ белгісіне жабыспайды.\n\nПайдаланушы терген бәрі `name` айнымалысында сақталады. Бағдарлама тек Enter басылғаннан кейін ғана жалғасады.\n\n## Шақырусыз input()\n\nШақыру міндетті емес. Көптеген бағдарламалар және жарыс сайттарындағы көптеген тапсырмалар қарапайым `input()` қолданып, жауаптан басқа **ештеңе** шығарылмайды деп күтеді:\n\n```python\nname = input()\nprint(f\"Hello, {name}!\")\n```\n\n```text\nAsel\nHello, Asel!\n```\n\nОсы сайттағы жаттығулар деректерін дәл осылай оқиды. Жаттығуда «тек нәтижені шығарыңыз» деп жазылса, ешқандай шақыру шығармаңыз, себебі шақыру сіздің шығысыңыздың бір бөлігі болып қалады.\n\n## input() әрқашан мәтін береді\n\nБұл — `input()` туралы ең маңызды факт: пайдаланушы не терсе де, сіз **мәтін** аласыз, тіпті сан терсе де. Сондықтан онымен тікелей есептеуге болмайды:\n\n```python\nage = input()\nprint(age + 1)\n```\n\n```text\nTypeError: can only concatenate str (not \"int\") to str\n```\n\nPython мәтінге сан қоса алмайды. Мәнді алдымен түрлендіру керек.\n\n## Түрлендіру: int() және float()\n\n`int()` бүтін санның мәтінін бүтін санға, `float()` мәтінді ондық нүктесі бар санға айналдырады:\n\n```python\nage = int(input())\nprint(age + 1)\n```\n\n```text\n17\n```\n\n(пайдаланушы `16` терді)\n\n```python\nprice = float(input())\nprint(price * 2)\n```\n\n```text\n5.0\n```\n\n(пайдаланушы `2.5` терді)\n\nМәтін сан болмаса, мысалы `abc`, түрлендіру бағдарламаны `ValueError: invalid literal for int() with base 10: 'abc'` қатесімен тоқтатады. Мұны өңдеуді ерекше жағдайлар тарауында үйренесіз.\n\n## Бірнеше енгізу\n\nӘр `input()` шақыруы **бір жол** оқиды. Екі санды оқу үшін оны екі рет шақырыңыз:\n\n```python\na = int(input())\nb = int(input())\nprint(a + b)\n```\n\n```text\n7\n```\n\n(пайдаланушы `3`, содан кейін `4` терді, бөлек жолдарда)\n\n## Мәтін құралдары әлі жұмыс істейді\n\n`input()` нәтижесі — қарапайым мәтін, сондықтан сіз білетіннің бәрі қолданылады:\n\n```python\ntext = input()\nprint(text.upper())\n```\n\n```text\nHELLO\n```\n\n(пайдаланушы `hello` терді)\n\n## Негізгі тұжырымдар\n\n- `input()` бағдарламаны тоқтатып, пайдаланушы терген нәрсені мәтін ретінде қайтарады.\n- Жақшадағы міндетті емес мәтін — шақыру; ол сұрақ алдында шығады.\n- Нәтиже әрқашан мәтін: есептеу үшін оны `int()` немесе `float()` арқылы түрлендіріңіз.\n- Әр `input()` шақыруы бір жол оқиды.\n- Осы сайттағы жаттығуларда шақырусыз, тек нәтижені шығарыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does input() return?",
+      "kk": "input() не қайтарады?"
+     },
+     "options": {
+      "en": [
+       "A number",
+       "Text (a string)",
+       "True or False",
+       "Nothing"
+      ],
+      "kk": [
+       "Сан",
+       "Мәтін (string)",
+       "True немесе False",
+       "Ештеңе"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "input() always returns a string, whatever the user types.",
+      "kk": "input() пайдаланушы не терсе де, әрқашан мәтін қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the text inside input(\"Name: \") called?",
+      "kk": "input(\"Name: \") ішіндегі мәтін қалай аталады?"
+     },
+     "options": {
+      "en": [
+       "A key",
+       "An argument of print",
+       "A comment",
+       "A prompt"
+      ],
+      "kk": [
+       "Кілт",
+       "print аргументі",
+       "Түсініктеме",
+       "Шақыру (prompt)"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The prompt is shown to the user before they type.",
+      "kk": "Шақыру пайдаланушыға теру алдында көрсетіледі."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 5. What does this print?\n\n```python\nx = input()\nprint(x + x)\n```",
+      "kk": "Пайдаланушы 5 терді. Бұл не шығарады?\n\n```python\nx = input()\nprint(x + x)\n```"
+     },
+     "options": {
+      "en": [
+       "55",
+       "x",
+       "An error",
+       "10"
+      ],
+      "kk": [
+       "55",
+       "x",
+       "Қате",
+       "10"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "x is the text 5, and + joins two texts.",
+      "kk": "x — «5» мәтіні, ал + екі мәтінді жалғайды."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 5. What does this print?\n\n```python\nx = int(input())\nprint(x + x)\n```",
+      "kk": "Пайдаланушы 5 терді. Бұл не шығарады?\n\n```python\nx = int(input())\nprint(x + x)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "55",
+       "10",
+       "x"
+      ],
+      "kk": [
+       "Қате",
+       "55",
+       "10",
+       "x"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "int() converts the text to the number 5, so the sum is 10.",
+      "kk": "int() мәтінді 5 санына айналдырады, сондықтан қосынды 10."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 3 and then 4. What does this print?\n\n```python\na = int(input())\nb = int(input())\nprint(a * b)\n```",
+      "kk": "Пайдаланушы 3, содан кейін 4 терді. Бұл не шығарады?\n\n```python\na = int(input())\nb = int(input())\nprint(a * b)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "7",
+       "34",
+       "12"
+      ],
+      "kk": [
+       "Қате",
+       "7",
+       "34",
+       "12"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "3 times 4 is 12.",
+      "kk": "3 × 4 = 12."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types hello. What does this print?\n\n```python\ntext = input()\nprint(text.upper())\n```",
+      "kk": "Пайдаланушы hello терді. Бұл не шығарады?\n\n```python\ntext = input()\nprint(text.upper())\n```"
+     },
+     "options": {
+      "en": [
+       "text",
+       "HELLO",
+       "hello",
+       "Hello"
+      ],
+      "kk": [
+       "text",
+       "HELLO",
+       "hello",
+       "Hello"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The result of input() is a normal string with all string methods.",
+      "kk": "input() нәтижесі — барлық мәтін әдістері бар қарапайым мәтін."
+     }
+    },
+    {
+     "q": {
+      "en": "Which function converts text to a number with a decimal point?",
+      "kk": "Қай функция мәтінді ондық нүктесі бар санға айналдырады?"
+     },
+     "options": {
+      "en": [
+       "int()",
+       "str()",
+       "float()",
+       "len()"
+      ],
+      "kk": [
+       "int()",
+       "str()",
+       "float()",
+       "len()"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "float() converts text such as 2.5 to a float.",
+      "kk": "float() 2.5 сияқты мәтінді float-қа айналдырады."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens when you run int(\"abc\")?",
+      "kk": "int(\"abc\") іске қосылса не болады?"
+     },
+     "options": {
+      "en": [
+       "A ValueError",
+       "It returns None",
+       "It returns 0",
+       "It returns abc"
+      ],
+      "kk": [
+       "ValueError",
+       "None қайтарады",
+       "0 қайтарады",
+       "abc қайтарады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The text is not a whole number, so the conversion fails.",
+      "kk": "Мәтін бүтін сан емес, сондықтан түрлендіру сәтсіз."
+     }
+    },
+    {
+     "q": {
+      "en": "Why should an exercise program that is checked automatically avoid printing a prompt?",
+      "kk": "Автоматты тексерілетін жаттығу бағдарламасы шақыру шығарудан неге аулақ болуы керек?"
+     },
+     "options": {
+      "en": [
+       "Prompts are forbidden in Python",
+       "The prompt becomes part of the output and the result will not match",
+       "Prompts make the program slow",
+       "input() cannot have a prompt"
+      ],
+      "kk": [
+       "Python-да шақыруға тыйым салынған",
+       "Шақыру шығыстың бөлігі болып, нәтиже сәйкес келмейді",
+       "Шақыру бағдарламаны баяу етеді",
+       "input()-та шақыру болмайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The checker compares the whole output, including a prompt.",
+      "kk": "Тексеруші бүкіл шығысты, шақыруды қоса, салыстырады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does one call of input() read?",
+      "kk": "input() бір шақыруда неше жол оқиды?"
+     },
+     "options": {
+      "en": [
+       "All lines",
+       "None",
+       "One",
+       "Two"
+      ],
+      "kk": [
+       "Барлық жолдар",
+       "Ешбірін",
+       "Бір",
+       "Екі"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Each call reads one line, up to Enter.",
+      "kk": "Әр шақыру Enter-ге дейінгі бір жол оқиды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch07-input-function-1",
+     "title": {
+      "en": "Greeting",
+      "kk": "Сәлемдесу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read one line with a name and print a greeting.",
+       "kk": "Атымен бір жол оқып, сәлемдесу шығарыңыз."
+      },
+      "input": {
+       "en": "One line: a name.",
+       "kk": "Бір жол: ат."
+      },
+      "output": {
+       "en": "Print `Hello, <name>!` and nothing else (no prompt).",
+       "kk": "`Hello, <name>!` шығарыңыз, басқа ештеңе шығармаңыз (шақырусыз)."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "Asel\n",
+       "output": "Hello, Asel!"
+      },
+      {
+       "input": "Dias\n",
+       "output": "Hello, Dias!"
+      },
+      {
+       "input": "Madina Aitkali\n",
+       "output": "Hello, Madina Aitkali!"
+      }
+     ],
+     "solution": "name = input()\nprint(f\"Hello, {name}!\")\n"
+    },
+    {
+     "id": "pcc-ch07-input-function-2",
+     "title": {
+      "en": "Next year",
+      "kk": "Келесі жылы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a person's age and print how old they will be next year.",
+       "kk": "Адамның жасын оқып, келесі жылы неше жаста болатынын шығарыңыз."
+      },
+      "input": {
+       "en": "One integer: the age.",
+       "kk": "Бір бүтін сан: жас."
+      },
+      "output": {
+       "en": "Print one integer: the age plus one.",
+       "kk": "Бір бүтін сан шығарыңыз: жас + 1."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "16\n",
+       "output": "17"
+      },
+      {
+       "input": "0\n",
+       "output": "1"
+      },
+      {
+       "input": "99\n",
+       "output": "100"
+      }
+     ],
+     "solution": "age = int(input())\nprint(age + 1)\n"
+    },
+    {
+     "id": "pcc-ch07-input-function-3",
+     "title": {
+      "en": "Sum of two",
+      "kk": "Екі санның қосындысы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read two integers, each on its own line, and print their sum.",
+       "kk": "Әр жолда бір-бірден екі бүтін сан оқып, олардың қосындысын шығарыңыз."
+      },
+      "input": {
+       "en": "Two lines, one integer on each.",
+       "kk": "Екі жол, әрқайсысында бір бүтін сан."
+      },
+      "output": {
+       "en": "Print one integer: the sum.",
+       "kk": "Бір бүтін сан шығарыңыз: қосынды."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "3\n4\n",
+       "output": "7"
+      },
+      {
+       "input": "-5\n5\n",
+       "output": "0"
+      },
+      {
+       "input": "100\n250\n",
+       "output": "350"
+      }
+     ],
+     "solution": "a = int(input())\nb = int(input())\nprint(a + b)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch07-several-values",
+   "title": {
+    "en": "Several values in one line",
+    "kk": "Бір жолдағы бірнеше мән"
+   },
+   "theory": {
+    "en": "# Several values in one line\n\nVery often the input contains several values on the **same line**, separated by spaces: `3 4` or `10 20 30 40`. One `input()` reads the whole line as a single text. To get the separate values you split the text.\n\n## split(): cut a text into pieces\n\nThe string method `split()` cuts a text at every space and returns a **list** of the pieces:\n\n```python\nline = \"apple banana cherry\"\nwords = line.split()\nprint(words)\n```\n\n```text\n['apple', 'banana', 'cherry']\n```\n\nRead a line and split it in one go:\n\n```python\nfirst, second = input().split()\nprint(f\"{second} {first}\")\n```\n\n```text\nWorld Hello\n```\n\n(the user typed `Hello World`)\n\nHere the list with two items is unpacked into two variables, the same way as a tuple. This works only when the number of pieces is exactly the number of variables.\n\n## Converting every piece: map()\n\nThe pieces are texts. To get numbers, each one must be converted. The function `map(int, pieces)` applies `int` to every piece:\n\n```python\na, b = map(int, input().split())\nprint(a + b)\n```\n\n```text\n7\n```\n\n(the user typed `3 4`)\n\nRead it from the inside out:\n\n1. `input()` reads the line `\"3 4\"`;\n2. `.split()` makes `[\"3\", \"4\"]`;\n3. `map(int, ...)` converts both pieces to numbers;\n4. `a, b = ...` stores them in two variables.\n\n## A whole list of numbers\n\nIf you do not know how many numbers will come, put the result into a list with `list()`:\n\n```python\nnumbers = list(map(int, input().split()))\nprint(sum(numbers))\n```\n\n```text\n10\n```\n\n(the user typed `1 2 3 4`)\n\nNow `numbers` is `[1, 2, 3, 4]`, and all the list tools work: `sum()`, `max()`, `len()`, loops and so on.\n\nA comprehension does the same thing in another way and is often more readable:\n\n```python\nnumbers = [int(piece) for piece in input().split()]\n```\n\n## First the count, then the lines\n\nAnother common format: the first line says **how many** lines follow.\n\n```python\nn = int(input())\nfor i in range(n):\n    print(input())\n```\n\n```text\nx\ny\n```\n\n(the user typed `2`, then `x`, then `y`)\n\nThe number `n` tells the loop how many times to call `input()`.\n\n## Other separators\n\n`split()` without arguments splits at any amount of spaces. You can give another separator, for example a comma:\n\n```python\nprint(\"a,b,c\".split(\",\"))\n```\n\n```text\n['a', 'b', 'c']\n```\n\n## Key points\n\n- `text.split()` cuts a text at spaces into a list of texts; `split(\",\")` cuts at commas.\n- `a, b = input().split()` reads two words; the counts must match.\n- `map(int, ...)` converts every piece to an integer; wrap it in `list()` to get a list.\n- `list(map(int, input().split()))` reads a whole line of numbers.\n- When the first line is a count, use it as the number of repetitions in a loop.",
+    "kk": "# Бір жолдағы бірнеше мән\n\nКөбіне енгізуде **бір жолда** бос орынмен бөлінген бірнеше мән болады: `3 4` немесе `10 20 30 40`. Бір `input()` бүкіл жолды бір мәтін ретінде оқиды. Бөлек мәндерді алу үшін мәтінді бөлесіз.\n\n## split(): мәтінді бөліктерге кесу\n\nМәтіннің `split()` әдісі мәтінді әр бос орында кесіп, бөліктердің **тізімін** қайтарады:\n\n```python\nline = \"apple banana cherry\"\nwords = line.split()\nprint(words)\n```\n\n```text\n['apple', 'banana', 'cherry']\n```\n\nЖолды оқып, бірден бөлу:\n\n```python\nfirst, second = input().split()\nprint(f\"{second} {first}\")\n```\n\n```text\nWorld Hello\n```\n\n(пайдаланушы `Hello World` терді)\n\nМұнда екі элементті тізім екі айнымалыға ашылды, кортеж сияқты. Бұл бөліктер саны айнымалылар санына дәл тең болғанда ғана жұмыс істейді.\n\n## Әр бөлікті түрлендіру: map()\n\nБөліктер — мәтіндер. Сандар алу үшін әрқайсысын түрлендіру керек. `map(int, бөліктер)` функциясы `int`-ті әр бөлікке қолданады:\n\n```python\na, b = map(int, input().split())\nprint(a + b)\n```\n\n```text\n7\n```\n\n(пайдаланушы `3 4` терді)\n\nОны ішкі жағынан сыртқа қарай оқыңыз:\n\n1. `input()` `\"3 4\"` жолын оқиды;\n2. `.split()` `[\"3\", \"4\"]` жасайды;\n3. `map(int, ...)` екі бөлікті де санға айналдырады;\n4. `a, b = ...` оларды екі айнымалыда сақтайды.\n\n## Сандардың тұтас тізімі\n\nҚанша сан келетінін білмесеңіз, нәтижені `list()` арқылы тізімге салыңыз:\n\n```python\nnumbers = list(map(int, input().split()))\nprint(sum(numbers))\n```\n\n```text\n10\n```\n\n(пайдаланушы `1 2 3 4` терді)\n\nЕнді `numbers` — `[1, 2, 3, 4]`, және барлық тізім құралдары жұмыс істейді: `sum()`, `max()`, `len()`, циклдер және т.б.\n\nГенератор дәл осыны басқаша жасайды және көбіне оқуға оңайырақ:\n\n```python\nnumbers = [int(piece) for piece in input().split()]\n```\n\n## Алдымен саны, содан кейін жолдар\n\nТағы бір кең таралған формат: бірінші жол келесі жолдардың **қанша** екенін айтады.\n\n```python\nn = int(input())\nfor i in range(n):\n    print(input())\n```\n\n```text\nx\ny\n```\n\n(пайдаланушы `2`, содан кейін `x`, содан кейін `y` терді)\n\n`n` саны циклге `input()` неше рет шақыру керегін айтады.\n\n## Басқа бөлгіштер\n\nАргументсіз `split()` кез келген бос орындар санымен бөледі. Басқа бөлгішті, мысалы үтірді беруге болады:\n\n```python\nprint(\"a,b,c\".split(\",\"))\n```\n\n```text\n['a', 'b', 'c']\n```\n\n## Негізгі тұжырымдар\n\n- `text.split()` мәтінді бос орындарда мәтіндер тізіміне кеседі; `split(\",\")` үтірлерде кеседі.\n- `a, b = input().split()` екі сөз оқиды; сандары сәйкес болуы керек.\n- `map(int, ...)` әр бөлікті бүтін санға айналдырады; тізім алу үшін оны `list()` ішіне салыңыз.\n- `list(map(int, input().split()))` сандардың тұтас жолын оқиды.\n- Бірінші жол — саны болса, оны циклдегі қайталау саны ретінде қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"a b c\".split())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"a b c\".split())\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "['a', 'b', 'c']",
+       "a b c",
+       "['abc']"
+      ],
+      "kk": [
+       "3",
+       "['a', 'b', 'c']",
+       "a b c",
+       "['abc']"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "split() cuts the text at spaces into a list.",
+      "kk": "split() мәтінді бос орындарда тізімге кеседі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nprint(\"a,b,c\".split(\",\"))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nprint(\"a,b,c\".split(\",\"))\n```"
+     },
+     "options": {
+      "en": [
+       "a b c",
+       "abc",
+       "['a,b,c']",
+       "['a', 'b', 'c']"
+      ],
+      "kk": [
+       "a b c",
+       "abc",
+       "['a,b,c']",
+       "['a', 'b', 'c']"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The comma is used as the separator.",
+      "kk": "Үтір бөлгіш ретінде қолданылады."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 3 4. What does this print?\n\n```python\na, b = map(int, input().split())\nprint(a + b)\n```",
+      "kk": "Пайдаланушы 3 4 терді. Бұл не шығарады?\n\n```python\na, b = map(int, input().split())\nprint(a + b)\n```"
+     },
+     "options": {
+      "en": [
+       "7",
+       "3",
+       "An error",
+       "34"
+      ],
+      "kk": [
+       "7",
+       "3",
+       "Қате",
+       "34"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Both pieces are converted to numbers and added.",
+      "kk": "Екі бөлік те санға айналып, қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 3 4. What does this print?\n\n```python\na, b = input().split()\nprint(a + b)\n```",
+      "kk": "Пайдаланушы 3 4 терді. Бұл не шығарады?\n\n```python\na, b = input().split()\nprint(a + b)\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "7",
+       "34",
+       "3 4"
+      ],
+      "kk": [
+       "Қате",
+       "7",
+       "34",
+       "3 4"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Without int() the pieces are texts, and + joins them.",
+      "kk": "int() болмаса, бөліктер — мәтіндер, ал + оларды жалғайды."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 1 2 3 4. What does this print?\n\n```python\nnumbers = list(map(int, input().split()))\nprint(sum(numbers))\n```",
+      "kk": "Пайдаланушы 1 2 3 4 терді. Бұл не шығарады?\n\n```python\nnumbers = list(map(int, input().split()))\nprint(sum(numbers))\n```"
+     },
+     "options": {
+      "en": [
+       "4",
+       "[1, 2, 3, 4]",
+       "1234",
+       "10"
+      ],
+      "kk": [
+       "4",
+       "[1, 2, 3, 4]",
+       "1234",
+       "10"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The numbers are 1, 2, 3 and 4; their sum is 10.",
+      "kk": "Сандар 1, 2, 3 және 4; олардың қосындысы 10."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 5 9 2. What does this print?\n\n```python\nnumbers = list(map(int, input().split()))\nprint(max(numbers))\n```",
+      "kk": "Пайдаланушы 5 9 2 терді. Бұл не шығарады?\n\n```python\nnumbers = list(map(int, input().split()))\nprint(max(numbers))\n```"
+     },
+     "options": {
+      "en": [
+       "16",
+       "9",
+       "5",
+       "2"
+      ],
+      "kk": [
+       "16",
+       "9",
+       "5",
+       "2"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "9 is the biggest number.",
+      "kk": "9 — ең үлкен сан."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 2, then x, then y. What does this print?\n\n```python\nn = int(input())\nfor i in range(n):\n    print(input())\n```",
+      "kk": "Пайдаланушы 2, содан кейін x, содан кейін y терді. Бұл не шығарады?\n\n```python\nn = int(input())\nfor i in range(n):\n    print(input())\n```"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "2",
+       "x and y on separate lines",
+       "x"
+      ],
+      "kk": [
+       "Ештеңе шықпайды",
+       "2",
+       "x және y жеке жолдарда",
+       "x"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The first line says that two lines follow, and the loop prints both.",
+      "kk": "Бірінші жол екі жол келетінін айтады, цикл екеуін де шығарады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why does `a, b = input().split()` fail when the user types 3 pieces?",
+      "kk": "Пайдаланушы 3 бөлік терсе, `a, b = input().split()` неге қате береді?"
+     },
+     "options": {
+      "en": [
+       "The list has 3 items but only 2 variables are ready to receive them",
+       "input() cannot read spaces",
+       "Python allows only one variable",
+       "split() works only with two words"
+      ],
+      "kk": [
+       "Тізімде 3 элемент бар, ал оларды қабылдауға тек 2 айнымалы дайын",
+       "input() бос орындарды оқи алмайды",
+       "Python тек бір айнымалыға рұқсат етеді",
+       "split() тек екі сөзбен жұмыс істейді"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Unpacking needs the same number of pieces and variables.",
+      "kk": "Ашу үшін бөліктер мен айнымалылар саны бірдей болуы керек."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `map(int, pieces)` do?",
+      "kk": "`map(int, pieces)` не істейді?"
+     },
+     "options": {
+      "en": [
+       "Sorts the pieces",
+       "Applies int to every piece",
+       "Counts the pieces",
+       "Joins the pieces into one text"
+      ],
+      "kk": [
+       "Бөліктерді сұрыптайды",
+       "int-ті әр бөлікке қолданады",
+       "Бөліктерді санайды",
+       "Бөліктерді бір мәтінге жалғайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "It converts every piece with int.",
+      "kk": "Ол әр бөлікті int арқылы түрлендіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line reads one line of numbers into a list?",
+      "kk": "Қай жол сандардың бір жолын тізімге оқиды?"
+     },
+     "options": {
+      "en": [
+       "numbers = input()",
+       "numbers = int(input())",
+       "numbers = list(map(int, input().split()))",
+       "numbers = split(input())"
+      ],
+      "kk": [
+       "numbers = input()",
+       "numbers = int(input())",
+       "numbers = list(map(int, input().split()))",
+       "numbers = split(input())"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "input() reads, split() cuts, map(int, ...) converts and list() collects.",
+      "kk": "input() оқиды, split() кеседі, map(int, ...) түрлендіреді, list() жинайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch07-several-values-1",
+     "title": {
+      "en": "Swap two words",
+      "kk": "Екі сөздің орнын ауыстыру"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read two words on one line and print them in the opposite order.",
+       "kk": "Бір жолда екі сөз оқып, оларды кері тәртіппен шығарыңыз."
+      },
+      "input": {
+       "en": "One line with two words separated by a space.",
+       "kk": "Бос орынмен бөлінген екі сөзі бар бір жол."
+      },
+      "output": {
+       "en": "Print the two words in the opposite order, separated by a space.",
+       "kk": "Екі сөзді кері тәртіппен, бос орынмен бөліп шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "Hello World\n",
+       "output": "World Hello"
+      },
+      {
+       "input": "cat dog\n",
+       "output": "dog cat"
+      }
+     ],
+     "solution": "first, second = input().split()\nprint(f\"{second} {first}\")\n"
+    },
+    {
+     "id": "pcc-ch07-several-values-2",
+     "title": {
+      "en": "Rectangle area",
+      "kk": "Тіктөртбұрыш ауданы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read the width and the height of a rectangle from one line and print its area.",
+       "kk": "Тіктөртбұрыштың енін және биіктігін бір жолдан оқып, оның ауданын шығарыңыз."
+      },
+      "input": {
+       "en": "One line with two integers: the width and the height.",
+       "kk": "Екі бүтін сан бар бір жол: ен және биіктік."
+      },
+      "output": {
+       "en": "Print one integer: the area.",
+       "kk": "Бір бүтін сан шығарыңыз: аудан."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "8 3\n",
+       "output": "24"
+      },
+      {
+       "input": "1 1\n",
+       "output": "1"
+      },
+      {
+       "input": "10 25\n",
+       "output": "250"
+      }
+     ],
+     "solution": "width, height = map(int, input().split())\nprint(width * height)\n"
+    },
+    {
+     "id": "pcc-ch07-several-values-3",
+     "title": {
+      "en": "Sum and maximum",
+      "kk": "Қосынды және максимум"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a line of integers and print their sum and the biggest one.",
+       "kk": "Бүтін сандар жолын оқып, олардың қосындысын және ең үлкенін шығарыңыз."
+      },
+      "input": {
+       "en": "One line with any number of integers separated by spaces.",
+       "kk": "Бос орындармен бөлінген кез келген санды бүтін сандардан тұратын бір жол."
+      },
+      "output": {
+       "en": "Print two lines: the sum and the maximum.",
+       "kk": "Екі жол шығарыңыз: қосынды және максимум."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "1 2 3 4\n",
+       "output": "10\n4"
+      },
+      {
+       "input": "5 9 2\n",
+       "output": "16\n9"
+      },
+      {
+       "input": "-3 -1 -7\n",
+       "output": "-11\n-1"
+      }
+     ],
+     "solution": "numbers = list(map(int, input().split()))\nprint(sum(numbers))\nprint(max(numbers))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch07-while-loops",
+   "title": {
+    "en": "The while loop",
+    "kk": "while циклі"
+   },
+   "theory": {
+    "en": "# The while loop\n\nThe `for` loop repeats an action for every item of a list or a number of times. But sometimes you do not know in advance how many times to repeat. You repeat **until something happens**: until the user types the right answer, until the money is spent, until the game is over. This is a job for the `while` loop.\n\n## while: repeat while the condition is true\n\n```python\nnumber = 1\nwhile number <= 5:\n    print(number)\n    number = number + 1\n```\n\n```text\n1\n2\n3\n4\n5\n```\n\nHow it works:\n\n1. Python checks the condition `number <= 5`.\n2. If it is true, the indented block runs. Then Python goes **back to step 1**.\n3. If it is false, the loop ends and the program continues after it.\n\nThe structure looks like `if`, but `if` checks once and `while` checks again and again.\n\n## Something in the block must change\n\nLook at the last line of the block: `number = number + 1`. It makes the condition false after some time. If nothing changes the condition, the loop never ends. This is called an **infinite loop**:\n\n```python\nnumber = 1\nwhile number <= 5:\n    print(number)\n```\n\nHere `number` always stays 1, so the program prints `1` forever. If it ever happens, stop the program (a button or `Ctrl+C` in a terminal) and look for the line that should change the condition. On this site an infinite loop is stopped by the time limit.\n\n## Counting down\n\n```python\ncountdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown = countdown - 1\nprint(\"Liftoff!\")\n```\n\n```text\n3\n2\n1\nLiftoff!\n```\n\n## Repeat until a value is reached\n\nA `while` loop is great when the number of repetitions depends on data. How many times can you halve 100 before it becomes smaller than 1?\n\n```python\nvalue = 100\nsteps = 0\nwhile value >= 1:\n    value = value / 2\n    steps = steps + 1\nprint(steps)\n```\n\n```text\n7\n```\n\n## Repeat until the user is happy\n\nA classic use is asking a question again and again:\n\n```python\nanswer = \"\"\nwhile answer != \"python\":\n    answer = input(\"Favorite language? \")\nprint(\"Correct!\")\n```\n\nThe loop asks until the user types `python`. Note that `answer` was given a starting value `\"\"` before the loop, so that the first check of the condition has something to compare.\n\n## for or while?\n\n- You know the items or the number of turns: use `for`.\n- You repeat until a condition changes: use `while`.\n\n## Key points\n\n- `while condition:` repeats the block as long as the condition is true.\n- The condition is checked before every turn, including the first.\n- Something inside the loop must change the condition, otherwise the loop is infinite.\n- Give the variables of the condition a starting value before the loop.\n- Use `for` for known items and `while` for \"until something happens\".",
+    "kk": "# while циклі\n\n`for` циклі әрекетті тізімнің әр элементі үшін немесе берілген рет қайталайды. Бірақ кейде қанша рет қайталау керегін алдын ала білмейсіз. Сіз **бірдеңе болғанша** қайталайсыз: пайдаланушы дұрыс жауап терғенше, ақша жұмсалғанша, ойын біткенше. Бұл — `while` циклінің жұмысы.\n\n## while: шарт ақиқат болғанша қайталау\n\n```python\nnumber = 1\nwhile number <= 5:\n    print(number)\n    number = number + 1\n```\n\n```text\n1\n2\n3\n4\n5\n```\n\nҚалай жұмыс істейді:\n\n1. Python `number <= 5` шартын тексереді.\n2. Ол ақиқат болса, шегінген блок орындалады. Содан кейін Python **1-қадамға қайта оралады**.\n3. Ол жалған болса, цикл аяқталып, бағдарлама одан кейін жалғасады.\n\nҚұрылымы `if` сияқты, бірақ `if` бір рет тексереді, ал `while` қайта-қайта тексереді.\n\n## Блок ішінде бірдеңе өзгеруі керек\n\nБлоктың соңғы жолына қараңыз: `number = number + 1`. Ол біраз уақыттан кейін шартты жалған етеді. Шартты ештеңе өзгертпесе, цикл ешқашан бітпейді. Бұл **шексіз цикл** деп аталады:\n\n```python\nnumber = 1\nwhile number <= 5:\n    print(number)\n```\n\nМұнда `number` әрқашан 1 болып қалады, сондықтан бағдарлама `1`-ді мәңгі шығарады. Бұл болса, бағдарламаны тоқтатыңыз (батырма немесе терминалда `Ctrl+C`) да, шартты өзгертуі тиіс жолды іздеңіз. Осы сайтта шексіз циклді уақыт шегі тоқтатады.\n\n## Кері санақ\n\n```python\ncountdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown = countdown - 1\nprint(\"Liftoff!\")\n```\n\n```text\n3\n2\n1\nLiftoff!\n```\n\n## Мәнге жеткенше қайталау\n\nҚайталау саны деректерге байланысты болғанда `while` циклі тамаша. 100-ді 1-ден кіші болғанша неше рет екіге бөлуге болады?\n\n```python\nvalue = 100\nsteps = 0\nwhile value >= 1:\n    value = value / 2\n    steps = steps + 1\nprint(steps)\n```\n\n```text\n7\n```\n\n## Пайдаланушы қанағаттанғанша қайталау\n\nКлассикалық қолданыс — сұрақты қайта-қайта қою:\n\n```python\nanswer = \"\"\nwhile answer != \"python\":\n    answer = input(\"Favorite language? \")\nprint(\"Correct!\")\n```\n\nЦикл пайдаланушы `python` терген кезге дейін сұрайды. `answer` айнымалысына цикл алдында `\"\"` бастапқы мәні берілгеніне назар аударыңыз, сонда шартты бірінші тексеруде салыстыратын нәрсе болады.\n\n## for ма, while ма?\n\n- Элементтерді немесе айналым санын білесіз: `for` қолданыңыз.\n- Шарт өзгергенше қайталайсыз: `while` қолданыңыз.\n\n## Негізгі тұжырымдар\n\n- `while шарт:` шарт ақиқат болғанша блокты қайталайды.\n- Шарт әр айналым алдында, бірінші айналымды қоса, тексеріледі.\n- Цикл ішінде шартты бірдеңе өзгертуі керек, әйтпесе цикл шексіз.\n- Шарттағы айнымалыларға цикл алдында бастапқы мән беріңіз.\n- Белгілі элементтер үшін `for`, «бірдеңе болғанша» үшін `while` қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nn = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nn = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1\n```"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "1 2 3, each on its own line",
+       "1 2 3 4",
+       "3"
+      ],
+      "kk": [
+       "Ештеңе шықпайды",
+       "1 2 3, әрқайсысы жеке жолда",
+       "1 2 3 4",
+       "3"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The loop runs while n is at most 3.",
+      "kk": "Цикл n 3-тен аспағанша жұмыс істейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nn = 5\nwhile n < 3:\n    print(n)\n    n = n + 1\nprint(\"done\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nn = 5\nwhile n < 3:\n    print(n)\n    n = n + 1\nprint(\"done\")\n```"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "5",
+       "5 and done",
+       "done"
+      ],
+      "kk": [
+       "Ештеңе шықпайды",
+       "5",
+       "5 және done",
+       "done"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The condition is false at the very first check, so the block never runs.",
+      "kk": "Шарт бірінші тексеруде жалған, сондықтан блок ешқашан орындалмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is an infinite loop?",
+      "kk": "Шексіз цикл деген не?"
+     },
+     "options": {
+      "en": [
+       "A loop whose condition never becomes false",
+       "A loop without a colon",
+       "A loop over a list",
+       "A loop that runs exactly 100 times"
+      ],
+      "kk": [
+       "Шарты ешқашан жалған болмайтын цикл",
+       "Қос нүктесі жоқ цикл",
+       "Тізім бойынша цикл",
+       "Дәл 100 рет жұмыс істейтін цикл"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Nothing changes the condition, so the loop never ends.",
+      "kk": "Шартты ештеңе өзгертпейді, сондықтан цикл ешқашан бітпейді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line is missing so that the loop ends?\n\n```python\nn = 1\nwhile n <= 3:\n    print(n)\n    ___\n```",
+      "kk": "Цикл аяқталуы үшін қай жол жетіспейді?\n\n```python\nn = 1\nwhile n <= 3:\n    print(n)\n    ___\n```"
+     },
+     "options": {
+      "en": [
+       "print(n)",
+       "n = n - 1",
+       "n = n + 1",
+       "n = 1"
+      ],
+      "kk": [
+       "print(n)",
+       "n = n - 1",
+       "n = n + 1",
+       "n = 1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "n must grow until it is bigger than 3.",
+      "kk": "n 3-тен үлкен болғанша өсуі керек."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nc = 3\nwhile c > 0:\n    print(c)\n    c = c - 1\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nc = 3\nwhile c > 0:\n    print(c)\n    c = c - 1\n```"
+     },
+     "options": {
+      "en": [
+       "3 2 1 0",
+       "3",
+       "1 2 3",
+       "3 2 1, each on its own line"
+      ],
+      "kk": [
+       "3 2 1 0",
+       "3",
+       "1 2 3",
+       "3 2 1, әрқайсысы жеке жолда"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "It counts down while c is greater than 0.",
+      "kk": "Ол c 0-ден үлкен болғанша кері санайды."
+     }
+    },
+    {
+     "q": {
+      "en": "How many times does the block run?\n\n```python\nn = 0\nwhile n < 4:\n    n = n + 2\n```",
+      "kk": "Блок неше рет орындалады?\n\n```python\nn = 0\nwhile n < 4:\n    n = n + 2\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "kk": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "n becomes 2, then 4; at 4 the condition is false.",
+      "kk": "n 2, содан 4 болады; 4 болғанда шарт жалған."
+     }
+    },
+    {
+     "q": {
+      "en": "When is while better than for?",
+      "kk": "while қашан for-дан жақсы?"
+     },
+     "options": {
+      "en": [
+       "Never",
+       "When you need a colon",
+       "When you do not know how many times to repeat in advance",
+       "When you have a list"
+      ],
+      "kk": [
+       "Ешқашан",
+       "Қос нүкте керек болғанда",
+       "Қанша рет қайталау керегін алдын ала білмегенде",
+       "Тізім болғанда"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "while repeats until a condition changes.",
+      "kk": "while шарт өзгергенше қайталайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the value of `total` at the end?\n\n```python\ntotal = 0\nn = 1\nwhile n <= 4:\n    total = total + n\n    n = n + 1\n```",
+      "kk": "Соңында `total` неге тең?\n\n```python\ntotal = 0\nn = 1\nwhile n <= 4:\n    total = total + n\n    n = n + 1\n```"
+     },
+     "options": {
+      "en": [
+       "10",
+       "6",
+       "0",
+       "4"
+      ],
+      "kk": [
+       "10",
+       "6",
+       "0",
+       "4"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "1 + 2 + 3 + 4 = 10.",
+      "kk": "1 + 2 + 3 + 4 = 10."
+     }
+    },
+    {
+     "q": {
+      "en": "Why do we give `answer = \"\"` before a loop that asks until the answer is correct?",
+      "kk": "Жауап дұрыс болғанша сұрайтын цикл алдында неге `answer = \"\"` береміз?"
+     },
+     "options": {
+      "en": [
+       "Python requires an empty text",
+       "The condition needs a value to compare at the first check",
+       "To clear the screen",
+       "To make the loop faster"
+      ],
+      "kk": [
+       "Python бос мәтінді талап етеді",
+       "Шартқа бірінші тексеруде салыстыратын мән керек",
+       "Экранды тазалау үшін",
+       "Циклді жылдамдату үшін"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The variable must exist before the first check of the condition.",
+      "kk": "Айнымалы шартты бірінші тексерудің алдында бар болуы керек."
+     }
+    },
+    {
+     "q": {
+      "en": "What checks the condition of a while loop?",
+      "kk": "while циклінің шартын не тексереді?"
+     },
+     "options": {
+      "en": [
+       "Only once, before the loop",
+       "Only at the end",
+       "Before every turn",
+       "Never"
+      ],
+      "kk": [
+       "Тек бір рет, цикл алдында",
+       "Тек соңында",
+       "Әр айналым алдында",
+       "Ешқашан"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The condition is checked again before every turn.",
+      "kk": "Шарт әр айналым алдында қайта тексеріледі."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch07-while-loops-1",
+     "title": {
+      "en": "Count to five",
+      "kk": "Бес-ке дейін санау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Use a `while` loop (not `for`) to print the numbers from 1 to 5, each on its own line.",
+       "kk": "`while` циклін (`for` емес) қолданып, 1-ден 5-ке дейінгі сандарды әрқайсысын жеке жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 5 lines:\n\n```text\n1\n2\n3\n4\n5\n```",
+       "kk": "5 жол шығарыңыз:\n\n```text\n1\n2\n3\n4\n5\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "1\n2\n3\n4\n5"
+      }
+     ],
+     "solution": "number = 1\nwhile number <= 5:\n    print(number)\n    number = number + 1\n"
+    },
+    {
+     "id": "pcc-ch07-while-loops-2",
+     "title": {
+      "en": "Liftoff",
+      "kk": "Ұшыру"
+     },
+     "statement": {
+      "legend": {
+       "en": "Count down from 3 to 1 with a `while` loop, then print `Liftoff!`.",
+       "kk": "`while` циклімен 3-тен 1-ге дейін кері санаңыз, содан кейін `Liftoff!` шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\n3\n2\n1\nLiftoff!\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\n3\n2\n1\nLiftoff!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "3\n2\n1\nLiftoff!"
+      }
+     ],
+     "solution": "countdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown = countdown - 1\nprint(\"Liftoff!\")\n"
+    },
+    {
+     "id": "pcc-ch07-while-loops-3",
+     "title": {
+      "en": "Sum up to N",
+      "kk": "N-ге дейінгі қосынды"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a positive integer N and use a `while` loop to calculate 1 + 2 + ... + N.",
+       "kk": "Оң бүтін N санын оқып, `while` циклімен 1 + 2 + ... + N есептеңіз."
+      },
+      "input": {
+       "en": "One positive integer N.",
+       "kk": "Бір оң бүтін N саны."
+      },
+      "output": {
+       "en": "Print one integer: the sum.",
+       "kk": "Бір бүтін сан шығарыңыз: қосынды."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "4\n",
+       "output": "10"
+      },
+      {
+       "input": "1\n",
+       "output": "1"
+      },
+      {
+       "input": "100\n",
+       "output": "5050"
+      }
+     ],
+     "solution": "n = int(input())\ntotal = 0\ni = 1\nwhile i <= n:\n    total = total + i\n    i = i + 1\nprint(total)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch07-break-continue",
+   "title": {
+    "en": "Flags, break and continue",
+    "kk": "Жалау, break және continue"
+   },
+   "theory": {
+    "en": "# Flags, break and continue\n\nSometimes a loop must stop because of **several different reasons**, or must skip some turns. Python gives you three tools for this: a flag, `break` and `continue`.\n\n## A sentinel value: stop on a special input\n\nAsk for data until the user types a special word, called a **sentinel**, that means \"I am done\":\n\n```python\ncommand = input()\nwhile command != \"quit\":\n    print(f\"You said: {command}\")\n    command = input()\nprint(\"Bye!\")\n```\n\n```text\nYou said: hi\nYou said: hello\nBye!\n```\n\n(the user typed `hi`, `hello` and `quit`)\n\nNotice the pattern: read **first**, then loop while the value is not the sentinel, and read the **next** value at the end of the block. This is the usual way to process input of unknown length.\n\n## A flag\n\nA **flag** is a variable (usually `True` or `False`) that tells the loop whether to continue. It is helpful when several different things may end the loop:\n\n```python\nactive = True\ncount = 0\nwhile active:\n    count = count + 1\n    if count == 3:\n        active = False\nprint(count)\n```\n\n```text\n3\n```\n\nThe loop runs while `active` is `True`. Any place in the program can set `active = False`, and the loop will stop at the next check. A good name for a flag reads like a sentence: `active`, `game_over`, `found`.\n\n## break: leave the loop right now\n\n`break` ends the loop at once, wherever it is. The popular pattern is `while True:` (an \"endless\" loop) with a `break` inside:\n\n```python\ntotal = 0\nwhile True:\n    number = int(input())\n    if number == 0:\n        break\n    total = total + number\nprint(total)\n```\n\n```text\n12\n```\n\n(the user typed `5`, `7` and `0`)\n\nThe condition `True` is always true, so only `break` can stop the loop. This is clear and short when the stop rule is somewhere in the middle of the block. `break` works in `for` loops as well:\n\n```python\nfor number in [3, 8, 15, 4]:\n    if number > 10:\n        print(f\"Found a big number: {number}\")\n        break\n```\n\n```text\nFound a big number: 15\n```\n\n## continue: skip to the next turn\n\n`continue` skips the rest of the block and starts the **next turn** of the loop:\n\n```python\nfor number in range(1, 8):\n    if number % 2 == 0:\n        continue\n    print(number)\n```\n\n```text\n1\n3\n5\n7\n```\n\nFor even numbers `continue` jumps over `print`, so only odd numbers are printed.\n\n## Which one?\n\n- Many reasons to stop, or an obvious name for the state: a **flag**.\n- A stop point in the middle of the block: **break**.\n- Skip only the current item: **continue**.\n- Use them in moderation. If a loop has many `break` and `continue`, simplify the logic.\n\n## Key points\n\n- A sentinel is a special input that ends the processing.\n- The pattern \"read, loop while not the sentinel, read next\" processes input of unknown length.\n- A flag variable controls the loop: `while active:`.\n- `break` leaves the loop immediately; `while True:` plus `break` is a common pattern.\n- `continue` skips to the next turn of the loop.\n- Do not write infinite loops without a way out.",
+    "kk": "# Жалау, break және continue\n\nКейде цикл **бірнеше түрлі себеппен** тоқтауы керек немесе кейбір айналымдарды өткізіп жіберуі керек. Python үшін үш құрал береді: жалау, `break` және `continue`.\n\n## Күзетші мән: арнайы енгізуде тоқтау\n\nПайдаланушы «бітірдім» дегенді білдіретін арнайы сөзді, яғни **күзетші мәнді** (sentinel) терген кезге дейін деректі сұраңыз:\n\n```python\ncommand = input()\nwhile command != \"quit\":\n    print(f\"You said: {command}\")\n    command = input()\nprint(\"Bye!\")\n```\n\n```text\nYou said: hi\nYou said: hello\nBye!\n```\n\n(пайдаланушы `hi`, `hello` және `quit` терді)\n\nҮлгіні байқаңыз: **алдымен** оқыңыз, мән күзетші болмағанша айналыңыз, ал блок соңында **келесі** мәнді оқыңыз. Бұл — ұзындығы белгісіз енгізуді өңдеудің әдеттегі тәсілі.\n\n## Жалау\n\n**Жалау** (flag) — циклге жалғастыру керек пе деп айтатын айнымалы (әдетте `True` немесе `False`). Циклді бірнеше түрлі нәрсе тоқтатуы мүмкін болғанда пайдалы:\n\n```python\nactive = True\ncount = 0\nwhile active:\n    count = count + 1\n    if count == 3:\n        active = False\nprint(count)\n```\n\n```text\n3\n```\n\nЦикл `active` `True` болғанша жұмыс істейді. Бағдарламаның кез келген жері `active = False` деп қоя алады, ал цикл келесі тексеруде тоқтайды. Жалауға жақсы ат сөйлем сияқты оқылады: `active`, `game_over`, `found`.\n\n## break: циклден дәл қазір шығу\n\n`break` циклді қайда болса да бірден аяқтайды. Танымал үлгі — ішінде `break` бар `while True:` («шексіз» цикл):\n\n```python\ntotal = 0\nwhile True:\n    number = int(input())\n    if number == 0:\n        break\n    total = total + number\nprint(total)\n```\n\n```text\n12\n```\n\n(пайдаланушы `5`, `7` және `0` терді)\n\n`True` шарты әрқашан ақиқат, сондықтан циклді тек `break` тоқтата алады. Тоқтату ережесі блоктың ортасында болғанда бұл түсінікті әрі қысқа. `break` `for` циклдерінде де жұмыс істейді:\n\n```python\nfor number in [3, 8, 15, 4]:\n    if number > 10:\n        print(f\"Found a big number: {number}\")\n        break\n```\n\n```text\nFound a big number: 15\n```\n\n## continue: келесі айналымға өту\n\n`continue` блоктың қалғанын өткізіп жіберіп, циклдің **келесі айналымын** бастайды:\n\n```python\nfor number in range(1, 8):\n    if number % 2 == 0:\n        continue\n    print(number)\n```\n\n```text\n1\n3\n5\n7\n```\n\nЖұп сандар үшін `continue` `print`-тің үстінен секіреді, сондықтан тек тақ сандар шығады.\n\n## Қайсысын таңдау керек?\n\n- Тоқтатудың көп себебі бар немесе күйдің айқын аты бар: **жалау**.\n- Блоктың ортасындағы тоқтау нүктесі: **break**.\n- Тек ағымдағы элементті өткізу: **continue**.\n- Оларды қалыпты қолданыңыз. Циклде `break` және `continue` көп болса, логиканы жеңілдетіңіз.\n\n## Негізгі тұжырымдар\n\n- Күзетші мән — өңдеуді аяқтайтын арнайы енгізу.\n- «Оқы, күзетші болмағанша айнал, келесіні оқы» үлгісі ұзындығы белгісіз енгізуді өңдейді.\n- Жалау айнымалысы циклді басқарады: `while active:`.\n- `break` циклден бірден шығады; `while True:` және `break` — кең таралған үлгі.\n- `continue` циклдің келесі айналымына өтеді.\n- Шығу жолы жоқ шексіз цикл жазбаңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does break do?",
+      "kk": "break не істейді?"
+     },
+     "options": {
+      "en": [
+       "Skips one turn",
+       "Ends the loop immediately",
+       "Restarts the program",
+       "Prints a break line"
+      ],
+      "kk": [
+       "Бір айналымды өткізеді",
+       "Циклді бірден аяқтайды",
+       "Бағдарламаны қайта іске қосады",
+       "Үзіліс жолын шығарады"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "break leaves the loop at once.",
+      "kk": "break циклден бірден шығады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does continue do?",
+      "kk": "continue не істейді?"
+     },
+     "options": {
+      "en": [
+       "Continues the program after the loop",
+       "Repeats the first turn",
+       "Ends the loop",
+       "Skips the rest of the block and goes to the next turn"
+      ],
+      "kk": [
+       "Бағдарламаны цикл соңынан жалғастырады",
+       "Бірінші айналымды қайталайды",
+       "Циклді аяқтайды",
+       "Блоктың қалғанын өткізіп, келесі айналымға өтеді"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "continue jumps to the next iteration.",
+      "kk": "continue келесі итерацияға секіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in [1, 2, 3, 4]:\n    if n == 3:\n        break\n    print(n)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in [1, 2, 3, 4]:\n    if n == 3:\n        break\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "1 2, on separate lines",
+       "3 4",
+       "1 2 4",
+       "1 2 3 4"
+      ],
+      "kk": [
+       "1 2, жеке жолдарда",
+       "3 4",
+       "1 2 4",
+       "1 2 3 4"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "At 3 the loop ends before printing.",
+      "kk": "3-те цикл шығармай тұрып аяқталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in [1, 2, 3, 4]:\n    if n == 3:\n        continue\n    print(n)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in [1, 2, 3, 4]:\n    if n == 3:\n        continue\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "1 2 3 4",
+       "1 2",
+       "1 2 4, on separate lines",
+       "3"
+      ],
+      "kk": [
+       "1 2 3 4",
+       "1 2",
+       "1 2 4, жеке жолдарда",
+       "3"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Only the turn with 3 is skipped.",
+      "kk": "Тек 3 бар айналым өткізіледі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `while True:` need to be useful?",
+      "kk": "`while True:` пайдалы болуы үшін не керек?"
+     },
+     "options": {
+      "en": [
+       "A colon is enough",
+       "A for loop",
+       "Nothing",
+       "A break inside that can stop it"
+      ],
+      "kk": [
+       "Қос нүкте жеткілікті",
+       "for циклі",
+       "Ештеңе",
+       "Ішінде оны тоқтата алатын break"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Without break the loop never ends.",
+      "kk": "break болмаса, цикл ешқашан бітпейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nactive = True\ncount = 0\nwhile active:\n    count = count + 1\n    if count == 4:\n        active = False\nprint(count)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nactive = True\ncount = 0\nwhile active:\n    count = count + 1\n    if count == 4:\n        active = False\nprint(count)\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "4",
+       "3",
+       "5"
+      ],
+      "kk": [
+       "0",
+       "4",
+       "3",
+       "5"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The flag becomes False when count reaches 4.",
+      "kk": "count 4-ке жеткенде жалау False болады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a sentinel value?",
+      "kk": "Күзетші мән деген не?"
+     },
+     "options": {
+      "en": [
+       "A hidden variable",
+       "A kind of error",
+       "A special input that means the processing is finished",
+       "A very big number"
+      ],
+      "kk": [
+       "Жасырын айнымалы",
+       "Қате түрі",
+       "Өңдеу аяқталғанын білдіретін арнайы енгізу",
+       "Өте үлкен сан"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "For example the word quit or the number 0.",
+      "kk": "Мысалы quit сөзі немесе 0 саны."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types 5, 7 and 0. What is printed?\n\n```python\ntotal = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    total = total + n\nprint(total)\n```",
+      "kk": "Пайдаланушы 5, 7 және 0 терді. Не шығады?\n\n```python\ntotal = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    total = total + n\nprint(total)\n```"
+     },
+     "options": {
+      "en": [
+       "12",
+       "0",
+       "7",
+       "5"
+      ],
+      "kk": [
+       "12",
+       "0",
+       "7",
+       "5"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "5 + 7 = 12; the zero stops the loop and is not added.",
+      "kk": "5 + 7 = 12; нөл циклді тоқтатады және қосылмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfor n in range(1, 6):\n    if n % 2 == 0:\n        continue\n    print(n)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfor n in range(1, 6):\n    if n % 2 == 0:\n        continue\n    print(n)\n```"
+     },
+     "options": {
+      "en": [
+       "2 4",
+       "1 3 5, on separate lines",
+       "1 2 3 4 5",
+       "5"
+      ],
+      "kk": [
+       "2 4",
+       "1 3 5, жеке жолдарда",
+       "1 2 3 4 5",
+       "5"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Even numbers are skipped.",
+      "kk": "Жұп сандар өткізіледі."
+     }
+    },
+    {
+     "q": {
+      "en": "In the sentinel pattern, when is the next value read?",
+      "kk": "Күзетші үлгісінде келесі мән қашан оқылады?"
+     },
+     "options": {
+      "en": [
+       "At the start of the program only",
+       "Only before the loop",
+       "At the end of the block, so the condition can check it",
+       "Never"
+      ],
+      "kk": [
+       "Тек бағдарлама басында",
+       "Тек цикл алдында",
+       "Блок соңында, сонда шарт оны тексере алады",
+       "Ешқашан"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Read first, loop, and read again at the end of every turn.",
+      "kk": "Алдымен оқыңыз, айналыңыз және әр айналым соңында қайта оқыңыз."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch07-break-continue-1",
+     "title": {
+      "en": "Until quit",
+      "kk": "quit-ке дейін"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read lines until the line `quit`. For every other line print it back with a prefix. At the end print `Bye!`.",
+       "kk": "`quit` жолына дейін жолдар оқыңыз. Басқа әр жолды префикспен қайта шығарыңыз. Соңында `Bye!` шығарыңыз."
+      },
+      "input": {
+       "en": "Several lines, the last one is `quit`.",
+       "kk": "Бірнеше жол, соңғысы `quit`."
+      },
+      "output": {
+       "en": "For each line before quit print `You said: <line>`, then print `Bye!`.",
+       "kk": "quit-ке дейінгі әр жол үшін `You said: <line>` шығарыңыз, содан кейін `Bye!` шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "hi\nhello\nquit\n",
+       "output": "You said: hi\nYou said: hello\nBye!"
+      },
+      {
+       "input": "quit\n",
+       "output": "Bye!"
+      }
+     ],
+     "solution": "command = input()\nwhile command != \"quit\":\n    print(f\"You said: {command}\")\n    command = input()\nprint(\"Bye!\")\n"
+    },
+    {
+     "id": "pcc-ch07-break-continue-2",
+     "title": {
+      "en": "Sum until zero",
+      "kk": "Нөлге дейінгі қосынды"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read integers, one per line, until a zero comes. Print the sum of the numbers before the zero.",
+       "kk": "Нөл келгенше әр жолда бір бүтін сан оқыңыз. Нөлге дейінгі сандардың қосындысын шығарыңыз."
+      },
+      "input": {
+       "en": "Integers, one per line. The last one is 0.",
+       "kk": "Әр жолда бір бүтін сан. Соңғысы 0."
+      },
+      "output": {
+       "en": "Print one integer: the sum.",
+       "kk": "Бір бүтін сан шығарыңыз: қосынды."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "5\n7\n0\n",
+       "output": "12"
+      },
+      {
+       "input": "0\n",
+       "output": "0"
+      },
+      {
+       "input": "-2\n10\n3\n0\n",
+       "output": "11"
+      }
+     ],
+     "solution": "total = 0\nwhile True:\n    number = int(input())\n    if number == 0:\n        break\n    total = total + number\nprint(total)\n"
+    },
+    {
+     "id": "pcc-ch07-break-continue-3",
+     "title": {
+      "en": "Odd numbers only",
+      "kk": "Тек тақ сандар"
+     },
+     "statement": {
+      "legend": {
+       "en": "Print the odd numbers from 1 to 9, each on its own line. Use `continue` to skip the even numbers.",
+       "kk": "1-ден 9-ға дейінгі тақ сандарды әрқайсысын жеке жолға шығарыңыз. Жұп сандарды өткізу үшін `continue` қолданыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 5 lines:\n\n```text\n1\n3\n5\n7\n9\n```",
+       "kk": "5 жол шығарыңыз:\n\n```text\n1\n3\n5\n7\n9\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "1\n3\n5\n7\n9"
+      }
+     ],
+     "solution": "for number in range(1, 10):\n    if number % 2 == 0:\n        continue\n    print(number)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch07-while-lists-dicts",
+   "title": {
+    "en": "Using while with lists and dictionaries",
+    "kk": "Тізімдер мен сөздіктермен while"
+   },
+   "theory": {
+    "en": "# Using while with lists and dictionaries\n\nA `for` loop is the best choice to walk through a list. But a `for` loop should not **change the list** that it walks through. When you need to remove items while processing them, or to build a list while reading input, `while` is the right tool.\n\n## Moving items from one list to another\n\nA list of new users must be moved to a list of confirmed users, one at a time:\n\n```python\nunconfirmed = [\"asel\", \"dias\", \"madina\"]\nconfirmed = []\nwhile unconfirmed:\n    user = unconfirmed.pop()\n    print(f\"Confirming {user}\")\n    confirmed.append(user)\nprint(confirmed)\n```\n\n```text\nConfirming madina\nConfirming dias\nConfirming asel\n['madina', 'dias', 'asel']\n```\n\nThe condition `while unconfirmed:` means \"while the list is not empty\" (you saw that an empty list counts as false). Each turn `pop()` takes one item away, so the list gets shorter, and finally the loop ends. The items arrive in the **reverse** order, because `pop()` takes the last item.\n\n## Removing all copies of a value\n\n`remove()` deletes only the first copy. To delete all of them, repeat while the value is still in the list:\n\n```python\npets = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\"]\nwhile \"cat\" in pets:\n    pets.remove(\"cat\")\nprint(pets)\n```\n\n```text\n['dog', 'bird']\n```\n\n## Filling a list from user input\n\nWhen you do not know how many items will come, collect them in a loop:\n\n```python\nwords = []\nword = input()\nwhile word != \"end\":\n    words.append(word)\n    word = input()\nprint(words)\n```\n\n```text\n['a', 'b']\n```\n\n(the user typed `a`, `b` and `end`)\n\n## Filling a dictionary from input\n\n```python\nages = {}\nfor i in range(2):\n    name = input()\n    age = int(input())\n    ages[name] = age\nprint(ages)\n```\n\nThe loop asks twice, reads a name and an age each time and stores the pair. When the program has many users, `while` with a sentinel can do the same.\n\n## Why not change a list inside a for loop?\n\nIf you remove items from a list that a `for` loop is walking through, the loop jumps over some of the items, because the positions shift. Compare:\n\n```python\nnumbers = [1, 2, 3, 4]\nfor number in numbers:\n    if number < 3:\n        numbers.remove(number)\nprint(numbers)\n```\n\n```text\n[2, 3, 4]\n```\n\nThe number 2 survived by mistake! Removing 1 moved the other items one step to the left, and the loop moved on to index 1, skipping 2. A `while` loop with a clear condition, or building a **new** list, avoids this:\n\n```python\nnumbers = [1, 2, 3, 4]\nnumbers = [number for number in numbers if number >= 3]\nprint(numbers)\n```\n\n```text\n[3, 4]\n```\n\n## Key points\n\n- `while my_list:` repeats while the list is not empty.\n- `pop()` inside such a loop moves items out of a list one by one.\n- `while value in my_list:` with `remove()` deletes all copies.\n- Collect input of unknown length in a list with a sentinel loop.\n- Do not remove items from a list while a `for` loop walks through it; build a new list instead.",
+    "kk": "# Тізімдер мен сөздіктермен while\n\nТізім бойынша жүру үшін `for` циклі — ең жақсы таңдау. Бірақ `for` циклі өзі аралап жатқан **тізімді өзгертпеуі** керек. Өңдеп жатқанда элементтерді жою керек болса немесе енгізуді оқып жатқанда тізім құру керек болса, `while` — дұрыс құрал.\n\n## Элементтерді бір тізімнен екіншісіне көшіру\n\nЖаңа пайдаланушылар тізімін бір-бірлеп расталған пайдаланушылар тізіміне көшіру керек:\n\n```python\nunconfirmed = [\"asel\", \"dias\", \"madina\"]\nconfirmed = []\nwhile unconfirmed:\n    user = unconfirmed.pop()\n    print(f\"Confirming {user}\")\n    confirmed.append(user)\nprint(confirmed)\n```\n\n```text\nConfirming madina\nConfirming dias\nConfirming asel\n['madina', 'dias', 'asel']\n```\n\n`while unconfirmed:` шарты «тізім бос емес болғанша» дегенді білдіреді (бос тізім жалған болып саналатынын көрдіңіз). Әр айналымда `pop()` бір элементті алып кетеді, сондықтан тізім қысқарып, ақырында цикл аяқталады. `pop()` соңғы элементті алатындықтан, элементтер **кері** ретпен келеді.\n\n## Мәннің барлық көшірмесін жою\n\n`remove()` тек бірінші көшірмені жояды. Барлығын жою үшін мән тізімде әлі бар кезде қайталаңыз:\n\n```python\npets = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\"]\nwhile \"cat\" in pets:\n    pets.remove(\"cat\")\nprint(pets)\n```\n\n```text\n['dog', 'bird']\n```\n\n## Тізімді пайдаланушы енгізуінен толтыру\n\nҚанша элемент келетінін білмесеңіз, оларды циклде жинаңыз:\n\n```python\nwords = []\nword = input()\nwhile word != \"end\":\n    words.append(word)\n    word = input()\nprint(words)\n```\n\n```text\n['a', 'b']\n```\n\n(пайдаланушы `a`, `b` және `end` терді)\n\n## Сөздікті енгізуден толтыру\n\n```python\nages = {}\nfor i in range(2):\n    name = input()\n    age = int(input())\n    ages[name] = age\nprint(ages)\n```\n\nЦикл екі рет сұрайды, әр жолы ат пен жасты оқып, жұпты сақтайды. Бағдарламада пайдаланушылар көп болса, күзетші мәні бар `while` дәл осыны істей алады.\n\n## Тізімді `for` циклінде неге өзгертпейміз?\n\n`for` циклі аралап жатқан тізімнен элементтерді жойсаңыз, цикл кейбір элементтерді секіріп кетеді, себебі орындар жылжиды. Салыстырыңыз:\n\n```python\nnumbers = [1, 2, 3, 4]\nfor number in numbers:\n    if number < 3:\n        numbers.remove(number)\nprint(numbers)\n```\n\n```text\n[2, 3, 4]\n```\n\n2 саны қателікпен аман қалды! 1-ді жою басқа элементтерді бір қадам солға жылжытты, ал цикл 1 индексіне өтіп, 2-ні өткізіп жіберді. Анық шарты бар `while` циклі немесе **жаңа** тізім құру мұны болдырмайды:\n\n```python\nnumbers = [1, 2, 3, 4]\nnumbers = [number for number in numbers if number >= 3]\nprint(numbers)\n```\n\n```text\n[3, 4]\n```\n\n## Негізгі тұжырымдар\n\n- `while my_list:` тізім бос емес болғанша қайталайды.\n- Мұндай цикл ішіндегі `pop()` элементтерді тізімнен бір-бірлеп көшіреді.\n- `remove()` бар `while value in my_list:` барлық көшірмелерді жояды.\n- Ұзындығы белгісіз енгізуді күзетші циклімен тізімге жинаңыз.\n- `for` циклі аралап жатқанда тізімнен элемент жоймаңыз; орнына жаңа тізім құрыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `while my_list:` mean?",
+      "kk": "`while my_list:` нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "While the list is empty",
+       "While the list is not empty",
+       "While the list has exactly one item",
+       "Forever"
+      ],
+      "kk": [
+       "Тізім бос болғанша",
+       "Тізім бос емес болғанша",
+       "Тізімде дәл бір элемент болғанша",
+       "Мәңгі"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A non-empty list counts as true.",
+      "kk": "Бос емес тізім ақиқат болып саналады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = [1, 2, 3]\nwhile items:\n    items.pop()\nprint(len(items))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = [1, 2, 3]\nwhile items:\n    items.pop()\nprint(len(items))\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "3",
+       "1",
+       "0"
+      ],
+      "kk": [
+       "Қате",
+       "3",
+       "1",
+       "0"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The loop runs until the list is empty.",
+      "kk": "Цикл тізім бос болғанша жұмыс істейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nsource = [\"a\", \"b\", \"c\"]\ntarget = []\nwhile source:\n    target.append(source.pop())\nprint(target)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nsource = [\"a\", \"b\", \"c\"]\ntarget = []\nwhile source:\n    target.append(source.pop())\nprint(target)\n```"
+     },
+     "options": {
+      "en": [
+       "['c', 'b', 'a']",
+       "[]",
+       "['c']",
+       "['a', 'b', 'c']"
+      ],
+      "kk": [
+       "['c', 'b', 'a']",
+       "[]",
+       "['c']",
+       "['a', 'b', 'c']"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "pop() takes the last item first, so the order is reversed.",
+      "kk": "pop() алдымен соңғы элементті алады, сондықтан тәртіп кері болады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\npets = [\"cat\", \"dog\", \"cat\"]\nwhile \"cat\" in pets:\n    pets.remove(\"cat\")\nprint(pets)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\npets = [\"cat\", \"dog\", \"cat\"]\nwhile \"cat\" in pets:\n    pets.remove(\"cat\")\nprint(pets)\n```"
+     },
+     "options": {
+      "en": [
+       "['cat', 'dog']",
+       "[]",
+       "['dog']",
+       "['dog', 'cat']"
+      ],
+      "kk": [
+       "['cat', 'dog']",
+       "[]",
+       "['dog']",
+       "['dog', 'cat']"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The loop removes every cat.",
+      "kk": "Цикл барлық cat-ты жояды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nwords = []\nfor w in [\"a\", \"b\"]:\n    words.append(w)\nprint(words)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nwords = []\nfor w in [\"a\", \"b\"]:\n    words.append(w)\nprint(words)\n```"
+     },
+     "options": {
+      "en": [
+       "a b",
+       "[]",
+       "['a']",
+       "['a', 'b']"
+      ],
+      "kk": [
+       "a b",
+       "[]",
+       "['a']",
+       "['a', 'b']"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Each item is appended to the list.",
+      "kk": "Әр элемент тізімге қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is it a bad idea to remove items from a list while a for loop walks through it?",
+      "kk": "`for` циклі аралап жатқанда тізімнен элемент жою неге жаман?"
+     },
+     "options": {
+      "en": [
+       "Python forbids it with an error",
+       "The positions shift and the loop may skip items",
+       "The list becomes sorted",
+       "It is slower"
+      ],
+      "kk": [
+       "Python оған қатемен тыйым салады",
+       "Орындар жылжып, цикл элементтерді секіріп кетуі мүмкін",
+       "Тізім сұрыпталады",
+       "Ол баяу"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "After a removal the next item moves to the current index.",
+      "kk": "Жоюдан кейін келесі элемент ағымдағы индекске жылжиды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnumbers = [1, 2, 3, 4]\nnumbers = [n for n in numbers if n >= 3]\nprint(numbers)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnumbers = [1, 2, 3, 4]\nnumbers = [n for n in numbers if n >= 3]\nprint(numbers)\n```"
+     },
+     "options": {
+      "en": [
+       "[4]",
+       "[1, 2]",
+       "[3, 4]",
+       "[1, 2, 3, 4]"
+      ],
+      "kk": [
+       "[4]",
+       "[1, 2]",
+       "[3, 4]",
+       "[1, 2, 3, 4]"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A new list keeps only the numbers that are at least 3.",
+      "kk": "Жаңа тізім тек кемінде 3 болатын сандарды қалдырады."
+     }
+    },
+    {
+     "q": {
+      "en": "The user types a, b and end. What does this collect?\n\n```python\nwords = []\nword = input()\nwhile word != \"end\":\n    words.append(word)\n    word = input()\n```",
+      "kk": "Пайдаланушы a, b және end терді. Бұл нені жинайды?\n\n```python\nwords = []\nword = input()\nwhile word != \"end\":\n    words.append(word)\n    word = input()\n```"
+     },
+     "options": {
+      "en": [
+       "['a', 'b']",
+       "['end']",
+       "[]",
+       "['a', 'b', 'end']"
+      ],
+      "kk": [
+       "['a', 'b']",
+       "['end']",
+       "[]",
+       "['a', 'b', 'end']"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The sentinel end is not added.",
+      "kk": "Күзетші end қосылмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Which tool moves an item OUT of a list and gives it to you?",
+      "kk": "Қай құрал элементті тізімнен ШЫҒАРЫП, сізге береді?"
+     },
+     "options": {
+      "en": [
+       "append()",
+       "pop()",
+       "insert()",
+       "len()"
+      ],
+      "kk": [
+       "append()",
+       "pop()",
+       "insert()",
+       "len()"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "pop() removes and returns an item.",
+      "kk": "pop() элементті алып тастап, қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the final value of `count`?\n\n```python\nitems = [\"x\", \"y\", \"z\"]\ncount = 0\nwhile items:\n    items.pop()\n    count = count + 1\n```",
+      "kk": "Соңында `count` неге тең?\n\n```python\nitems = [\"x\", \"y\", \"z\"]\ncount = 0\nwhile items:\n    items.pop()\n    count = count + 1\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "2",
+       "3",
+       "1"
+      ],
+      "kk": [
+       "0",
+       "2",
+       "3",
+       "1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "One pop per item, three items.",
+      "kk": "Әр элементке бір pop, үш элемент."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch07-while-lists-dicts-1",
+     "title": {
+      "en": "Confirm the users",
+      "kk": "Пайдаланушыларды растау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Move the users from `unconfirmed = [\"asel\", \"dias\", \"madina\"]` into the list `confirmed` with a `while` loop and `pop()`. For each user print `Confirming <name>`. At the end print the list `confirmed`.",
+       "kk": "`unconfirmed = [\"asel\", \"dias\", \"madina\"]` тізіміндегі пайдаланушыларды `while` циклі мен `pop()` арқылы `confirmed` тізіміне көшіріңіз. Әр пайдаланушы үшін `Confirming <name>` шығарыңыз. Соңында `confirmed` тізімін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 4 lines:\n\n```text\nConfirming madina\nConfirming dias\nConfirming asel\n['madina', 'dias', 'asel']\n```",
+       "kk": "4 жол шығарыңыз:\n\n```text\nConfirming madina\nConfirming dias\nConfirming asel\n['madina', 'dias', 'asel']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Confirming madina\nConfirming dias\nConfirming asel\n['madina', 'dias', 'asel']"
+      }
+     ],
+     "solution": "unconfirmed = [\"asel\", \"dias\", \"madina\"]\nconfirmed = []\nwhile unconfirmed:\n    user = unconfirmed.pop()\n    print(f\"Confirming {user}\")\n    confirmed.append(user)\nprint(confirmed)\n"
+    },
+    {
+     "id": "pcc-ch07-while-lists-dicts-2",
+     "title": {
+      "en": "All the cats",
+      "kk": "Барлық мысықтар"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `pets` is `[\"cat\", \"dog\", \"cat\", \"bird\", \"cat\"]`. Remove every cat and print the list.",
+       "kk": "`pets` тізімі `[\"cat\", \"dog\", \"cat\", \"bird\", \"cat\"]`. Барлық cat-ты жойып, тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n['dog', 'bird']\n```",
+       "kk": "Шығарыңыз:\n\n```text\n['dog', 'bird']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['dog', 'bird']"
+      }
+     ],
+     "solution": "pets = [\"cat\", \"dog\", \"cat\", \"bird\", \"cat\"]\nwhile \"cat\" in pets:\n    pets.remove(\"cat\")\nprint(pets)\n"
+    },
+    {
+     "id": "pcc-ch07-while-lists-dicts-3",
+     "title": {
+      "en": "Collect the words",
+      "kk": "Сөздерді жинау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read words, one per line, until the word `end`. Print how many words were read (not counting `end`) and then the longest one. If several words are longest, print the first of them.",
+       "kk": "`end` сөзіне дейін әр жолда бір сөз оқыңыз. Қанша сөз оқылғанын (`end`-ді санамай), содан кейін ең ұзынын шығарыңыз. Ең ұзын бірнеше болса, олардың біріншісін шығарыңыз."
+      },
+      "input": {
+       "en": "Words, one per line. The last line is `end`. There is at least one word before it.",
+       "kk": "Әр жолда бір сөз. Соңғы жол — `end`. Одан бұрын кемінде бір сөз бар."
+      },
+      "output": {
+       "en": "Print two lines: the count and the longest word.",
+       "kk": "Екі жол шығарыңыз: саны және ең ұзын сөз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "cat\nelephant\ndog\nend\n",
+       "output": "3\nelephant"
+      },
+      {
+       "input": "a\nend\n",
+       "output": "1\na"
+      },
+      {
+       "input": "ab\ncd\nef\nend\n",
+       "output": "3\nab"
+      }
+     ],
+     "solution": "words = []\nword = input()\nwhile word != \"end\":\n    words.append(word)\n    word = input()\nlongest = words[0]\nfor word in words:\n    if len(word) > len(longest):\n        longest = word\nprint(len(words))\nprint(longest)\n"
+    }
+   ]
+  }
+ ]
+}

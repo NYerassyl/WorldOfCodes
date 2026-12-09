@@ -1,0 +1,33 @@
+{
+ "id": "python-course",
+ "language": "python",
+ "title": {
+  "en": "Python from zero",
+  "kk": "Python нөлден"
+ },
+ "description": {
+  "en": "Learn Python step by step: simple explanations, a quiz and three small programs in every topic.",
+  "kk": "Python-ды қадам-қадаммен үйреніңіз: қарапайым түсіндірме, квиз және әр тақырыпта үш шағын бағдарлама."
+ },
+ "quizSize": 10,
+ "passMark": 7,
+ "rewards": {
+  "quizXp": 20,
+  "quizCoins": 5,
+  "exerciseXp": 10,
+  "exerciseCoins": 3
+ },
+ "modules": [
+  "00-meet-python",
+  "02-variables-and-simple-data-types",
+  "03-introducing-lists",
+  "04-working-with-lists",
+  "05-if-statements",
+  "06-dictionaries",
+  "07-user-input-and-while-loops",
+  "08-functions",
+  "09-classes",
+  "10-files-and-exceptions"
+ ],
+ "plannedModules": []
+}

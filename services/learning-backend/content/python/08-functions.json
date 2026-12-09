@@ -1,0 +1,2562 @@
+{
+ "id": "pcc-ch08",
+ "order": 7,
+ "title": {
+  "en": "Functions",
+  "kk": "Функциялар"
+ },
+ "summary": {
+  "en": "Name a piece of code and reuse it: parameters, arguments, default values, return values, lists, any number of arguments and modules.",
+  "kk": "Код бөлігіне ат беріп, оны қайта қолданыңыз: параметрлер, аргументтер, әдепкі мәндер, қайтарылатын мәндер, тізімдер, кез келген санды аргумент және модульдер."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch08-defining-functions",
+   "title": {
+    "en": "Defining a function",
+    "kk": "Функцияны анықтау"
+   },
+   "theory": {
+    "en": "# Defining a function\n\nA **function** is a named block of code that you write once and use as many times as you like. You have used ready functions already: `print()`, `len()`, `input()`. Now you will write your own.\n\n## Why functions?\n\nImagine that your program must greet users in five places. Without a function you copy the same lines five times, and when you want to change the greeting, you must find and fix five places. With a function you write the greeting **once** and call it five times. Functions make code shorter, clearer and easier to fix.\n\n## The first function\n\n```python\ndef greet():\n    print(\"Hello!\")\n\ngreet()\ngreet()\n```\n\n```text\nHello!\nHello!\n```\n\nLet us read it:\n\n- `def` is the keyword that says \"I am defining a function\";\n- `greet` is the **name** of the function (written in snake_case like variables);\n- `()` the parentheses (empty for now) and a **colon**;\n- the **indented block** below is the body of the function.\n\nDefining a function does **not** run it. It only teaches Python the new command. The function runs when you **call** it by writing its name with parentheses: `greet()`.\n\n## Parameters: giving the function data\n\nMost functions need some data to work with. You list the names of the data inside the parentheses; these names are called **parameters**:\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ngreet(\"Asel\")\ngreet(\"Dias\")\n```\n\n```text\nHello, Asel!\nHello, Dias!\n```\n\n`name` is a parameter: a variable that exists inside the function. When you call `greet(\"Asel\")`, the value `\"Asel\"` is passed into it. The value that you pass in the call is called an **argument**. People often mix the two words: the parameter is the name in the definition, the argument is the value in the call.\n\n## A function can have a docstring\n\nThe first line of the body may be a short description in triple quotes. It is called a **docstring**, and it says what the function does:\n\n```python\ndef greet(name):\n    \"\"\"Print a greeting for the person.\"\"\"\n    print(f\"Hello, {name}!\")\n```\n\n## Functions are defined before they are used\n\nPython reads the file from top to bottom, so a function must be defined **before** the line that calls it. If you call it too early, you get `NameError: name 'greet' is not defined`. A good order is: definitions at the top, the main code below.\n\n## Local variables\n\nA variable that is created inside a function exists only there:\n\n```python\ndef make_message():\n    message = \"Inside the function\"\n    print(message)\n\nmake_message()\nprint(message)\n```\n\n```text\nInside the function\nNameError: name 'message' is not defined\n```\n\nWhen the function is finished, its variables disappear. This is a good thing: functions do not mess with each other's names. Parameters are local variables too.\n\n## Reading input and calling\n\nA typical small program: read data, call the function.\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\nname = input()\ngreet(name)\n```\n\n```text\nHello, Asel!\n```\n\n(the user typed `Asel`)\n\n## Key points\n\n- `def name(parameters):` followed by an indented body defines a function.\n- A function runs only when it is called: `name(arguments)`.\n- Parameters are the names in the definition; arguments are the values in the call.\n- Define a function before you call it.\n- Variables created inside a function are local and disappear when it ends.\n- A docstring in triple quotes describes what the function does.",
+    "kk": "# Функцияны анықтау\n\n**Функция** — бір рет жазып, қалағаныңызша қолданатын аты бар код блогы. Сіз дайын функцияларды қолдандыңыз: `print()`, `len()`, `input()`. Енді өз функцияларыңызды жазасыз.\n\n## Функциялар не үшін керек?\n\nБағдарламаңыз пайдаланушылармен бес жерде сәлемдесуі керек делік. Функциясыз бірдей жолдарды бес рет көшіресіз, ал сәлемдесуді өзгерткіңіз келсе, бес жерді тауып түзетуіңіз керек. Функциямен сәлемдесуді **бір рет** жазып, оны бес рет шақырасыз. Функциялар кодты қысқа, анық және түзетуге оңай етеді.\n\n## Алғашқы функция\n\n```python\ndef greet():\n    print(\"Hello!\")\n\ngreet()\ngreet()\n```\n\n```text\nHello!\nHello!\n```\n\nОқып көрейік:\n\n- `def` — «мен функцияны анықтап жатырмын» дейтін кілт сөз;\n- `greet` — функцияның **аты** (айнымалылар сияқты snake_case-пен жазылады);\n- `()` жақшалар (әзірге бос) және **қос нүкте**;\n- төмендегі **шегінген блок** — функцияның денесі.\n\nФункцияны анықтау оны **орындамайды**. Ол тек Python-ға жаңа команданы үйретеді. Функция аты мен жақшасын жазып **шақырғанда** орындалады: `greet()`.\n\n## Параметрлер: функцияға дерек беру\n\nКөптеген функцияларға жұмыс істеу үшін дерек керек. Деректердің аттарын жақшаның ішіне тізіп жазасыз; бұл аттарды **параметрлер** дейді:\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ngreet(\"Asel\")\ngreet(\"Dias\")\n```\n\n```text\nHello, Asel!\nHello, Dias!\n```\n\n`name` — параметр: функцияның ішінде бар айнымалы. `greet(\"Asel\")` деп шақырғанда `\"Asel\"` мәні оған беріледі. Шақыруда беретін мәнді **аргумент** дейді. Адамдар екі сөзді жиі шатастырады: параметр — анықтамадағы ат, аргумент — шақырудағы мән.\n\n## Функцияның docstring-і болуы мүмкін\n\nДененің бірінші жолы үш тырнақшадағы қысқа сипаттама болуы мүмкін. Оны **docstring** дейді, ол функцияның не істейтінін айтады:\n\n```python\ndef greet(name):\n    \"\"\"Print a greeting for the person.\"\"\"\n    print(f\"Hello, {name}!\")\n```\n\n## Функциялар қолданар алдында анықталады\n\nPython файлды жоғарыдан төмен қарай оқиды, сондықтан функция оны шақыратын жолдан **бұрын** анықталуы керек. Тым ерте шақырсаңыз, `NameError: name 'greet' is not defined` шығады. Жақсы тәртіп: жоғарыда анықтамалар, төменде негізгі код.\n\n## Жергілікті айнымалылар\n\nФункция ішінде жасалған айнымалы тек сол жерде ғана бар:\n\n```python\ndef make_message():\n    message = \"Inside the function\"\n    print(message)\n\nmake_message()\nprint(message)\n```\n\n```text\nInside the function\nNameError: name 'message' is not defined\n```\n\nФункция аяқталғанда оның айнымалылары жоғалады. Бұл жақсы нәрсе: функциялар бір-бірінің аттарын шатастырмайды. Параметрлер де жергілікті айнымалылар.\n\n## Енгізуді оқу және шақыру\n\nТиптік шағын бағдарлама: деректі оқу, функцияны шақыру.\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\nname = input()\ngreet(name)\n```\n\n```text\nHello, Asel!\n```\n\n(пайдаланушы `Asel` терді)\n\n## Негізгі тұжырымдар\n\n- `def ат(параметрлер):` және шегінген дене функцияны анықтайды.\n- Функция тек шақырылғанда орындалады: `ат(аргументтер)`.\n- Параметрлер — анықтамадағы аттар; аргументтер — шақырудағы мәндер.\n- Функцияны шақырмас бұрын анықтаңыз.\n- Функция ішінде жасалған айнымалылар жергілікті және функция аяқталғанда жоғалады.\n- Үш тырнақшадағы docstring функцияның не істейтінін сипаттайды."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does the keyword def do?",
+      "kk": "def кілт сөзі не істейді?"
+     },
+     "options": {
+      "en": [
+       "Deletes a variable",
+       "Defines a function",
+       "Defines a list",
+       "Ends the program"
+      ],
+      "kk": [
+       "Айнымалыны жояды",
+       "Функцияны анықтайды",
+       "Тізімді анықтайды",
+       "Бағдарламаны аяқтайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "def starts the definition of a function.",
+      "kk": "def функцияның анықтамасын бастайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef hello():\n    print(\"Hi\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef hello():\n    print(\"Hi\")\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "Hi",
+       "hello",
+       "Nothing: the function is defined but never called"
+      ],
+      "kk": [
+       "Қате",
+       "Hi",
+       "hello",
+       "Ештеңе шықпайды: функция анықталған, бірақ шақырылмаған"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "A definition alone does not run the function.",
+      "kk": "Тек анықтама функцияны орындамайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef hello():\n    print(\"Hi\")\n\nhello()\nhello()\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef hello():\n    print(\"Hi\")\n\nhello()\nhello()\n```"
+     },
+     "options": {
+      "en": [
+       "Hi twice, on separate lines",
+       "hello twice",
+       "Nothing",
+       "Hi once"
+      ],
+      "kk": [
+       "Hi екі рет, жеке жолдарда",
+       "hello екі рет",
+       "Ештеңе шықпайды",
+       "Hi бір рет"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Each call runs the body once.",
+      "kk": "Әр шақыру денені бір рет орындайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ngreet(\"Dias\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ngreet(\"Dias\")\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "Hello, name!",
+       "Hello, Dias!",
+       "greet"
+      ],
+      "kk": [
+       "Қате",
+       "Hello, name!",
+       "Hello, Dias!",
+       "greet"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The argument Dias is passed into the parameter name.",
+      "kk": "Dias аргументі name параметріне беріледі."
+     }
+    },
+    {
+     "q": {
+      "en": "In `def greet(name):`, what is `name`?",
+      "kk": "`def greet(name):` ішінде `name` деген не?"
+     },
+     "options": {
+      "en": [
+       "A string",
+       "A comment",
+       "An argument",
+       "A parameter"
+      ],
+      "kk": [
+       "Мәтін",
+       "Түсініктеме",
+       "Аргумент",
+       "Параметр"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The name in the definition is a parameter; the value in the call is an argument.",
+      "kk": "Анықтамадағы ат — параметр; шақырудағы мән — аргумент."
+     }
+    },
+    {
+     "q": {
+      "en": "In `greet(\"Asel\")`, what is `\"Asel\"`?",
+      "kk": "`greet(\"Asel\")` ішінде `\"Asel\"` деген не?"
+     },
+     "options": {
+      "en": [
+       "A function",
+       "An argument",
+       "A docstring",
+       "A parameter"
+      ],
+      "kk": [
+       "Функция",
+       "Аргумент",
+       "Docstring",
+       "Параметр"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The value that you pass in a call is an argument.",
+      "kk": "Шақыруда беретін мән — аргумент."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens if you call a function before it is defined?",
+      "kk": "Функцияны анықтамай тұрып шақырсаңыз не болады?"
+     },
+     "options": {
+      "en": [
+       "Python defines it automatically",
+       "It works anyway",
+       "NameError",
+       "It prints None"
+      ],
+      "kk": [
+       "Python оны автоматты анықтайды",
+       "Бәрібір жұмыс істейді",
+       "NameError",
+       "None шығарады"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Python reads from top to bottom and does not know the name yet.",
+      "kk": "Python жоғарыдан төмен оқиды және атты әлі білмейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this program print?\n\n```python\ndef f():\n    x = 5\n\nf()\nprint(x)\n```",
+      "kk": "Бұл бағдарлама не шығарады?\n\n```python\ndef f():\n    x = 5\n\nf()\nprint(x)\n```"
+     },
+     "options": {
+      "en": [
+       "A NameError, because x exists only inside f",
+       "None",
+       "5",
+       "x"
+      ],
+      "kk": [
+       "NameError, себебі x тек f ішінде бар",
+       "None",
+       "5",
+       "x"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Variables created in a function are local.",
+      "kk": "Функцияда жасалған айнымалылар жергілікті."
+     }
+    },
+    {
+     "q": {
+      "en": "Why do we write functions?",
+      "kk": "Функцияларды не үшін жазамыз?"
+     },
+     "options": {
+      "en": [
+       "To hide the code",
+       "To avoid repeating code and to make it easier to change",
+       "To make the computer faster",
+       "Because Python forbids long programs"
+      ],
+      "kk": [
+       "Кодты жасыру үшін",
+       "Кодты қайталамау және оны өзгертуді жеңілдету үшін",
+       "Компьютерді жылдамдату үшін",
+       "Python ұзын бағдарламаларға тыйым салатын болғандықтан"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "One definition, many calls.",
+      "kk": "Бір анықтама, көп шақыру."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a docstring?",
+      "kk": "Docstring деген не?"
+     },
+     "options": {
+      "en": [
+       "A kind of loop",
+       "An error message",
+       "A description of the function in triple quotes at the start of its body",
+       "A variable"
+      ],
+      "kk": [
+       "Циклдің бір түрі",
+       "Қате хабарламасы",
+       "Функция денесінің басындағы үш тырнақшадағы сипаттама",
+       "Айнымалы"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "It tells what the function does.",
+      "kk": "Ол функцияның не істейтінін айтады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch08-defining-functions-1",
+     "title": {
+      "en": "A greeting function",
+      "kk": "Сәлемдесу функциясы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define a function `greet()` that prints `Hello!` and call it three times.",
+       "kk": "`Hello!` шығаратын `greet()` функциясын анықтап, оны үш рет шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nHello!\nHello!\nHello!\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nHello!\nHello!\nHello!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello!\nHello!\nHello!"
+      }
+     ],
+     "solution": "def greet():\n    print(\"Hello!\")\n\ngreet()\ngreet()\ngreet()\n"
+    },
+    {
+     "id": "pcc-ch08-defining-functions-2",
+     "title": {
+      "en": "Greet by name",
+      "kk": "Атымен сәлемдесу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `greet(name)` that prints `Hello, <name>!`. Call it for Asel, Dias and Madina.",
+       "kk": "`Hello, <name>!` шығаратын `greet(name)` функциясын анықтаңыз. Оны Asel, Dias және Madina үшін шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello, Asel!\nHello, Dias!\nHello, Madina!"
+      }
+     ],
+     "solution": "def greet(name):\n    print(f\"Hello, {name}!\")\n\ngreet(\"Asel\")\ngreet(\"Dias\")\ngreet(\"Madina\")\n"
+    },
+    {
+     "id": "pcc-ch08-defining-functions-3",
+     "title": {
+      "en": "Square announcer",
+      "kk": "Квадрат жариялаушы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define a function `show_square(n)` that prints `The square of <n> is <n squared>.` Read an integer and call the function for it.",
+       "kk": "`The square of <n> is <n squared>.` шығаратын `show_square(n)` функциясын анықтаңыз. Бүтін сан оқып, функцияны сол үшін шақырыңыз."
+      },
+      "input": {
+       "en": "One integer.",
+       "kk": "Бір бүтін сан."
+      },
+      "output": {
+       "en": "Print one line in the format shown.",
+       "kk": "Көрсетілген пішімде бір жол шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "5\n",
+       "output": "The square of 5 is 25."
+      },
+      {
+       "input": "12\n",
+       "output": "The square of 12 is 144."
+      },
+      {
+       "input": "-3\n",
+       "output": "The square of -3 is 9."
+      }
+     ],
+     "solution": "def show_square(n):\n    print(f\"The square of {n} is {n * n}.\")\n\nnumber = int(input())\nshow_square(number)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch08-passing-arguments",
+   "title": {
+    "en": "Passing arguments",
+    "kk": "Аргументтерді беру"
+   },
+   "theory": {
+    "en": "# Passing arguments\n\nA function can have several parameters. Then a call must pass several arguments, and Python has two main ways to match them with the parameters.\n\n## Positional arguments\n\nThe simplest way: the **order** matters. The first argument goes to the first parameter, the second to the second, and so on:\n\n```python\ndef describe_pet(animal, name):\n    print(f\"I have a {animal} named {name}.\")\n\ndescribe_pet(\"hamster\", \"Harry\")\ndescribe_pet(\"dog\", \"Willie\")\n```\n\n```text\nI have a hamster named Harry.\nI have a dog named Willie.\n```\n\nIf you mix the order, the result is wrong, but Python will not warn you, because it does not know what you meant:\n\n```python\ndescribe_pet(\"Harry\", \"hamster\")\n```\n\n```text\nI have a Harry named hamster.\n```\n\n## Keyword arguments\n\nYou can also write the name of the parameter in the call: `parameter=value`. Then the **order does not matter**, and the call explains itself:\n\n```python\ndescribe_pet(name=\"Harry\", animal=\"hamster\")\n```\n\n```text\nI have a hamster named Harry.\n```\n\nKeyword arguments are great when the function has many parameters, because the reader of the call sees what each value means.\n\nYou can mix the two ways, but positional arguments must come first:\n\n```python\ndescribe_pet(\"hamster\", name=\"Harry\")\n```\n\n```text\nI have a hamster named Harry.\n```\n\n## Errors with arguments\n\nThe number of arguments must match the number of parameters (unless some of them have default values, see the next topic). Compare the errors:\n\n```python\ndescribe_pet(\"dog\")\n```\n\n```text\nTypeError: describe_pet() missing 1 required positional argument: 'name'\n```\n\n```python\ndescribe_pet(\"dog\", \"Willie\", \"extra\")\n```\n\n```text\nTypeError: describe_pet() takes 2 positional arguments but 3 were given\n```\n\nThese messages are clear: the first says that one argument is missing and names it, the second says that there is one too many.\n\n## Several calls, one function\n\nFunctions make it easy to repeat an action with different data. The same function gives different results for different arguments:\n\n```python\ndef power(base, exponent):\n    print(base ** exponent)\n\npower(2, 3)\npower(exponent=2, base=5)\n```\n\n```text\n8\n25\n```\n\n## Key points\n\n- Positional arguments are matched by order; keyword arguments by name (`name=value`).\n- With keyword arguments the order does not matter.\n- Positional arguments must come before keyword arguments.\n- A missing or extra argument causes a `TypeError` that tells exactly what is wrong.",
+    "kk": "# Аргументтерді беру\n\nФункцияның бірнеше параметрі болуы мүмкін. Сонда шақыру бірнеше аргумент беруі керек, ал Python оларды параметрлермен сәйкестендірудің екі негізгі тәсілін ұсынады.\n\n## Позициялық аргументтер\n\nЕң қарапайым тәсіл: **реті** маңызды. Бірінші аргумент бірінші параметрге, екіншісі екіншісіне түседі, т.с.с.:\n\n```python\ndef describe_pet(animal, name):\n    print(f\"I have a {animal} named {name}.\")\n\ndescribe_pet(\"hamster\", \"Harry\")\ndescribe_pet(\"dog\", \"Willie\")\n```\n\n```text\nI have a hamster named Harry.\nI have a dog named Willie.\n```\n\nРетті шатастырсаңыз, нәтиже қате болады, бірақ Python ескертпейді, себебі сіздің не ойлағаныңызды білмейді:\n\n```python\ndescribe_pet(\"Harry\", \"hamster\")\n```\n\n```text\nI have a Harry named hamster.\n```\n\n## Аттас аргументтер\n\nШақыруда параметр атын да жазуға болады: `параметр=мән`. Сонда **рет маңызды емес**, ал шақыру өзін өзі түсіндіреді:\n\n```python\ndescribe_pet(name=\"Harry\", animal=\"hamster\")\n```\n\n```text\nI have a hamster named Harry.\n```\n\nАттас аргументтер функцияның параметрі көп болғанда тамаша, себебі шақыруды оқитын адам әр мәннің мағынасын көреді.\n\nЕкі тәсілді араластыруға болады, бірақ позициялық аргументтер бірінші тұруы керек:\n\n```python\ndescribe_pet(\"hamster\", name=\"Harry\")\n```\n\n```text\nI have a hamster named Harry.\n```\n\n## Аргументтермен қателер\n\nАргументтер саны параметрлер санына сәйкес болуы керек (кейбірінің әдепкі мәні болмаса, келесі тақырыпты қараңыз). Қателерді салыстырыңыз:\n\n```python\ndescribe_pet(\"dog\")\n```\n\n```text\nTypeError: describe_pet() missing 1 required positional argument: 'name'\n```\n\n```python\ndescribe_pet(\"dog\", \"Willie\", \"extra\")\n```\n\n```text\nTypeError: describe_pet() takes 2 positional arguments but 3 were given\n```\n\nБұл хабарламалар түсінікті: біріншісі бір аргумент жетіспейтінін айтып, оның атын атайды, екіншісі біреуі артық екенін айтады.\n\n## Бірнеше шақыру, бір функция\n\nФункциялар әрекетті әртүрлі деректермен қайталауды жеңілдетеді. Бір функция әртүрлі аргументтерге әртүрлі нәтиже береді:\n\n```python\ndef power(base, exponent):\n    print(base ** exponent)\n\npower(2, 3)\npower(exponent=2, base=5)\n```\n\n```text\n8\n25\n```\n\n## Негізгі тұжырымдар\n\n- Позициялық аргументтер ретімен, аттас аргументтер атымен (`ат=мән`) сәйкестендіріледі.\n- Аттас аргументтерде рет маңызды емес.\n- Позициялық аргументтер аттас аргументтерден бұрын тұруы керек.\n- Жетіспейтін немесе артық аргумент нақты не қате екенін айтатын `TypeError` тудырады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(a, b):\n    print(a - b)\n\nf(10, 3)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(a, b):\n    print(a - b)\n\nf(10, 3)\n```"
+     },
+     "options": {
+      "en": [
+       "7",
+       "-7",
+       "13",
+       "An error"
+      ],
+      "kk": [
+       "7",
+       "-7",
+       "13",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "a is 10 and b is 3.",
+      "kk": "a = 10, b = 3."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(a, b):\n    print(a - b)\n\nf(3, 10)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(a, b):\n    print(a - b)\n\nf(3, 10)\n```"
+     },
+     "options": {
+      "en": [
+       "7",
+       "13",
+       "An error",
+       "-7"
+      ],
+      "kk": [
+       "7",
+       "13",
+       "Қате",
+       "-7"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Positional: a is 3 and b is 10.",
+      "kk": "Позициялық: a = 3, b = 10."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(a, b):\n    print(a - b)\n\nf(b=3, a=10)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(a, b):\n    print(a - b)\n\nf(b=3, a=10)\n```"
+     },
+     "options": {
+      "en": [
+       "-7",
+       "7",
+       "13",
+       "An error"
+      ],
+      "kk": [
+       "-7",
+       "7",
+       "13",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "With keyword arguments the order does not matter: a is 10 and b is 3.",
+      "kk": "Аттас аргументтерде рет маңызды емес: a = 10, b = 3."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a keyword argument?",
+      "kk": "Аттас аргумент деген не?"
+     },
+     "options": {
+      "en": [
+       "An argument written as parameter=value in the call",
+       "An argument that is always text",
+       "A hidden argument",
+       "An argument without a value"
+      ],
+      "kk": [
+       "Шақыруда параметр=мән түрінде жазылған аргумент",
+       "Әрқашан мәтін болатын аргумент",
+       "Жасырын аргумент",
+       "Мәні жоқ аргумент"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The parameter name is written in the call.",
+      "kk": "Параметр аты шақыруда жазылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What error appears when you pass too few arguments?",
+      "kk": "Аргумент тым аз берілсе, қандай қате шығады?"
+     },
+     "options": {
+      "en": [
+       "NameError",
+       "IndexError",
+       "TypeError: missing required positional argument",
+       "KeyError"
+      ],
+      "kk": [
+       "NameError",
+       "IndexError",
+       "TypeError: missing required positional argument",
+       "KeyError"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The TypeError message names the missing parameter.",
+      "kk": "TypeError хабарламасы жетіспейтін параметрді атайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef power(base, exponent):\n    print(base ** exponent)\n\npower(2, 5)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef power(base, exponent):\n    print(base ** exponent)\n\npower(2, 5)\n```"
+     },
+     "options": {
+      "en": [
+       "10",
+       "25",
+       "32",
+       "7"
+      ],
+      "kk": [
+       "10",
+       "25",
+       "32",
+       "7"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "2 to the power of 5 is 32.",
+      "kk": "2-нің 5-дәрежесі — 32."
+     }
+    },
+    {
+     "q": {
+      "en": "Which call is valid when the function is `def f(a, b):`?",
+      "kk": "Функция `def f(a, b):` болғанда қай шақыру дұрыс?"
+     },
+     "options": {
+      "en": [
+       "f(a=1, 2)",
+       "f(1, b=2)",
+       "f(1, 2, 3)",
+       "f()"
+      ],
+      "kk": [
+       "f(a=1, 2)",
+       "f(1, b=2)",
+       "f(1, 2, 3)",
+       "f()"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Positional arguments must come first, then keyword arguments.",
+      "kk": "Алдымен позициялық, содан кейін аттас аргументтер тұруы керек."
+     }
+    },
+    {
+     "q": {
+      "en": "Why are keyword arguments useful?",
+      "kk": "Аттас аргументтер неге пайдалы?"
+     },
+     "options": {
+      "en": [
+       "They make the call explain itself and the order does not matter",
+       "They run faster",
+       "They use less memory",
+       "They are required in Python"
+      ],
+      "kk": [
+       "Олар шақыруды өзін өзі түсіндіретін етеді және рет маңызды емес",
+       "Олар жылдамырақ жұмыс істейді",
+       "Олар жадты аз қолданады",
+       "Оларды Python талап етеді"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "describe_pet(name=..., animal=...) is easier to read than guessing the order.",
+      "kk": "describe_pet(name=..., animal=...) ретті болжаудан оқуға оңай."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef pet(animal, name):\n    print(f\"{name} is a {animal}\")\n\npet(\"cat\", \"Tom\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef pet(animal, name):\n    print(f\"{name} is a {animal}\")\n\npet(\"cat\", \"Tom\")\n```"
+     },
+     "options": {
+      "en": [
+       "cat is a Tom",
+       "Tom is a cat",
+       "Tom is a Tom",
+       "An error"
+      ],
+      "kk": [
+       "cat is a Tom",
+       "Tom is a cat",
+       "Tom is a Tom",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "animal is cat and name is Tom.",
+      "kk": "animal = cat, name = Tom."
+     }
+    },
+    {
+     "q": {
+      "en": "What does Python do when you mix up the order of positional arguments?",
+      "kk": "Позициялық аргументтердің ретін шатастырсаңыз, Python не істейді?"
+     },
+     "options": {
+      "en": [
+       "It warns you",
+       "It silently uses the wrong values",
+       "It fixes the order itself",
+       "It stops always"
+      ],
+      "kk": [
+       "Ескертеді",
+       "Қате мәндерді үнсіз қолданады",
+       "Ретті өзі түзетеді",
+       "Әрқашан тоқтайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Python cannot know what you meant.",
+      "kk": "Python сіздің не ойлағаныңызды біле алмайды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch08-passing-arguments-1",
+     "title": {
+      "en": "Pets",
+      "kk": "Үй жануарлары"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `describe_pet(animal, name)` that prints `I have a <animal> named <name>.` Call it for a hamster named Harry and a dog named Willie, using positional arguments.",
+       "kk": "`I have a <animal> named <name>.` шығаратын `describe_pet(animal, name)` функциясын анықтаңыз. Оны Harry атты hamster және Willie атты dog үшін позициялық аргументтермен шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nI have a hamster named Harry.\nI have a dog named Willie.\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nI have a hamster named Harry.\nI have a dog named Willie.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "I have a hamster named Harry.\nI have a dog named Willie."
+      }
+     ],
+     "solution": "def describe_pet(animal, name):\n    print(f\"I have a {animal} named {name}.\")\n\ndescribe_pet(\"hamster\", \"Harry\")\ndescribe_pet(\"dog\", \"Willie\")\n"
+    },
+    {
+     "id": "pcc-ch08-passing-arguments-2",
+     "title": {
+      "en": "Keyword call",
+      "kk": "Аттас шақыру"
+     },
+     "statement": {
+      "legend": {
+       "en": "Use the same function but call it with keyword arguments in the reverse order: `name=\"Tom\", animal=\"cat\"`.",
+       "kk": "Сол функцияны қолданып, оны кері тәртіппен аттас аргументтермен шақырыңыз: `name=\"Tom\", animal=\"cat\"`."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nI have a cat named Tom.\n```",
+       "kk": "Шығарыңыз:\n\n```text\nI have a cat named Tom.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "I have a cat named Tom."
+      }
+     ],
+     "solution": "def describe_pet(animal, name):\n    print(f\"I have a {animal} named {name}.\")\n\ndescribe_pet(name=\"Tom\", animal=\"cat\")\n"
+    },
+    {
+     "id": "pcc-ch08-passing-arguments-3",
+     "title": {
+      "en": "Rectangle",
+      "kk": "Тіктөртбұрыш"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `rectangle(width, height)` that prints the area on the first line and the perimeter on the second. Read the two integers from one line and call the function.",
+       "kk": "Бірінші жолға ауданды, екіншісіне периметрді шығаратын `rectangle(width, height)` функциясын анықтаңыз. Екі бүтін санды бір жолдан оқып, функцияны шақырыңыз."
+      },
+      "input": {
+       "en": "One line with two integers: the width and the height.",
+       "kk": "Екі бүтін сан бар бір жол: ен және биіктік."
+      },
+      "output": {
+       "en": "Print two lines: the area and the perimeter.",
+       "kk": "Екі жол шығарыңыз: аудан және периметр."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "8 3\n",
+       "output": "24\n22"
+      },
+      {
+       "input": "1 1\n",
+       "output": "1\n4"
+      },
+      {
+       "input": "10 5\n",
+       "output": "50\n30"
+      }
+     ],
+     "solution": "def rectangle(width, height):\n    print(width * height)\n    print(2 * (width + height))\n\nw, h = map(int, input().split())\nrectangle(w, h)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch08-default-values",
+   "title": {
+    "en": "Default values",
+    "kk": "Әдепкі мәндер"
+   },
+   "theory": {
+    "en": "# Default values\n\nOften one argument has a typical value. For example most of your pets are dogs. You can give a parameter a **default value** in the definition, written `parameter=value`. When the caller does not pass that argument, Python uses the default:\n\n```python\ndef describe_pet(name, animal=\"dog\"):\n    print(f\"I have a {animal} named {name}.\")\n\ndescribe_pet(\"Willie\")\ndescribe_pet(\"Harry\", \"hamster\")\n```\n\n```text\nI have a dog named Willie.\nI have a hamster named Harry.\n```\n\nThe first call passes only the name, so `animal` is `\"dog\"`. The second call replaces the default with `\"hamster\"`.\n\n## Parameters with defaults go last\n\nAll parameters with default values must be written **after** the parameters without defaults:\n\n```python\ndef describe_pet(animal=\"dog\", name):\n    ...\n```\n\n```text\nSyntaxError: parameter without a default follows parameter with a default\n```\n\nThe reason is simple: with positional arguments Python could not know which values you skipped. The correct order is `def describe_pet(name, animal=\"dog\"):`.\n\n## Several ways to call\n\nWith defaults the same function accepts several forms of the call:\n\n```python\ndescribe_pet(\"Willie\")\ndescribe_pet(name=\"Willie\")\ndescribe_pet(\"Harry\", \"hamster\")\ndescribe_pet(name=\"Harry\", animal=\"hamster\")\ndescribe_pet(animal=\"hamster\", name=\"Harry\")\n```\n\nAll of these calls are valid and give exactly what you expect. Choose the form that is the easiest to read.\n\n## Making an argument optional\n\nA default value can mean \"this argument is optional\". A useful trick is an empty text:\n\n```python\ndef full_name(first, last, middle=\"\"):\n    if middle:\n        return f\"{first} {middle} {last}\"\n    return f\"{first} {last}\"\n```\n\n(about `return` you will learn in the next topic.) The function works for people with a middle name and for people without one.\n\n## A trap: do not use a list as a default value\n\nA default is created **once**, when the function is defined, not on every call. For text and numbers this is harmless, because they cannot be changed. But for a list the same list is reused between calls:\n\n```python\ndef add_item(item, items=[]):\n    items.append(item)\n    print(items)\n\nadd_item(\"a\")\nadd_item(\"b\")\n```\n\n```text\n['a']\n['a', 'b']\n```\n\nThe second call remembered the first! The correct solution is to use `None` as the default and create a new list inside the function:\n\n```python\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    print(items)\n\nadd_item(\"a\")\nadd_item(\"b\")\n```\n\n```text\n['a']\n['b']\n```\n\n`is None` is the right way to compare with `None`. For now, just remember: **never use a list or a dictionary as a default value**.\n\n## Key points\n\n- `def f(a, b=5):` gives `b` a default value used when the argument is not passed.\n- Parameters with defaults come after those without defaults.\n- A call can pass, skip or name the default parameters.\n- An empty text or `None` is a good default for \"optional\".\n- Never use a list or a dictionary as a default; use `None` and create it inside.",
+    "kk": "# Әдепкі мәндер\n\nКөбіне бір аргументтің әдеттегі мәні болады. Мысалы, үй жануарларыңыздың көбі — иттер. Анықтамада параметрге `параметр=мән` түрінде жазылатын **әдепкі мән** беруге болады. Шақырушы бұл аргументті бермесе, Python әдепкі мәнді қолданады:\n\n```python\ndef describe_pet(name, animal=\"dog\"):\n    print(f\"I have a {animal} named {name}.\")\n\ndescribe_pet(\"Willie\")\ndescribe_pet(\"Harry\", \"hamster\")\n```\n\n```text\nI have a dog named Willie.\nI have a hamster named Harry.\n```\n\nБірінші шақыру тек атын береді, сондықтан `animal` — `\"dog\"`. Екінші шақыру әдепкі мәнді `\"hamster\"` деп ауыстырады.\n\n## Әдепкі мәні бар параметрлер соңында тұрады\n\nӘдепкі мәні бар барлық параметрлер әдепкі мәні жоқтардан **кейін** жазылуы керек:\n\n```python\ndef describe_pet(animal=\"dog\", name):\n    ...\n```\n\n```text\nSyntaxError: parameter without a default follows parameter with a default\n```\n\nСебебі қарапайым: позициялық аргументтермен Python қай мәндерді өткізіп жібергеніңізді біле алмас еді. Дұрыс тәртіп: `def describe_pet(name, animal=\"dog\"):`.\n\n## Шақырудың бірнеше жолы\n\nӘдепкі мәндермен бір функция шақырудың бірнеше түрін қабылдайды:\n\n```python\ndescribe_pet(\"Willie\")\ndescribe_pet(name=\"Willie\")\ndescribe_pet(\"Harry\", \"hamster\")\ndescribe_pet(name=\"Harry\", animal=\"hamster\")\ndescribe_pet(animal=\"hamster\", name=\"Harry\")\n```\n\nБұл шақырулардың бәрі дұрыс және дәл сіз күткенді береді. Оқуға ең оңай түрін таңдаңыз.\n\n## Аргументті міндетті емес ету\n\nӘдепкі мән «бұл аргумент міндетті емес» дегенді білдіре алады. Пайдалы тәсіл — бос мәтін:\n\n```python\ndef full_name(first, last, middle=\"\"):\n    if middle:\n        return f\"{first} {middle} {last}\"\n    return f\"{first} {last}\"\n```\n\n(`return` туралы келесі тақырыпта білесіз.) Функция әкесінің аты бар адамдар үшін де, жоқ адамдар үшін де жұмыс істейді.\n\n## Тұзақ: әдепкі мән ретінде тізім қолданбаңыз\n\nӘдепкі мән әр шақыруда емес, функция анықталғанда **бір рет** жасалады. Мәтін мен сандар үшін бұл зиянсыз, себебі оларды өзгертуге болмайды. Бірақ тізім үшін шақырулар арасында сол тізім қайта қолданылады:\n\n```python\ndef add_item(item, items=[]):\n    items.append(item)\n    print(items)\n\nadd_item(\"a\")\nadd_item(\"b\")\n```\n\n```text\n['a']\n['a', 'b']\n```\n\nЕкінші шақыру біріншісін есте сақтап қалды! Дұрыс шешім — әдепкі мән ретінде `None` қолданып, жаңа тізімді функция ішінде жасау:\n\n```python\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    print(items)\n\nadd_item(\"a\")\nadd_item(\"b\")\n```\n\n```text\n['a']\n['b']\n```\n\n`is None` — `None`-мен салыстырудың дұрыс тәсілі. Әзірге мынаны есте сақтаңыз: **әдепкі мән ретінде тізім немесе сөздік ешқашан қолданбаңыз**.\n\n## Негізгі тұжырымдар\n\n- `def f(a, b=5):` `b`-ға аргумент берілмегенде қолданылатын әдепкі мән береді.\n- Әдепкі мәні бар параметрлер әдепкісіз параметрлерден кейін тұрады.\n- Шақыру әдепкі параметрлерді бере, өткізе немесе атап көрсете алады.\n- Бос мәтін немесе `None` — «міндетті емес» үшін жақсы әдепкі мән.\n- Әдепкі мән ретінде тізім немесе сөздік қолданбаңыз; `None` қолданып, оны ішінде жасаңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(\"Asel\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(\"Asel\")\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "Hello, Asel!",
+       "greeting, Asel!",
+       "Asel"
+      ],
+      "kk": [
+       "Қате",
+       "Hello, Asel!",
+       "greeting, Asel!",
+       "Asel"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The default Hello is used.",
+      "kk": "Әдепкі Hello қолданылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(\"Asel\", \"Salem\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(\"Asel\", \"Salem\")\n```"
+     },
+     "options": {
+      "en": [
+       "Asel, Salem!",
+       "An error",
+       "Hello, Asel!",
+       "Salem, Asel!"
+      ],
+      "kk": [
+       "Asel, Salem!",
+       "Қате",
+       "Hello, Asel!",
+       "Salem, Asel!"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The passed argument replaces the default.",
+      "kk": "Берілген аргумент әдепкі мәнді ауыстырады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(greeting=\"Hi\", name=\"Dias\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet(greeting=\"Hi\", name=\"Dias\")\n```"
+     },
+     "options": {
+      "en": [
+       "Hi, Dias!",
+       "Hello, Dias!",
+       "Dias, Hi!",
+       "An error"
+      ],
+      "kk": [
+       "Hi, Dias!",
+       "Hello, Dias!",
+       "Dias, Hi!",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Keyword arguments can come in any order.",
+      "kk": "Аттас аргументтер кез келген ретпен келе алады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which definition is correct?",
+      "kk": "Қай анықтама дұрыс?"
+     },
+     "options": {
+      "en": [
+       "def f(a, =1):",
+       "def f(a=1, b):",
+       "def f(a, b=1):",
+       "def f(=1, b):"
+      ],
+      "kk": [
+       "def f(a, =1):",
+       "def f(a=1, b):",
+       "def f(a, b=1):",
+       "def f(=1, b):"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Parameters with default values must come last.",
+      "kk": "Әдепкі мәні бар параметрлер соңында тұруы керек."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a default value?",
+      "kk": "Әдепкі мән деген не?"
+     },
+     "options": {
+      "en": [
+       "The first argument",
+       "A value that cannot be changed",
+       "A random value",
+       "A value that is used when the argument is not passed"
+      ],
+      "kk": [
+       "Бірінші аргумент",
+       "Өзгертуге болмайтын мән",
+       "Кездейсоқ мән",
+       "Аргумент берілмегенде қолданылатын мән"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "It is written parameter=value in the definition.",
+      "kk": "Ол анықтамада параметр=мән түрінде жазылады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which call is invalid for `def f(a, b=2):`?",
+      "kk": "`def f(a, b=2):` үшін қай шақыру дұрыс емес?"
+     },
+     "options": {
+      "en": [
+       "f(a=1)",
+       "f(b=3)",
+       "f(1)",
+       "f(1, 3)"
+      ],
+      "kk": [
+       "f(a=1)",
+       "f(b=3)",
+       "f(1)",
+       "f(1, 3)"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "a has no default, so it must be passed; f(b=3) does not pass it.",
+      "kk": "a-ның әдепкі мәні жоқ, сондықтан оны беру керек; f(b=3) оны бермейді."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is `def add(item, items=[]):` dangerous?",
+      "kk": "`def add(item, items=[]):` неге қауіпті?"
+     },
+     "options": {
+      "en": [
+       "It runs slowly",
+       "It is a syntax error",
+       "The same list is reused between calls",
+       "The list is always empty"
+      ],
+      "kk": [
+       "Ол баяу жұмыс істейді",
+       "Ол синтаксистік қате",
+       "Шақырулар арасында сол тізім қайта қолданылады",
+       "Тізім әрқашан бос"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The default is created once, so the list remembers earlier items.",
+      "kk": "Әдепкі мән бір рет жасалады, сондықтан тізім бұрынғы элементтерді есте сақтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What should you use instead of a list as a default value?",
+      "kk": "Әдепкі мән ретінде тізімнің орнына не қолдану керек?"
+     },
+     "options": {
+      "en": [
+       "None, then create the list inside the function",
+       "A tuple of lists",
+       "A dictionary",
+       "0"
+      ],
+      "kk": [
+       "None, содан кейін тізімді функция ішінде жасау",
+       "Тізімдер кортежі",
+       "Сөздік",
+       "0"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "None is safe and the list is created fresh in every call.",
+      "kk": "None қауіпсіз, ал тізім әр шақыруда жаңадан жасалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef power(base, exponent=2):\n    print(base ** exponent)\n\npower(5)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef power(base, exponent=2):\n    print(base ** exponent)\n\npower(5)\n```"
+     },
+     "options": {
+      "en": [
+       "10",
+       "25",
+       "125",
+       "5"
+      ],
+      "kk": [
+       "10",
+       "25",
+       "125",
+       "5"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The default exponent 2 gives 25.",
+      "kk": "Әдепкі дәреже 2 нәтижесі 25."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef power(base, exponent=2):\n    print(base ** exponent)\n\npower(2, 10)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef power(base, exponent=2):\n    print(base ** exponent)\n\npower(2, 10)\n```"
+     },
+     "options": {
+      "en": [
+       "20",
+       "100",
+       "1024",
+       "4"
+      ],
+      "kk": [
+       "20",
+       "100",
+       "1024",
+       "4"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "2 to the power of 10 is 1024.",
+      "kk": "2-нің 10-дәрежесі — 1024."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch08-default-values-1",
+     "title": {
+      "en": "A pet with a default",
+      "kk": "Әдепкі жануар"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `describe_pet(name, animal=\"dog\")` that prints `I have a <animal> named <name>.` Read a name from the first line and an optional animal from the second line (it may be empty). If the second line is empty call the function with the name only, otherwise with both.",
+       "kk": "`I have a <animal> named <name>.` шығаратын `describe_pet(name, animal=\"dog\")` функциясын анықтаңыз. Бірінші жолдан атын, екінші жолдан міндетті емес жануарды оқыңыз (ол бос болуы мүмкін). Екінші жол бос болса функцияны тек атымен, әйтпесе екеуімен шақырыңыз."
+      },
+      "input": {
+       "en": "Line 1: the name. Line 2: the animal, or an empty line.",
+       "kk": "1-жол: аты. 2-жол: жануар немесе бос жол."
+      },
+      "output": {
+       "en": "Print one line in the format shown.",
+       "kk": "Көрсетілген пішімде бір жол шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "Willie\n\n",
+       "output": "I have a dog named Willie."
+      },
+      {
+       "input": "Harry\nhamster\n",
+       "output": "I have a hamster named Harry."
+      },
+      {
+       "input": "Tom\ncat\n",
+       "output": "I have a cat named Tom."
+      }
+     ],
+     "solution": "def describe_pet(name, animal=\"dog\"):\n    print(f\"I have a {animal} named {name}.\")\n\nname = input()\nanimal = input()\nif animal:\n    describe_pet(name, animal)\nelse:\n    describe_pet(name)\n"
+    },
+    {
+     "id": "pcc-ch08-default-values-2",
+     "title": {
+      "en": "Power with a default",
+      "kk": "Әдепкі дәреже"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `power(base, exponent=2)` that prints `base ** exponent`. Call it as `power(5)`, `power(2, 10)` and `power(exponent=3, base=3)`.",
+       "kk": "`base ** exponent` шығаратын `power(base, exponent=2)` функциясын анықтаңыз. Оны `power(5)`, `power(2, 10)` және `power(exponent=3, base=3)` түрінде шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\n25\n1024\n27\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\n25\n1024\n27\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "25\n1024\n27"
+      }
+     ],
+     "solution": "def power(base, exponent=2):\n    print(base ** exponent)\n\npower(5)\npower(2, 10)\npower(exponent=3, base=3)\n"
+    },
+    {
+     "id": "pcc-ch08-default-values-3",
+     "title": {
+      "en": "A fresh list",
+      "kk": "Таза тізім"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write `add_item(item, items=None)` that creates a new list when `items` is None, appends the item and prints the list. Call it twice: for `a` and for `b`. Each call must print its own list.",
+       "kk": "`items` None болғанда жаңа тізім жасайтын, элементті қосып, тізімді шығаратын `add_item(item, items=None)` функциясын жазыңыз. Оны екі рет шақырыңыз: `a` және `b` үшін. Әр шақыру өз тізімін шығаруы керек."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n['a']\n['b']\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n['a']\n['b']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['a']\n['b']"
+      }
+     ],
+     "solution": "def add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    print(items)\n\nadd_item(\"a\")\nadd_item(\"b\")\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch08-return-values",
+   "title": {
+    "en": "Return values",
+    "kk": "Қайтарылатын мәндер"
+   },
+   "theory": {
+    "en": "# Return values\n\nSo far our functions **printed** something. But a function can also **give a value back** to the code that called it. Then the caller can store the value, calculate with it or print it. The keyword for this is `return`.\n\n## return: send a value back\n\n```python\ndef square(number):\n    return number * number\n\nresult = square(5)\nprint(result)\nprint(square(3) + 1)\n```\n\n```text\n25\n10\n```\n\n`square(5)` is replaced by the value that the function returned, 25. So the call can be used anywhere a value can: in a variable, in an arithmetic expression, inside `print()` or as an argument of another function.\n\n## print or return?\n\nThis is the most important idea of the chapter:\n\n- `print` **shows** something to a person. The program cannot use what was printed.\n- `return` **gives** a value to the program. A person sees nothing until you print it.\n\n```python\ndef add_print(a, b):\n    print(a + b)\n\ndef add_return(a, b):\n    return a + b\n\nx = add_print(2, 3)\ny = add_return(2, 3)\nprint(x)\nprint(y)\n```\n\n```text\n5\nNone\n5\n```\n\nThe first line `5` came from `print` inside `add_print`. Its call returned nothing, so `x` is `None`. The function `add_return` printed nothing by itself, and `y` holds 5. Most functions that calculate something should **return** the answer and let the caller decide what to do with it.\n\n## return ends the function\n\nWhen Python reaches `return`, the function stops immediately and nothing after it runs:\n\n```python\ndef check(number):\n    if number < 0:\n        return \"negative\"\n    return \"not negative\"\n\nprint(check(-5))\nprint(check(7))\n```\n\n```text\nnegative\nnot negative\n```\n\nFor the number 7 the `if` is false, so Python skips the first `return` and reaches the second one. A function without any `return` returns `None`.\n\n## Returning several values\n\nA function can return several values at once as a tuple, and the caller can unpack them:\n\n```python\ndef min_max(numbers):\n    return min(numbers), max(numbers)\n\nlow, high = min_max([4, 9, 1, 7])\nprint(low)\nprint(high)\n```\n\n```text\n1\n9\n```\n\n## Returning a boolean\n\nFunctions that answer a yes-or-no question are very convenient with `if`:\n\n```python\ndef is_even(number):\n    return number % 2 == 0\n\nif is_even(10):\n    print(\"even\")\n```\n\n```text\neven\n```\n\nThe expression `number % 2 == 0` already is `True` or `False`, so we can return it directly. A good name for such a function starts with `is_` or `has_`.\n\n## Reading input and returning a result\n\n```python\ndef double(number):\n    return number * 2\n\nvalue = int(input())\nprint(double(value))\n```\n\n```text\n14\n```\n\n(the user typed `7`)\n\n## Key points\n\n- `return value` sends a value back to the caller and ends the function.\n- `print` is for people, `return` is for the program.\n- A function without `return` returns `None`.\n- `return a, b` returns two values; unpack them with `x, y = f()`.\n- A function can return `True` or `False`; name it like `is_even`.",
+    "kk": "# Қайтарылатын мәндер\n\nОсы уақытқа дейін біздің функцияларымыз бірдеңе **шығаратын**. Бірақ функция шақырған кодқа **мәнді қайтара** да алады. Сонда шақырушы мәнді сақтай, онымен есептей немесе шығара алады. Бұған арналған кілт сөз — `return`.\n\n## return: мәнді қайтару\n\n```python\ndef square(number):\n    return number * number\n\nresult = square(5)\nprint(result)\nprint(square(3) + 1)\n```\n\n```text\n25\n10\n```\n\n`square(5)` функция қайтарған мәнмен, яғни 25-пен ауыстырылады. Сондықтан шақыруды мән тұра алатын кез келген жерде қолдануға болады: айнымалыда, арифметикалық өрнекте, `print()` ішінде немесе басқа функцияның аргументі ретінде.\n\n## print па, return ба?\n\nБұл — тараудың ең маңызды идеясы:\n\n- `print` адамға бірдеңені **көрсетеді**. Бағдарлама шығарылғанды қолдана алмайды.\n- `return` бағдарламаға мәнді **береді**. Оны шығармайынша, адам ештеңе көрмейді.\n\n```python\ndef add_print(a, b):\n    print(a + b)\n\ndef add_return(a, b):\n    return a + b\n\nx = add_print(2, 3)\ny = add_return(2, 3)\nprint(x)\nprint(y)\n```\n\n```text\n5\nNone\n5\n```\n\nБірінші `5` жолы `add_print` ішіндегі `print`-тен шықты. Оның шақыруы ештеңе қайтармады, сондықтан `x` — `None`. `add_return` функциясы өздігінен ештеңе шығарған жоқ, ал `y`-те 5 тұр. Бірдеңені есептейтін функциялардың көбі жауапты **қайтарып**, оны не істеу керегін шақырушының өзіне қалдыруы керек.\n\n## return функцияны аяқтайды\n\nPython `return` жеріне жеткенде функция бірден тоқтайды, одан кейінгі ештеңе орындалмайды:\n\n```python\ndef check(number):\n    if number < 0:\n        return \"negative\"\n    return \"not negative\"\n\nprint(check(-5))\nprint(check(7))\n```\n\n```text\nnegative\nnot negative\n```\n\n7 саны үшін `if` жалған, сондықтан Python бірінші `return`-ді өткізіп, екіншісіне жетеді. `return`-і жоқ функция `None` қайтарады.\n\n## Бірнеше мән қайтару\n\nФункция бірнеше мәнді кортеж ретінде бірден қайтара алады, ал шақырушы оларды аша алады:\n\n```python\ndef min_max(numbers):\n    return min(numbers), max(numbers)\n\nlow, high = min_max([4, 9, 1, 7])\nprint(low)\nprint(high)\n```\n\n```text\n1\n9\n```\n\n## Логикалық мән қайтару\n\nИә-жоқ сұрағына жауап беретін функциялар `if`-пен өте ыңғайлы:\n\n```python\ndef is_even(number):\n    return number % 2 == 0\n\nif is_even(10):\n    print(\"even\")\n```\n\n```text\neven\n```\n\n`number % 2 == 0` өрнегі өзі `True` немесе `False`, сондықтан оны тікелей қайтара аламыз. Мұндай функцияның жақсы аты `is_` немесе `has_` деп басталады.\n\n## Енгізуді оқу және нәтижені қайтару\n\n```python\ndef double(number):\n    return number * 2\n\nvalue = int(input())\nprint(double(value))\n```\n\n```text\n14\n```\n\n(пайдаланушы `7` терді)\n\n## Негізгі тұжырымдар\n\n- `return мән` мәнді шақырушыға қайтарып, функцияны аяқтайды.\n- `print` адамдарға, `return` бағдарламаға арналған.\n- `return`-і жоқ функция `None` қайтарады.\n- `return a, b` екі мән қайтарады; оларды `x, y = f()` арқылы ашыңыз.\n- Функция `True` немесе `False` қайтара алады; оны `is_even` сияқты атаңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef double(n):\n    return n * 2\n\nprint(double(4))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef double(n):\n    return n * 2\n\nprint(double(4))\n```"
+     },
+     "options": {
+      "en": [
+       "4",
+       "8",
+       "None",
+       "double"
+      ],
+      "kk": [
+       "4",
+       "8",
+       "None",
+       "double"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The function returns 8, and print shows it.",
+      "kk": "Функция 8 қайтарады, print оны көрсетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(a, b):\n    print(a + b)\n\nx = f(1, 2)\nprint(x)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(a, b):\n    print(a + b)\n\nx = f(1, 2)\nprint(x)\n```"
+     },
+     "options": {
+      "en": [
+       "None only",
+       "An error",
+       "3 and 3",
+       "3 and None, on separate lines"
+      ],
+      "kk": [
+       "Тек None",
+       "Қате",
+       "3 және 3",
+       "3 және None, жеке жолдарда"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "f prints 3 but returns nothing, so x is None.",
+      "kk": "f 3 шығарады, бірақ ештеңе қайтармайды, сондықтан x — None."
+     }
+    },
+    {
+     "q": {
+      "en": "What does a function without a return statement give back?",
+      "kk": "return операторы жоқ функция не қайтарады?"
+     },
+     "options": {
+      "en": [
+       "None",
+       "An error",
+       "0",
+       "An empty text"
+      ],
+      "kk": [
+       "None",
+       "Қате",
+       "0",
+       "Бос мәтін"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "None means that nothing was returned.",
+      "kk": "None ештеңе қайтарылмағанын білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(n):\n    return n\n    print(\"after\")\n\nprint(f(5))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(n):\n    return n\n    print(\"after\")\n\nprint(f(5))\n```"
+     },
+     "options": {
+      "en": [
+       "None",
+       "after",
+       "5",
+       "5 and after"
+      ],
+      "kk": [
+       "None",
+       "after",
+       "5",
+       "5 және after"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "return ends the function, so the line after it never runs.",
+      "kk": "return функцияны аяқтайды, сондықтан одан кейінгі жол ешқашан орындалмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef check(n):\n    if n < 0:\n        return \"neg\"\n    return \"pos\"\n\nprint(check(-1))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef check(n):\n    if n < 0:\n        return \"neg\"\n    return \"pos\"\n\nprint(check(-1))\n```"
+     },
+     "options": {
+      "en": [
+       "None",
+       "check",
+       "pos",
+       "neg"
+      ],
+      "kk": [
+       "None",
+       "check",
+       "pos",
+       "neg"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "-1 is less than 0, so the first return runs.",
+      "kk": "-1 саны 0-ден кіші, сондықтан бірінші return орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef is_even(n):\n    return n % 2 == 0\n\nprint(is_even(7))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef is_even(n):\n    return n % 2 == 0\n\nprint(is_even(7))\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "1",
+       "None"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "1",
+       "None"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "7 is odd, so 7 % 2 == 0 is False.",
+      "kk": "7 — тақ сан, сондықтан 7 % 2 == 0 — False."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([3, 9, 1])\nprint(f\"{low} {high}\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([3, 9, 1])\nprint(f\"{low} {high}\")\n```"
+     },
+     "options": {
+      "en": [
+       "(1, 9)",
+       "3 9",
+       "1 9",
+       "9 1"
+      ],
+      "kk": [
+       "(1, 9)",
+       "3 9",
+       "1 9",
+       "9 1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The smallest is 1 and the biggest is 9.",
+      "kk": "Ең кішісі — 1, ең үлкені — 9."
+     }
+    },
+    {
+     "q": {
+      "en": "When is return better than print inside a function?",
+      "kk": "Функция ішінде return қашан print-тен жақсы?"
+     },
+     "options": {
+      "en": [
+       "When the program needs to use the result",
+       "When you want to show text to the user",
+       "Never",
+       "When the function has no parameters"
+      ],
+      "kk": [
+       "Бағдарламаға нәтижені қолдану керек болғанда",
+       "Пайдаланушыға мәтін көрсеткіңіз келгенде",
+       "Ешқашан",
+       "Функцияның параметрі болмағанда"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A returned value can be stored and reused; printed text cannot.",
+      "kk": "Қайтарылған мәнді сақтап, қайта қолдануға болады; шығарылған мәтінді болмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef add(a, b):\n    return a + b\n\nprint(add(add(1, 2), 3))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef add(a, b):\n    return a + b\n\nprint(add(add(1, 2), 3))\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "6",
+       "5",
+       "None"
+      ],
+      "kk": [
+       "3",
+       "6",
+       "5",
+       "None"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "add(1, 2) is 3, and add(3, 3) is 6.",
+      "kk": "add(1, 2) = 3, ал add(3, 3) = 6."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a good name for a function that returns True or False?",
+      "kk": "True немесе False қайтаратын функцияға қандай ат жақсы?"
+     },
+     "options": {
+      "en": [
+       "x",
+       "calculate",
+       "is_even",
+       "data"
+      ],
+      "kk": [
+       "x",
+       "calculate",
+       "is_even",
+       "data"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Names that start with is_ or has_ read like a question.",
+      "kk": "is_ немесе has_ деп басталатын аттар сұрақ сияқты оқылады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch08-return-values-1",
+     "title": {
+      "en": "Square",
+      "kk": "Квадрат"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `square(n)` that returns the square of a number. Read an integer and print `square` of it.",
+       "kk": "Санның квадратын қайтаратын `square(n)` функциясын анықтаңыз. Бүтін сан оқып, оның `square` мәнін шығарыңыз."
+      },
+      "input": {
+       "en": "One integer.",
+       "kk": "Бір бүтін сан."
+      },
+      "output": {
+       "en": "Print one integer: the square.",
+       "kk": "Бір бүтін сан шығарыңыз: квадрат."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "5\n",
+       "output": "25"
+      },
+      {
+       "input": "-4\n",
+       "output": "16"
+      },
+      {
+       "input": "0\n",
+       "output": "0"
+      }
+     ],
+     "solution": "def square(n):\n    return n * n\n\nprint(square(int(input())))\n"
+    },
+    {
+     "id": "pcc-ch08-return-values-2",
+     "title": {
+      "en": "Is it even?",
+      "kk": "Жұп па?"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `is_even(n)` that returns `True` for even numbers and `False` otherwise. Read an integer and print `even` or `odd` using the function.",
+       "kk": "Жұп сандар үшін `True`, әйтпесе `False` қайтаратын `is_even(n)` функциясын анықтаңыз. Бүтін сан оқып, функцияны қолданып `even` немесе `odd` шығарыңыз."
+      },
+      "input": {
+       "en": "One integer.",
+       "kk": "Бір бүтін сан."
+      },
+      "output": {
+       "en": "Print `even` or `odd`.",
+       "kk": "`even` немесе `odd` шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "10\n",
+       "output": "even"
+      },
+      {
+       "input": "7\n",
+       "output": "odd"
+      },
+      {
+       "input": "0\n",
+       "output": "even"
+      },
+      {
+       "input": "-3\n",
+       "output": "odd"
+      }
+     ],
+     "solution": "def is_even(n):\n    return n % 2 == 0\n\nnumber = int(input())\nif is_even(number):\n    print(\"even\")\nelse:\n    print(\"odd\")\n"
+    },
+    {
+     "id": "pcc-ch08-return-values-3",
+     "title": {
+      "en": "Range of numbers",
+      "kk": "Сандар ауқымы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `spread(numbers)` that returns two values: the smallest and the biggest number of a list. Read a line of integers, call the function and print the smallest, the biggest and their difference on three lines.",
+       "kk": "Тізімнің ең кіші және ең үлкен санын, яғни екі мәнді қайтаратын `spread(numbers)` функциясын анықтаңыз. Бүтін сандар жолын оқып, функцияны шақырып, ең кішісін, ең үлкенін және олардың айырмасын үш жолға шығарыңыз."
+      },
+      "input": {
+       "en": "One line with integers separated by spaces.",
+       "kk": "Бос орындармен бөлінген бүтін сандар бар бір жол."
+      },
+      "output": {
+       "en": "Print three lines: the smallest, the biggest and the difference.",
+       "kk": "Үш жол шығарыңыз: ең кіші, ең үлкен және айырма."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "4 9 1 7\n",
+       "output": "1\n9\n8"
+      },
+      {
+       "input": "5\n",
+       "output": "5\n5\n0"
+      },
+      {
+       "input": "-2 -8 3\n",
+       "output": "-8\n3\n11"
+      }
+     ],
+     "solution": "def spread(numbers):\n    return min(numbers), max(numbers)\n\nnumbers = list(map(int, input().split()))\nlow, high = spread(numbers)\nprint(low)\nprint(high)\nprint(high - low)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch08-functions-and-lists",
+   "title": {
+    "en": "Functions and lists",
+    "kk": "Функциялар және тізімдер"
+   },
+   "theory": {
+    "en": "# Functions and lists\n\nA list can be an argument of a function, and a function can return a list. This is where functions become really powerful: you describe once what to do with a collection, and then apply it to any collection.\n\n## Passing a list\n\n```python\ndef greet_all(names):\n    for name in names:\n        print(f\"Hello, {name}!\")\n\ngreet_all([\"Asel\", \"Dias\", \"Madina\"])\n```\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```\n\nInside the function the parameter `names` is the list that was passed.\n\n## A function that calculates\n\n```python\ndef average(numbers):\n    return sum(numbers) / len(numbers)\n\nprint(average([80, 90, 100]))\n```\n\n```text\n90.0\n```\n\n## Returning a new list\n\nA function can build a list and return it:\n\n```python\ndef squares(numbers):\n    result = []\n    for number in numbers:\n        result.append(number ** 2)\n    return result\n\nprint(squares([1, 2, 3]))\n```\n\n```text\n[1, 4, 9]\n```\n\nThe same with a comprehension, shorter:\n\n```python\ndef squares(numbers):\n    return [number ** 2 for number in numbers]\n```\n\n## A function changes the original list!\n\nWhen you pass a list to a function, the function receives **the same list**, not a copy. If it changes the list, the change is visible outside:\n\n```python\ndef add_star(items):\n    items.append(\"*\")\n\nletters = [\"a\", \"b\"]\nadd_star(letters)\nprint(letters)\n```\n\n```text\n['a', 'b', '*']\n```\n\nSometimes this is exactly what you want (a function that fills or cleans a list). But often you want the function to leave the original alone. Then pass a copy, using the slice that you know:\n\n```python\nadd_star(letters[:])\nprint(letters)\n```\n\n```text\n['a', 'b', '*']\n```\n\nThe original did not get a second star: the function worked on a copy. A better habit is to make the function **return a new list** and not touch the argument, so nobody is surprised:\n\n```python\ndef with_star(items):\n    return items + [\"*\"]\n\nnew_letters = with_star(letters)\nprint(new_letters)\nprint(letters)\n```\n\n```text\n['a', 'b', '*', '*']\n['a', 'b', '*']\n```\n\n(the `+` operator joins two lists into a new one)\n\n## Splitting work into functions\n\nReal programs split the job into small functions, each doing one thing:\n\n```python\ndef read_numbers():\n    return list(map(int, input().split()))\n\ndef total(numbers):\n    return sum(numbers)\n\nnumbers = read_numbers()\nprint(total(numbers))\n```\n\n```text\n10\n```\n\n(the user typed `1 2 3 4`)\n\nEach function has a clear name and a small task, so the program is easy to read and to test.\n\n## Key points\n\n- A list can be passed to a function and returned from it.\n- A function that receives a list can change the original list.\n- To protect the original, pass a copy `my_list[:]` or return a new list.\n- `list1 + list2` creates a new list with the items of both.\n- Split a program into small functions that do one thing each.",
+    "kk": "# Функциялар және тізімдер\n\nТізім функцияның аргументі бола алады, ал функция тізім қайтара алады. Міне, осы жерде функциялар шынымен күшті болады: жиынмен не істеу керегін бір рет сипаттап, оны кез келген жиынға қолданасыз.\n\n## Тізімді беру\n\n```python\ndef greet_all(names):\n    for name in names:\n        print(f\"Hello, {name}!\")\n\ngreet_all([\"Asel\", \"Dias\", \"Madina\"])\n```\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```\n\nФункция ішінде `names` параметрі — берілген тізім.\n\n## Есептейтін функция\n\n```python\ndef average(numbers):\n    return sum(numbers) / len(numbers)\n\nprint(average([80, 90, 100]))\n```\n\n```text\n90.0\n```\n\n## Жаңа тізім қайтару\n\nФункция тізім құрып, оны қайтара алады:\n\n```python\ndef squares(numbers):\n    result = []\n    for number in numbers:\n        result.append(number ** 2)\n    return result\n\nprint(squares([1, 2, 3]))\n```\n\n```text\n[1, 4, 9]\n```\n\nДәл осы, генератормен, қысқарақ:\n\n```python\ndef squares(numbers):\n    return [number ** 2 for number in numbers]\n```\n\n## Функция түпнұсқа тізімді өзгертеді!\n\nФункцияға тізімді бергенде, ол көшірмені емес, **сол тізімнің өзін** алады. Функция тізімді өзгертсе, өзгеріс сыртта да көрінеді:\n\n```python\ndef add_star(items):\n    items.append(\"*\")\n\nletters = [\"a\", \"b\"]\nadd_star(letters)\nprint(letters)\n```\n\n```text\n['a', 'b', '*']\n```\n\nКейде дәл осы қажет (тізімді толтыратын немесе тазартатын функция). Бірақ көбіне функцияның түпнұсқаға тимегені керек. Онда өзіңіз білетін тілімді қолданып, көшірмені беріңіз:\n\n```python\nadd_star(letters[:])\nprint(letters)\n```\n\n```text\n['a', 'b', '*']\n```\n\nТүпнұсқаға екінші жұлдызша қосылмады: функция көшірмемен жұмыс істеді. Одан да жақсы әдет: функция **жаңа тізім қайтарсын**, аргументке тимесін, сонда ешкім таңғалмайды:\n\n```python\ndef with_star(items):\n    return items + [\"*\"]\n\nnew_letters = with_star(letters)\nprint(new_letters)\nprint(letters)\n```\n\n```text\n['a', 'b', '*', '*']\n['a', 'b', '*']\n```\n\n(`+` амалы екі тізімді жаңа тізімге біріктіреді)\n\n## Жұмысты функцияларға бөлу\n\nНақты бағдарламалар жұмысты әрқайсысы бір нәрсе істейтін шағын функцияларға бөледі:\n\n```python\ndef read_numbers():\n    return list(map(int, input().split()))\n\ndef total(numbers):\n    return sum(numbers)\n\nnumbers = read_numbers()\nprint(total(numbers))\n```\n\n```text\n10\n```\n\n(пайдаланушы `1 2 3 4` терді)\n\nӘр функцияның түсінікті аты мен шағын міндеті бар, сондықтан бағдарламаны оқу және тексеру оңай.\n\n## Негізгі тұжырымдар\n\n- Тізімді функцияға беруге және одан қайтаруға болады.\n- Тізім алатын функция түпнұсқа тізімді өзгерте алады.\n- Түпнұсқаны қорғау үшін `my_list[:]` көшірмесін беріңіз немесе жаңа тізім қайтарыңыз.\n- `list1 + list2` екеуінің элементтері бар жаңа тізім жасайды.\n- Бағдарламаны әрқайсысы бір нәрсе істейтін шағын функцияларға бөліңіз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef total(nums):\n    return sum(nums)\n\nprint(total([1, 2, 3]))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef total(nums):\n    return sum(nums)\n\nprint(total([1, 2, 3]))\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "6",
+       "[1, 2, 3]",
+       "None"
+      ],
+      "kk": [
+       "3",
+       "6",
+       "[1, 2, 3]",
+       "None"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "1 + 2 + 3 = 6.",
+      "kk": "1 + 2 + 3 = 6."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(items):\n    items.append(9)\n\nnums = [1]\nf(nums)\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(items):\n    items.append(9)\n\nnums = [1]\nf(nums)\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "None",
+       "[1]",
+       "[9]",
+       "[1, 9]"
+      ],
+      "kk": [
+       "None",
+       "[1]",
+       "[9]",
+       "[1, 9]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The function changes the same list that was passed.",
+      "kk": "Функция берілген тізімнің өзін өзгертеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(items):\n    items.append(9)\n\nnums = [1]\nf(nums[:])\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(items):\n    items.append(9)\n\nnums = [1]\nf(nums[:])\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[1]",
+       "[9]",
+       "[1, 9]",
+       "None"
+      ],
+      "kk": [
+       "[1]",
+       "[9]",
+       "[1, 9]",
+       "None"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A copy was passed, so the original did not change.",
+      "kk": "Көшірме берілді, сондықтан түпнұсқа өзгермеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef g(items):\n    return items + [0]\n\na = [1, 2]\nb = g(a)\nprint(a)\nprint(b)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef g(items):\n    return items + [0]\n\na = [1, 2]\nb = g(a)\nprint(a)\nprint(b)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2] and [1, 2]",
+       "[0] and [1, 2]",
+       "[1, 2] and [1, 2, 0]",
+       "[1, 2, 0] and [1, 2, 0]"
+      ],
+      "kk": [
+       "[1, 2] және [1, 2]",
+       "[0] және [1, 2]",
+       "[1, 2] және [1, 2, 0]",
+       "[1, 2, 0] және [1, 2, 0]"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The function returns a new list and leaves a alone.",
+      "kk": "Функция жаңа тізім қайтарады да, a-ға тимейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `[1, 2] + [3]` give?",
+      "kk": "`[1, 2] + [3]` нені береді?"
+     },
+     "options": {
+      "en": [
+       "[4, 5]",
+       "[1, 2], [3]",
+       "An error",
+       "[1, 2, 3]"
+      ],
+      "kk": [
+       "[4, 5]",
+       "[1, 2], [3]",
+       "Қате",
+       "[1, 2, 3]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "+ joins two lists into a new list.",
+      "kk": "+ екі тізімді жаңа тізімге біріктіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef squares(nums):\n    return [n ** 2 for n in nums]\n\nprint(squares([2, 3]))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef squares(nums):\n    return [n ** 2 for n in nums]\n\nprint(squares([2, 3]))\n```"
+     },
+     "options": {
+      "en": [
+       "13",
+       "[4, 9]",
+       "[2, 3]",
+       "[4, 6]"
+      ],
+      "kk": [
+       "13",
+       "[4, 9]",
+       "[2, 3]",
+       "[4, 6]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Each number is squared.",
+      "kk": "Әр сан квадратталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef average(nums):\n    return sum(nums) / len(nums)\n\nprint(average([2, 4]))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef average(nums):\n    return sum(nums) / len(nums)\n\nprint(average([2, 4]))\n```"
+     },
+     "options": {
+      "en": [
+       "6",
+       "3",
+       "3.0",
+       "2"
+      ],
+      "kk": [
+       "6",
+       "3",
+       "3.0",
+       "2"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "6 / 2 is 3.0 because / always returns a float.",
+      "kk": "6 / 2 = 3.0, себебі / әрқашан float қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is returning a new list often better than changing the argument?",
+      "kk": "Аргументті өзгертуден гөрі жаңа тізім қайтару неге жиі жақсы?"
+     },
+     "options": {
+      "en": [
+       "Nobody is surprised by a changed original",
+       "Python requires it",
+       "It uses no memory",
+       "It is faster"
+      ],
+      "kk": [
+       "Түпнұсқаның өзгеруіне ешкім таңғалмайды",
+       "Python оны талап етеді",
+       "Ол жадты қолданбайды",
+       "Ол жылдамырақ"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A function that does not touch its argument is easier to trust.",
+      "kk": "Аргументіне тимейтін функцияға сену оңай."
+     }
+    },
+    {
+     "q": {
+      "en": "Why should a program be split into small functions?",
+      "kk": "Бағдарламаны шағын функцияларға неге бөлу керек?"
+     },
+     "options": {
+      "en": [
+       "It hides errors",
+       "Each function has a clear name and one job, so the program is easier to read and fix",
+       "Python is slower with one big block",
+       "It is required"
+      ],
+      "kk": [
+       "Ол қателерді жасырады",
+       "Әр функцияның түсінікті аты мен бір міндеті бар, сондықтан бағдарламаны оқу және түзету оңай",
+       "Python бір үлкен блокпен баяу жұмыс істейді",
+       "Бұл міндетті"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Small functions are easy to understand and check.",
+      "kk": "Шағын функцияларды түсіну және тексеру оңай."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(items):\n    items = items + [1]\n\nnums = [5]\nf(nums)\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(items):\n    items = items + [1]\n\nnums = [5]\nf(nums)\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[5, 1]",
+       "[1]",
+       "[5]",
+       "None"
+      ],
+      "kk": [
+       "[5, 1]",
+       "[1]",
+       "[5]",
+       "None"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "items + [1] creates a new list and assigns it to the local name only; nums is unchanged.",
+      "kk": "items + [1] жаңа тізім жасап, оны тек жергілікті атқа меншіктейді; nums өзгермейді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch08-functions-and-lists-1",
+     "title": {
+      "en": "Greet everyone",
+      "kk": "Бәрімен сәлемдесу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `greet_all(names)` that prints `Hello, <name>!` for every name in the list. Call it with `[\"Asel\", \"Dias\", \"Madina\"]`.",
+       "kk": "Тізімдегі әр ат үшін `Hello, <name>!` шығаратын `greet_all(names)` функциясын анықтаңыз. Оны `[\"Asel\", \"Dias\", \"Madina\"]` тізімімен шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nHello, Asel!\nHello, Dias!\nHello, Madina!\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Hello, Asel!\nHello, Dias!\nHello, Madina!"
+      }
+     ],
+     "solution": "def greet_all(names):\n    for name in names:\n        print(f\"Hello, {name}!\")\n\ngreet_all([\"Asel\", \"Dias\", \"Madina\"])\n"
+    },
+    {
+     "id": "pcc-ch08-functions-and-lists-2",
+     "title": {
+      "en": "Average",
+      "kk": "Орташа"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `average(numbers)` that returns the average of a list. Read a line of integers and print the average.",
+       "kk": "Тізімнің орташа мәнін қайтаратын `average(numbers)` функциясын анықтаңыз. Бүтін сандар жолын оқып, орташа мәнді шығарыңыз."
+      },
+      "input": {
+       "en": "One line with integers separated by spaces.",
+       "kk": "Бос орындармен бөлінген бүтін сандар бар бір жол."
+      },
+      "output": {
+       "en": "Print the average (Python prints a float such as 90.0).",
+       "kk": "Орташа мәнді шығарыңыз (Python 90.0 сияқты float шығарады)."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "80 90 100\n",
+       "output": "90.0"
+      },
+      {
+       "input": "1 2\n",
+       "output": "1.5"
+      },
+      {
+       "input": "7\n",
+       "output": "7.0"
+      }
+     ],
+     "solution": "def average(numbers):\n    return sum(numbers) / len(numbers)\n\nprint(average(list(map(int, input().split()))))\n"
+    },
+    {
+     "id": "pcc-ch08-functions-and-lists-3",
+     "title": {
+      "en": "Squares without touching the original",
+      "kk": "Түпнұсқаға тиместен квадраттар"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `squares(numbers)` that returns a NEW list with the squares. Call it for `[1, 2, 3]` and print the result, then print the original list to show that it did not change.",
+       "kk": "Квадраттардың ЖАҢА тізімін қайтаратын `squares(numbers)` функциясын анықтаңыз. Оны `[1, 2, 3]` үшін шақырып, нәтижені шығарыңыз, содан кейін оның өзгермегенін көрсету үшін түпнұсқа тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n[1, 4, 9]\n[1, 2, 3]\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n[1, 4, 9]\n[1, 2, 3]\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[1, 4, 9]\n[1, 2, 3]"
+      }
+     ],
+     "solution": "def squares(numbers):\n    result = []\n    for number in numbers:\n        result.append(number ** 2)\n    return result\n\noriginal = [1, 2, 3]\nprint(squares(original))\nprint(original)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch08-arbitrary-arguments",
+   "title": {
+    "en": "Any number of arguments",
+    "kk": "Кез келген санды аргумент"
+   },
+   "theory": {
+    "en": "# Any number of arguments\n\nSometimes you do not know in advance how many arguments the caller will pass: the sum of two numbers, or of ten. Python has special parameters for this.\n\n## *args: a tuple of arguments\n\nA parameter with one star collects **all** the remaining positional arguments into a **tuple**:\n\n```python\ndef make_pizza(*toppings):\n    print(toppings)\n\nmake_pizza(\"pepperoni\")\nmake_pizza(\"mushrooms\", \"green peppers\", \"extra cheese\")\n```\n\n```text\n('pepperoni',)\n('mushrooms', 'green peppers', 'extra cheese')\n```\n\nThe name after the star is yours; the tradition is `*args`, but a descriptive name such as `*toppings` is better. Inside the function the parameter is an ordinary tuple, so you can loop through it:\n\n```python\ndef make_pizza(*toppings):\n    print(\"Making a pizza with:\")\n    for topping in toppings:\n        print(f\"- {topping}\")\n\nmake_pizza(\"pepperoni\", \"cheese\")\n```\n\n```text\nMaking a pizza with:\n- pepperoni\n- cheese\n```\n\n## Mixing with usual parameters\n\nThe star parameter goes **last**, after the usual ones:\n\n```python\ndef make_pizza(size, *toppings):\n    print(f\"{size} pizza with {len(toppings)} topping(s)\")\n\nmake_pizza(30, \"pepperoni\", \"cheese\")\nmake_pizza(25)\n```\n\n```text\n30 pizza with 2 topping(s)\n25 pizza with 0 topping(s)\n```\n\nWith no extra arguments the tuple is empty.\n\n## A flexible sum\n\n```python\ndef total(*numbers):\n    return sum(numbers)\n\nprint(total(1, 2))\nprint(total(1, 2, 3, 4, 5))\nprint(total())\n```\n\n```text\n3\n15\n0\n```\n\n## **kwargs: a dictionary of named arguments\n\nA parameter with **two** stars collects all extra **keyword** arguments into a **dictionary**:\n\n```python\ndef build_profile(first, last, **info):\n    profile = {\"first\": first, \"last\": last}\n    for key, value in info.items():\n        profile[key] = value\n    return profile\n\nuser = build_profile(\"Asel\", \"Nurlan\", city=\"Almaty\", language=\"Python\")\nprint(user)\n```\n\n```text\n{'first': 'Asel', 'last': 'Nurlan', 'city': 'Almaty', 'language': 'Python'}\n```\n\nWhatever extra `name=value` pairs the caller writes become keys and values of the dictionary `info`. It is handy for settings and for profiles with different fields.\n\n## Unpacking a collection into arguments\n\nA star in the **call** does the opposite: it spreads a list into separate arguments:\n\n```python\nnumbers = [1, 2, 3]\nprint(total(*numbers))\n```\n\n```text\n6\n```\n\n## Key points\n\n- `*args` collects extra positional arguments into a tuple.\n- `**kwargs` collects extra keyword arguments into a dictionary.\n- The star parameters go after the normal parameters.\n- A star in a call, `f(*my_list)`, spreads a list into arguments.\n- With no extra arguments the tuple or dictionary is empty.",
+    "kk": "# Кез келген санды аргумент\n\nКейде шақырушы қанша аргумент беретінін алдын ала білмейсіз: екі санның қосындысы ма, әлде оныкі ме. Python-да бұған арналған арнайы параметрлер бар.\n\n## *args: аргументтер кортежі\n\nБір жұлдызшасы бар параметр қалған **барлық** позициялық аргументтерді **кортежге** жинайды:\n\n```python\ndef make_pizza(*toppings):\n    print(toppings)\n\nmake_pizza(\"pepperoni\")\nmake_pizza(\"mushrooms\", \"green peppers\", \"extra cheese\")\n```\n\n```text\n('pepperoni',)\n('mushrooms', 'green peppers', 'extra cheese')\n```\n\nЖұлдызшадан кейінгі атты өзіңіз таңдайсыз; дәстүр бойынша `*args`, бірақ `*toppings` сияқты сипаттамалы ат жақсырақ. Функция ішінде параметр — қарапайым кортеж, сондықтан оны цикл арқылы аралауға болады:\n\n```python\ndef make_pizza(*toppings):\n    print(\"Making a pizza with:\")\n    for topping in toppings:\n        print(f\"- {topping}\")\n\nmake_pizza(\"pepperoni\", \"cheese\")\n```\n\n```text\nMaking a pizza with:\n- pepperoni\n- cheese\n```\n\n## Әдеттегі параметрлермен араластыру\n\nЖұлдызшалы параметр әдеттегілерден кейін **соңында** тұрады:\n\n```python\ndef make_pizza(size, *toppings):\n    print(f\"{size} pizza with {len(toppings)} topping(s)\")\n\nmake_pizza(30, \"pepperoni\", \"cheese\")\nmake_pizza(25)\n```\n\n```text\n30 pizza with 2 topping(s)\n25 pizza with 0 topping(s)\n```\n\nҚосымша аргумент болмаса, кортеж бос болады.\n\n## Икемді қосынды\n\n```python\ndef total(*numbers):\n    return sum(numbers)\n\nprint(total(1, 2))\nprint(total(1, 2, 3, 4, 5))\nprint(total())\n```\n\n```text\n3\n15\n0\n```\n\n## **kwargs: аттас аргументтер сөздігі\n\n**Екі** жұлдызшасы бар параметр барлық қосымша **аттас** аргументтерді **сөздікке** жинайды:\n\n```python\ndef build_profile(first, last, **info):\n    profile = {\"first\": first, \"last\": last}\n    for key, value in info.items():\n        profile[key] = value\n    return profile\n\nuser = build_profile(\"Asel\", \"Nurlan\", city=\"Almaty\", language=\"Python\")\nprint(user)\n```\n\n```text\n{'first': 'Asel', 'last': 'Nurlan', 'city': 'Almaty', 'language': 'Python'}\n```\n\nШақырушы жазған қосымша `ат=мән` жұптарының бәрі `info` сөздігінің кілттері мен мәндері болады. Бұл параметрлер және өрістері әртүрлі профильдер үшін ыңғайлы.\n\n## Жиынды аргументтерге ашу\n\n**Шақырудағы** жұлдызша керісінше істейді: ол тізімді бөлек аргументтерге жайып жібереді:\n\n```python\nnumbers = [1, 2, 3]\nprint(total(*numbers))\n```\n\n```text\n6\n```\n\n## Негізгі тұжырымдар\n\n- `*args` қосымша позициялық аргументтерді кортежге жинайды.\n- `**kwargs` қосымша аттас аргументтерді сөздікке жинайды.\n- Жұлдызшалы параметрлер қарапайым параметрлерден кейін тұрады.\n- Шақырудағы жұлдызша, `f(*my_list)`, тізімді аргументтерге жаяды.\n- Қосымша аргумент болмаса, кортеж немесе сөздік бос."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What type is `toppings` inside `def f(*toppings):`?",
+      "kk": "`def f(*toppings):` ішінде `toppings` қандай түрде?"
+     },
+     "options": {
+      "en": [
+       "A list",
+       "A tuple",
+       "A dictionary",
+       "A string"
+      ],
+      "kk": [
+       "Тізім",
+       "Кортеж",
+       "Сөздік",
+       "Мәтін"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A single star collects arguments into a tuple.",
+      "kk": "Бір жұлдызша аргументтерді кортежге жинайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What type is `info` inside `def f(**info):`?",
+      "kk": "`def f(**info):` ішінде `info` қандай түрде?"
+     },
+     "options": {
+      "en": [
+       "A tuple",
+       "A list",
+       "A string",
+       "A dictionary"
+      ],
+      "kk": [
+       "Кортеж",
+       "Тізім",
+       "Мәтін",
+       "Сөздік"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Two stars collect keyword arguments into a dictionary.",
+      "kk": "Екі жұлдызша аттас аргументтерді сөздікке жинайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(*args):\n    print(len(args))\n\nf(1, 2, 3)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(*args):\n    print(len(args))\n\nf(1, 2, 3)\n```"
+     },
+     "options": {
+      "en": [
+       "1",
+       "2",
+       "3",
+       "(1, 2, 3)"
+      ],
+      "kk": [
+       "1",
+       "2",
+       "3",
+       "(1, 2, 3)"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Three arguments are collected into the tuple.",
+      "kk": "Үш аргумент кортежге жиналады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(*args):\n    print(len(args))\n\nf()\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(*args):\n    print(len(args))\n\nf()\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "1",
+       "None",
+       "An error"
+      ],
+      "kk": [
+       "0",
+       "1",
+       "None",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "With no arguments the tuple is empty.",
+      "kk": "Аргумент болмаса, кортеж бос."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef total(*numbers):\n    return sum(numbers)\n\nprint(total(1, 2, 3, 4))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef total(*numbers):\n    return sum(numbers)\n\nprint(total(1, 2, 3, 4))\n```"
+     },
+     "options": {
+      "en": [
+       "4",
+       "24",
+       "10",
+       "(1, 2, 3, 4)"
+      ],
+      "kk": [
+       "4",
+       "24",
+       "10",
+       "(1, 2, 3, 4)"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "1 + 2 + 3 + 4 = 10.",
+      "kk": "1 + 2 + 3 + 4 = 10."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(size, *toppings):\n    print(f\"{size} {len(toppings)}\")\n\nf(30, \"a\", \"b\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(size, *toppings):\n    print(f\"{size} {len(toppings)}\")\n\nf(30, \"a\", \"b\")\n```"
+     },
+     "options": {
+      "en": [
+       "30 2",
+       "30 3",
+       "2 30",
+       "30 a b"
+      ],
+      "kk": [
+       "30 2",
+       "30 3",
+       "2 30",
+       "30 a b"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "size is 30 and the other two arguments go to the tuple.",
+      "kk": "size = 30, ал қалған екі аргумент кортежге түседі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f(**info):\n    print(info)\n\nf(city=\"Almaty\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f(**info):\n    print(info)\n\nf(city=\"Almaty\")\n```"
+     },
+     "options": {
+      "en": [
+       "city",
+       "Almaty",
+       "{'city': 'Almaty'}",
+       "('city', 'Almaty')"
+      ],
+      "kk": [
+       "city",
+       "Almaty",
+       "{'city': 'Almaty'}",
+       "('city', 'Almaty')"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The keyword arguments become a dictionary.",
+      "kk": "Аттас аргументтер сөздікке айналады."
+     }
+    },
+    {
+     "q": {
+      "en": "Where must a *args parameter be written?",
+      "kk": "*args параметрі қайда жазылуы керек?"
+     },
+     "options": {
+      "en": [
+       "First",
+       "After the normal parameters",
+       "Anywhere",
+       "Only alone"
+      ],
+      "kk": [
+       "Бірінші",
+       "Қарапайым параметрлерден кейін",
+       "Кез келген жерде",
+       "Тек жалғыз"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The star parameters go last.",
+      "kk": "Жұлдызшалы параметрлер соңында тұрады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `total(*[1, 2, 3])` mean?",
+      "kk": "`total(*[1, 2, 3])` нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "The same as total(1, 2, 3)",
+       "The same as total([1, 2, 3])",
+       "An error",
+       "Multiply the numbers"
+      ],
+      "kk": [
+       "total(1, 2, 3) сияқты",
+       "total([1, 2, 3]) сияқты",
+       "Қате",
+       "Сандарды көбейту"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "A star in a call spreads the list into separate arguments.",
+      "kk": "Шақырудағы жұлдызша тізімді бөлек аргументтерге жаяды."
+     }
+    },
+    {
+     "q": {
+      "en": "When is *args useful?",
+      "kk": "*args қашан пайдалы?"
+     },
+     "options": {
+      "en": [
+       "When you do not know how many arguments will be passed",
+       "When the function has no parameters",
+       "To make a function faster",
+       "To avoid return"
+      ],
+      "kk": [
+       "Қанша аргумент берілетінін білмегенде",
+       "Функцияның параметрі болмағанда",
+       "Функцияны жылдамдату үшін",
+       "return-нан аулақ болу үшін"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "It lets a function accept any number of arguments.",
+      "kk": "Ол функцияға кез келген санды аргументті қабылдауға мүмкіндік береді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch08-arbitrary-arguments-1",
+     "title": {
+      "en": "Flexible sum",
+      "kk": "Икемді қосынды"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `total(*numbers)` that returns the sum of all its arguments. Read a line of integers and print `total(*numbers)` for them.",
+       "kk": "Барлық аргументтерінің қосындысын қайтаратын `total(*numbers)` функциясын анықтаңыз. Бүтін сандар жолын оқып, олар үшін `total(*numbers)` шығарыңыз."
+      },
+      "input": {
+       "en": "One line with integers separated by spaces.",
+       "kk": "Бос орындармен бөлінген бүтін сандар бар бір жол."
+      },
+      "output": {
+       "en": "Print one integer: the sum.",
+       "kk": "Бір бүтін сан шығарыңыз: қосынды."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "1 2 3 4 5\n",
+       "output": "15"
+      },
+      {
+       "input": "7\n",
+       "output": "7"
+      },
+      {
+       "input": "-1 1\n",
+       "output": "0"
+      }
+     ],
+     "solution": "def total(*numbers):\n    return sum(numbers)\n\nnumbers = list(map(int, input().split()))\nprint(total(*numbers))\n"
+    },
+    {
+     "id": "pcc-ch08-arbitrary-arguments-2",
+     "title": {
+      "en": "Pizza with any toppings",
+      "kk": "Кез келген қоспалы пицца"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `make_pizza(size, *toppings)` that prints `<size> pizza` and then each topping on its own line starting with `- `. Call it with `30, \"pepperoni\", \"cheese\"`.",
+       "kk": "`<size> pizza` шығарып, содан кейін әр қоспаны `- ` деп басталатын жеке жолға шығаратын `make_pizza(size, *toppings)` функциясын анықтаңыз. Оны `30, \"pepperoni\", \"cheese\"` аргументтерімен шақырыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\n30 pizza\n- pepperoni\n- cheese\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\n30 pizza\n- pepperoni\n- cheese\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "30 pizza\n- pepperoni\n- cheese"
+      }
+     ],
+     "solution": "def make_pizza(size, *toppings):\n    print(f\"{size} pizza\")\n    for topping in toppings:\n        print(f\"- {topping}\")\n\nmake_pizza(30, \"pepperoni\", \"cheese\")\n"
+    },
+    {
+     "id": "pcc-ch08-arbitrary-arguments-3",
+     "title": {
+      "en": "A profile",
+      "kk": "Профиль"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `build_profile(first, last, **info)` that returns a dictionary with first, last and all extra pairs. Call it for Asel Nurlan with `city=\"Almaty\"` and print the dictionary.",
+       "kk": "`first`, `last` және барлық қосымша жұптары бар сөздік қайтаратын `build_profile(first, last, **info)` функциясын анықтаңыз. Оны Asel Nurlan үшін `city=\"Almaty\"` аргументімен шақырып, сөздікті шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n{'first': 'Asel', 'last': 'Nurlan', 'city': 'Almaty'}\n```",
+       "kk": "Шығарыңыз:\n\n```text\n{'first': 'Asel', 'last': 'Nurlan', 'city': 'Almaty'}\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "{'first': 'Asel', 'last': 'Nurlan', 'city': 'Almaty'}"
+      }
+     ],
+     "solution": "def build_profile(first, last, **info):\n    profile = {\"first\": first, \"last\": last}\n    for key, value in info.items():\n        profile[key] = value\n    return profile\n\nprint(build_profile(\"Asel\", \"Nurlan\", city=\"Almaty\"))\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch08-modules-style",
+   "title": {
+    "en": "Modules and function style",
+    "kk": "Модульдер және функция стилі"
+   },
+   "theory": {
+    "en": "# Modules and function style\n\nOne of the biggest ideas in programming is **reusing code**. You have already reused functions inside one file. Python lets you also use code written by other people, and split your own code into several files.\n\n## Modules\n\nA **module** is a file with Python code (functions, constants and so on) that you can use in another file. Python comes with a huge set of ready modules called the **standard library**. To use one, write `import`:\n\n```python\nimport math\n\nprint(math.sqrt(16))\nprint(math.pi)\n```\n\n```text\n4.0\n3.141592653589793\n```\n\nAfter `import math` you can use everything from the module through its name and a dot: `math.sqrt()` is the square root function, `math.pi` is the number π. The dot says: \"from the module `math`\".\n\n## Importing a particular function\n\nIf you need just one tool, import it by name. Then you write it without the module name:\n\n```python\nfrom math import sqrt\n\nprint(sqrt(25))\n```\n\n```text\n5.0\n```\n\nYou can import several items with commas: `from math import sqrt, pi`.\n\n## Giving a short name: as\n\nThe keyword `as` gives an imported item another name, shorter or clearer:\n\n```python\nfrom math import sqrt as square_root\nimport math as m\n\nprint(square_root(9))\nprint(m.floor(2.7))\n```\n\n```text\n3.0\n2\n```\n\n`math.floor()` rounds a number down to the nearest whole number.\n\n## Your own modules\n\nIf you save functions in a file `pizza.py`, then in another file in the same folder you can write `import pizza` and call `pizza.make_pizza(...)`. This is how big programs are organized: each file is responsible for its own topic. (On this site programs live in one file, so you will practice the standard library.)\n\n## Do not use import *\n\nThe form `from math import *` imports every name from the module without a prefix. It is allowed, but it is a bad habit: you no longer see where a name comes from, and names can collide with your own. Prefer `import module` or `from module import name`.\n\n## Styling functions\n\nThe style rules from PEP 8 for functions:\n\n- names in `snake_case` that tell what the function **does** (`calculate_total`, not `ct`);\n- a short docstring right under the `def` line;\n- **two blank lines** between functions at the top level of the file;\n- no spaces around `=` in default values and keyword arguments: `def f(a, b=1)` and `f(1, b=2)`.\n\n```python\ndef calculate_area(width, height=1):\n    \"\"\"Return the area of a rectangle.\"\"\"\n    return width * height\n\n\ndef calculate_perimeter(width, height=1):\n    \"\"\"Return the perimeter of a rectangle.\"\"\"\n    return 2 * (width + height)\n\n\nprint(calculate_area(3, 4))\nprint(calculate_perimeter(3, 4))\n```\n\n```text\n12\n14\n```\n\n## A function should do one thing\n\nA good function has one clear job, a short body and a name that says what it does. If a function is long or its name needs the word \"and\", split it into two.\n\n## Key points\n\n- `import module` loads a module; use its tools as `module.tool`.\n- `from module import tool` lets you use the tool by its own name.\n- `as` gives a short or clearer name; avoid `import *`.\n- The standard library has modules such as `math` for common tasks.\n- Style: snake_case verbs, a docstring, two blank lines between functions, one job per function.",
+    "kk": "# Модульдер және функция стилі\n\nБағдарламалаудағы ең үлкен идеялардың бірі — **кодты қайта қолдану**. Сіз функцияларды бір файлдың ішінде қайта қолдандыңыз. Python басқа адамдар жазған кодты қолдануға және өз кодыңызды бірнеше файлға бөлуге де мүмкіндік береді.\n\n## Модульдер\n\n**Модуль** — басқа файлда қолдана алатын Python коды бар (функциялар, тұрақтылар және т.б.) файл. Python-мен бірге **стандартты кітапхана** деп аталатын дайын модульдердің үлкен жиынтығы келеді. Біреуін қолдану үшін `import` жазыңыз:\n\n```python\nimport math\n\nprint(math.sqrt(16))\nprint(math.pi)\n```\n\n```text\n4.0\n3.141592653589793\n```\n\n`import math`-тан кейін модульдегі барлығын оның аты мен нүкте арқылы қолдана аласыз: `math.sqrt()` — квадрат түбір функциясы, `math.pi` — π саны. Нүкте былай дейді: «`math` модулінен».\n\n## Белгілі бір функцияны импорттау\n\nБір ғана құрал керек болса, оны атымен импорттаңыз. Сонда оны модуль атынсыз жазасыз:\n\n```python\nfrom math import sqrt\n\nprint(sqrt(25))\n```\n\n```text\n5.0\n```\n\nБірнеше элементті үтірмен импорттауға болады: `from math import sqrt, pi`.\n\n## Қысқа ат беру: as\n\n`as` кілт сөзі импортталған элементке қысқа немесе анығырақ басқа ат береді:\n\n```python\nfrom math import sqrt as square_root\nimport math as m\n\nprint(square_root(9))\nprint(m.floor(2.7))\n```\n\n```text\n3.0\n2\n```\n\n`math.floor()` санды ең жақын бүтінге дейін төмен дөңгелектейді.\n\n## Өз модульдеріңіз\n\nФункцияларды `pizza.py` файлына сақтасаңыз, сол қалтадағы басқа файлда `import pizza` деп жазып, `pizza.make_pizza(...)` деп шақыра аласыз. Үлкен бағдарламалар осылай ұйымдастырылады: әр файл өз тақырыбына жауап береді. (Осы сайтта бағдарламалар бір файлда болады, сондықтан стандартты кітапхананы жаттығасыз.)\n\n## import * қолданбаңыз\n\n`from math import *` түрі модульдегі барлық атауды префикссіз импорттайды. Рұқсат, бірақ бұл — жаман әдет: атаудың қайдан келгенін енді көрмейсіз, және атаулар өз атауларыңызбен қайшылыққа түсуі мүмкін. `import module` немесе `from module import name` таңдаңыз.\n\n## Функциялардың стилі\n\nPEP 8-тің функцияларға қатысты стиль ережелері:\n\n- функцияның **не істейтінін** айтатын `snake_case` аттары (`ct` емес, `calculate_total`);\n- `def` жолының астында қысқа docstring;\n- файлдың жоғарғы деңгейіндегі функциялар арасында **екі бос жол**;\n- әдепкі мәндер мен аттас аргументтерде `=` айналасында бос орын жоқ: `def f(a, b=1)` және `f(1, b=2)`.\n\n```python\ndef calculate_area(width, height=1):\n    \"\"\"Return the area of a rectangle.\"\"\"\n    return width * height\n\n\ndef calculate_perimeter(width, height=1):\n    \"\"\"Return the perimeter of a rectangle.\"\"\"\n    return 2 * (width + height)\n\n\nprint(calculate_area(3, 4))\nprint(calculate_perimeter(3, 4))\n```\n\n```text\n12\n14\n```\n\n## Функция бір нәрсе істеуі керек\n\nЖақсы функцияның бір анық міндеті, қысқа денесі және не істейтінін айтатын аты бар. Функция ұзын болса немесе атында «and» сөзі керек болса, оны екіге бөліңіз.\n\n## Негізгі тұжырымдар\n\n- `import module` модульді жүктейді; оның құралдарын `module.tool` түрінде қолданыңыз.\n- `from module import tool` құралды өз атымен қолдануға мүмкіндік береді.\n- `as` қысқа немесе анығырақ ат береді; `import *` қолданбаңыз.\n- Стандартты кітапханада жиі кездесетін тапсырмаларға `math` сияқты модульдер бар.\n- Стиль: snake_case етістік аттары, docstring, функциялар арасында екі бос жол, бір функцияға бір міндет."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is a module?",
+      "kk": "Модуль деген не?"
+     },
+     "options": {
+      "en": [
+       "A comment",
+       "A file with code that can be used in other files",
+       "A kind of loop",
+       "A variable type"
+      ],
+      "kk": [
+       "Түсініктеме",
+       "Басқа файлдарда қолдануға болатын коды бар файл",
+       "Циклдің бір түрі",
+       "Айнымалы түрі"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A module is Python code that you import.",
+      "kk": "Модуль — сіз импорттайтын Python коды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nimport math\nprint(math.sqrt(49))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nimport math\nprint(math.sqrt(49))\n```"
+     },
+     "options": {
+      "en": [
+       "49",
+       "An error",
+       "7",
+       "7.0"
+      ],
+      "kk": [
+       "49",
+       "Қате",
+       "7",
+       "7.0"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "sqrt returns a float: 7.0.",
+      "kk": "sqrt float қайтарады: 7.0."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nfrom math import sqrt\nprint(sqrt(9))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nfrom math import sqrt\nprint(sqrt(9))\n```"
+     },
+     "options": {
+      "en": [
+       "3.0",
+       "An error",
+       "3",
+       "81"
+      ],
+      "kk": [
+       "3.0",
+       "Қате",
+       "3",
+       "81"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "from math import sqrt lets you call sqrt directly.",
+      "kk": "from math import sqrt sqrt-ты тікелей шақыруға мүмкіндік береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does the dot mean in `math.sqrt(16)`?",
+      "kk": "`math.sqrt(16)` ішіндегі нүкте нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "Start a decimal",
+       "Multiply",
+       "Take sqrt from the module math",
+       "Round the number"
+      ],
+      "kk": [
+       "Ондық бөлшектің басы",
+       "Көбейту",
+       "sqrt-ты math модулінен алу",
+       "Санды дөңгелектеу"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "module.tool means a tool from a module.",
+      "kk": "module.tool модульдегі құралды білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nimport math\nprint(math.floor(3.9))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nimport math\nprint(math.floor(3.9))\n```"
+     },
+     "options": {
+      "en": [
+       "3.0",
+       "4",
+       "3.9",
+       "3"
+      ],
+      "kk": [
+       "3.0",
+       "4",
+       "3.9",
+       "3"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "floor rounds down to a whole number.",
+      "kk": "floor төмен қарай бүтін санға дөңгелектейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nimport math as m\nprint(m.floor(2.5))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nimport math as m\nprint(m.floor(2.5))\n```"
+     },
+     "options": {
+      "en": [
+       "2.5",
+       "2",
+       "An error",
+       "3"
+      ],
+      "kk": [
+       "2.5",
+       "2",
+       "Қате",
+       "3"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "as m gives the module a short name.",
+      "kk": "as m модулге қысқа ат береді."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is `from math import *` a bad habit?",
+      "kk": "`from math import *` неге жаман әдет?"
+     },
+     "options": {
+      "en": [
+       "It deletes variables",
+       "It is slow",
+       "You cannot see where names come from and they may collide with your own",
+       "It does not work"
+      ],
+      "kk": [
+       "Ол айнымалыларды жояды",
+       "Ол баяу",
+       "Аттардың қайдан келгенін көрмейсіз және олар өз аттарыңызбен қайшылыққа түсуі мүмкін",
+       "Ол жұмыс істемейді"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Explicit imports are clearer.",
+      "kk": "Ашық импорттар түсініктірек."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the standard library?",
+      "kk": "Стандартты кітапхана деген не?"
+     },
+     "options": {
+      "en": [
+       "A set of ready modules that come with Python",
+       "A book store",
+       "A library of games on this site",
+       "A list of keywords"
+      ],
+      "kk": [
+       "Python-мен бірге келетін дайын модульдер жиыны",
+       "Кітап дүкені",
+       "Осы сайттағы ойындар кітапханасы",
+       "Кілт сөздер тізімі"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "It contains modules such as math.",
+      "kk": "Онда math сияқты модульдер бар."
+     }
+    },
+    {
+     "q": {
+      "en": "Which function name is the best?",
+      "kk": "Қай функция аты ең жақсы?"
+     },
+     "options": {
+      "en": [
+       "ct",
+       "calculate_total",
+       "DoStuffAndMore",
+       "f1"
+      ],
+      "kk": [
+       "ct",
+       "calculate_total",
+       "DoStuffAndMore",
+       "f1"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A snake_case name that says what the function does.",
+      "kk": "Функцияның не істейтінін айтатын snake_case аты."
+     }
+    },
+    {
+     "q": {
+      "en": "How many blank lines does PEP 8 recommend between top-level functions?",
+      "kk": "PEP 8 жоғарғы деңгейдегі функциялар арасына неше бос жол ұсынады?"
+     },
+     "options": {
+      "en": [
+       "0",
+       "1",
+       "2",
+       "5"
+      ],
+      "kk": [
+       "0",
+       "1",
+       "2",
+       "5"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Two blank lines separate top-level functions.",
+      "kk": "Жоғарғы деңгейдегі функцияларды екі бос жол бөледі."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch08-modules-style-1",
+     "title": {
+      "en": "Hypotenuse",
+      "kk": "Гипотенуза"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read the two legs of a right triangle from one line and print the hypotenuse using `math.sqrt` (print the number as Python shows it).",
+       "kk": "Тікбұрышты үшбұрыштың екі катетін бір жолдан оқып, `math.sqrt` арқылы гипотенузаны шығарыңыз (санды Python көрсеткендей шығарыңыз)."
+      },
+      "input": {
+       "en": "One line with two positive integers: the legs.",
+       "kk": "Екі оң бүтін сан бар бір жол: катеттер."
+      },
+      "output": {
+       "en": "Print one number: the hypotenuse.",
+       "kk": "Бір сан шығарыңыз: гипотенуза."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "3 4\n",
+       "output": "5.0"
+      },
+      {
+       "input": "6 8\n",
+       "output": "10.0"
+      },
+      {
+       "input": "5 12\n",
+       "output": "13.0"
+      }
+     ],
+     "solution": "import math\n\na, b = map(int, input().split())\nprint(math.sqrt(a * a + b * b))\n"
+    },
+    {
+     "id": "pcc-ch08-modules-style-2",
+     "title": {
+      "en": "Rounding down",
+      "kk": "Төмен дөңгелектеу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a number with a decimal point and print it rounded DOWN to a whole number using `math.floor`.",
+       "kk": "Ондық нүктесі бар санды оқып, оны `math.floor` арқылы төмен қарай бүтінге дөңгелектеп шығарыңыз."
+      },
+      "input": {
+       "en": "One number with a decimal point.",
+       "kk": "Ондық нүктесі бар бір сан."
+      },
+      "output": {
+       "en": "Print one integer.",
+       "kk": "Бір бүтін сан шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "2.7\n",
+       "output": "2"
+      },
+      {
+       "input": "5.0\n",
+       "output": "5"
+      },
+      {
+       "input": "9.99\n",
+       "output": "9"
+      }
+     ],
+     "solution": "from math import floor\n\nprint(floor(float(input())))\n"
+    },
+    {
+     "id": "pcc-ch08-modules-style-3",
+     "title": {
+      "en": "Two small functions",
+      "kk": "Екі шағын функция"
+     },
+     "statement": {
+      "legend": {
+       "en": "Define `calculate_area(width, height=1)` and `calculate_perimeter(width, height=1)` with docstrings, as in the topic. Print the area and the perimeter for width 3 and height 4.",
+       "kk": "Тақырыптағыдай docstring-тері бар `calculate_area(width, height=1)` және `calculate_perimeter(width, height=1)` функцияларын анықтаңыз. Ені 3 және биіктігі 4 үшін ауданды және периметрді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n12\n14\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n12\n14\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "12\n14"
+      }
+     ],
+     "solution": "def calculate_area(width, height=1):\n    \"\"\"Return the area of a rectangle.\"\"\"\n    return width * height\n\n\ndef calculate_perimeter(width, height=1):\n    \"\"\"Return the perimeter of a rectangle.\"\"\"\n    return 2 * (width + height)\n\n\nprint(calculate_area(3, 4))\nprint(calculate_perimeter(3, 4))\n"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2206 @@
+{
+ "id": "pcc-ch10",
+ "order": 9,
+ "title": {
+  "en": "Files and exceptions",
+  "kk": "Файлдар және ерекше жағдайлар"
+ },
+ "summary": {
+  "en": "Read and write files, handle errors without crashing and save data with JSON.",
+  "kk": "Файлдарды оқыңыз және жазыңыз, қателерді құламай өңдеңіз және деректі JSON арқылы сақтаңыз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch10-reading-files",
+   "title": {
+    "en": "Reading a file",
+    "kk": "Файлды оқу"
+   },
+   "theory": {
+    "en": "# Reading a file\n\nVariables disappear when a program ends. A **file** stores data on the disk, so it stays after the program is closed: notes, scores, settings, text. In this chapter you learn to read and write files and how to handle problems without crashing.\n\nTo practice, imagine a text file `pi.txt` next to your program with these three lines:\n\n```text\n3.1415926535\n8979323846\n2643383279\n```\n\n(In the examples of this topic we create such a file first, so the code works on its own. Writing files is explained in a later topic.)\n\n## Opening and reading the whole file\n\n```python\nwith open(\"pi.txt\", \"w\") as file:\n    file.write(\"3.1415926535\\n8979323846\\n2643383279\\n\")\n\nwith open(\"pi.txt\") as file:\n    contents = file.read()\nprint(contents)\n```\n\n```text\n3.1415926535\n8979323846\n2643383279\n\n```\n\n(the first `with` block only prepares the file; the second one is the reading)\n\nLet us read it piece by piece:\n\n- `open(\"pi.txt\")` opens the file by its name. The name is a path **relative** to the folder where the program runs.\n- `with ... as file:` gives the opened file the name `file` and **closes it automatically** when the indented block ends. Always open files with `with`: a forgotten open file can lose data or block the file for other programs.\n- `file.read()` returns the **whole content as one string**.\n\nThe output has an extra empty line at the end because the file text finishes with `\\n` and `print` adds one more. Remove the trailing line break with `rstrip()`:\n\n```python\nprint(contents.rstrip())\n```\n\n```text\n3.1415926535\n8979323846\n2643383279\n```\n\n## What does the string look like?\n\nNewlines are real characters inside the string:\n\n```python\nprint(repr(contents))\n```\n\n```text\n'3.1415926535\\n8979323846\\n2643383279\\n'\n```\n\n`repr()` shows a value as Python code, so the `\\n` characters become visible.\n\n## Working with the content\n\nBecause `read()` gives a normal string, all string methods work:\n\n```python\nprint(len(contents))\nprint(contents.count(\"9\"))\n```\n\n```text\n35\n4\n```\n\n## Paths\n\nThe file name is a **path**. If the file is in the same folder as the program, its name is enough. For a file in a subfolder, write the folder too: `\"data/pi.txt\"`. An **absolute** path starts from the root of the disk, for example `\"/home/asel/pi.txt\"` or `\"C:/Users/Asel/pi.txt\"`. Use the forward slash `/` even on Windows; it works everywhere.\n\n## Reading text in a different language\n\nText files store characters with a chosen **encoding**. For text in Kazakh, Russian or with special symbols, say clearly that the file is in UTF-8:\n\n```python\nwith open(\"notes.txt\", encoding=\"utf-8\") as file:\n    notes = file.read()\n```\n\nUTF-8 is the most common encoding in the world and is the best default.\n\n## Key points\n\n- `with open(name) as file:` opens a file and closes it automatically; always use `with`.\n- `file.read()` returns the whole content as a string.\n- The content usually ends with a newline; `rstrip()` removes it.\n- A file name is a path, relative to the program's folder or absolute.\n- Use `encoding=\"utf-8\"` for text with non-English letters.",
+    "kk": "# Файлды оқу\n\nБағдарлама аяқталғанда айнымалылар жоғалады. **Файл** деректі дискіде сақтайды, сондықтан ол бағдарлама жабылғаннан кейін де қалады: жазбалар, ұпайлар, баптаулар, мәтін. Бұл тарауда файлдарды оқуды және жазуды, және мәселелерді құламай өңдеуді үйренесіз.\n\nЖаттығу үшін бағдарламаның қасында мына үш жолы бар `pi.txt` мәтіндік файлы тұр деп елестетіңіз:\n\n```text\n3.1415926535\n8979323846\n2643383279\n```\n\n(Осы тақырыптың мысалдарында біз алдымен осындай файлды жасаймыз, сонда код өздігінен жұмыс істейді. Файлға жазуды кейінгі тақырыпта түсіндіреміз.)\n\n## Файлды ашып, толық оқу\n\n```python\nwith open(\"pi.txt\", \"w\") as file:\n    file.write(\"3.1415926535\\n8979323846\\n2643383279\\n\")\n\nwith open(\"pi.txt\") as file:\n    contents = file.read()\nprint(contents)\n```\n\n```text\n3.1415926535\n8979323846\n2643383279\n\n```\n\n(бірінші `with` блогы файлды тек дайындайды; екіншісі — оқу)\n\nБөлшектеп оқиық:\n\n- `open(\"pi.txt\")` файлды атымен ашады. Ат — бағдарлама жұмыс істейтін қалтаға **қатысты** жол.\n- `with ... as file:` ашылған файлға `file` атын береді және шегінген блок аяқталғанда оны **автоматты жабады**. Файлдарды әрқашан `with` арқылы ашыңыз: ұмытылған ашық файл деректі жоғалтуы немесе файлды басқа бағдарламалар үшін бұғаттауы мүмкін.\n- `file.read()` **бүкіл мазмұнды бір мәтін ретінде** қайтарады.\n\nШығыстың соңында артық бос жол бар, себебі файл мәтіні `\\n`-мен аяқталады, ал `print` тағы бірін қосады. Соңғы жол үзілімін `rstrip()` арқылы алып тастаңыз:\n\n```python\nprint(contents.rstrip())\n```\n\n```text\n3.1415926535\n8979323846\n2643383279\n```\n\n## Мәтін қалай көрінеді?\n\nЖаңа жолдар — мәтіннің ішіндегі нақты таңбалар:\n\n```python\nprint(repr(contents))\n```\n\n```text\n'3.1415926535\\n8979323846\\n2643383279\\n'\n```\n\n`repr()` мәнді Python коды ретінде көрсетеді, сондықтан `\\n` таңбалары көрінеді.\n\n## Мазмұнмен жұмыс\n\n`read()` қарапайым мәтін беретіндіктен, мәтіннің барлық әдістері жұмыс істейді:\n\n```python\nprint(len(contents))\nprint(contents.count(\"9\"))\n```\n\n```text\n35\n4\n```\n\n## Жолдар\n\nФайл аты — **жол** (path). Файл бағдарламамен бір қалтада болса, аты жеткілікті. Ішкі қалтадағы файл үшін қалтаны да жазыңыз: `\"data/pi.txt\"`. **Абсолютті** жол дистің түбірінен басталады, мысалы `\"/home/asel/pi.txt\"` немесе `\"C:/Users/Asel/pi.txt\"`. Windows-та да тура қиғаш сызықты `/` қолданыңыз; ол барлық жерде жұмыс істейді.\n\n## Басқа тілдегі мәтінді оқу\n\nМәтіндік файлдар таңбаларды таңдалған **кодтаумен** сақтайды. Қазақша, орысша немесе арнайы таңбалары бар мәтін үшін файлдың UTF-8 екенін анық айтыңыз:\n\n```python\nwith open(\"notes.txt\", encoding=\"utf-8\") as file:\n    notes = file.read()\n```\n\nUTF-8 — әлемдегі ең кең таралған кодтау және ең жақсы әдепкі таңдау.\n\n## Негізгі тұжырымдар\n\n- `with open(name) as file:` файлды ашып, автоматты жабады; әрқашан `with` қолданыңыз.\n- `file.read()` бүкіл мазмұнды мәтін ретінде қайтарады.\n- Мазмұн әдетте жаңа жолмен аяқталады; `rstrip()` оны алып тастайды.\n- Файл аты — бағдарлама қалтасына қатысты немесе абсолютті жол.\n- Ағылшын емес әріптері бар мәтін үшін `encoding=\"utf-8\"` қолданыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Why do we open files with `with`?",
+      "kk": "Файлдарды неге `with` арқылы ашамыз?"
+     },
+     "options": {
+      "en": [
+       "It makes the file bigger",
+       "The file is closed automatically at the end of the block",
+       "It is the only way to name a file",
+       "It encrypts the file"
+      ],
+      "kk": [
+       "Ол файлды үлкейтеді",
+       "Файл блок соңында автоматты жабылады",
+       "Бұл файлға ат берудің жалғыз жолы",
+       "Ол файлды шифрлайды"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "with guarantees that the file is closed, even if an error happens.",
+      "kk": "with қате болса да, файлдың жабылатынына кепілдік береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does file.read() return?",
+      "kk": "file.read() не қайтарады?"
+     },
+     "options": {
+      "en": [
+       "The number of lines",
+       "Only the first line",
+       "A list of lines",
+       "The whole content as one string"
+      ],
+      "kk": [
+       "Жолдар саны",
+       "Тек бірінші жол",
+       "Жолдар тізімі",
+       "Бүкіл мазмұн бір мәтін ретінде"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "read() gives a single string with the entire file.",
+      "kk": "read() бүкіл файлы бар бір мәтін береді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `\"abc\\n\".rstrip()` return?",
+      "kk": "`\"abc\\n\".rstrip()` нені қайтарады?"
+     },
+     "options": {
+      "en": [
+       "abc",
+       "\\nabc",
+       "Nothing",
+       "abc\\n"
+      ],
+      "kk": [
+       "abc",
+       "\\nabc",
+       "Ештеңе",
+       "abc\\n"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "rstrip() removes whitespace, including the newline, from the right end.",
+      "kk": "rstrip() оң жақ шеттегі бос таңбаларды, жаңа жолды қоса, алып тастайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Why does print(contents) show an extra empty line at the end?",
+      "kk": "print(contents) соңында неге артық бос жол көрсетеді?"
+     },
+     "options": {
+      "en": [
+       "The file is corrupted",
+       "Python adds a blank line to every file",
+       "The content ends with a newline and print adds one more",
+       "print is broken"
+      ],
+      "kk": [
+       "Файл бүлінген",
+       "Python әр файлға бос жол қосады",
+       "Мазмұн жаңа жолмен аяқталады және print тағы бірін қосады",
+       "print бұзылған"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Both the file text and print finish with a newline.",
+      "kk": "Файл мәтіні де, print те жаңа жолмен аяқталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a relative path?",
+      "kk": "Салыстырмалы жол деген не?"
+     },
+     "options": {
+      "en": [
+       "A path to a friend's computer",
+       "A path with a password",
+       "A path that starts from the root of the disk",
+       "A path counted from the folder where the program runs"
+      ],
+      "kk": [
+       "Досыңыздың компьютеріне жол",
+       "Құпия сөзі бар жол",
+       "Диск түбірінен басталатын жол",
+       "Бағдарлама жұмыс істейтін қалтадан есептелетін жол"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "'pi.txt' means a file in the current folder.",
+      "kk": "'pi.txt' ағымдағы қалтадағы файлды білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which slash is recommended in file paths, even on Windows?",
+      "kk": "Windows-та да файл жолдарында қай қиғаш сызық ұсынылады?"
+     },
+     "options": {
+      "en": [
+       "Backslash \\",
+       "Forward slash /",
+       "Comma ,",
+       "Colon :"
+      ],
+      "kk": [
+       "Кері қиғаш сызық \\",
+       "Тура қиғаш сызық /",
+       "Үтір ,",
+       "Қос нүкте :"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The forward slash works on every system.",
+      "kk": "Тура қиғаш сызық барлық жүйеде жұмыс істейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `print(len(contents))` show if the file contains the text `abc\\n`?",
+      "kk": "Файлда `abc\\n` мәтіні болса, `print(len(contents))` не көрсетеді?"
+     },
+     "options": {
+      "en": [
+       "1",
+       "3",
+       "4",
+       "5"
+      ],
+      "kk": [
+       "1",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The newline is a character too: a, b, c and \\n make 4.",
+      "kk": "Жаңа жол да таңба: a, b, c және \\n — 4."
+     }
+    },
+    {
+     "q": {
+      "en": "Which argument tells Python that a file is in UTF-8?",
+      "kk": "Қай аргумент Python-ға файлдың UTF-8 екенін айтады?"
+     },
+     "options": {
+      "en": [
+       "encoding=\"utf-8\"",
+       "type=\"text\"",
+       "language=\"kk\"",
+       "mode=\"utf\""
+      ],
+      "kk": [
+       "encoding=\"utf-8\"",
+       "type=\"text\"",
+       "language=\"kk\"",
+       "mode=\"utf\""
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "open(name, encoding=\"utf-8\")",
+      "kk": "open(name, encoding=\"utf-8\")"
+     }
+    },
+    {
+     "q": {
+      "en": "What does repr(text) help to see?",
+      "kk": "repr(text) нені көруге көмектеседі?"
+     },
+     "options": {
+      "en": [
+       "The disk name",
+       "Hidden characters such as \\n",
+       "The file size",
+       "The file author"
+      ],
+      "kk": [
+       "Диск атын",
+       "\\n сияқты жасырын таңбаларды",
+       "Файл өлшемін",
+       "Файл авторын"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "repr shows a value as Python code, so special characters are visible.",
+      "kk": "repr мәнді Python коды ретінде көрсетеді, сондықтан арнайы таңбалар көрінеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Why should a file not stay open after you finish with it?",
+      "kk": "Файл жұмыс біткен соң неге ашық қалмауы керек?"
+     },
+     "options": {
+      "en": [
+       "It is deleted",
+       "Python forbids it",
+       "It can lose data or block the file for other programs",
+       "It becomes shorter"
+      ],
+      "kk": [
+       "Ол жойылады",
+       "Python оған тыйым салады",
+       "Ол деректі жоғалтуы немесе файлды басқа бағдарламалар үшін бұғаттауы мүмкін",
+       "Ол қысқарады"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "That is why with closes it for you.",
+      "kk": "Сондықтан with оны сіз үшін жабады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch10-reading-files-1",
+     "title": {
+      "en": "Write and read",
+      "kk": "Жазу және оқу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create a file `pi.txt` with the three lines of pi digits from the topic (`3.1415926535`, `8979323846`, `2643383279`). Then read it back with `read()` and print the content without the trailing empty line.",
+       "kk": "Тақырыптағы пи цифрларының үш жолы (`3.1415926535`, `8979323846`, `2643383279`) бар `pi.txt` файлын жасаңыз. Содан кейін оны `read()` арқылы қайта оқып, мазмұнды соңғы бос жолсыз шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\n3.1415926535\n8979323846\n2643383279\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\n3.1415926535\n8979323846\n2643383279\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "3.1415926535\n8979323846\n2643383279"
+      }
+     ],
+     "solution": "with open(\"pi.txt\", \"w\") as file:\n    file.write(\"3.1415926535\\n8979323846\\n2643383279\\n\")\n\nwith open(\"pi.txt\") as file:\n    contents = file.read()\nprint(contents.rstrip())\n"
+    },
+    {
+     "id": "pcc-ch10-reading-files-2",
+     "title": {
+      "en": "Count the nines",
+      "kk": "Тоғыздарды санау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the same file, read it and print the number of characters in the content (including newlines) and how many times the digit 9 appears, on two lines.",
+       "kk": "Сол файлды жасап, оқып, мазмұндағы таңбалар санын (жаңа жолдарды қоса) және 9 цифрының неше рет кездесетінін екі жолға шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n35\n4\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n35\n4\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "35\n4"
+      }
+     ],
+     "solution": "with open(\"pi.txt\", \"w\") as file:\n    file.write(\"3.1415926535\\n8979323846\\n2643383279\\n\")\n\nwith open(\"pi.txt\") as file:\n    contents = file.read()\nprint(len(contents))\nprint(contents.count(\"9\"))\n"
+    },
+    {
+     "id": "pcc-ch10-reading-files-3",
+     "title": {
+      "en": "Save and read back",
+      "kk": "Сақтау және қайта оқу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a line of text, save it to the file `note.txt`, read the file back and print its content in capital letters (without extra empty lines).",
+       "kk": "Бір жол мәтін оқып, оны `note.txt` файлына сақтаңыз, файлды қайта оқып, оның мазмұнын бас әріптермен (артық бос жолдарсыз) шығарыңыз."
+      },
+      "input": {
+       "en": "One line of text.",
+       "kk": "Бір жол мәтін."
+      },
+      "output": {
+       "en": "Print the text in capital letters.",
+       "kk": "Мәтінді бас әріптермен шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "hello world\n",
+       "output": "HELLO WORLD"
+      },
+      {
+       "input": "Python\n",
+       "output": "PYTHON"
+      },
+      {
+       "input": "a b c\n",
+       "output": "A B C"
+      }
+     ],
+     "solution": "text = input()\nwith open(\"note.txt\", \"w\") as file:\n    file.write(text)\n\nwith open(\"note.txt\") as file:\n    contents = file.read()\nprint(contents.upper())\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch10-reading-lines",
+   "title": {
+    "en": "Reading line by line",
+    "kk": "Жолма-жол оқу"
+   },
+   "theory": {
+    "en": "# Reading line by line\n\nMost text files are organized in lines: a list of names, a log, a table. Reading the whole file as one string is not always convenient. Python lets you work with the file **line by line**.\n\n## Looping over a file\n\nAn open file is iterable: a `for` loop gives you the lines one by one.\n\n```python\nwith open(\"pi.txt\", \"w\") as file:\n    file.write(\"3.1415926535\\n8979323846\\n2643383279\\n\")\n\nwith open(\"pi.txt\") as file:\n    for line in file:\n        print(line)\n```\n\n```text\n3.1415926535\n\n8979323846\n\n2643383279\n\n```\n\nEvery line ends with `\\n`, and `print` adds another, so a blank line appears after each. The usual fix is `rstrip()`:\n\n```python\nwith open(\"pi.txt\") as file:\n    for line in file:\n        print(line.rstrip())\n```\n\n```text\n3.1415926535\n8979323846\n2643383279\n```\n\nThis method is good for **big files**, because Python does not need to keep the whole file in memory.\n\n## Storing lines in a list: readlines()\n\n`readlines()` returns a list with all lines, and the list stays available after the file is closed:\n\n```python\nwith open(\"pi.txt\") as file:\n    lines = file.readlines()\n\nprint(len(lines))\nprint(lines[1].rstrip())\n```\n\n```text\n3\n8979323846\n```\n\nAnother way: `read().splitlines()` gives a list of lines **without** the `\\n` characters:\n\n```python\nwith open(\"pi.txt\") as file:\n    lines = file.read().splitlines()\nprint(lines)\n```\n\n```text\n['3.1415926535', '8979323846', '2643383279']\n```\n\n## Working with the content\n\nThe lines are strings, so you can join them, count, search and convert them:\n\n```python\npi_string = \"\"\nfor line in lines:\n    pi_string += line.strip()\n\nprint(pi_string)\nprint(len(pi_string))\n```\n\n```text\n3.141592653589793238462643383279\n32\n```\n\nA file with numbers, one per line, can be summed:\n\n```python\nwith open(\"numbers.txt\", \"w\") as file:\n    file.write(\"10\\n20\\n30\\n\")\n\ntotal = 0\nwith open(\"numbers.txt\") as file:\n    for line in file:\n        total += int(line)\nprint(total)\n```\n\n```text\n60\n```\n\n`int()` ignores the line break at the end of `\"10\\n\"`, so no `rstrip()` is needed here.\n\n## Searching in a file\n\n```python\nwith open(\"names.txt\", \"w\") as file:\n    file.write(\"Asel\\nDias\\nMadina\\nDias\\n\")\n\ncount = 0\nwith open(\"names.txt\") as file:\n    for line in file:\n        if line.rstrip() == \"Dias\":\n            count += 1\nprint(count)\n```\n\n```text\n2\n```\n\n## Key points\n\n- `for line in file:` reads a file line by line; each line ends with `\\n`.\n- Use `rstrip()` to remove the newline; it is the usual fix for blank lines.\n- `file.readlines()` gives a list of lines; `file.read().splitlines()` gives lines without `\\n`.\n- Loop over the file for big files, `readlines()` when you need the list later.\n- `int()` and `float()` ignore a trailing newline.",
+    "kk": "# Жолма-жол оқу\n\nМәтіндік файлдардың көбі жолдармен ұйымдастырылған: аттар тізімі, журнал, кесте. Бүкіл файлды бір мәтін ретінде оқу әрдайым ыңғайлы емес. Python файлмен **жолма-жол** жұмыс істеуге мүмкіндік береді.\n\n## Файл бойынша цикл\n\nАшық файл — итерацияланатын нысан: `for` циклі жолдарды бір-бірлеп береді.\n\n```python\nwith open(\"pi.txt\", \"w\") as file:\n    file.write(\"3.1415926535\\n8979323846\\n2643383279\\n\")\n\nwith open(\"pi.txt\") as file:\n    for line in file:\n        print(line)\n```\n\n```text\n3.1415926535\n\n8979323846\n\n2643383279\n\n```\n\nӘр жол `\\n`-мен аяқталады, ал `print` тағы бірін қосады, сондықтан әр жолдан кейін бос жол шығады. Әдеттегі түзету — `rstrip()`:\n\n```python\nwith open(\"pi.txt\") as file:\n    for line in file:\n        print(line.rstrip())\n```\n\n```text\n3.1415926535\n8979323846\n2643383279\n```\n\nБұл тәсіл **үлкен файлдар** үшін жақсы, себебі Python бүкіл файлды жадта сақтамайды.\n\n## Жолдарды тізімде сақтау: readlines()\n\n`readlines()` барлық жолдары бар тізім қайтарады, және тізім файл жабылғаннан кейін де қолжетімді болады:\n\n```python\nwith open(\"pi.txt\") as file:\n    lines = file.readlines()\n\nprint(len(lines))\nprint(lines[1].rstrip())\n```\n\n```text\n3\n8979323846\n```\n\nТағы бір жол: `read().splitlines()` `\\n` таңбаларынсыз жолдар тізімін береді:\n\n```python\nwith open(\"pi.txt\") as file:\n    lines = file.read().splitlines()\nprint(lines)\n```\n\n```text\n['3.1415926535', '8979323846', '2643383279']\n```\n\n## Мазмұнмен жұмыс\n\nЖолдар — мәтіндер, сондықтан оларды біріктіруге, санауға, іздеуге және түрлендіруге болады:\n\n```python\npi_string = \"\"\nfor line in lines:\n    pi_string += line.strip()\n\nprint(pi_string)\nprint(len(pi_string))\n```\n\n```text\n3.141592653589793238462643383279\n32\n```\n\nӘр жолда бір-бірден сандары бар файлдың қосындысын табуға болады:\n\n```python\nwith open(\"numbers.txt\", \"w\") as file:\n    file.write(\"10\\n20\\n30\\n\")\n\ntotal = 0\nwith open(\"numbers.txt\") as file:\n    for line in file:\n        total += int(line)\nprint(total)\n```\n\n```text\n60\n```\n\n`int()` `\"10\\n\"` соңындағы жол үзілімін елемейді, сондықтан мұнда `rstrip()` қажет емес.\n\n## Файлдан іздеу\n\n```python\nwith open(\"names.txt\", \"w\") as file:\n    file.write(\"Asel\\nDias\\nMadina\\nDias\\n\")\n\ncount = 0\nwith open(\"names.txt\") as file:\n    for line in file:\n        if line.rstrip() == \"Dias\":\n            count += 1\nprint(count)\n```\n\n```text\n2\n```\n\n## Негізгі тұжырымдар\n\n- `for line in file:` файлды жолма-жол оқиды; әр жол `\\n`-мен аяқталады.\n- Жаңа жолды алып тастау үшін `rstrip()` қолданыңыз; бұл бос жолдардың әдеттегі түзетуі.\n- `file.readlines()` жолдар тізімін береді; `file.read().splitlines()` `\\n`-сіз жолдарды береді.\n- Үлкен файлдар үшін файл бойынша айналыңыз, тізім кейін қажет болса `readlines()` қолданыңыз.\n- `int()` және `float()` соңғы жаңа жолды елемейді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `for line in file:` give?",
+      "kk": "`for line in file:` не береді?"
+     },
+     "options": {
+      "en": [
+       "The name of the file",
+       "The lines of the file one by one",
+       "The characters of the file",
+       "The size of the file"
+      ],
+      "kk": [
+       "Файл атын",
+       "Файл жолдарын бір-бірлеп",
+       "Файл таңбаларын",
+       "Файл өлшемін"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A file is iterated line by line.",
+      "kk": "Файл жолма-жол итерацияланады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why does printing each line often show blank lines between them?",
+      "kk": "Әр жолды шығарғанда неге жолдардың арасында бос жолдар көрінеді?"
+     },
+     "options": {
+      "en": [
+       "The file contains spaces",
+       "Python doubles the lines",
+       "The loop runs twice",
+       "Each line ends with a newline and print adds another"
+      ],
+      "kk": [
+       "Файлда бос орындар бар",
+       "Python жолдарды екі еселейді",
+       "Цикл екі рет жұмыс істейді",
+       "Әр жол жаңа жолмен аяқталады және print тағы бірін қосады"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Fix it with rstrip().",
+      "kk": "Оны rstrip() арқылы түзетіңіз."
+     }
+    },
+    {
+     "q": {
+      "en": "What does readlines() return?",
+      "kk": "readlines() не қайтарады?"
+     },
+     "options": {
+      "en": [
+       "A list of lines",
+       "A number",
+       "A dictionary",
+       "One string"
+      ],
+      "kk": [
+       "Жолдар тізімі",
+       "Сан",
+       "Сөздік",
+       "Бір мәтін"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "It returns a list that keeps the \\n at the end of each line.",
+      "kk": "Ол әр жолдың соңындағы \\n сақталған тізім қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print if the file contains the lines a, b and c?\n\n```python\nwith open(\"f.txt\") as file:\n    lines = file.read().splitlines()\nprint(lines)\n```",
+      "kk": "Файлда a, b және c жолдары болса, бұл не шығарады?\n\n```python\nwith open(\"f.txt\") as file:\n    lines = file.read().splitlines()\nprint(lines)\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "['a\\n', 'b\\n', 'c\\n']",
+       "['a', 'b', 'c']",
+       "a b c"
+      ],
+      "kk": [
+       "3",
+       "['a\\n', 'b\\n', 'c\\n']",
+       "['a', 'b', 'c']",
+       "a b c"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "splitlines() removes the line breaks.",
+      "kk": "splitlines() жол үзілімдерін алып тастайды."
+     }
+    },
+    {
+     "q": {
+      "en": "Which approach is best for a very big file?",
+      "kk": "Өте үлкен файл үшін қай тәсіл ең жақсы?"
+     },
+     "options": {
+      "en": [
+       "Reading it all with read() into memory",
+       "Printing it",
+       "Copying it to a list twice",
+       "Looping over the file line by line"
+      ],
+      "kk": [
+       "Оны read() арқылы бүкіл жадқа оқу",
+       "Оны шығару",
+       "Оны тізімге екі рет көшіру",
+       "Файл бойынша жолма-жол айналу"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The loop does not keep the whole file in memory.",
+      "kk": "Цикл бүкіл файлды жадта сақтамайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `total`?\n\n```python\n# numbers.txt contains the lines 10, 20, 30\ntotal = 0\nwith open(\"numbers.txt\") as file:\n    for line in file:\n        total += int(line)\n```",
+      "kk": "`total` неге тең?\n\n```python\n# numbers.txt файлында 10, 20, 30 жолдары бар\ntotal = 0\nwith open(\"numbers.txt\") as file:\n    for line in file:\n        total += int(line)\n```"
+     },
+     "options": {
+      "en": [
+       "0",
+       "60",
+       "102030",
+       "30"
+      ],
+      "kk": [
+       "0",
+       "60",
+       "102030",
+       "30"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "10 + 20 + 30 = 60.",
+      "kk": "10 + 20 + 30 = 60."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `int(\"10\\n\")` return?",
+      "kk": "`int(\"10\\n\")` нені қайтарады?"
+     },
+     "options": {
+      "en": [
+       "11",
+       "An error",
+       "10",
+       "\"10\""
+      ],
+      "kk": [
+       "11",
+       "Қате",
+       "10",
+       "\"10\""
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "int() ignores whitespace around the number.",
+      "kk": "int() санның айналасындағы бос таңбаларды елемейді."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you compare a line with the text Dias safely?",
+      "kk": "Жолды Dias мәтінімен қауіпсіз қалай салыстырады?"
+     },
+     "options": {
+      "en": [
+       "line.rstrip() == \"Dias\"",
+       "line = \"Dias\"",
+       "line in Dias",
+       "line == \"Dias\""
+      ],
+      "kk": [
+       "line.rstrip() == \"Dias\"",
+       "line = \"Dias\"",
+       "line in Dias",
+       "line == \"Dias\""
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The line ends with \\n, so remove it before comparing.",
+      "kk": "Жол \\n-мен аяқталады, сондықтан салыстырмас бұрын оны алып тастаңыз."
+     }
+    },
+    {
+     "q": {
+      "en": "When is readlines() better than looping over the file?",
+      "kk": "readlines() файл бойынша айналудан қашан жақсы?"
+     },
+     "options": {
+      "en": [
+       "When the file is empty",
+       "When you need the list of lines after the file is closed",
+       "Never",
+       "For huge files only"
+      ],
+      "kk": [
+       "Файл бос болғанда",
+       "Файл жабылғаннан кейін жолдар тізімі қажет болғанда",
+       "Ешқашан",
+       "Тек зор файлдар үшін"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The list stays available after the with block.",
+      "kk": "Тізім with блогынан кейін де қолжетімді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `pi_string += line.strip()` do inside a loop?",
+      "kk": "Цикл ішіндегі `pi_string += line.strip()` не істейді?"
+     },
+     "options": {
+      "en": [
+       "Counts the lines",
+       "Deletes the line",
+       "Glues the cleaned line to the end of the string",
+       "Prints the line"
+      ],
+      "kk": [
+       "Жолдарды санайды",
+       "Жолды жояды",
+       "Тазаланған жолды мәтін соңына жапсырады",
+       "Жолды шығарады"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The lines are joined one after another.",
+      "kk": "Жолдар бірінен соң бірі жалғанады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch10-reading-lines-1",
+     "title": {
+      "en": "Print the lines",
+      "kk": "Жолдарды шығару"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the file `names.txt` with the lines Asel, Dias and Madina. Then read it with a loop and print each name, without blank lines between them.",
+       "kk": "Asel, Dias және Madina жолдары бар `names.txt` файлын жасаңыз. Содан кейін оны цикл арқылы оқып, әр атты арасында бос жолдарсыз шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nAsel\nDias\nMadina\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nAsel\nDias\nMadina\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Asel\nDias\nMadina"
+      }
+     ],
+     "solution": "with open(\"names.txt\", \"w\") as file:\n    file.write(\"Asel\\nDias\\nMadina\\n\")\n\nwith open(\"names.txt\") as file:\n    for line in file:\n        print(line.rstrip())\n"
+    },
+    {
+     "id": "pcc-ch10-reading-lines-2",
+     "title": {
+      "en": "Sum from a file",
+      "kk": "Файлдан қосынды"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read N, then N integers, each on its own line. Save them into the file `numbers.txt` (one per line), read the file back with a loop and print the sum.",
+       "kk": "N және N бүтін санды, әрқайсысын жеке жолда оқыңыз. Оларды `numbers.txt` файлына (әр жолға біреуден) сақтап, файлды цикл арқылы қайта оқып, қосындыны шығарыңыз."
+      },
+      "input": {
+       "en": "Line 1: N. Then N lines with one integer each.",
+       "kk": "1-жол: N. Содан кейін әрқайсысында бір бүтін сан бар N жол."
+      },
+      "output": {
+       "en": "Print one integer: the sum.",
+       "kk": "Бір бүтін сан шығарыңыз: қосынды."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "3\n10\n20\n30\n",
+       "output": "60"
+      },
+      {
+       "input": "1\n-5\n",
+       "output": "-5"
+      },
+      {
+       "input": "4\n1\n2\n3\n4\n",
+       "output": "10"
+      }
+     ],
+     "solution": "n = int(input())\nwith open(\"numbers.txt\", \"w\") as file:\n    for i in range(n):\n        file.write(input() + \"\\n\")\n\ntotal = 0\nwith open(\"numbers.txt\") as file:\n    for line in file:\n        total += int(line)\nprint(total)\n"
+    },
+    {
+     "id": "pcc-ch10-reading-lines-3",
+     "title": {
+      "en": "How many times?",
+      "kk": "Неше рет?"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read N, then N names (one per line) and the name to search for on the last line. Save the names to `names.txt`, read the file with a loop and print how many times the searched name appears.",
+       "kk": "N, содан кейін N атты (әр жолға біреуден) және соңғы жолда іздейтін атты оқыңыз. Аттарды `names.txt` файлына сақтап, файлды цикл арқылы оқып, іздеген аттың неше рет кездесетінін шығарыңыз."
+      },
+      "input": {
+       "en": "Line 1: N. Then N names. The last line: the searched name.",
+       "kk": "1-жол: N. Содан кейін N ат. Соңғы жол: іздейтін ат."
+      },
+      "output": {
+       "en": "Print one integer: the number of matches.",
+       "kk": "Бір бүтін сан шығарыңыз: сәйкестіктер саны."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "4\nAsel\nDias\nMadina\nDias\nDias\n",
+       "output": "2"
+      },
+      {
+       "input": "2\na\nb\nc\n",
+       "output": "0"
+      },
+      {
+       "input": "3\nx\nx\nx\nx\n",
+       "output": "3"
+      }
+     ],
+     "solution": "n = int(input())\nwith open(\"names.txt\", \"w\") as file:\n    for i in range(n):\n        file.write(input() + \"\\n\")\nsearched = input()\n\ncount = 0\nwith open(\"names.txt\") as file:\n    for line in file:\n        if line.rstrip() == searched:\n            count += 1\nprint(count)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch10-writing-files",
+   "title": {
+    "en": "Writing to a file",
+    "kk": "Файлға жазу"
+   },
+   "theory": {
+    "en": "# Writing to a file\n\nThe simplest way to save the result of a program is to write it into a file. The tool is the same `open()`, but with a second argument, the **mode**.\n\n## Modes\n\n- `\"r\"`: **read** (the default)\n- `\"w\"`: **write**; creates the file, or **erases the old content** if it exists\n- `\"a\"`: **append**; adds to the end and keeps the old content\n\nRemember: opening a file in `\"w\"` mode empties it at once, so use it carefully.\n\n## Writing: write()\n\n```python\nwith open(\"greeting.txt\", \"w\") as file:\n    file.write(\"Hello, file!\")\n\nwith open(\"greeting.txt\") as file:\n    print(file.read())\n```\n\n```text\nHello, file!\n```\n\nIf the file does not exist, `\"w\"` creates it. If it exists, its old content is lost.\n\n## Lines: add the newline yourself\n\n`write()` writes **exactly** what you give it. Unlike `print`, it does not add a newline:\n\n```python\nwith open(\"lines.txt\", \"w\") as file:\n    file.write(\"first\")\n    file.write(\"second\")\n\nwith open(\"lines.txt\") as file:\n    print(file.read())\n```\n\n```text\nfirstsecond\n```\n\nAdd `\\n` where a new line must start:\n\n```python\nwith open(\"lines.txt\", \"w\") as file:\n    file.write(\"first\\n\")\n    file.write(\"second\\n\")\n\nwith open(\"lines.txt\") as file:\n    print(file.read().rstrip())\n```\n\n```text\nfirst\nsecond\n```\n\n## Only text can be written\n\n`write()` accepts only strings. Convert numbers first with `str()` or an f-string:\n\n```python\nwith open(\"score.txt\", \"w\") as file:\n    file.write(f\"Score: {95}\\n\")\n```\n\nPassing a number directly, `file.write(95)`, causes a `TypeError`.\n\n## Appending: mode \"a\"\n\nMode `\"a\"` keeps the old content and writes after it. Perfect for logs and guest books:\n\n```python\nwith open(\"guest_book.txt\", \"w\") as file:\n    file.write(\"Asel\\n\")\n\nwith open(\"guest_book.txt\", \"a\") as file:\n    file.write(\"Dias\\n\")\n    file.write(\"Madina\\n\")\n\nwith open(\"guest_book.txt\") as file:\n    print(file.read().rstrip())\n```\n\n```text\nAsel\nDias\nMadina\n```\n\n## Writing many lines\n\nA loop is a natural way to write many lines:\n\n```python\nwith open(\"squares.txt\", \"w\") as file:\n    for number in range(1, 6):\n        file.write(f\"{number} {number ** 2}\\n\")\n\nwith open(\"squares.txt\") as file:\n    print(file.read().rstrip())\n```\n\n```text\n1 1\n2 4\n3 9\n4 16\n5 25\n```\n\n## Key points\n\n- `open(name, \"w\")` writes and erases the old content; `\"a\"` appends; `\"r\"` reads.\n- `write()` does not add a newline; add `\\n` yourself.\n- `write()` accepts only strings: use `str()` or an f-string for numbers.\n- Use `\"a\"` to add to a file and keep what was there.\n- Always open files with `with`.",
+    "kk": "# Файлға жазу\n\nБағдарлама нәтижесін сақтаудың ең қарапайым жолы — оны файлға жазу. Құрал сол `open()`, бірақ екінші аргументі бар, ол — **режим**.\n\n## Режимдер\n\n- `\"r\"` — **оқу** (әдепкі)\n- `\"w\"` — **жазу**: файлды жасайды, ал бар болса, **ескі мазмұнды өшіреді**\n- `\"a\"` — **қосу**: соңына қосады және ескі мазмұнды сақтайды\n\nЕсіңізде болсын: файлды `\"w\"` режимінде ашу оны бірден бос етеді, сондықтан абайлап қолданыңыз.\n\n## Жазу: write()\n\n```python\nwith open(\"greeting.txt\", \"w\") as file:\n    file.write(\"Hello, file!\")\n\nwith open(\"greeting.txt\") as file:\n    print(file.read())\n```\n\n```text\nHello, file!\n```\n\nФайл жоқ болса, `\"w\"` оны жасайды. Бар болса, ескі мазмұны жоғалады.\n\n## Жолдар: жаңа жолды өзіңіз қосыңыз\n\n`write()` өзіңіз берген нәрсені **дәл сол күйінде** жазады. `print`-тен айырмашылығы, ол жаңа жол қоспайды:\n\n```python\nwith open(\"lines.txt\", \"w\") as file:\n    file.write(\"first\")\n    file.write(\"second\")\n\nwith open(\"lines.txt\") as file:\n    print(file.read())\n```\n\n```text\nfirstsecond\n```\n\nЖаңа жол басталатын жерге `\\n` қосыңыз:\n\n```python\nwith open(\"lines.txt\", \"w\") as file:\n    file.write(\"first\\n\")\n    file.write(\"second\\n\")\n\nwith open(\"lines.txt\") as file:\n    print(file.read().rstrip())\n```\n\n```text\nfirst\nsecond\n```\n\n## Тек мәтінді жазуға болады\n\n`write()` тек мәтін қабылдайды. Сандарды алдымен `str()` немесе f-мәтін арқылы түрлендіріңіз:\n\n```python\nwith open(\"score.txt\", \"w\") as file:\n    file.write(f\"Score: {95}\\n\")\n```\n\nСанды тікелей беру, `file.write(95)`, `TypeError` тудырады.\n\n## Қосу: \"a\" режимі\n\n`\"a\"` режимі ескі мазмұнды сақтап, одан кейін жазады. Журналдар мен қонақ кітаптары үшін тамаша:\n\n```python\nwith open(\"guest_book.txt\", \"w\") as file:\n    file.write(\"Asel\\n\")\n\nwith open(\"guest_book.txt\", \"a\") as file:\n    file.write(\"Dias\\n\")\n    file.write(\"Madina\\n\")\n\nwith open(\"guest_book.txt\") as file:\n    print(file.read().rstrip())\n```\n\n```text\nAsel\nDias\nMadina\n```\n\n## Көп жол жазу\n\nКөп жол жазудың табиғи жолы — цикл:\n\n```python\nwith open(\"squares.txt\", \"w\") as file:\n    for number in range(1, 6):\n        file.write(f\"{number} {number ** 2}\\n\")\n\nwith open(\"squares.txt\") as file:\n    print(file.read().rstrip())\n```\n\n```text\n1 1\n2 4\n3 9\n4 16\n5 25\n```\n\n## Негізгі тұжырымдар\n\n- `open(name, \"w\")` жазады және ескі мазмұнды өшіреді; `\"a\"` қосады; `\"r\"` оқиды.\n- `write()` жаңа жол қоспайды; `\\n`-ді өзіңіз қосыңыз.\n- `write()` тек мәтін қабылдайды: сандар үшін `str()` немесе f-мәтін қолданыңыз.\n- Файлға қосып, бұрынғыны сақтау үшін `\"a\"` қолданыңыз.\n- Файлдарды әрқашан `with` арқылы ашыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What happens when you open an existing file in \"w\" mode?",
+      "kk": "Бар файлды \"w\" режимінде ашсаңыз не болады?"
+     },
+     "options": {
+      "en": [
+       "The file is renamed",
+       "Its old content is erased",
+       "Its content is kept",
+       "An error"
+      ],
+      "kk": [
+       "Файл қайта аталады",
+       "Оның ескі мазмұны өшіріледі",
+       "Мазмұны сақталады",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "\"w\" starts with an empty file.",
+      "kk": "\"w\" бос файлдан басталады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which mode adds text to the end of a file and keeps the old content?",
+      "kk": "Қай режим мәтінді файл соңына қосып, ескі мазмұнды сақтайды?"
+     },
+     "options": {
+      "en": [
+       "\"x\"",
+       "\"r\"",
+       "\"w\"",
+       "\"a\""
+      ],
+      "kk": [
+       "\"x\"",
+       "\"r\"",
+       "\"w\"",
+       "\"a\""
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "a means append.",
+      "kk": "a — append (қосу)."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nwith open(\"t.txt\", \"w\") as f:\n    f.write(\"a\")\n    f.write(\"b\")\n\nwith open(\"t.txt\") as f:\n    print(f.read())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nwith open(\"t.txt\", \"w\") as f:\n    f.write(\"a\")\n    f.write(\"b\")\n\nwith open(\"t.txt\") as f:\n    print(f.read())\n```"
+     },
+     "options": {
+      "en": [
+       "ab",
+       "a b",
+       "Nothing",
+       "a and b on separate lines"
+      ],
+      "kk": [
+       "ab",
+       "a b",
+       "Ештеңе шықпайды",
+       "a және b жеке жолдарда"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "write() does not add a newline.",
+      "kk": "write() жаңа жол қоспайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the difference between write() and print() regarding newlines?",
+      "kk": "Жаңа жолдарға қатысты write() пен print() айырмашылығы қандай?"
+     },
+     "options": {
+      "en": [
+       "Both add two newlines",
+       "There is none",
+       "print adds a newline, write does not",
+       "write adds a newline, print does not"
+      ],
+      "kk": [
+       "Екеуі де екі жаңа жол қосады",
+       "Айырмашылық жоқ",
+       "print жаңа жол қосады, write қоспайды",
+       "write жаңа жол қосады, print қоспайды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "With write() you add \\n yourself.",
+      "kk": "write() кезінде \\n-ді өзіңіз қосасыз."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `file.write(95)` cause?",
+      "kk": "`file.write(95)` нені тудырады?"
+     },
+     "options": {
+      "en": [
+       "It writes 9 and 5 separately",
+       "It erases the file",
+       "It writes 95",
+       "A TypeError, because write accepts only strings"
+      ],
+      "kk": [
+       "9 және 5-ті бөлек жазады",
+       "Файлды өшіреді",
+       "95 жазады",
+       "TypeError, себебі write тек мәтін қабылдайды"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Convert the number with str() or an f-string first.",
+      "kk": "Алдымен санды str() немесе f-мәтінмен түрлендіріңіз."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does the file have after this code?\n\n```python\nwith open(\"l.txt\", \"w\") as f:\n    f.write(\"x\\n\")\nwith open(\"l.txt\", \"a\") as f:\n    f.write(\"y\\n\")\n    f.write(\"z\\n\")\n```",
+      "kk": "Бұл кодтан кейін файлда неше жол бар?\n\n```python\nwith open(\"l.txt\", \"w\") as f:\n    f.write(\"x\\n\")\nwith open(\"l.txt\", \"a\") as f:\n    f.write(\"y\\n\")\n    f.write(\"z\\n\")\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "3",
+       "0",
+       "1"
+      ],
+      "kk": [
+       "2",
+       "3",
+       "0",
+       "1"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "x, then y and z are appended.",
+      "kk": "x, содан кейін y және z қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "How many lines does the file have after this code?\n\n```python\nwith open(\"l.txt\", \"w\") as f:\n    f.write(\"x\\n\")\nwith open(\"l.txt\", \"w\") as f:\n    f.write(\"y\\n\")\n```",
+      "kk": "Бұл кодтан кейін файлда неше жол бар?\n\n```python\nwith open(\"l.txt\", \"w\") as f:\n    f.write(\"x\\n\")\nwith open(\"l.txt\", \"w\") as f:\n    f.write(\"y\\n\")\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "2",
+       "1",
+       "0"
+      ],
+      "kk": [
+       "Қате",
+       "2",
+       "1",
+       "0"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The second \"w\" erased the first content.",
+      "kk": "Екінші \"w\" бірінші мазмұнды өшірді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line writes the number 7 correctly?",
+      "kk": "Қай жол 7 санын дұрыс жазады?"
+     },
+     "options": {
+      "en": [
+       "file.write(str(7))",
+       "file.write 7",
+       "file.write[7]",
+       "file.write(7)"
+      ],
+      "kk": [
+       "file.write(str(7))",
+       "file.write 7",
+       "file.write[7]",
+       "file.write(7)"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Convert the number to a string.",
+      "kk": "Санды мәтінге түрлендіріңіз."
+     }
+    },
+    {
+     "q": {
+      "en": "Which kind of file is the mode \"a\" perfect for?",
+      "kk": "\"a\" режимі қандай файл үшін тамаша?"
+     },
+     "options": {
+      "en": [
+       "Files that must never change",
+       "Logs and guest books that grow over time",
+       "Files that must be erased",
+       "Images"
+      ],
+      "kk": [
+       "Ешқашан өзгермеуі тиіс файлдар",
+       "Уақыт өте өсетін журналдар мен қонақ кітаптары",
+       "Өшірілуі керек файлдар",
+       "Суреттер"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "New records are added after the old ones.",
+      "kk": "Жаңа жазбалар ескілерден кейін қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the content of the file?\n\n```python\nwith open(\"s.txt\", \"w\") as f:\n    for n in range(1, 4):\n        f.write(f\"{n}\\n\")\n```",
+      "kk": "Файлдың мазмұны қандай?\n\n```python\nwith open(\"s.txt\", \"w\") as f:\n    for n in range(1, 4):\n        f.write(f\"{n}\\n\")\n```"
+     },
+     "options": {
+      "en": [
+       "The lines 0, 1 and 2",
+       "Nothing",
+       "The lines 1, 2 and 3",
+       "The line 123"
+      ],
+      "kk": [
+       "0, 1 және 2 жолдары",
+       "Ештеңе",
+       "1, 2 және 3 жолдары",
+       "123 жолы"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Each number is written on its own line.",
+      "kk": "Әр сан жеке жолға жазылады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch10-writing-files-1",
+     "title": {
+      "en": "Write the squares",
+      "kk": "Квадраттарды жазу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write the numbers from 1 to 5 and their squares into the file `squares.txt`, one pair per line like `3 9`. Then read the file and print its content without the trailing empty line.",
+       "kk": "1-ден 5-ке дейінгі сандарды және олардың квадраттарын `squares.txt` файлына, әр жолға бір жұптан `3 9` түрінде жазыңыз. Содан кейін файлды оқып, мазмұнын соңғы бос жолсыз шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 5 lines:\n\n```text\n1 1\n2 4\n3 9\n4 16\n5 25\n```",
+       "kk": "5 жол шығарыңыз:\n\n```text\n1 1\n2 4\n3 9\n4 16\n5 25\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "1 1\n2 4\n3 9\n4 16\n5 25"
+      }
+     ],
+     "solution": "with open(\"squares.txt\", \"w\") as file:\n    for number in range(1, 6):\n        file.write(f\"{number} {number ** 2}\\n\")\n\nwith open(\"squares.txt\") as file:\n    print(file.read().rstrip())\n"
+    },
+    {
+     "id": "pcc-ch10-writing-files-2",
+     "title": {
+      "en": "A guest book",
+      "kk": "Қонақ кітабы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create `guest_book.txt` with the line Asel. Then append Dias and Madina, each on its own line. Read the file with a loop and print each name.",
+       "kk": "Asel жолы бар `guest_book.txt` жасаңыз. Содан кейін Dias және Madina аттарын әрқайсысын жеке жолға қосыңыз. Файлды цикл арқылы оқып, әр атты шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nAsel\nDias\nMadina\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nAsel\nDias\nMadina\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Asel\nDias\nMadina"
+      }
+     ],
+     "solution": "with open(\"guest_book.txt\", \"w\") as file:\n    file.write(\"Asel\\n\")\nwith open(\"guest_book.txt\", \"a\") as file:\n    file.write(\"Dias\\n\")\n    file.write(\"Madina\\n\")\n\nwith open(\"guest_book.txt\") as file:\n    for line in file:\n        print(line.rstrip())\n"
+    },
+    {
+     "id": "pcc-ch10-writing-files-3",
+     "title": {
+      "en": "A diary",
+      "kk": "Күнделік"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read N lines of text. Write each line to the file `diary.txt` with the line number first, like `1: text`. Then read the file and print it as it was written.",
+       "kk": "Мәтіннің N жолын оқыңыз. Әр жолды `diary.txt` файлына алдымен жол нөмірімен, `1: мәтін` түрінде жазыңыз. Содан кейін файлды оқып, оны жазылғандай шығарыңыз."
+      },
+      "input": {
+       "en": "Line 1: N. Then N lines of text.",
+       "kk": "1-жол: N. Содан кейін N жол мәтін."
+      },
+      "output": {
+       "en": "Print N lines in the format `<number>: <text>`.",
+       "kk": "N жолды `<нөмір>: <мәтін>` пішімінде шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "2\nHello\nBye\n",
+       "output": "1: Hello\n2: Bye"
+      },
+      {
+       "input": "1\nOne line\n",
+       "output": "1: One line"
+      },
+      {
+       "input": "3\na\nb\nc\n",
+       "output": "1: a\n2: b\n3: c"
+      }
+     ],
+     "solution": "n = int(input())\nwith open(\"diary.txt\", \"w\") as file:\n    for i in range(1, n + 1):\n        file.write(f\"{i}: {input()}\\n\")\n\nwith open(\"diary.txt\") as file:\n    print(file.read().rstrip())\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch10-exceptions",
+   "title": {
+    "en": "Exceptions: try and except",
+    "kk": "Ерекше жағдайлар: try және except"
+   },
+   "theory": {
+    "en": "# Exceptions: try and except\n\nYou have already met many errors: `NameError`, `IndexError`, `KeyError`, `TypeError`, `ValueError`. When Python meets a problem that it cannot solve, it **raises an exception**, and if nothing handles it, the program stops and shows a traceback. The good news: you can **handle** exceptions, so a user sees a helpful message instead of a crash.\n\n## ZeroDivisionError\n\n```python\nprint(5 / 0)\n```\n\n```text\nZeroDivisionError: division by zero\n```\n\n## try-except\n\nPut the risky code into a `try` block, and the reaction into an `except` block for a **named** exception:\n\n```python\ntry:\n    print(5 / 0)\nexcept ZeroDivisionError:\n    print(\"You can't divide by zero!\")\n```\n\n```text\nYou can't divide by zero!\n```\n\nHow it works: Python tries the `try` block. If an exception of the named type happens, Python **jumps** to the `except` block, and the program goes on. If nothing goes wrong, the `except` block is skipped.\n\nAlways name the exception that you expect. A bare `except:` catches everything, even mistakes in your own code, and hides real problems.\n\n## Protecting code that depends on user input\n\nThe most common source of exceptions is the user. If they type text where you wait for a number, `int()` raises a `ValueError`. Handle it:\n\n```python\ntry:\n    number = int(input())\nexcept ValueError:\n    print(\"That is not a number.\")\nelse:\n    print(number * 2)\n```\n\n```text\nThat is not a number.\n```\n\n(the user typed `abc`; if the user typed `21`, the program prints `42`)\n\n## The else block\n\nThe `else` block belongs to `try`. It runs **only when no exception happened**. Put there the code that depends on the success of the `try` block. This way the `try` block stays short and contains only the line that may fail.\n\n## Asking again until the answer is correct\n\nExceptions and a `while` loop make a robust question:\n\n```python\nwhile True:\n    text = input()\n    try:\n        number = int(text)\n    except ValueError:\n        print(\"Try again.\")\n    else:\n        break\nprint(number)\n```\n\n```text\nTry again.\nTry again.\n7\n```\n\n(the user typed `x`, `y` and then `7`)\n\n## Several except blocks\n\nDifferent problems may need different reactions. Write one `except` per exception, or a tuple of exceptions for the same reaction:\n\n```python\ndef divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Cannot divide by zero\"\n    except TypeError:\n        return \"Both values must be numbers\"\n\nprint(divide(10, 4))\nprint(divide(1, 0))\nprint(divide(\"1\", 2))\n```\n\n```text\n2.5\nCannot divide by zero\nBoth values must be numbers\n```\n\n## Key points\n\n- An exception stops the program unless it is handled.\n- `try:` holds the risky code; `except ExceptionName:` holds the reaction.\n- Always name the exception; a bare `except:` hides mistakes.\n- `else:` runs only when the `try` block had no exception.\n- Combine `try` with `while True` and `break` to repeat a question until the answer is valid.",
+    "kk": "# Ерекше жағдайлар: try және except\n\nСіз көптеген қатемен таныссыз: `NameError`, `IndexError`, `KeyError`, `TypeError`, `ValueError`. Python шеше алмайтын мәселеге тап болғанда, ол **ерекше жағдай тудырады** (raises an exception), ал оны ешкім өңдемесе, бағдарлама тоқтап, traceback көрсетеді. Жақсы жаңалық: ерекше жағдайларды **өңдеуге** болады, сонда пайдаланушы құлаудың орнына пайдалы хабарлама көреді.\n\n## ZeroDivisionError\n\n```python\nprint(5 / 0)\n```\n\n```text\nZeroDivisionError: division by zero\n```\n\n## try-except\n\nҚауіпті кодты `try` блогына, ал реакцияны **аты көрсетілген** ерекше жағдай үшін `except` блогына салыңыз:\n\n```python\ntry:\n    print(5 / 0)\nexcept ZeroDivisionError:\n    print(\"You can't divide by zero!\")\n```\n\n```text\nYou can't divide by zero!\n```\n\nҚалай жұмыс істейді: Python `try` блогын байқап көреді. Аталған түрдегі ерекше жағдай болса, Python `except` блогына **секіреді**, ал бағдарлама жалғасады. Ештеңе қате кетпесе, `except` блогы өткізіледі.\n\nКүтетін ерекше жағдайыңызды әрқашан атаңыз. Жалаң `except:` бәрін, тіпті өз кодыңыздағы қателерді де ұстап, нақты мәселелерді жасырады.\n\n## Пайдаланушы енгізуіне тәуелді кодты қорғау\n\nЕрекше жағдайлардың ең жиі көзі — пайдаланушы. Сан күткен жерге мәтін терсе, `int()` `ValueError` тудырады. Оны өңдеңіз:\n\n```python\ntry:\n    number = int(input())\nexcept ValueError:\n    print(\"That is not a number.\")\nelse:\n    print(number * 2)\n```\n\n```text\nThat is not a number.\n```\n\n(пайдаланушы `abc` терді; `21` терсе, бағдарлама `42` шығарады)\n\n## else блогы\n\n`else` блогы `try`-ға тиесілі. Ол **ерекше жағдай болмағанда ғана** орындалады. Сонда `try` блогына сәттілікке тәуелді кодты қойыңыз. Осылай `try` блогы қысқа болып, тек қате кетуі мүмкін жолды ғана қамтиды.\n\n## Жауап дұрыс болғанша қайта сұрау\n\nЕрекше жағдайлар және `while` циклі сенімді сұрақ жасайды:\n\n```python\nwhile True:\n    text = input()\n    try:\n        number = int(text)\n    except ValueError:\n        print(\"Try again.\")\n    else:\n        break\nprint(number)\n```\n\n```text\nTry again.\nTry again.\n7\n```\n\n(пайдаланушы `x`, `y`, содан кейін `7` терді)\n\n## Бірнеше except блогы\n\nӘртүрлі мәселелерге әртүрлі реакция қажет болуы мүмкін. Әр ерекше жағдайға бір `except` жазыңыз, немесе бірдей реакция үшін ерекше жағдайлар кортежін қолданыңыз:\n\n```python\ndef divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Cannot divide by zero\"\n    except TypeError:\n        return \"Both values must be numbers\"\n\nprint(divide(10, 4))\nprint(divide(1, 0))\nprint(divide(\"1\", 2))\n```\n\n```text\n2.5\nCannot divide by zero\nBoth values must be numbers\n```\n\n## Негізгі тұжырымдар\n\n- Ерекше жағдай өңделмесе, бағдарламаны тоқтатады.\n- `try:` қауіпті кодты, `except ExceptionName:` реакцияны ұстайды.\n- Ерекше жағдайды әрқашан атаңыз; жалаң `except:` қателерді жасырады.\n- `else:` тек `try` блогында ерекше жағдай болмағанда орындалады.\n- Жауап жарамды болғанша сұрақты қайталау үшін `try`-ды `while True` және `break`-пен біріктіріңіз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is an exception?",
+      "kk": "Ерекше жағдай (exception) деген не?"
+     },
+     "options": {
+      "en": [
+       "A special variable",
+       "A problem that Python reports while a program runs",
+       "A kind of loop",
+       "A comment"
+      ],
+      "kk": [
+       "Арнайы айнымалы",
+       "Бағдарлама жұмыс істеп тұрғанда Python хабарлайтын мәселе",
+       "Циклдің бір түрі",
+       "Түсініктеме"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "For example ZeroDivisionError or ValueError.",
+      "kk": "Мысалы ZeroDivisionError немесе ValueError."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntry:\n    print(5 / 0)\nexcept ZeroDivisionError:\n    print(\"oops\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntry:\n    print(5 / 0)\nexcept ZeroDivisionError:\n    print(\"oops\")\n```"
+     },
+     "options": {
+      "en": [
+       "5",
+       "0",
+       "A traceback",
+       "oops"
+      ],
+      "kk": [
+       "5",
+       "0",
+       "Traceback",
+       "oops"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The exception is caught and the except block runs.",
+      "kk": "Ерекше жағдай ұсталып, except блогы орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntry:\n    print(\"fine\")\nexcept ZeroDivisionError:\n    print(\"oops\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntry:\n    print(\"fine\")\nexcept ZeroDivisionError:\n    print(\"oops\")\n```"
+     },
+     "options": {
+      "en": [
+       "fine",
+       "Nothing",
+       "oops",
+       "fine and oops"
+      ],
+      "kk": [
+       "fine",
+       "Ештеңе шықпайды",
+       "oops",
+       "fine және oops"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "No exception happened, so except is skipped.",
+      "kk": "Ерекше жағдай болмады, сондықтан except өткізіледі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntry:\n    number = int(\"abc\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"good\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntry:\n    number = int(\"abc\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"good\")\n```"
+     },
+     "options": {
+      "en": [
+       "abc",
+       "good",
+       "bad",
+       "bad and good"
+      ],
+      "kk": [
+       "abc",
+       "good",
+       "bad",
+       "bad және good"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "int(\"abc\") raises ValueError, so else is skipped.",
+      "kk": "int(\"abc\") ValueError тудырады, сондықтан else өткізіледі."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntry:\n    number = int(\"12\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"good\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntry:\n    number = int(\"12\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"good\")\n```"
+     },
+     "options": {
+      "en": [
+       "bad",
+       "12",
+       "bad and good",
+       "good"
+      ],
+      "kk": [
+       "bad",
+       "12",
+       "bad және good",
+       "good"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "No exception happened, so else runs.",
+      "kk": "Ерекше жағдай болмады, сондықтан else орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why should you name the exception in except?",
+      "kk": "except-те ерекше жағдайды неге атау керек?"
+     },
+     "options": {
+      "en": [
+       "It is only a style rule",
+       "A bare except hides real mistakes in your code",
+       "Python requires a name",
+       "Names make the program faster"
+      ],
+      "kk": [
+       "Бұл тек стиль ережесі",
+       "Жалаң except кодыңыздағы нақты қателерді жасырады",
+       "Python атты талап етеді",
+       "Аттар бағдарламаны жылдамдатады"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Catch only the problem that you expect.",
+      "kk": "Тек күтетін мәселеңізді ұстаңыз."
+     }
+    },
+    {
+     "q": {
+      "en": "When does the else block of a try statement run?",
+      "kk": "try операторының else блогы қашан орындалады?"
+     },
+     "options": {
+      "en": [
+       "Never",
+       "Always",
+       "Only when no exception happened",
+       "Only when an exception happened"
+      ],
+      "kk": [
+       "Ешқашан",
+       "Әрқашан",
+       "Тек ерекше жағдай болмағанда",
+       "Тек ерекше жағдай болғанда"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "else is for code that depends on the try block's success.",
+      "kk": "else try блогының сәттілігіне тәуелді код үшін."
+     }
+    },
+    {
+     "q": {
+      "en": "Which exception does int(\"abc\") raise?",
+      "kk": "int(\"abc\") қандай ерекше жағдай тудырады?"
+     },
+     "options": {
+      "en": [
+       "ValueError",
+       "KeyError",
+       "TypeError",
+       "NameError"
+      ],
+      "kk": [
+       "ValueError",
+       "KeyError",
+       "TypeError",
+       "NameError"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The text is not a valid number.",
+      "kk": "Мәтін жарамды сан емес."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"no\"\n\nprint(divide(8, 2))\nprint(divide(8, 0))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"no\"\n\nprint(divide(8, 2))\nprint(divide(8, 0))\n```"
+     },
+     "options": {
+      "en": [
+       "4.0 and an error",
+       "4.0 and no, on separate lines",
+       "4 and no",
+       "no and no"
+      ],
+      "kk": [
+       "4.0 және қате",
+       "4.0 және no, жеке жолдарда",
+       "4 және no",
+       "no және no"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "8 / 2 is 4.0; dividing by zero returns no.",
+      "kk": "8 / 2 = 4.0; нөлге бөлу no қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `while True:` with try-except-else-break do?",
+      "kk": "try-except-else-break бар `while True:` не істейді?"
+     },
+     "options": {
+      "en": [
+       "Stops at the first error",
+       "Prints the traceback",
+       "Asks again until the input is valid",
+       "Runs forever with no exit"
+      ],
+      "kk": [
+       "Бірінші қатеде тоқтайды",
+       "Traceback шығарады",
+       "Енгізу жарамды болғанша қайта сұрайды",
+       "Шығусыз мәңгі жұмыс істейді"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "break in else leaves the loop when the conversion worked.",
+      "kk": "else ішіндегі break түрлендіру сәтті болғанда циклден шығады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch10-exceptions-1",
+     "title": {
+      "en": "Safe division",
+      "kk": "Қауіпсіз бөлу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read two integers from one line. Print the result of their division, or `Cannot divide by zero` if the second number is zero. Use `try` and `except`.",
+       "kk": "Бір жолдан екі бүтін сан оқыңыз. Олардың бөліндісін шығарыңыз, немесе екінші сан нөл болса `Cannot divide by zero` шығарыңыз. `try` және `except` қолданыңыз."
+      },
+      "input": {
+       "en": "One line with two integers a and b.",
+       "kk": "a және b екі бүтін сан бар бір жол."
+      },
+      "output": {
+       "en": "Print a / b, or the message.",
+       "kk": "a / b немесе хабарламаны шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "10 4\n",
+       "output": "2.5"
+      },
+      {
+       "input": "1 0\n",
+       "output": "Cannot divide by zero"
+      },
+      {
+       "input": "9 3\n",
+       "output": "3.0"
+      }
+     ],
+     "solution": "a, b = map(int, input().split())\ntry:\n    print(a / b)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero\")\n"
+    },
+    {
+     "id": "pcc-ch10-exceptions-2",
+     "title": {
+      "en": "A number or not",
+      "kk": "Сан ба, жоқ па"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a line. If it is a whole number, print its double; otherwise print `That is not a number.` Use `try`, `except` and `else`.",
+       "kk": "Бір жол оқыңыз. Ол бүтін сан болса, оның екі еселенген мәнін шығарыңыз; әйтпесе `That is not a number.` шығарыңыз. `try`, `except` және `else` қолданыңыз."
+      },
+      "input": {
+       "en": "One line of text.",
+       "kk": "Бір жол мәтін."
+      },
+      "output": {
+       "en": "Print the double, or the message.",
+       "kk": "Екі еселенген мәнді немесе хабарламаны шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "21\n",
+       "output": "42"
+      },
+      {
+       "input": "abc\n",
+       "output": "That is not a number."
+      },
+      {
+       "input": "-4\n",
+       "output": "-8"
+      },
+      {
+       "input": "3.5\n",
+       "output": "That is not a number."
+      }
+     ],
+     "solution": "try:\n    number = int(input())\nexcept ValueError:\n    print(\"That is not a number.\")\nelse:\n    print(number * 2)\n"
+    },
+    {
+     "id": "pcc-ch10-exceptions-3",
+     "title": {
+      "en": "Ask until valid",
+      "kk": "Жарамды болғанша сұрау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read lines until one of them is a whole number. For every invalid line print `Try again.` At the end print the number.",
+       "kk": "Бүтін сан болатын жолға дейін жолдар оқыңыз. Әр жарамсыз жол үшін `Try again.` шығарыңыз. Соңында санды шығарыңыз."
+      },
+      "input": {
+       "en": "Several lines; the last one is a whole number.",
+       "kk": "Бірнеше жол; соңғысы — бүтін сан."
+      },
+      "output": {
+       "en": "Print `Try again.` for each invalid line, then the number.",
+       "kk": "Әр жарамсыз жол үшін `Try again.` шығарыңыз, содан кейін санды."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "x\ny\n7\n",
+       "output": "Try again.\nTry again.\n7"
+      },
+      {
+       "input": "5\n",
+       "output": "5"
+      },
+      {
+       "input": "abc\n-1\n",
+       "output": "Try again.\n-1"
+      }
+     ],
+     "solution": "while True:\n    text = input()\n    try:\n        number = int(text)\n    except ValueError:\n        print(\"Try again.\")\n    else:\n        break\nprint(number)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch10-file-errors",
+   "title": {
+    "en": "Missing files and finally",
+    "kk": "Жоқ файлдар және finally"
+   },
+   "theory": {
+    "en": "# Missing files and finally\n\nFiles are the place where things go wrong most often: the file does not exist, the name has a typo, the program has no permission. Exceptions help you to react.\n\n## FileNotFoundError\n\n```python\nwith open(\"missing.txt\") as file:\n    contents = file.read()\n```\n\n```text\nFileNotFoundError: [Errno 2] No such file or directory: 'missing.txt'\n```\n\nPython names the file that it could not find. This is an error that you should expect when the name comes from a user or from a settings file. Handle it:\n\n```python\ntry:\n    with open(\"missing.txt\") as file:\n        contents = file.read()\nexcept FileNotFoundError:\n    print(\"Sorry, the file missing.txt does not exist.\")\n```\n\n```text\nSorry, the file missing.txt does not exist.\n```\n\nNow the user gets a human message instead of a traceback.\n\n## A reusable function\n\nHandling the error is the same every time, so put it into a function:\n\n```python\ndef count_lines(filename):\n    try:\n        with open(filename) as file:\n            lines = file.read().splitlines()\n    except FileNotFoundError:\n        print(f\"Sorry, the file {filename} does not exist.\")\n        return None\n    return len(lines)\n\n\nwith open(\"a.txt\", \"w\") as file:\n    file.write(\"one\\ntwo\\nthree\\n\")\n\nprint(count_lines(\"a.txt\"))\nprint(count_lines(\"b.txt\"))\n```\n\n```text\n3\nSorry, the file b.txt does not exist.\nNone\n```\n\nThe function returns the number of lines, or `None` if the file is missing. The caller can check the result.\n\n## Failing silently with pass\n\nSometimes you do not want to say anything when a file is missing, for example while counting words in several books and some of them may not be on the disk. The statement `pass` means \"do nothing\" and can fill an empty block:\n\n```python\ntry:\n    with open(\"maybe.txt\") as file:\n        contents = file.read()\nexcept FileNotFoundError:\n    pass\n```\n\nThe program just goes on. Do this only when ignoring the problem is really right: the Zen of Python says that errors should never pass silently, unless you deliberately decided so.\n\n## finally: always run this\n\nThe `finally` block runs **in every case**: after a successful `try`, after a handled exception and even when the exception was not handled. It is used for cleaning up:\n\n```python\ntry:\n    number = int(\"12\")\nexcept ValueError:\n    print(\"bad number\")\nfinally:\n    print(\"done\")\n```\n\n```text\ndone\n```\n\nWith the text `\"abc\"` the output would be `bad number` and then `done`. For files, `with` already closes the file, so `finally` is needed less often, but it is useful for actions that must happen always, such as printing a report line.\n\n## Which exception?\n\nWhen you are not sure which exception to catch, run the risky line and read the name in the error message: that is what you write after `except`. A few popular ones:\n\n- `FileNotFoundError`: no such file;\n- `PermissionError`: not allowed to open;\n- `ValueError`: the right type but a wrong value, like `int(\"abc\")`;\n- `ZeroDivisionError`: division by zero;\n- `KeyError`: missing key in a dictionary;\n- `IndexError`: wrong index in a list.\n\n## Key points\n\n- `FileNotFoundError` happens when the file does not exist; catch it to show a friendly message.\n- Put repeated error handling into a function.\n- `pass` does nothing; use it to silence an exception only on purpose.\n- `finally` runs always, with or without an exception.\n- Read the exception name in the error to know what to catch.",
+    "kk": "# Жоқ файлдар және finally\n\nФайлдар — нәрселер ең жиі қате кететін жер: файл жоқ, атында қате жазылу бар, бағдарламаның рұқсаты жоқ. Ерекше жағдайлар реакция жасауға көмектеседі.\n\n## FileNotFoundError\n\n```python\nwith open(\"missing.txt\") as file:\n    contents = file.read()\n```\n\n```text\nFileNotFoundError: [Errno 2] No such file or directory: 'missing.txt'\n```\n\nPython таба алмаған файлды атайды. Ат пайдаланушыдан немесе баптаулар файлынан келгенде, бұл күтетін қате. Оны өңдеңіз:\n\n```python\ntry:\n    with open(\"missing.txt\") as file:\n        contents = file.read()\nexcept FileNotFoundError:\n    print(\"Sorry, the file missing.txt does not exist.\")\n```\n\n```text\nSorry, the file missing.txt does not exist.\n```\n\nЕнді пайдаланушы traceback-тің орнына адамға түсінікті хабарлама алады.\n\n## Қайта қолданылатын функция\n\nҚатені өңдеу әр жолы бірдей, сондықтан оны функцияға салыңыз:\n\n```python\ndef count_lines(filename):\n    try:\n        with open(filename) as file:\n            lines = file.read().splitlines()\n    except FileNotFoundError:\n        print(f\"Sorry, the file {filename} does not exist.\")\n        return None\n    return len(lines)\n\n\nwith open(\"a.txt\", \"w\") as file:\n    file.write(\"one\\ntwo\\nthree\\n\")\n\nprint(count_lines(\"a.txt\"))\nprint(count_lines(\"b.txt\"))\n```\n\n```text\n3\nSorry, the file b.txt does not exist.\nNone\n```\n\nФункция жолдар санын немесе файл жоқ болса `None` қайтарады. Шақырушы нәтижені тексере алады.\n\n## pass арқылы үнсіз өткізу\n\nКейде файл жоқ болғанда ештеңе айтқыңыз келмейді, мысалы бірнеше кітаптағы сөздерді санағанда кейбірі дискіде жоқ болуы мүмкін. `pass` операторы «ештеңе істеме» дегенді білдіреді және бос блокты толтыра алады:\n\n```python\ntry:\n    with open(\"maybe.txt\") as file:\n        contents = file.read()\nexcept FileNotFoundError:\n    pass\n```\n\nБағдарлама жай жалғасады. Мұны мәселені елемеу шынымен дұрыс болғанда ғана жасаңыз: Python дзені қателер үнсіз өтпеуі керек дейді, егер сіз саналы түрде басқаша шешпесеңіз.\n\n## finally: әрқашан орындалады\n\n`finally` блогы **кез келген жағдайда** орындалады: сәтті `try`-дан кейін, өңделген ерекше жағдайдан кейін және тіпті ерекше жағдай өңделмесе де. Ол тазалау үшін қолданылады:\n\n```python\ntry:\n    number = int(\"12\")\nexcept ValueError:\n    print(\"bad number\")\nfinally:\n    print(\"done\")\n```\n\n```text\ndone\n```\n\n`\"abc\"` мәтінімен шығыс `bad number`, содан кейін `done` болар еді. Файлдар үшін `with` файлды әлдеқашан жабады, сондықтан `finally` азырақ қажет, бірақ ол әрқашан болуы тиіс әрекеттер үшін, мысалы есеп жолын шығару үшін пайдалы.\n\n## Қай ерекше жағдай?\n\nҚай ерекше жағдайды ұстау керегін білмесеңіз, қауіпті жолды іске қосып, қате хабарламасындағы атауды оқыңыз: `except`-тен кейін жазатыныңыз сол. Бірнеше танымал түрі:\n\n- `FileNotFoundError`: мұндай файл жоқ;\n- `PermissionError`: ашуға рұқсат жоқ;\n- `ValueError`: түрі дұрыс, бірақ мәні қате, мысалы `int(\"abc\")`;\n- `ZeroDivisionError`: нөлге бөлу;\n- `KeyError`: сөздікте жоқ кілт;\n- `IndexError`: тізімде қате индекс.\n\n## Негізгі тұжырымдар\n\n- `FileNotFoundError` файл жоқ болғанда шығады; достық хабарлама көрсету үшін оны ұстаңыз.\n- Қайталанатын қатені өңдеуді функцияға салыңыз.\n- `pass` ештеңе істемейді; ерекше жағдайды үнсіз қалдыру үшін оны тек әдейі қолданыңыз.\n- `finally` ерекше жағдай болса да, болмаса да әрқашан орындалады.\n- Нені ұстау керегін білу үшін қателердегі ерекше жағдай атауын оқыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Which exception does open(\"missing.txt\") raise when the file does not exist?",
+      "kk": "Файл жоқ болғанда open(\"missing.txt\") қандай ерекше жағдай тудырады?"
+     },
+     "options": {
+      "en": [
+       "ValueError",
+       "FileNotFoundError",
+       "KeyError",
+       "NameError"
+      ],
+      "kk": [
+       "ValueError",
+       "FileNotFoundError",
+       "KeyError",
+       "NameError"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The name tells exactly what happened.",
+      "kk": "Атау не болғанын дәл айтады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntry:\n    with open(\"no_such_file.txt\") as f:\n        text = f.read()\nexcept FileNotFoundError:\n    print(\"missing\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntry:\n    with open(\"no_such_file.txt\") as f:\n        text = f.read()\nexcept FileNotFoundError:\n    print(\"missing\")\n```"
+     },
+     "options": {
+      "en": [
+       "A traceback",
+       "Nothing",
+       "no_such_file.txt",
+       "missing"
+      ],
+      "kk": [
+       "Traceback",
+       "Ештеңе шықпайды",
+       "no_such_file.txt",
+       "missing"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The exception is caught.",
+      "kk": "Ерекше жағдай ұсталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does the statement pass do?",
+      "kk": "pass операторы не істейді?"
+     },
+     "options": {
+      "en": [
+       "Nothing; it fills an empty block",
+       "Stops the program",
+       "Skips the next line",
+       "Raises an error"
+      ],
+      "kk": [
+       "Ештеңе; ол бос блокты толтырады",
+       "Бағдарламаны тоқтатады",
+       "Келесі жолды өткізеді",
+       "Қате тудырады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "pass is a placeholder that does nothing.",
+      "kk": "pass — ештеңе істемейтін толтырғыш."
+     }
+    },
+    {
+     "q": {
+      "en": "When does a finally block run?",
+      "kk": "finally блогы қашан орындалады?"
+     },
+     "options": {
+      "en": [
+       "Only after an exception",
+       "Only if there was no exception",
+       "In every case",
+       "Never"
+      ],
+      "kk": [
+       "Тек ерекше жағдайдан кейін",
+       "Тек ерекше жағдай болмаса",
+       "Кез келген жағдайда",
+       "Ешқашан"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "finally runs whatever happens.",
+      "kk": "finally не болса да орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ntry:\n    number = int(\"abc\")\nexcept ValueError:\n    print(\"bad\")\nfinally:\n    print(\"done\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ntry:\n    number = int(\"abc\")\nexcept ValueError:\n    print(\"bad\")\nfinally:\n    print(\"done\")\n```"
+     },
+     "options": {
+      "en": [
+       "Nothing",
+       "done",
+       "bad",
+       "bad and then done, on separate lines"
+      ],
+      "kk": [
+       "Ештеңе шықпайды",
+       "done",
+       "bad",
+       "bad, содан кейін done, жеке жолдарда"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "except runs first, then finally.",
+      "kk": "Алдымен except, содан кейін finally орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ndef f():\n    try:\n        return 1\n    finally:\n        print(\"cleanup\")\n\nprint(f())\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ndef f():\n    try:\n        return 1\n    finally:\n        print(\"cleanup\")\n\nprint(f())\n```"
+     },
+     "options": {
+      "en": [
+       "cleanup",
+       "cleanup and then 1, on separate lines",
+       "Nothing",
+       "1"
+      ],
+      "kk": [
+       "cleanup",
+       "cleanup, содан кейін 1, жеке жолдарда",
+       "Ештеңе шықпайды",
+       "1"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "finally runs before the function actually returns.",
+      "kk": "finally функция шын мәнінде қайтарар алдында орындалады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is it good to put the file error handling in a function?",
+      "kk": "Файл қатесін өңдеуді неге функцияға салған жақсы?"
+     },
+     "options": {
+      "en": [
+       "It hides the error",
+       "It makes the file smaller",
+       "The same handling can be reused for every file",
+       "It is required"
+      ],
+      "kk": [
+       "Ол қатені жасырады",
+       "Ол файлды кішірейтеді",
+       "Бірдей өңдеуді әр файл үшін қайта қолдануға болады",
+       "Бұл міндетті"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "One function, many files.",
+      "kk": "Бір функция, көп файл."
+     }
+    },
+    {
+     "q": {
+      "en": "What does a function return when it has no return statement?",
+      "kk": "return операторы жоқ функция не қайтарады?"
+     },
+     "options": {
+      "en": [
+       "None",
+       "An empty text",
+       "An error",
+       "0"
+      ],
+      "kk": [
+       "None",
+       "Бос мәтін",
+       "Қате",
+       "0"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "No return means None; count_lines returns None explicitly when the file is missing.",
+      "kk": "return болмаса — None; count_lines файл жоқ болғанда None-ды ашық қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "When is `except FileNotFoundError: pass` acceptable?",
+      "kk": "`except FileNotFoundError: pass` қашан қолайлы?"
+     },
+     "options": {
+      "en": [
+       "Only for numbers",
+       "When ignoring a missing file is really the right behavior",
+       "Always",
+       "Never"
+      ],
+      "kk": [
+       "Тек сандар үшін",
+       "Жоқ файлды елемеу шынымен дұрыс мінез болғанда",
+       "Әрқашан",
+       "Ешқашан"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Silence an error only on purpose.",
+      "kk": "Қатені тек әдейі үнсіз қалдырыңыз."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you find out which exception to catch for a risky line?",
+      "kk": "Қауіпті жол үшін қай ерекше жағдайды ұстау керегін қалай білуге болады?"
+     },
+     "options": {
+      "en": [
+       "Use a bare except",
+       "Ask the file",
+       "Run it and read the name in the error message",
+       "Guess"
+      ],
+      "kk": [
+       "Жалаң except қолдану",
+       "Файлдан сұрау",
+       "Оны іске қосып, қате хабарламасындағы атауды оқу",
+       "Болжау"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The last line of the traceback names the exception.",
+      "kk": "Traceback-тің соңғы жолы ерекше жағдай атын айтады."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch10-file-errors-1",
+     "title": {
+      "en": "Does it exist?",
+      "kk": "Бар ма?"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a file name. Try to open it for reading. If it does not exist, print `Sorry, the file <name> does not exist.` Otherwise print the number of lines in it. (In the tests no such file exists, except the file that you create first with this name: create `data.txt` with three lines before reading the name.)",
+       "kk": "Файл атын оқыңыз. Оны оқуға ашып көріңіз. Файл жоқ болса, `Sorry, the file <name> does not exist.` шығарыңыз. Әйтпесе ондағы жолдар санын шығарыңыз. (Тесттерде мұндай файл жоқ, тек сіз бірінші осы атпен жасаған файл бар: атты оқымас бұрын үш жолы бар `data.txt` жасаңыз.)"
+      },
+      "input": {
+       "en": "One line: a file name.",
+       "kk": "Бір жол: файл аты."
+      },
+      "output": {
+       "en": "Print the number of lines, or the message.",
+       "kk": "Жолдар санын немесе хабарламаны шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "data.txt\n",
+       "output": "3"
+      },
+      {
+       "input": "missing.txt\n",
+       "output": "Sorry, the file missing.txt does not exist."
+      },
+      {
+       "input": "other.txt\n",
+       "output": "Sorry, the file other.txt does not exist."
+      }
+     ],
+     "solution": "with open(\"data.txt\", \"w\") as file:\n    file.write(\"one\\ntwo\\nthree\\n\")\n\nname = input()\ntry:\n    with open(name) as file:\n        lines = file.read().splitlines()\nexcept FileNotFoundError:\n    print(f\"Sorry, the file {name} does not exist.\")\nelse:\n    print(len(lines))\n"
+    },
+    {
+     "id": "pcc-ch10-file-errors-2",
+     "title": {
+      "en": "A helper function",
+      "kk": "Көмекші функция"
+     },
+     "statement": {
+      "legend": {
+       "en": "Write `count_lines(filename)` as in the topic: it returns the number of lines, or prints `Sorry, the file <filename> does not exist.` and returns `None`. Create `a.txt` with three lines, then print `count_lines(\"a.txt\")` and `count_lines(\"b.txt\")`.",
+       "kk": "Тақырыптағыдай `count_lines(filename)` жазыңыз: ол жолдар санын қайтарады, немесе `Sorry, the file <filename> does not exist.` шығарып, `None` қайтарады. Үш жолы бар `a.txt` жасап, `count_lines(\"a.txt\")` және `count_lines(\"b.txt\")` нәтижелерін шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\n3\nSorry, the file b.txt does not exist.\nNone\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\n3\nSorry, the file b.txt does not exist.\nNone\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "3\nSorry, the file b.txt does not exist.\nNone"
+      }
+     ],
+     "solution": "def count_lines(filename):\n    try:\n        with open(filename) as file:\n            lines = file.read().splitlines()\n    except FileNotFoundError:\n        print(f\"Sorry, the file {filename} does not exist.\")\n        return None\n    return len(lines)\n\n\nwith open(\"a.txt\", \"w\") as file:\n    file.write(\"one\\ntwo\\nthree\\n\")\n\nprint(count_lines(\"a.txt\"))\nprint(count_lines(\"b.txt\"))\n"
+    },
+    {
+     "id": "pcc-ch10-file-errors-3",
+     "title": {
+      "en": "Always finish",
+      "kk": "Әрқашан аяқтау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a line. Try to convert it to an integer: print `OK` if it works and `Bad number` if it does not. In both cases finish with the line `Checked` (use `finally`).",
+       "kk": "Бір жол оқыңыз. Оны бүтін санға түрлендіріп көріңіз: сәтті болса `OK`, болмаса `Bad number` шығарыңыз. Екі жағдайда да `Checked` жолымен аяқтаңыз (`finally` қолданыңыз)."
+      },
+      "input": {
+       "en": "One line of text.",
+       "kk": "Бір жол мәтін."
+      },
+      "output": {
+       "en": "Print `OK` or `Bad number`, then `Checked`.",
+       "kk": "`OK` немесе `Bad number`, содан кейін `Checked` шығарыңыз."
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "12\n",
+       "output": "OK\nChecked"
+      },
+      {
+       "input": "abc\n",
+       "output": "Bad number\nChecked"
+      },
+      {
+       "input": "-3\n",
+       "output": "OK\nChecked"
+      }
+     ],
+     "solution": "try:\n    number = int(input())\nexcept ValueError:\n    print(\"Bad number\")\nelse:\n    print(\"OK\")\nfinally:\n    print(\"Checked\")\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch10-json",
+   "title": {
+    "en": "Saving data with JSON",
+    "kk": "Деректі JSON арқылы сақтау"
+   },
+   "theory": {
+    "en": "# Saving data with JSON\n\nText files are good for text. But your programs work with lists, dictionaries and numbers, and a file is just text. How to save a dictionary and get it back? The popular answer is the **JSON** format (JavaScript Object Notation). It looks almost like Python lists and dictionaries, and almost every language understands it, so it is also the way programs exchange data.\n\nThe tool is the module `json`:\n\n```python\nimport json\n```\n\n## Converting to JSON text: dumps\n\n`json.dumps(value)` turns a Python value into a **string** in JSON format:\n\n```python\nimport json\n\nstudent = {\"name\": \"Asel\", \"grades\": [90, 85], \"active\": True, \"nickname\": None}\ntext = json.dumps(student)\nprint(text)\nprint(type(text))\n```\n\n```text\n{\"name\": \"Asel\", \"grades\": [90, 85], \"active\": true, \"nickname\": null}\n<class 'str'>\n```\n\nNotice the differences from Python: JSON writes `true` and `null` in lowercase and uses **double quotes** only. `json.loads(text)` does the opposite, from a string to a Python value:\n\n```python\nback = json.loads(text)\nprint(back[\"grades\"][0])\nprint(back == student)\n```\n\n```text\n90\nTrue\n```\n\n## Saving to a file: dump\n\n`json.dump(value, file)` writes straight into an open file, and `json.load(file)` reads it back:\n\n```python\nimport json\n\nnumbers = [2, 3, 5, 7, 11, 13]\n\nwith open(\"numbers.json\", \"w\") as file:\n    json.dump(numbers, file)\n\nwith open(\"numbers.json\") as file:\n    loaded = json.load(file)\n\nprint(loaded)\n```\n\n```text\n[2, 3, 5, 7, 11, 13]\n```\n\nThe functions without `s` work with **files**; the functions with `s` work with **strings** (`dumps`, `loads`: \"string\").\n\n## What can be saved?\n\nJSON understands numbers, text, `True`/`False`, `None`, lists and dictionaries with text keys. Your own objects and tuples cannot be saved directly (tuples become lists).\n\n## Beautiful JSON\n\nFor a human-friendly file, add `indent`:\n\n```python\nprint(json.dumps({\"a\": 1, \"b\": [1, 2]}, indent=2))\n```\n\n```text\n{\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ]\n}\n```\n\n## Remembering a user\n\nA typical use: ask the name once and remember it. Use what you learned about exceptions: if the file does not exist yet, ask the user.\n\n```python\nimport json\n\ndef get_username():\n    try:\n        with open(\"username.json\") as file:\n            return json.load(file)\n    except FileNotFoundError:\n        return None\n\n\ndef save_username(name):\n    with open(\"username.json\", \"w\") as file:\n        json.dump(name, file)\n\n\nsave_username(\"Asel\")\nprint(get_username())\n```\n\n```text\nAsel\n```\n\nTwo small functions, one job each: this is **refactoring**, the habit of reorganizing the code into clearer pieces without changing what it does.\n\n## The end of the course\n\nYou have reached the end of the book chapters: variables and data types, lists, loops, conditions, dictionaries, input, functions, classes and files. This is a real programming foundation. Keep solving problems in the **Challenges** section: now you have all the tools.\n\n## Key points\n\n- JSON is a text format for lists, dictionaries, numbers, text, booleans and `null`.\n- `json.dumps(x)` makes a string; `json.loads(s)` parses a string.\n- `json.dump(x, file)` writes to an open file; `json.load(file)` reads from it.\n- JSON uses `true`, `false`, `null` and double quotes.\n- Combine JSON files with `try`-`except FileNotFoundError` for settings and saved data.",
+    "kk": "# Деректі JSON арқылы сақтау\n\nМәтіндік файлдар мәтін үшін жақсы. Бірақ бағдарламаларыңыз тізімдермен, сөздіктермен және сандармен жұмыс істейді, ал файл — жай мәтін. Сөздікті қалай сақтап, қайта алуға болады? Танымал жауап — **JSON** пішімі (JavaScript Object Notation). Ол Python тізімдері мен сөздіктеріне дерлік ұқсайды және дерлік барлық тіл оны түсінеді, сондықтан ол бағдарламалардың деректі алмасу тәсілі де.\n\nҚұрал — `json` модулі:\n\n```python\nimport json\n```\n\n## JSON мәтініне түрлендіру: dumps\n\n`json.dumps(value)` Python мәнін JSON пішіміндегі **мәтінге** айналдырады:\n\n```python\nimport json\n\nstudent = {\"name\": \"Asel\", \"grades\": [90, 85], \"active\": True, \"nickname\": None}\ntext = json.dumps(student)\nprint(text)\nprint(type(text))\n```\n\n```text\n{\"name\": \"Asel\", \"grades\": [90, 85], \"active\": true, \"nickname\": null}\n<class 'str'>\n```\n\nPython-нан айырмашылықтарға назар аударыңыз: JSON `true` және `null` деп кіші әріппен жазады және тек **қос тырнақша** қолданады. `json.loads(text)` керісінше істейді, мәтіннен Python мәніне:\n\n```python\nback = json.loads(text)\nprint(back[\"grades\"][0])\nprint(back == student)\n```\n\n```text\n90\nTrue\n```\n\n## Файлға сақтау: dump\n\n`json.dump(value, file)` тікелей ашық файлға жазады, ал `json.load(file)` оны қайта оқиды:\n\n```python\nimport json\n\nnumbers = [2, 3, 5, 7, 11, 13]\n\nwith open(\"numbers.json\", \"w\") as file:\n    json.dump(numbers, file)\n\nwith open(\"numbers.json\") as file:\n    loaded = json.load(file)\n\nprint(loaded)\n```\n\n```text\n[2, 3, 5, 7, 11, 13]\n```\n\n`s`-сіз функциялар **файлдармен**, `s`-і барлары **мәтіндермен** жұмыс істейді (`dumps`, `loads`: «string»).\n\n## Нені сақтауға болады?\n\nJSON сандарды, мәтінді, `True`/`False`, `None`, тізімдерді және кілттері мәтін болатын сөздіктерді түсінеді. Өз нысандарыңызды және кортеждерді тікелей сақтау мүмкін емес (кортеждер тізімге айналады).\n\n## Әдемі JSON\n\nАдамға ыңғайлы файл үшін `indent` қосыңыз:\n\n```python\nprint(json.dumps({\"a\": 1, \"b\": [1, 2]}, indent=2))\n```\n\n```text\n{\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ]\n}\n```\n\n## Пайдаланушыны есте сақтау\n\nТиптік қолданыс: атын бір рет сұрап, есте сақтау. Ерекше жағдайлар туралы білгеніңізді қолданыңыз: файл әлі жоқ болса, пайдаланушыдан сұраңыз.\n\n```python\nimport json\n\ndef get_username():\n    try:\n        with open(\"username.json\") as file:\n            return json.load(file)\n    except FileNotFoundError:\n        return None\n\n\ndef save_username(name):\n    with open(\"username.json\", \"w\") as file:\n        json.dump(name, file)\n\n\nsave_username(\"Asel\")\nprint(get_username())\n```\n\n```text\nAsel\n```\n\nЕкі шағын функция, әрқайсысына бір міндет: бұл — **рефакторинг**, яғни кодтың не істейтінін өзгертпей, оны анығырақ бөліктерге қайта ұйымдастыру әдеті.\n\n## Курстың соңы\n\nСіз кітап тарауларының соңына жеттіңіз: айнымалылар мен деректер түрлері, тізімдер, циклдер, шарттар, сөздіктер, енгізу, функциялар, кластар және файлдар. Бұл — бағдарламалаудың нағыз іргетасы. **Челлендждер** бөлімінде есептер шығаруды жалғастырыңыз: енді сізде барлық құрал бар.\n\n## Негізгі тұжырымдар\n\n- JSON — тізімдер, сөздіктер, сандар, мәтін, логикалық мәндер және `null` үшін мәтіндік пішім.\n- `json.dumps(x)` мәтін жасайды; `json.loads(s)` мәтінді талдайды.\n- `json.dump(x, file)` ашық файлға жазады; `json.load(file)` одан оқиды.\n- JSON `true`, `false`, `null` және қос тырнақша қолданады.\n- Баптаулар және сақталған деректер үшін JSON файлдарын `try`-`except FileNotFoundError`-мен біріктіріңіз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is JSON?",
+      "kk": "JSON деген не?"
+     },
+     "options": {
+      "en": [
+       "A kind of file error",
+       "A text format for lists, dictionaries, numbers and text",
+       "A kind of loop",
+       "A Python keyword"
+      ],
+      "kk": [
+       "Файл қатесінің бір түрі",
+       "Тізімдер, сөздіктер, сандар және мәтін үшін мәтіндік пішім",
+       "Циклдің бір түрі",
+       "Python кілт сөзі"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "It is a common format for saving and exchanging data.",
+      "kk": "Бұл — деректі сақтау және алмасу үшін кең таралған пішім."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nimport json\nprint(json.dumps([1, 2]))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nimport json\nprint(json.dumps([1, 2]))\n```"
+     },
+     "options": {
+      "en": [
+       "1 2",
+       "json",
+       "(1, 2)",
+       "[1, 2]"
+      ],
+      "kk": [
+       "1 2",
+       "json",
+       "(1, 2)",
+       "[1, 2]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "dumps returns the JSON text of the list.",
+      "kk": "dumps тізімнің JSON мәтінін қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nimport json\nprint(json.dumps(True))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nimport json\nprint(json.dumps(True))\n```"
+     },
+     "options": {
+      "en": [
+       "true",
+       "1",
+       "\"true\"",
+       "True"
+      ],
+      "kk": [
+       "true",
+       "1",
+       "\"true\"",
+       "True"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "JSON writes booleans in lowercase.",
+      "kk": "JSON логикалық мәндерді кіші әріппен жазады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nimport json\nprint(json.loads(\"[1, 2, 3]\")[1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nimport json\nprint(json.loads(\"[1, 2, 3]\")[1])\n```"
+     },
+     "options": {
+      "en": [
+       "An error",
+       "1",
+       "2",
+       "3"
+      ],
+      "kk": [
+       "Қате",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "loads parses the text into a list; index 1 is 2.",
+      "kk": "loads мәтінді тізімге айналдырады; 1 индексі — 2."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the difference between json.dump and json.dumps?",
+      "kk": "json.dump пен json.dumps айырмасы қандай?"
+     },
+     "options": {
+      "en": [
+       "dump returns a string; dumps works with a file",
+       "No difference",
+       "dumps is for numbers only",
+       "dump works with a file; dumps returns a string"
+      ],
+      "kk": [
+       "dump мәтін қайтарады; dumps файлмен жұмыс істейді",
+       "Айырмашылық жоқ",
+       "dumps тек сандар үшін",
+       "dump файлмен жұмыс істейді; dumps мәтін қайтарады"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "The s means string.",
+      "kk": "s — string дегенді білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which call reads a Python value from an open file f?",
+      "kk": "Қай шақыру ашық f файлынан Python мәнін оқиды?"
+     },
+     "options": {
+      "en": [
+       "f.json()",
+       "json.load(f)",
+       "json.loads(f)",
+       "json.read(f)"
+      ],
+      "kk": [
+       "f.json()",
+       "json.load(f)",
+       "json.loads(f)",
+       "json.read(f)"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "load works with a file object.",
+      "kk": "load файл нысанымен жұмыс істейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nimport json\nprint(json.dumps(None))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nimport json\nprint(json.dumps(None))\n```"
+     },
+     "options": {
+      "en": [
+       "None",
+       "none",
+       "null",
+       "0"
+      ],
+      "kk": [
+       "None",
+       "none",
+       "null",
+       "0"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "JSON uses null.",
+      "kk": "JSON null қолданады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `a == b`?\n\n```python\nimport json\na = {\"x\": [1, 2]}\nb = json.loads(json.dumps(a))\n```",
+      "kk": "`a == b` неге тең?\n\n```python\nimport json\na = {\"x\": [1, 2]}\nb = json.loads(json.dumps(a))\n```"
+     },
+     "options": {
+      "en": [
+       "True",
+       "False",
+       "An error",
+       "None"
+      ],
+      "kk": [
+       "True",
+       "False",
+       "Қате",
+       "None"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Saving and loading returns an equal value.",
+      "kk": "Сақтау және жүктеу тең мәнді қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "Which of these cannot be saved in JSON directly?",
+      "kk": "Мыналардың қайсысын JSON-ға тікелей сақтау мүмкін емес?"
+     },
+     "options": {
+      "en": [
+       "A dictionary with text keys",
+       "An object of your own class",
+       "A number",
+       "A list"
+      ],
+      "kk": [
+       "Кілттері мәтін болатын сөздік",
+       "Өз класыңыздың нысаны",
+       "Сан",
+       "Тізім"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Your own objects must first be converted to dictionaries or lists.",
+      "kk": "Өз нысандарыңыз алдымен сөздіктерге немесе тізімдерге түрлендірілуі керек."
+     }
+    },
+    {
+     "q": {
+      "en": "What does `indent=2` do in json.dumps?",
+      "kk": "json.dumps ішіндегі `indent=2` не істейді?"
+     },
+     "options": {
+      "en": [
+       "Encrypts the text",
+       "Removes the keys",
+       "Makes the text easier for people to read",
+       "Makes it faster"
+      ],
+      "kk": [
+       "Мәтінді шифрлайды",
+       "Кілттерді жояды",
+       "Мәтінді адамдарға оқуға оңай етеді",
+       "Оны жылдамдатады"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "It formats the JSON with line breaks and indentation.",
+      "kk": "Ол JSON-ды жол үзілімдері мен шегіністермен рәсімдейді."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch10-json-1",
+     "title": {
+      "en": "Dictionary to text",
+      "kk": "Сөздіктен мәтінге"
+     },
+     "statement": {
+      "legend": {
+       "en": "Convert the dictionary `{\"name\": \"Asel\", \"grades\": [90, 85], \"active\": True}` to JSON text and print it.",
+       "kk": "`{\"name\": \"Asel\", \"grades\": [90, 85], \"active\": True}` сөздігін JSON мәтініне түрлендіріп, шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n{\"name\": \"Asel\", \"grades\": [90, 85], \"active\": true}\n```",
+       "kk": "Шығарыңыз:\n\n```text\n{\"name\": \"Asel\", \"grades\": [90, 85], \"active\": true}\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "{\"name\": \"Asel\", \"grades\": [90, 85], \"active\": true}"
+      }
+     ],
+     "solution": "import json\n\nstudent = {\"name\": \"Asel\", \"grades\": [90, 85], \"active\": True}\nprint(json.dumps(student))\n"
+    },
+    {
+     "id": "pcc-ch10-json-2",
+     "title": {
+      "en": "Save and load",
+      "kk": "Сақтау және жүктеу"
+     },
+     "statement": {
+      "legend": {
+       "en": "Save the list `[2, 3, 5, 7, 11, 13]` to the file `numbers.json` with `json.dump`, load it back with `json.load` and print the sum of the loaded numbers.",
+       "kk": "`[2, 3, 5, 7, 11, 13]` тізімін `json.dump` арқылы `numbers.json` файлына сақтап, `json.load` арқылы қайта жүктеп, жүктелген сандардың қосындысын шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n41\n```",
+       "kk": "Шығарыңыз:\n\n```text\n41\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "41"
+      }
+     ],
+     "solution": "import json\n\nnumbers = [2, 3, 5, 7, 11, 13]\nwith open(\"numbers.json\", \"w\") as file:\n    json.dump(numbers, file)\n\nwith open(\"numbers.json\") as file:\n    loaded = json.load(file)\nprint(sum(loaded))\n"
+    },
+    {
+     "id": "pcc-ch10-json-3",
+     "title": {
+      "en": "Remember the name",
+      "kk": "Атын есте сақтау"
+     },
+     "statement": {
+      "legend": {
+       "en": "Read a name. Use `save_username(name)` to save it into `username.json` and `get_username()` (returns `None` if the file is missing) to read it back. Print `Welcome back, <name>!`",
+       "kk": "Бір ат оқыңыз. `save_username(name)` арқылы оны `username.json` файлына сақтап, `get_username()` арқылы (файл жоқ болса `None` қайтарады) қайта оқыңыз. `Welcome back, <name>!` шығарыңыз."
+      },
+      "input": {
+       "en": "One line: a name.",
+       "kk": "Бір жол: ат."
+      },
+      "output": {
+       "en": "Print one line: `Welcome back, <name>!`",
+       "kk": "Бір жол шығарыңыз: `Welcome back, <name>!`"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "Asel\n",
+       "output": "Welcome back, Asel!"
+      },
+      {
+       "input": "Dias\n",
+       "output": "Welcome back, Dias!"
+      }
+     ],
+     "solution": "import json\n\n\ndef get_username():\n    try:\n        with open(\"username.json\") as file:\n            return json.load(file)\n    except FileNotFoundError:\n        return None\n\n\ndef save_username(name):\n    with open(\"username.json\", \"w\") as file:\n        json.dump(name, file)\n\n\nsave_username(input())\nprint(f\"Welcome back, {get_username()}!\")\n"
+    }
+   ]
+  }
+ ]
+}

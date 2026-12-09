@@ -1,0 +1,1774 @@
+{
+ "id": "pcc-ch03",
+ "order": 2,
+ "title": {
+  "en": "Introducing lists",
+  "kk": "Тізімдермен танысу"
+ },
+ "summary": {
+  "en": "Store many values in one variable: read, change, add, remove and sort the items of a list.",
+  "kk": "Бір айнымалыда көп мәнді сақтаңыз: тізім элементтерін оқыңыз, өзгертіңіз, қосыңыз, жойыңыз және сұрыптаңыз."
+ },
+ "topics": [
+  {
+   "id": "pcc-ch03-what-is-a-list",
+   "title": {
+    "en": "What is a list?",
+    "kk": "Тізім деген не?"
+   },
+   "theory": {
+    "en": "# What is a list?\n\nSo far every variable held one value. A **list** holds many values in one variable, in a fixed order. Write the items inside square brackets, separated by commas:\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities)\n```\n\n```text\n['Almaty', 'Astana', 'Shymkent']\n```\n\nWhen you print the whole list, Python shows it exactly as a list: with brackets, quotes and commas. A list can hold anything: text, numbers, even other lists, and values of different kinds can sit together. Lists usually get **plural names** (`cities`, `students`, `scores`): the name tells you there are many items inside.\n\n## Positions: indexes\n\nEvery item has a position number called an **index**. Here is the thing that surprises everybody at first: **counting starts from 0**.\n\n- `cities[0]` is `\"Almaty\"` (the first item)\n- `cities[1]` is `\"Astana\"` (the second item)\n- `cities[2]` is `\"Shymkent\"` (the third item)\n\nTo get one item, write the name of the list and the index in square brackets:\n\n```python\nprint(cities[0])\nprint(cities[2])\n```\n\n```text\nAlmaty\nShymkent\n```\n\nWhy zero? The index tells how far the item is from the start of the list. The first item is zero steps away. Almost every programming language counts like this, so it is worth getting used to it now.\n\n## Counting from the end\n\nNegative indexes count from the end: `-1` is the last item and `-2` is the one before it.\n\n```python\nprint(cities[-1])\nprint(cities[-2])\n```\n\n```text\nShymkent\nAstana\n```\n\n`[-1]` is very handy: you get the last item without knowing how long the list is.\n\n## Using an item\n\nAn item taken from a list is an ordinary value. You can call methods on it, put it in an f-string or keep it in another variable:\n\n```python\nmessage = f\"I want to visit {cities[1]}.\"\nprint(message)\nprint(cities[0].upper())\n```\n\n```text\nI want to visit Astana.\nALMATY\n```\n\n## Key points\n\n- A list keeps many values in one variable: `[a, b, c]`.\n- Give lists plural names.\n- The index starts at 0: the first item is `[0]`, the second is `[1]`.\n- Negative indexes count from the end: `[-1]` is the last item.\n- An item from a list works like any other value.\n- Printing a whole list shows the brackets, quotes and commas.",
+    "kk": "# Тізім деген не?\n\nОсыған дейін әр айнымалы бір мәнді ұстайтын. **Тізім** (list) бір айнымалыда көп мәнді, белгілі ретпен ұстайды. Элементтерді шаршы жақшаға алып, үтірмен бөліп жазыңыз:\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities)\n```\n\n```text\n['Almaty', 'Astana', 'Shymkent']\n```\n\nБүкіл тізімді шығарсаңыз, Python оны дәл тізім ретінде көрсетеді: жақшасымен, тырнақшасымен және үтірімен. Тізімде кез келген нәрсе тұра алады: мәтін, сан, тіпті басқа тізімдер, және түрлі мәндер қатар жүре алады. Тізімдерге әдетте **көпше түрдегі атау** беріледі (`cities`, `students`, `scores`): ат ішінде көп элемент бар екенін білдіреді.\n\n## Орындар: индекстер\n\nӘр элементтің орын нөмірі бар, оны **индекс** (index) дейді. Бастапқыда бәрін таңғалдыратын жайт мынау: **санау 0-ден басталады**.\n\n- `cities[0]` — `\"Almaty\"` (бірінші элемент)\n- `cities[1]` — `\"Astana\"` (екінші элемент)\n- `cities[2]` — `\"Shymkent\"` (үшінші элемент)\n\nБір элементті алу үшін тізімнің атын және шаршы жақшадағы индексті жазыңыз:\n\n```python\nprint(cities[0])\nprint(cities[2])\n```\n\n```text\nAlmaty\nShymkent\n```\n\nНеге нөл? Индекс элементтің тізім басынан қаншалықты алыс екенін көрсетеді. Бірінші элемент басынан нөл қадам қашықтықта. Бағдарламалау тілдерінің дерлік бәрі осылай санайды, сондықтан қазірден үйреніп алған жөн.\n\n## Соңынан санау\n\nТеріс индекстер соңынан санайды: `-1` — соңғы элемент, `-2` — одан бұрынғысы.\n\n```python\nprint(cities[-1])\nprint(cities[-2])\n```\n\n```text\nShymkent\nAstana\n```\n\n`[-1]` өте ыңғайлы: тізімнің ұзындығын білмей-ақ соңғы элементті аласыз.\n\n## Элементті қолдану\n\nТізімнен алынған элемент — қарапайым мән. Оған әдістер шақыруға, оны f-мәтінге қоюға немесе басқа айнымалыда сақтауға болады:\n\n```python\nmessage = f\"I want to visit {cities[1]}.\"\nprint(message)\nprint(cities[0].upper())\n```\n\n```text\nI want to visit Astana.\nALMATY\n```\n\n## Негізгі тұжырымдар\n\n- Тізім бір айнымалыда көп мәнді сақтайды: `[a, b, c]`.\n- Тізімдерге көпше түрдегі атау беріңіз.\n- Индекс 0-ден басталады: бірінші элемент `[0]`, екіншісі `[1]`.\n- Теріс индекстер соңынан санайды: `[-1]` — соңғы элемент.\n- Тізімнен алынған элемент кез келген басқа мән сияқты жұмыс істейді.\n- Бүтін тізімді шығарсаңыз, жақша, тырнақша және үтірлер көрінеді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is a list?",
+      "kk": "Тізім дегеніміз не?"
+     },
+     "options": {
+      "en": [
+       "A single number",
+       "An ordered collection of items in square brackets",
+       "A kind of loop",
+       "A text in quotes"
+      ],
+      "kk": [
+       "Жалғыз сан",
+       "Шаршы жақшадағы реттелген элементтер жиыны",
+       "Циклдің бір түрі",
+       "Тырнақшадағы мәтін"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "A list keeps many values in one variable, in order, inside [ ].",
+      "kk": "Тізім бір айнымалыда көп мәнді ретімен, [ ] ішінде сақтайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the index of the first item of a list?",
+      "kk": "Тізімнің бірінші элементінің индексі қандай?"
+     },
+     "options": {
+      "en": [
+       "1",
+       "-1",
+       "0",
+       "2"
+      ],
+      "kk": [
+       "1",
+       "-1",
+       "0",
+       "2"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Indexes start at 0.",
+      "kk": "Индекстер 0-ден басталады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities[1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities[1])\n```"
+     },
+     "options": {
+      "en": [
+       "Astana",
+       "Almaty",
+       "Shymkent",
+       "An error"
+      ],
+      "kk": [
+       "Astana",
+       "Almaty",
+       "Shymkent",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Index 1 is the second item.",
+      "kk": "1 индексі — екінші элемент."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities[-1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities[-1])\n```"
+     },
+     "options": {
+      "en": [
+       "Almaty",
+       "Astana",
+       "An error",
+       "Shymkent"
+      ],
+      "kk": [
+       "Almaty",
+       "Astana",
+       "Қате",
+       "Shymkent"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "-1 means the last item.",
+      "kk": "-1 соңғы элементті білдіреді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncities = [\"Almaty\", \"Astana\"]\nprint(cities)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncities = [\"Almaty\", \"Astana\"]\nprint(cities)\n```"
+     },
+     "options": {
+      "en": [
+       "Almaty Astana",
+       "['Almaty', 'Astana']",
+       "Almaty, Astana",
+       "cities"
+      ],
+      "kk": [
+       "Almaty Astana",
+       "['Almaty', 'Astana']",
+       "Almaty, Astana",
+       "cities"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Printing a whole list shows the brackets, quotes and commas.",
+      "kk": "Бүтін тізімді шығарғанда жақша, тырнақша және үтір көрінеді."
+     }
+    },
+    {
+     "q": {
+      "en": "A list has 4 items. What is the index of the last one?",
+      "kk": "Тізімде 4 элемент бар. Соңғысының индексі қандай?"
+     },
+     "options": {
+      "en": [
+       "3",
+       "4",
+       "5",
+       "0"
+      ],
+      "kk": [
+       "3",
+       "4",
+       "5",
+       "0"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The indexes are 0, 1, 2 and 3.",
+      "kk": "Индекстер: 0, 1, 2 және 3."
+     }
+    },
+    {
+     "q": {
+      "en": "Which name is best for a list of student names?",
+      "kk": "Оқушы аттарының тізіміне қай ат ең жақсы?"
+     },
+     "options": {
+      "en": [
+       "student",
+       "s",
+       "students",
+       "list1"
+      ],
+      "kk": [
+       "student",
+       "s",
+       "students",
+       "list1"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "A plural name tells the reader that the variable holds many items.",
+      "kk": "Көпше ат айнымалыда көп элемент бар екенін оқушыға айтады."
+     }
+    },
+    {
+     "q": {
+      "en": "Can one list hold both text and numbers?",
+      "kk": "Бір тізімде мәтін де, сан да тұра ала ма?"
+     },
+     "options": {
+      "en": [
+       "No, never",
+       "Only numbers",
+       "Only text",
+       "Yes, a list can hold different kinds of values"
+      ],
+      "kk": [
+       "Жоқ, ешқашан",
+       "Тек сандар",
+       "Тек мәтін",
+       "Иә, тізімде әртүрлі мәндер тұра алады"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Python lists can mix values of different kinds.",
+      "kk": "Python тізімдерінде әртүрлі мәндерді араластыруға болады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities[-2])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(cities[-2])\n```"
+     },
+     "options": {
+      "en": [
+       "Almaty",
+       "Astana",
+       "Shymkent",
+       "An error"
+      ],
+      "kk": [
+       "Almaty",
+       "Astana",
+       "Shymkent",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "-2 is the item before the last one.",
+      "kk": "-2 — соңғы элементтің алдындағы элемент."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\ncities = [\"Almaty\", \"Astana\"]\nprint(f\"I live in {cities[0]}.\")\n```",
+      "kk": "Бұл не шығарады?\n\n```python\ncities = [\"Almaty\", \"Astana\"]\nprint(f\"I live in {cities[0]}.\")\n```"
+     },
+     "options": {
+      "en": [
+       "I live in cities[0].",
+       "I live in {cities[0]}.",
+       "I live in Almaty.",
+       "An error"
+      ],
+      "kk": [
+       "I live in cities[0].",
+       "I live in {cities[0]}.",
+       "I live in Almaty.",
+       "Қате"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The f-string puts the first item of the list into the text.",
+      "kk": "f-мәтін тізімнің бірінші элементін мәтінге қояды."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch03-what-is-a-list-1",
+     "title": {
+      "en": "First and last",
+      "kk": "Бірінші және соңғы"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the list `cities` with Almaty, Astana, Shymkent and Aktobe (in this order). Print the first city, then the last city using a negative index.",
+       "kk": "`cities` тізімін Almaty, Astana, Shymkent және Aktobe (осы ретпен) мәндерімен жасаңыз. Бірінші қаланы, содан кейін теріс индексті қолданып соңғы қаланы шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nAlmaty\nAktobe\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nAlmaty\nAktobe\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Almaty\nAktobe"
+      }
+     ],
+     "solution": "cities = [\"Almaty\", \"Astana\", \"Shymkent\", \"Aktobe\"]\nprint(cities[0])\nprint(cities[-1])\n"
+    },
+    {
+     "id": "pcc-ch03-what-is-a-list-2",
+     "title": {
+      "en": "A sentence from a list",
+      "kk": "Тізімнен сөйлем"
+     },
+     "statement": {
+      "legend": {
+       "en": "Using the list `cities = [\"Almaty\", \"Astana\", \"Shymkent\"]`, print one sentence with an f-string that uses the items with indexes 2 and 1.",
+       "kk": "`cities = [\"Almaty\", \"Astana\", \"Shymkent\"]` тізімін қолданып, 2 және 1 индексті элементтерді қолданатын f-мәтінмен бір сөйлем шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nI want to visit Shymkent and Astana.\n```",
+       "kk": "Шығарыңыз:\n\n```text\nI want to visit Shymkent and Astana.\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "I want to visit Shymkent and Astana."
+      }
+     ],
+     "solution": "cities = [\"Almaty\", \"Astana\", \"Shymkent\"]\nprint(f\"I want to visit {cities[2]} and {cities[1]}.\")\n"
+    },
+    {
+     "id": "pcc-ch03-what-is-a-list-3",
+     "title": {
+      "en": "Reverse by index",
+      "kk": "Индекспен кері тәртіп"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create the list `foods` with plov, baursak and beshbarmak. Print the three items one under another, starting from the last one. Use indexes, not a loop.",
+       "kk": "`foods` тізімін plov, baursak және beshbarmak мәндерімен жасаңыз. Үш элементті бірінің астына бірін, соңғысынан бастап шығарыңыз. Цикл емес, индекстерді қолданыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\nbeshbarmak\nbaursak\nplov\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\nbeshbarmak\nbaursak\nplov\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "beshbarmak\nbaursak\nplov"
+      }
+     ],
+     "solution": "foods = [\"plov\", \"baursak\", \"beshbarmak\"]\nprint(foods[2])\nprint(foods[1])\nprint(foods[0])\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch03-changing-adding",
+   "title": {
+    "en": "Changing and adding items",
+    "kk": "Элементтерді өзгерту және қосу"
+   },
+   "theory": {
+    "en": "# Changing and adding items\n\nLists are not frozen: they can change while the program runs. Most lists you meet in real programs are built and changed step by step, and that is why they are so useful.\n\n## Changing an item\n\nAssign a new value to an index:\n\n```python\ntasks = [\"homework\", \"sport\", \"reading\"]\ntasks[1] = \"music\"\nprint(tasks)\n```\n\n```text\n['homework', 'music', 'reading']\n```\n\nThe item at index 1 was replaced. The other items stayed where they were.\n\n## Adding to the end: append()\n\nThe `append()` method puts a new item at the end of the list:\n\n```python\ntasks.append(\"cleaning\")\nprint(tasks)\n```\n\n```text\n['homework', 'music', 'reading', 'cleaning']\n```\n\n## Building a list from nothing\n\nAn **empty list** is written as `[]`. A very common pattern is to start with an empty list and add items one by one while the program works. It is useful when you do not know the values in advance:\n\n```python\nscores = []\nscores.append(80)\nscores.append(95)\nscores.append(70)\nprint(scores)\n```\n\n```text\n[80, 95, 70]\n```\n\n## Inserting at a chosen place: insert()\n\n`insert(index, value)` puts the value at the given index and pushes the items that were there one step to the right. Nothing is lost:\n\n```python\ntasks = [\"homework\", \"music\", \"reading\"]\ntasks.insert(0, \"breakfast\")\nprint(tasks)\n```\n\n```text\n['breakfast', 'homework', 'music', 'reading']\n```\n\n## Replace or insert?\n\nDo not mix up two similar-looking actions:\n\n```python\nletters = [\"a\", \"b\", \"c\"]\nletters[0] = \"x\"\nprint(letters)\n\nletters = [\"a\", \"b\", \"c\"]\nletters.insert(0, \"x\")\nprint(letters)\n```\n\n```text\n['x', 'b', 'c']\n['x', 'a', 'b', 'c']\n```\n\nAssigning to an index **replaces** an item. `insert()` **adds** a new one and moves the rest. `append()` is the same as inserting at the very end.\n\n## Key points\n\n- `my_list[i] = value` replaces the item at index `i`.\n- `my_list.append(value)` adds an item to the end.\n- `my_list.insert(i, value)` adds an item at index `i` and shifts the others to the right.\n- `[]` is an empty list; you can start with it and fill it later.",
+    "kk": "# Элементтерді өзгерту және қосу\n\nТізімдер қатып қалмайды: олар бағдарлама жұмыс істеп тұрғанда өзгере алады. Нақты бағдарламалардағы тізімдердің көбі қадам-қадаммен құрылады және өзгертіледі, сондықтан олар соншалықты пайдалы.\n\n## Элементті өзгерту\n\nИндекске жаңа мән меншіктеңіз:\n\n```python\ntasks = [\"homework\", \"sport\", \"reading\"]\ntasks[1] = \"music\"\nprint(tasks)\n```\n\n```text\n['homework', 'music', 'reading']\n```\n\n1 индексіндегі элемент ауыстырылды. Қалғандары өз орнында қалды.\n\n## Соңына қосу: append()\n\n`append()` әдісі жаңа элементті тізімнің соңына қояды:\n\n```python\ntasks.append(\"cleaning\")\nprint(tasks)\n```\n\n```text\n['homework', 'music', 'reading', 'cleaning']\n```\n\n## Тізімді нөлден құру\n\n**Бос тізім** `[]` деп жазылады. Өте жиі қолданылатын тәсіл: бос тізімнен бастап, бағдарлама жұмыс істеп жатқанда элементтерді бірте-бірте қосу. Мәндерді алдын ала білмегенде бұл пайдалы:\n\n```python\nscores = []\nscores.append(80)\nscores.append(95)\nscores.append(70)\nprint(scores)\n```\n\n```text\n[80, 95, 70]\n```\n\n## Таңдалған жерге кірістіру: insert()\n\n`insert(индекс, мән)` мәнді берілген индекске қояды да, сол жерде тұрған элементтерді бір қадам оңға жылжытады. Ештеңе жоғалмайды:\n\n```python\ntasks = [\"homework\", \"music\", \"reading\"]\ntasks.insert(0, \"breakfast\")\nprint(tasks)\n```\n\n```text\n['breakfast', 'homework', 'music', 'reading']\n```\n\n## Ауыстыру ма, кірістіру ме?\n\nСыртқы түрі ұқсас екі әрекетті шатастырмаңыз:\n\n```python\nletters = [\"a\", \"b\", \"c\"]\nletters[0] = \"x\"\nprint(letters)\n\nletters = [\"a\", \"b\", \"c\"]\nletters.insert(0, \"x\")\nprint(letters)\n```\n\n```text\n['x', 'b', 'c']\n['x', 'a', 'b', 'c']\n```\n\nИндекске меншіктеу элементті **ауыстырады**. `insert()` жаңа элемент **қосады** да, қалғандарын жылжытады. `append()` — ең соңына кірістірумен бірдей.\n\n## Негізгі тұжырымдар\n\n- `my_list[i] = мән` `i` индексіндегі элементті ауыстырады.\n- `my_list.append(мән)` элементті соңына қосады.\n- `my_list.insert(i, мән)` элементті `i` индексіне қосып, қалғандарын оңға жылжытады.\n- `[]` — бос тізім; одан бастап, кейін толтыра беруге болады."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does append() do?",
+      "kk": "append() не істейді?"
+     },
+     "options": {
+      "en": [
+       "Adds an item to the end of the list",
+       "Removes the last item",
+       "Sorts the list",
+       "Replaces the first item"
+      ],
+      "kk": [
+       "Элементті тізімнің соңына қосады",
+       "Соңғы элементті жояды",
+       "Тізімді сұрыптайды",
+       "Бірінші элементті ауыстырады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "append() puts a new item at the end.",
+      "kk": "append() жаңа элементті соңына қояды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [1, 2, 3]\nnums[1] = 20\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [1, 2, 3]\nnums[1] = 20\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3, 20]",
+       "[20, 2, 3]",
+       "[1, 20, 3]",
+       "[1, 20, 2, 3]"
+      ],
+      "kk": [
+       "[1, 2, 3, 20]",
+       "[20, 2, 3]",
+       "[1, 20, 3]",
+       "[1, 20, 2, 3]"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Assigning to index 1 replaces the second item.",
+      "kk": "1 индексіне меншіктеу екінші элементті ауыстырады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [1, 2, 3]\nnums.append(4)\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [1, 2, 3]\nnums.append(4)\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[4, 1, 2, 3]",
+       "[1, 2, 3]",
+       "[5, 6, 7]",
+       "[1, 2, 3, 4]"
+      ],
+      "kk": [
+       "[4, 1, 2, 3]",
+       "[1, 2, 3]",
+       "[5, 6, 7]",
+       "[1, 2, 3, 4]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "append() adds 4 at the end.",
+      "kk": "append() 4-ті соңына қосады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [1, 2, 3]\nnums.insert(0, 9)\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [1, 2, 3]\nnums.insert(0, 9)\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3, 9]",
+       "[9, 1, 2, 3]",
+       "[9, 2, 3]",
+       "[0, 9, 1, 2, 3]"
+      ],
+      "kk": [
+       "[1, 2, 3, 9]",
+       "[9, 1, 2, 3]",
+       "[9, 2, 3]",
+       "[0, 9, 1, 2, 3]"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "insert(0, 9) puts 9 at index 0 and moves the others to the right.",
+      "kk": "insert(0, 9) 9-ды 0 индексіне қойып, қалғандарын оңға жылжытады."
+     }
+    },
+    {
+     "q": {
+      "en": "How do you write an empty list?",
+      "kk": "Бос тізімді қалай жазады?"
+     },
+     "options": {
+      "en": [
+       "[]",
+       "()",
+       "{}",
+       "\"\""
+      ],
+      "kk": [
+       "[]",
+       "()",
+       "{}",
+       "\"\""
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Square brackets with nothing inside make an empty list.",
+      "kk": "Іші бос шаршы жақша бос тізім жасайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the difference between `nums[0] = 9` and `nums.insert(0, 9)`?",
+      "kk": "`nums[0] = 9` пен `nums.insert(0, 9)` арасындағы айырмашылық қандай?"
+     },
+     "options": {
+      "en": [
+       "There is none",
+       "The first adds a new item and the second replaces one",
+       "The first replaces the first item and the second adds a new item",
+       "The first deletes the list"
+      ],
+      "kk": [
+       "Айырмашылық жоқ",
+       "Біріншісі жаңа элемент қосады, екіншісі ауыстырады",
+       "Біріншісі бірінші элементті ауыстырады, екіншісі жаңа элемент қосады",
+       "Біріншісі тізімді жояды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Assigning replaces the item; insert() adds one and shifts the rest.",
+      "kk": "Меншіктеу элементті ауыстырады; insert() жаңасын қосып, қалғандарын жылжытады."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nletters = [\"a\", \"b\"]\nletters.insert(1, \"x\")\nprint(letters)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nletters = [\"a\", \"b\"]\nletters.insert(1, \"x\")\nprint(letters)\n```"
+     },
+     "options": {
+      "en": [
+       "['x', 'a', 'b']",
+       "['a', 'b', 'x']",
+       "['x', 'b']",
+       "['a', 'x', 'b']"
+      ],
+      "kk": [
+       "['x', 'a', 'b']",
+       "['a', 'b', 'x']",
+       "['x', 'b']",
+       "['a', 'x', 'b']"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "x goes to index 1, between a and b.",
+      "kk": "x 1 индексіне, a мен b арасына түседі."
+     }
+    },
+    {
+     "q": {
+      "en": "`letters = [\"a\", \"b\"]`. Which line adds \"c\" to the end?",
+      "kk": "`letters = [\"a\", \"b\"]`. Қай жол \"c\"-ны соңына қосады?"
+     },
+     "options": {
+      "en": [
+       "letters.append(\"c\")",
+       "letters[2] = \"c\"",
+       "letters.insert(\"c\")",
+       "letters + \"c\""
+      ],
+      "kk": [
+       "letters.append(\"c\")",
+       "letters[2] = \"c\"",
+       "letters.insert(\"c\")",
+       "letters + \"c\""
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "append() is the method that adds an item to the end. letters[2] would fail because index 2 does not exist yet.",
+      "kk": "append() — элементті соңына қосатын әдіс. letters[2] қате берер еді, себебі 2 индексі әлі жоқ."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = []\nitems.append(\"x\")\nitems.append(\"y\")\nprint(items)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = []\nitems.append(\"x\")\nitems.append(\"y\")\nprint(items)\n```"
+     },
+     "options": {
+      "en": [
+       "[]",
+       "['y']",
+       "['y', 'x']",
+       "['x', 'y']"
+      ],
+      "kk": [
+       "[]",
+       "['y']",
+       "['y', 'x']",
+       "['x', 'y']"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "Items are added one after another to the end.",
+      "kk": "Элементтер бірінен соң бірі соңына қосылады."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is it useful to start with an empty list?",
+      "kk": "Бос тізімнен бастау не үшін пайдалы?"
+     },
+     "options": {
+      "en": [
+       "Because empty lists run faster",
+       "Because you can fill it with values that you collect while the program runs",
+       "Because Python requires it",
+       "Because it saves memory"
+      ],
+      "kk": [
+       "Себебі бос тізімдер жылдамырақ жұмыс істейді",
+       "Себебі оны бағдарлама жұмыс істеп жатқанда жиналған мәндермен толтыруға болады",
+       "Себебі оны Python талап етеді",
+       "Себебі ол жадты үнемдейді"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "Often you do not know the values in advance, so you append them when they appear.",
+      "kk": "Көбіне мәндерді алдын ала білмейміз, сондықтан олар пайда болғанда қосамыз."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch03-changing-adding-1",
+     "title": {
+      "en": "Change an item",
+      "kk": "Элементті өзгерту"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `colors` holds red, green and blue. Replace the middle color with yellow and print the list.",
+       "kk": "`colors` тізімінде red, green және blue бар. Ортаңғы түсті yellow-ға ауыстырып, тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n['red', 'yellow', 'blue']\n```",
+       "kk": "Шығарыңыз:\n\n```text\n['red', 'yellow', 'blue']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['red', 'yellow', 'blue']"
+      }
+     ],
+     "solution": "colors = [\"red\", \"green\", \"blue\"]\ncolors[1] = \"yellow\"\nprint(colors)\n"
+    },
+    {
+     "id": "pcc-ch03-changing-adding-2",
+     "title": {
+      "en": "Build a list",
+      "kk": "Тізім құру"
+     },
+     "statement": {
+      "legend": {
+       "en": "Create an empty list `numbers`. Append 10, then 20, then 30 with `append()`. Print the list.",
+       "kk": "Бос `numbers` тізімін жасаңыз. `append()` арқылы 10, содан кейін 20, содан кейін 30 қосыңыз. Тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n[10, 20, 30]\n```",
+       "kk": "Шығарыңыз:\n\n```text\n[10, 20, 30]\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[10, 20, 30]"
+      }
+     ],
+     "solution": "numbers = []\nnumbers.append(10)\nnumbers.append(20)\nnumbers.append(30)\nprint(numbers)\n"
+    },
+    {
+     "id": "pcc-ch03-changing-adding-3",
+     "title": {
+      "en": "Both ends",
+      "kk": "Екі шетке қосу"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `days` holds Tuesday and Wednesday. Insert Monday at the beginning and append Thursday at the end. Print the list.",
+       "kk": "`days` тізімінде Tuesday және Wednesday бар. Басына Monday-ді кірістіріп, соңына Thursday-ді қосыңыз. Тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n['Monday', 'Tuesday', 'Wednesday', 'Thursday']\n```",
+       "kk": "Шығарыңыз:\n\n```text\n['Monday', 'Tuesday', 'Wednesday', 'Thursday']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['Monday', 'Tuesday', 'Wednesday', 'Thursday']"
+      }
+     ],
+     "solution": "days = [\"Tuesday\", \"Wednesday\"]\ndays.insert(0, \"Monday\")\ndays.append(\"Thursday\")\nprint(days)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch03-removing",
+   "title": {
+    "en": "Removing items",
+    "kk": "Элементтерді жою"
+   },
+   "theory": {
+    "en": "# Removing items\n\nPython gives you three ways to remove an item. They differ in how you point to the item and in whether you get it back.\n\n## del: remove by index\n\n```python\nqueue = [\"Asel\", \"Dias\", \"Madina\", \"Timur\"]\ndel queue[1]\nprint(queue)\n```\n\n```text\n['Asel', 'Madina', 'Timur']\n```\n\n`del` throws the item away. The items after it move one step to the left, so the indexes of the following items change.\n\n## pop(): remove and keep\n\n`pop()` takes the **last** item out of the list and gives it back to you, so you can use it:\n\n```python\nlast = queue.pop()\nprint(last)\nprint(queue)\n```\n\n```text\nTimur\n['Asel', 'Madina']\n```\n\nThink of a stack of plates: `pop()` takes the top one. With an index, `pop(i)` takes the item at that position, which is perfect for a waiting line, where the first person leaves first:\n\n```python\nfirst = queue.pop(0)\nprint(first)\nprint(queue)\n```\n\n```text\nAsel\n['Madina']\n```\n\n## remove(): remove by value\n\nWhen you know **what** to remove but not **where** it is, use `remove()`:\n\n```python\nfruits = [\"apple\", \"banana\", \"apple\", \"cherry\"]\nfruits.remove(\"apple\")\nprint(fruits)\n```\n\n```text\n['banana', 'apple', 'cherry']\n```\n\n`remove()` deletes only the **first** matching item. If the value is not in the list, Python stops with an error:\n\n```text\nValueError: list.remove(x): x not in list\n```\n\n## Which one should I use?\n\n- You know the position and do not need the item: `del`.\n- You need the removed item for something else: `pop()`.\n- You know the value, not the position: `remove()`.\n\n## Key points\n\n- `del my_list[i]` removes the item at index `i`.\n- `my_list.pop()` removes and returns the last item; `pop(i)` does it for index `i`.\n- `my_list.remove(value)` removes the first item equal to `value`.\n- Removing shifts the later items to the left.\n- `remove()` with a missing value causes a `ValueError`.",
+    "kk": "# Элементтерді жою\n\nPython элементті жоюдың үш тәсілін береді. Олар элементті қалай көрсететіңізбен және оны қайтарып алатыныңызбен ерекшеленеді.\n\n## del: индекс бойынша жою\n\n```python\nqueue = [\"Asel\", \"Dias\", \"Madina\", \"Timur\"]\ndel queue[1]\nprint(queue)\n```\n\n```text\n['Asel', 'Madina', 'Timur']\n```\n\n`del` элементті лақтырып тастайды. Одан кейінгі элементтер бір қадам солға жылжиды, сондықтан келесі элементтердің индекстері өзгереді.\n\n## pop(): алып тастап, сақтап қалу\n\n`pop()` тізімнен **соңғы** элементті алып, оны сізге қайтарады, сондықтан оны пайдалана аласыз:\n\n```python\nlast = queue.pop()\nprint(last)\nprint(queue)\n```\n\n```text\nTimur\n['Asel', 'Madina']\n```\n\nҮстіңгі табақты алатын табақтар үйіндісін елестетіңіз: `pop()` үстіңгісін алады. Индекспен `pop(i)` сол орындағы элементті алады, бұл бірінші тұрған адам бірінші кететін кезекке өте қолайлы:\n\n```python\nfirst = queue.pop(0)\nprint(first)\nprint(queue)\n```\n\n```text\nAsel\n['Madina']\n```\n\n## remove(): мән бойынша жою\n\nНені жою керегін білсеңіз, бірақ ол **қайда** екенін білмесеңіз, `remove()` қолданыңыз:\n\n```python\nfruits = [\"apple\", \"banana\", \"apple\", \"cherry\"]\nfruits.remove(\"apple\")\nprint(fruits)\n```\n\n```text\n['banana', 'apple', 'cherry']\n```\n\n`remove()` тек **бірінші** сәйкес келген элементті жояды. Мән тізімде болмаса, Python қатемен тоқтайды:\n\n```text\nValueError: list.remove(x): x not in list\n```\n\n## Қайсысын қолдану керек?\n\n- Орнын білесіз және элемент қажет емес: `del`.\n- Жойылған элемент басқа жерде қажет: `pop()`.\n- Мәнін білесіз, орнын білмейсіз: `remove()`.\n\n## Негізгі тұжырымдар\n\n- `del my_list[i]` `i` индексіндегі элементті жояды.\n- `my_list.pop()` соңғы элементті алып тастап, қайтарады; `pop(i)` дәл солай `i` индексі үшін.\n- `my_list.remove(мән)` `мән`-ге тең бірінші элементті жояды.\n- Жою кейінгі элементтерді солға жылжытады.\n- Жоқ мәнмен `remove()` `ValueError` береді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `del queue[0]` do?",
+      "kk": "`del queue[0]` не істейді?"
+     },
+     "options": {
+      "en": [
+       "Adds an item at the start",
+       "Removes the first item and does not give it back",
+       "Sorts the list",
+       "Prints the first item"
+      ],
+      "kk": [
+       "Басына элемент қосады",
+       "Бірінші элементті жояды және қайтармайды",
+       "Тізімді сұрыптайды",
+       "Бірінші элементті шығарады"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "del removes the item at that index and throws it away.",
+      "kk": "del сол индексіндегі элементті алып, лақтырып тастайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\na = [1, 2, 3]\na.pop()\nprint(a)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\na = [1, 2, 3]\na.pop()\nprint(a)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2]",
+       "[2, 3]",
+       "[1, 2, 3]",
+       "3"
+      ],
+      "kk": [
+       "[1, 2]",
+       "[2, 3]",
+       "[1, 2, 3]",
+       "3"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "pop() without an index removes the last item.",
+      "kk": "Индекссіз pop() соңғы элементті жояды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\na = [1, 2, 3]\nx = a.pop(0)\nprint(x)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\na = [1, 2, 3]\nx = a.pop(0)\nprint(x)\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "[2, 3]",
+       "1",
+       "0"
+      ],
+      "kk": [
+       "3",
+       "[2, 3]",
+       "1",
+       "0"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "pop(0) takes out the first item and gives it back, so x is 1.",
+      "kk": "pop(0) бірінші элементті алып қайтарады, сондықтан x = 1."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\na = [\"x\", \"y\", \"x\"]\na.remove(\"x\")\nprint(a)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\na = [\"x\", \"y\", \"x\"]\na.remove(\"x\")\nprint(a)\n```"
+     },
+     "options": {
+      "en": [
+       "['y']",
+       "['x', 'y']",
+       "['x', 'x']",
+       "['y', 'x']"
+      ],
+      "kk": [
+       "['y']",
+       "['x', 'y']",
+       "['x', 'x']",
+       "['y', 'x']"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "remove() deletes only the first match.",
+      "kk": "remove() тек бірінші сәйкес элементті жояды."
+     }
+    },
+    {
+     "q": {
+      "en": "Which method gives you the removed item back?",
+      "kk": "Қай әдіс жойылған элементті қайтарып береді?"
+     },
+     "options": {
+      "en": [
+       "del",
+       "remove()",
+       "pop()",
+       "append()"
+      ],
+      "kk": [
+       "del",
+       "remove()",
+       "pop()",
+       "append()"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "pop() removes the item and returns it.",
+      "kk": "pop() элементті алып тастап, оны қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens when you call remove() with a value that is not in the list?",
+      "kk": "Тізімде жоқ мәнмен remove() шақырсаңыз не болады?"
+     },
+     "options": {
+      "en": [
+       "Python stops with a ValueError",
+       "The list stays the same without any message",
+       "The last item is removed",
+       "The list becomes empty"
+      ],
+      "kk": [
+       "Python ValueError-мен тоқтайды",
+       "Тізім ешқандай хабарсыз өзгеріссіз қалады",
+       "Соңғы элемент жойылады",
+       "Тізім бос болады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Python reports ValueError: list.remove(x): x not in list.",
+      "kk": "Python ValueError: list.remove(x): x not in list деп хабарлайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\na = [5, 6, 7, 8]\ndel a[-1]\nprint(a)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\na = [5, 6, 7, 8]\ndel a[-1]\nprint(a)\n```"
+     },
+     "options": {
+      "en": [
+       "[6, 7, 8]",
+       "[5, 6, 7, 8]",
+       "[5, 6]",
+       "[5, 6, 7]"
+      ],
+      "kk": [
+       "[6, 7, 8]",
+       "[5, 6, 7, 8]",
+       "[5, 6]",
+       "[5, 6, 7]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "-1 is the last index, so the last item disappears.",
+      "kk": "-1 — соңғы индекс, сондықтан соңғы элемент жоғалады."
+     }
+    },
+    {
+     "q": {
+      "en": "You know the value you want to delete but not its position. What do you use?",
+      "kk": "Жойғыңыз келген мәнді білесіз, бірақ орнын білмейсіз. Не қолданасыз?"
+     },
+     "options": {
+      "en": [
+       "del",
+       "insert()",
+       "remove()",
+       "append()"
+      ],
+      "kk": [
+       "del",
+       "insert()",
+       "remove()",
+       "append()"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "remove(value) finds the first item with that value and deletes it.",
+      "kk": "remove(мән) сол мәні бар бірінші элементті тауып, жояды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\na = [1, 2, 3, 4]\nprint(a.pop(1))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\na = [1, 2, 3, 4]\nprint(a.pop(1))\n```"
+     },
+     "options": {
+      "en": [
+       "2",
+       "1",
+       "[1, 3, 4]",
+       "4"
+      ],
+      "kk": [
+       "2",
+       "1",
+       "[1, 3, 4]",
+       "4"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "pop(1) removes the item at index 1, which is 2, and returns it; print shows 2.",
+      "kk": "pop(1) 1 индексіндегі элементті, яғни 2-ні алып қайтарады; print 2 көрсетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "Which item does pop() with no argument remove?",
+      "kk": "Аргументсіз pop() қай элементті жояды?"
+     },
+     "options": {
+      "en": [
+       "The first one",
+       "The middle one",
+       "The last one",
+       "The biggest one"
+      ],
+      "kk": [
+       "Бірінші элементті",
+       "Ортаңғы элементті",
+       "Соңғы элементті",
+       "Ең үлкен элементті"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "pop() works like taking the top plate from a stack: the last item.",
+      "kk": "pop() табақтар үйіндісінің үстіңгісін алғандай жұмыс істейді: соңғы элемент."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch03-removing-1",
+     "title": {
+      "en": "Remove by index",
+      "kk": "Индекс бойынша жою"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `names` holds Asel, Dias, Madina and Timur. Remove Dias with `del` and print the list.",
+       "kk": "`names` тізімінде Asel, Dias, Madina және Timur бар. `del` арқылы Dias-ты жойып, тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n['Asel', 'Madina', 'Timur']\n```",
+       "kk": "Шығарыңыз:\n\n```text\n['Asel', 'Madina', 'Timur']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['Asel', 'Madina', 'Timur']"
+      }
+     ],
+     "solution": "names = [\"Asel\", \"Dias\", \"Madina\", \"Timur\"]\ndel names[1]\nprint(names)\n"
+    },
+    {
+     "id": "pcc-ch03-removing-2",
+     "title": {
+      "en": "Use the removed item",
+      "kk": "Жойылған элементті қолдану"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `plates` holds blue, red and green. Use `pop()` to take the last plate, then print the message shown below and the remaining list.",
+       "kk": "`plates` тізімінде blue, red және green бар. `pop()` арқылы соңғы табақты алыңыз да, төмендегі хабарламаны және қалған тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\nRemoved: green\n['blue', 'red']\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\nRemoved: green\n['blue', 'red']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Removed: green\n['blue', 'red']"
+      }
+     ],
+     "solution": "plates = [\"blue\", \"red\", \"green\"]\nremoved = plates.pop()\nprint(f\"Removed: {removed}\")\nprint(plates)\n"
+    },
+    {
+     "id": "pcc-ch03-removing-3",
+     "title": {
+      "en": "Remove by value",
+      "kk": "Мән бойынша жою"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `numbers` is `[3, 7, 3, 9]`. Remove the first 3 using `remove()` and print the list.",
+       "kk": "`numbers` тізімі `[3, 7, 3, 9]`. `remove()` арқылы бірінші 3-ті жойып, тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n[7, 3, 9]\n```",
+       "kk": "Шығарыңыз:\n\n```text\n[7, 3, 9]\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[7, 3, 9]"
+      }
+     ],
+     "solution": "numbers = [3, 7, 3, 9]\nnumbers.remove(3)\nprint(numbers)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch03-organizing",
+   "title": {
+    "en": "Organizing a list",
+    "kk": "Тізімді реттеу"
+   },
+   "theory": {
+    "en": "# Organizing a list\n\nLists often arrive in a random order. Python can sort them, reverse them and count them for you.\n\n## sort(): sort for good\n\nThe `sort()` method puts the items in order **and changes the list itself**:\n\n```python\ncars = [\"bmw\", \"audi\", \"toyota\", \"subaru\"]\ncars.sort()\nprint(cars)\n```\n\n```text\n['audi', 'bmw', 'subaru', 'toyota']\n```\n\nText is sorted alphabetically; numbers are sorted from smaller to bigger. For the opposite order, add `reverse=True` (this is an **argument with a name**, you will learn more about them in the chapter about functions):\n\n```python\ncars.sort(reverse=True)\nprint(cars)\n```\n\n```text\n['toyota', 'subaru', 'bmw', 'audi']\n```\n\nThe old order is lost. If you need it later, use the next tool.\n\n## sorted(): sort for a moment\n\nThe `sorted()` function gives you a **new sorted list** and leaves the original unchanged:\n\n```python\ncars = [\"bmw\", \"audi\", \"toyota\", \"subaru\"]\nprint(sorted(cars))\nprint(cars)\n```\n\n```text\n['audi', 'bmw', 'subaru', 'toyota']\n['bmw', 'audi', 'toyota', 'subaru']\n```\n\nRemember the difference: `cars.sort()` is a method that changes `cars` and returns nothing; `sorted(cars)` is a function that returns a new list.\n\nA small trap: when letters have different case, capital letters come before small ones (`\"Zebra\"` is placed before `\"apple\"`). Keep the case the same when you sort text.\n\n## reverse(): flip the order\n\n`reverse()` turns the list around. It does **not** sort; it just reads the list from the end:\n\n```python\ncars = [\"bmw\", \"audi\", \"toyota\"]\ncars.reverse()\nprint(cars)\n```\n\n```text\n['toyota', 'audi', 'bmw']\n```\n\n## len(): how many items?\n\n```python\nprint(len(cars))\n```\n\n```text\n3\n```\n\n`len()` counts the items. It is handy when you do not know how long the list is. The last index is always `len(cars) - 1`, because counting starts from 0.\n\n## Key points\n\n- `my_list.sort()` sorts the list itself; `reverse=True` sorts backwards.\n- `sorted(my_list)` returns a new sorted list; the original stays the same.\n- `my_list.reverse()` flips the current order without sorting.\n- `len(my_list)` gives the number of items.\n- Do not write `my_list = my_list.sort()`: `sort()` returns nothing, so the list would become `None`.",
+    "kk": "# Тізімді реттеу\n\nТізімдер көбіне кездейсоқ ретпен келеді. Python оларды сұрыптай, төңкере және санай алады.\n\n## sort(): біржола сұрыптау\n\n`sort()` әдісі элементтерді ретке келтіреді және **тізімнің өзін өзгертеді**:\n\n```python\ncars = [\"bmw\", \"audi\", \"toyota\", \"subaru\"]\ncars.sort()\nprint(cars)\n```\n\n```text\n['audi', 'bmw', 'subaru', 'toyota']\n```\n\nМәтін әліпби бойынша, сандар кішіден үлкенге қарай сұрыпталады. Керісінше тәртіп үшін `reverse=True` қосыңыз (бұл — **аты бар аргумент**, олар туралы функциялар тарауында көбірек білесіз):\n\n```python\ncars.sort(reverse=True)\nprint(cars)\n```\n\n```text\n['toyota', 'subaru', 'bmw', 'audi']\n```\n\nЕскі тәртіп жоғалады. Ол кейін қажет болса, келесі құралды қолданыңыз.\n\n## sorted(): уақытша сұрыптау\n\n`sorted()` функциясы **жаңа сұрыпталған тізім** береді, ал түпнұсқаны өзгертпейді:\n\n```python\ncars = [\"bmw\", \"audi\", \"toyota\", \"subaru\"]\nprint(sorted(cars))\nprint(cars)\n```\n\n```text\n['audi', 'bmw', 'subaru', 'toyota']\n['bmw', 'audi', 'toyota', 'subaru']\n```\n\nАйырмашылықты есте сақтаңыз: `cars.sort()` — `cars`-ты өзгертетін және ештеңе қайтармайтын әдіс; `sorted(cars)` — жаңа тізім қайтаратын функция.\n\nКішкентай тұзақ: әріптердің регистрі әртүрлі болса, бас әріптер кіші әріптерден бұрын тұрады (`\"Zebra\"` `\"apple\"`-дан бұрын орналасады). Мәтінді сұрыптағанда регистрді бірдей ұстаңыз.\n\n## reverse(): тәртіпті төңкеру\n\n`reverse()` тізімді айналдырады. Ол **сұрыптамайды**; жай тізімді соңынан бастап оқиды:\n\n```python\ncars = [\"bmw\", \"audi\", \"toyota\"]\ncars.reverse()\nprint(cars)\n```\n\n```text\n['toyota', 'audi', 'bmw']\n```\n\n## len(): неше элемент бар?\n\n```python\nprint(len(cars))\n```\n\n```text\n3\n```\n\n`len()` элементтерді санайды. Тізімнің ұзындығын білмегенде ыңғайлы. Соңғы индекс әрқашан `len(cars) - 1`, себебі санау 0-ден басталады.\n\n## Негізгі тұжырымдар\n\n- `my_list.sort()` тізімнің өзін сұрыптайды; `reverse=True` керісінше сұрыптайды.\n- `sorted(my_list)` жаңа сұрыпталған тізім қайтарады; түпнұсқа өзгермейді.\n- `my_list.reverse()` ағымдағы тәртіпті сұрыптамай төңкереді.\n- `len(my_list)` элементтер санын береді.\n- `my_list = my_list.sort()` деп жазбаңыз: `sort()` ештеңе қайтармайды, сондықтан тізім `None` болып кетеді."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [3, 1, 2]\nnums.sort()\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [3, 1, 2]\nnums.sort()\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3]",
+       "[3, 2, 1]",
+       "[3, 1, 2]",
+       "None"
+      ],
+      "kk": [
+       "[1, 2, 3]",
+       "[3, 2, 1]",
+       "[3, 1, 2]",
+       "None"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "sort() puts numbers in ascending order and changes the list.",
+      "kk": "sort() сандарды өсу ретімен қойып, тізімді өзгертеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [3, 1, 2]\nnums.sort(reverse=True)\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [3, 1, 2]\nnums.sort(reverse=True)\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3]",
+       "[2, 1, 3]",
+       "[3, 2, 1]",
+       "[1, 3, 2]"
+      ],
+      "kk": [
+       "[1, 2, 3]",
+       "[2, 1, 3]",
+       "[3, 2, 1]",
+       "[1, 3, 2]"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "reverse=True sorts from the biggest to the smallest.",
+      "kk": "reverse=True ең үлкеннен ең кішіге қарай сұрыптайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [3, 1, 2]\nprint(sorted(nums))\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [3, 1, 2]\nprint(sorted(nums))\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3] and [1, 2, 3]",
+       "[3, 1, 2] and [1, 2, 3]",
+       "[1, 2, 3] and [3, 1, 2]",
+       "[3, 1, 2] and [3, 1, 2]"
+      ],
+      "kk": [
+       "[1, 2, 3] және [1, 2, 3]",
+       "[3, 1, 2] және [1, 2, 3]",
+       "[1, 2, 3] және [3, 1, 2]",
+       "[3, 1, 2] және [3, 1, 2]"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "sorted() returns a new list; the original is unchanged.",
+      "kk": "sorted() жаңа тізім қайтарады; түпнұсқа өзгермейді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nnums = [1, 2, 3]\nnums.reverse()\nprint(nums)\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nnums = [1, 2, 3]\nnums.reverse()\nprint(nums)\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2, 3]",
+       "[2, 1, 3]",
+       "[1, 3, 2]",
+       "[3, 2, 1]"
+      ],
+      "kk": [
+       "[1, 2, 3]",
+       "[2, 1, 3]",
+       "[1, 3, 2]",
+       "[3, 2, 1]"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "reverse() flips the order of the items.",
+      "kk": "reverse() элементтердің тәртібін төңкереді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = [\"c\", \"a\", \"b\"]\nprint(len(items))\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = [\"c\", \"a\", \"b\"]\nprint(len(items))\n```"
+     },
+     "options": {
+      "en": [
+       "3",
+       "2",
+       "abc",
+       "4"
+      ],
+      "kk": [
+       "3",
+       "2",
+       "abc",
+       "4"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "len() returns the number of items.",
+      "kk": "len() элементтер санын қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the difference between sort() and sorted()?",
+      "kk": "sort() пен sorted() арасындағы айырмашылық қандай?"
+     },
+     "options": {
+      "en": [
+       "There is none",
+       "sort() changes the list itself; sorted() returns a new list",
+       "sorted() changes the list itself; sort() returns a new list",
+       "sort() works only for numbers"
+      ],
+      "kk": [
+       "Айырмашылық жоқ",
+       "sort() тізімнің өзін өзгертеді; sorted() жаңа тізім қайтарады",
+       "sorted() тізімнің өзін өзгертеді; sort() жаңа тізім қайтарады",
+       "sort() тек сандар үшін жұмыс істейді"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The method sort() changes the list in place; the function sorted() leaves it alone and returns a new one.",
+      "kk": "sort() әдісі тізімді орнында өзгертеді; sorted() функциясы оған тимей, жаңасын қайтарады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is `a` after this line?\n\n```python\nnums = [2, 1]\na = nums.sort()\n```",
+      "kk": "Бұл жолдан кейін `a` неге тең?\n\n```python\nnums = [2, 1]\na = nums.sort()\n```"
+     },
+     "options": {
+      "en": [
+       "[1, 2]",
+       "[2, 1]",
+       "0",
+       "None"
+      ],
+      "kk": [
+       "[1, 2]",
+       "[2, 1]",
+       "0",
+       "None"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "sort() changes the list and returns nothing, which Python calls None.",
+      "kk": "sort() тізімді өзгертеді де, ештеңе қайтармайды, оны Python None дейді."
+     }
+    },
+    {
+     "q": {
+      "en": "Does reverse() sort the list from big to small?",
+      "kk": "reverse() тізімді үлкеннен кішіге қарай сұрыптай ма?"
+     },
+     "options": {
+      "en": [
+       "Yes, always",
+       "Yes, but only numbers",
+       "No, it only turns the current order around",
+       "No, it deletes the list"
+      ],
+      "kk": [
+       "Иә, әрқашан",
+       "Иә, бірақ тек сандарды",
+       "Жоқ, ол тек ағымдағы тәртіпті төңкереді",
+       "Жоқ, ол тізімді жояды"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "reverse() flips the existing order; it does not compare the items.",
+      "kk": "reverse() бар тәртіпті төңкереді; элементтерді салыстырмайды."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = [\"b\", \"c\", \"a\"]\nprint(items[len(items) - 1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = [\"b\", \"c\", \"a\"]\nprint(items[len(items) - 1])\n```"
+     },
+     "options": {
+      "en": [
+       "b",
+       "a",
+       "c",
+       "3"
+      ],
+      "kk": [
+       "b",
+       "a",
+       "c",
+       "3"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "len(items) - 1 is 2, the last index, so the last item a is printed.",
+      "kk": "len(items) - 1 = 2, яғни соңғы индекс, сондықтан соңғы элемент a шығады."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the last valid index of a list with 5 items?",
+      "kk": "5 элементі бар тізімнің соңғы жарамды индексі қандай?"
+     },
+     "options": {
+      "en": [
+       "4",
+       "5",
+       "6",
+       "1"
+      ],
+      "kk": [
+       "4",
+       "5",
+       "6",
+       "1"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "The indexes are 0, 1, 2, 3 and 4.",
+      "kk": "Индекстер: 0, 1, 2, 3 және 4."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch03-organizing-1",
+     "title": {
+      "en": "Alphabetical order",
+      "kk": "Әліпби бойынша"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `languages` holds python, java, cpp and go. Sort it alphabetically with `sort()` and print it.",
+       "kk": "`languages` тізімінде python, java, cpp және go бар. Оны `sort()` арқылы әліпби бойынша сұрыптап, шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\n['cpp', 'go', 'java', 'python']\n```",
+       "kk": "Шығарыңыз:\n\n```text\n['cpp', 'go', 'java', 'python']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "['cpp', 'go', 'java', 'python']"
+      }
+     ],
+     "solution": "languages = [\"python\", \"java\", \"cpp\", \"go\"]\nlanguages.sort()\nprint(languages)\n"
+    },
+    {
+     "id": "pcc-ch03-organizing-2",
+     "title": {
+      "en": "Keep the original",
+      "kk": "Түпнұсқаны сақтау"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `scores` is `[70, 95, 80]`. Print the scores sorted from the biggest to the smallest using `sorted()`, then print the original list to show that it did not change.",
+       "kk": "`scores` тізімі `[70, 95, 80]`. `sorted()` арқылы ұпайларды ең үлкеннен ең кішіге қарай сұрыптап шығарыңыз, содан кейін оның өзгермегенін көрсету үшін түпнұсқа тізімді шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n[95, 80, 70]\n[70, 95, 80]\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n[95, 80, 70]\n[70, 95, 80]\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "[95, 80, 70]\n[70, 95, 80]"
+      }
+     ],
+     "solution": "scores = [70, 95, 80]\nprint(sorted(scores, reverse=True))\nprint(scores)\n"
+    },
+    {
+     "id": "pcc-ch03-organizing-3",
+     "title": {
+      "en": "Count and flip",
+      "kk": "Санау және төңкеру"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `days` holds Mon, Tue, Wed and Thu. Print how many items it has, then reverse it and print it.",
+       "kk": "`days` тізімінде Mon, Tue, Wed және Thu бар. Неше элемент бар екенін шығарыңыз, содан кейін тізімді төңкеріп, шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 2 lines:\n\n```text\n4\n['Thu', 'Wed', 'Tue', 'Mon']\n```",
+       "kk": "2 жол шығарыңыз:\n\n```text\n4\n['Thu', 'Wed', 'Tue', 'Mon']\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "4\n['Thu', 'Wed', 'Tue', 'Mon']"
+      }
+     ],
+     "solution": "days = [\"Mon\", \"Tue\", \"Wed\", \"Thu\"]\nprint(len(days))\ndays.reverse()\nprint(days)\n"
+    }
+   ]
+  },
+  {
+   "id": "pcc-ch03-index-errors",
+   "title": {
+    "en": "Avoiding index errors",
+    "kk": "Индекс қателерінен аулақ болу"
+   },
+   "theory": {
+    "en": "# Avoiding index errors\n\nSooner or later every programmer sees this message:\n\n```python\ncolors = [\"red\", \"green\", \"blue\"]\nprint(colors[3])\n```\n\n```text\nIndexError: list index out of range\n```\n\n## What does it mean?\n\nPython says: \"there is no item with this index\". The list has three items, with indexes `0`, `1` and `2`. There is no `3`. The most common reason is the same off-by-one mistake: people count `1, 2, 3` and think that the third item has index 3, while it has index 2.\n\nThe fix is easy: look at the number of items. A list with `n` items has indexes from `0` to `n - 1`.\n\n## The last item is always [-1]\n\nIf you want the last item, do not guess its number. Use `-1`:\n\n```python\nprint(colors[-1])\n```\n\n```text\nblue\n```\n\nThis works for a list of any length, so your program will not break when the list grows or shrinks.\n\n## An empty list has no last item\n\nThere is one case where even `[-1]` fails: an empty list. There is nothing to take.\n\n```python\nempty = []\nprint(empty[-1])\n```\n\n```text\nIndexError: list index out of range\n```\n\nPrograms often get empty lists, for example when nothing has been added yet. You will soon learn to check a list before using it (the next chapters teach `if` statements). Until then, remember: an `IndexError` on `[-1]` usually means that the list is empty.\n\n## How to find the error quickly\n\n1. Read the last line of the error: `IndexError: list index out of range`.\n2. Look at the line number above it; this is where Python stopped.\n3. Print the list and its length to check what is really inside:\n\n```python\nprint(colors)\nprint(len(colors))\n```\n\n```text\n['red', 'green', 'blue']\n3\n```\n\nPrinting is the simplest and the most useful debugging tool: it shows what the program actually sees, not what you expect.\n\n## Key points\n\n- `IndexError: list index out of range` means that the index does not exist in the list.\n- A list with `n` items has indexes `0` to `n - 1`.\n- `[-1]` gets the last item for any non-empty list.\n- `[-1]` fails on an empty list.\n- When you meet an error, print the list and `len()` to see the truth.",
+    "kk": "# Индекс қателерінен аулақ болу\n\nЕрте ме, кеш пе, әрбір бағдарламашы мына хабарламаны көреді:\n\n```python\ncolors = [\"red\", \"green\", \"blue\"]\nprint(colors[3])\n```\n\n```text\nIndexError: list index out of range\n```\n\n## Бұл нені білдіреді?\n\nPython былай дейді: «мұндай индексі бар элемент жоқ». Тізімде үш элемент бар, индекстері `0`, `1` және `2`. `3` жоқ. Ең жиі себеп — бір санға қателесу: адамдар `1, 2, 3` деп санап, үшінші элементтің индексі 3 деп ойлайды, ал ол 2-ге тең.\n\nШешімі оңай: элементтер санына қараңыз. `n` элементі бар тізімнің индекстері `0`-ден `n - 1`-ге дейін.\n\n## Соңғы элемент әрқашан [-1]\n\nСоңғы элементті алғыңыз келсе, оның нөмірін болжамаңыз. `-1` қолданыңыз:\n\n```python\nprint(colors[-1])\n```\n\n```text\nblue\n```\n\nБұл кез келген ұзындықтағы тізімге жұмыс істейді, сондықтан тізім ұзарғанда немесе қысқарғанда бағдарламаңыз бұзылмайды.\n\n## Бос тізімде соңғы элемент жоқ\n\n`[-1]` да істемейтін бір жағдай бар: бос тізім. Алатын ештеңе жоқ.\n\n```python\nempty = []\nprint(empty[-1])\n```\n\n```text\nIndexError: list index out of range\n```\n\nБағдарламаларға бос тізімдер жиі келеді, мысалы, әлі ештеңе қосылмағанда. Жақында тізімді қолданбас бұрын тексеруді үйренесіз (келесі тараулар `if` операторларын үйретеді). Ол кезге дейін есте сақтаңыз: `[-1]`-дегі `IndexError` көбіне тізімнің бос екенін білдіреді.\n\n## Қатені тез табу жолы\n\n1. Қатенің соңғы жолын оқыңыз: `IndexError: list index out of range`.\n2. Одан жоғарыдағы жол нөміріне қараңыз; Python дәл осы жерде тоқтады.\n3. Іште шын мәнінде не бар екенін тексеру үшін тізімді және оның ұзындығын шығарыңыз:\n\n```python\nprint(colors)\nprint(len(colors))\n```\n\n```text\n['red', 'green', 'blue']\n3\n```\n\nШығару — ең қарапайым әрі ең пайдалы жөндеу құралы: ол сіз күткенді емес, бағдарлама шын мәнінде көріп тұрғанды көрсетеді.\n\n## Негізгі тұжырымдар\n\n- `IndexError: list index out of range` индекстің тізімде жоқ екенін білдіреді.\n- `n` элементі бар тізімнің индекстері `0`-ден `n - 1`-ге дейін.\n- `[-1]` бос емес кез келген тізімнің соңғы элементін береді.\n- `[-1]` бос тізімде қате береді.\n- Қатеге тап болсаңыз, шындықты көру үшін тізімді және `len()` шығарыңыз."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What does `IndexError: list index out of range` mean?",
+      "kk": "`IndexError: list index out of range` нені білдіреді?"
+     },
+     "options": {
+      "en": [
+       "The list is too long",
+       "The list has no item with that index",
+       "The list is not sorted",
+       "The list contains text"
+      ],
+      "kk": [
+       "Тізім тым ұзын",
+       "Тізімде мұндай индексі бар элемент жоқ",
+       "Тізім сұрыпталмаған",
+       "Тізімде мәтін бар"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "You asked for a position that does not exist.",
+      "kk": "Сіз жоқ орынды сұрадыңыз."
+     }
+    },
+    {
+     "q": {
+      "en": "Which line causes an IndexError?\n\n```python\nitems = [\"a\", \"b\", \"c\"]\n```",
+      "kk": "Қай жол IndexError береді?\n\n```python\nitems = [\"a\", \"b\", \"c\"]\n```"
+     },
+     "options": {
+      "en": [
+       "print(items[0])",
+       "print(items[2])",
+       "print(items[3])",
+       "print(items[-1])"
+      ],
+      "kk": [
+       "print(items[0])",
+       "print(items[2])",
+       "print(items[3])",
+       "print(items[-1])"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The indexes are 0, 1 and 2, so index 3 does not exist.",
+      "kk": "Индекстер 0, 1 және 2, сондықтан 3 индексі жоқ."
+     }
+    },
+    {
+     "q": {
+      "en": "A list has 6 items. Which indexes exist?",
+      "kk": "Тізімде 6 элемент бар. Қандай индекстер бар?"
+     },
+     "options": {
+      "en": [
+       "1 to 6",
+       "0 to 6",
+       "0 to 5",
+       "1 to 5"
+      ],
+      "kk": [
+       "1-ден 6-ға дейін",
+       "0-ден 6-ға дейін",
+       "0-ден 5-ке дейін",
+       "1-ден 5-ке дейін"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "The indexes go from 0 to n - 1, here 0 to 5.",
+      "kk": "Индекстер 0-ден n - 1-ге дейін, мұнда 0-ден 5-ке дейін."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = [\"a\", \"b\", \"c\", \"d\"]\nprint(items[-1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = [\"a\", \"b\", \"c\", \"d\"]\nprint(items[-1])\n```"
+     },
+     "options": {
+      "en": [
+       "a",
+       "d",
+       "c",
+       "An error"
+      ],
+      "kk": [
+       "a",
+       "d",
+       "c",
+       "Қате"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "-1 is the last item.",
+      "kk": "-1 — соңғы элемент."
+     }
+    },
+    {
+     "q": {
+      "en": "What happens here?\n\n```python\nitems = []\nprint(items[-1])\n```",
+      "kk": "Мұнда не болады?\n\n```python\nitems = []\nprint(items[-1])\n```"
+     },
+     "options": {
+      "en": [
+       "It prints None",
+       "It prints an empty line",
+       "It prints []",
+       "IndexError, because the list is empty"
+      ],
+      "kk": [
+       "None шығарады",
+       "Бос жол шығарады",
+       "[] шығарады",
+       "IndexError, себебі тізім бос"
+      ]
+     },
+     "answer": 3,
+     "why": {
+      "en": "An empty list has no last item.",
+      "kk": "Бос тізімде соңғы элемент жоқ."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the most common reason for an off-by-one IndexError?",
+      "kk": "Бір санға қателесетін IndexError-дың ең жиі себебі қандай?"
+     },
+     "options": {
+      "en": [
+       "Thinking that the third item has index 3",
+       "Using too many variables",
+       "Writing comments",
+       "Using capital letters"
+      ],
+      "kk": [
+       "Үшінші элементтің индексі 3 деп ойлау",
+       "Тым көп айнымалы қолдану",
+       "Түсініктеме жазу",
+       "Бас әріптерді қолдану"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "Counting starts at 0, so the third item has index 2.",
+      "kk": "Санау 0-ден басталады, сондықтан үшінші элементтің индексі 2."
+     }
+    },
+    {
+     "q": {
+      "en": "Where does Python show where the error happened?",
+      "kk": "Python қатенің қайда болғанын қайда көрсетеді?"
+     },
+     "options": {
+      "en": [
+       "Nowhere",
+       "In the line number above the error message",
+       "Only in the console title",
+       "In the file name only"
+      ],
+      "kk": [
+       "Ешқайда",
+       "Қате хабарламасының үстіндегі жол нөмірінде",
+       "Тек консоль тақырыбында",
+       "Тек файл атында"
+      ]
+     },
+     "answer": 1,
+     "why": {
+      "en": "The traceback shows the file, the line number and the line itself.",
+      "kk": "Traceback файлды, жол нөмірін және жолдың өзін көрсетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a good first step when you see an IndexError?",
+      "kk": "IndexError көргенде қандай бірінші қадам жақсы?"
+     },
+     "options": {
+      "en": [
+       "Delete the program",
+       "Add more items at random",
+       "Print the list and its length",
+       "Restart the computer"
+      ],
+      "kk": [
+       "Бағдарламаны жою",
+       "Кездейсоқ көбірек элемент қосу",
+       "Тізімді және оның ұзындығын шығару",
+       "Компьютерді қайта қосу"
+      ]
+     },
+     "answer": 2,
+     "why": {
+      "en": "Printing shows what the list really contains.",
+      "kk": "Шығару тізімде шын мәнінде не бар екенін көрсетеді."
+     }
+    },
+    {
+     "q": {
+      "en": "What does this print?\n\n```python\nitems = [\"x\", \"y\", \"z\"]\nprint(len(items))\nprint(items[len(items) - 1])\n```",
+      "kk": "Бұл не шығарады?\n\n```python\nitems = [\"x\", \"y\", \"z\"]\nprint(len(items))\nprint(items[len(items) - 1])\n```"
+     },
+     "options": {
+      "en": [
+       "3 and z",
+       "2 and y",
+       "3 and x",
+       "An error"
+      ],
+      "kk": [
+       "3 және z",
+       "2 және y",
+       "3 және x",
+       "Қате"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "There are 3 items, and the last index 2 holds z.",
+      "kk": "3 элемент бар, ал соңғы индекс 2-де z тұр."
+     }
+    },
+    {
+     "q": {
+      "en": "Why is [-1] better than a fixed number for the last item?",
+      "kk": "Соңғы элемент үшін [-1] тұрақты санға қарағанда неге жақсы?"
+     },
+     "options": {
+      "en": [
+       "It works for a list of any length",
+       "It is faster to type for empty lists",
+       "It sorts the list",
+       "It adds an item"
+      ],
+      "kk": [
+       "Ол кез келген ұзындықтағы тізім үшін жұмыс істейді",
+       "Бос тізімдер үшін теруге жылдамырақ",
+       "Ол тізімді сұрыптайды",
+       "Ол элемент қосады"
+      ]
+     },
+     "answer": 0,
+     "why": {
+      "en": "You do not need to know how long the list is.",
+      "kk": "Тізімнің қанша ұзын екенін білудің қажеті жоқ."
+     }
+    }
+   ],
+   "exercises": [
+    {
+     "id": "pcc-ch03-index-errors-1",
+     "title": {
+      "en": "Last item, safely",
+      "kk": "Соңғы элемент"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `queue` holds Asel, Dias and Timur. Without knowing its length, print the last name using a negative index.",
+       "kk": "`queue` тізімінде Asel, Dias және Timur бар. Ұзындығын білмей, теріс индекспен соңғы атты шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nTimur\n```",
+       "kk": "Шығарыңыз:\n\n```text\nTimur\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "Timur"
+      }
+     ],
+     "solution": "queue = [\"Asel\", \"Dias\", \"Timur\"]\nprint(queue[-1])\n"
+    },
+    {
+     "id": "pcc-ch03-index-errors-2",
+     "title": {
+      "en": "Fix the index",
+      "kk": "Индексті түзету"
+     },
+     "statement": {
+      "legend": {
+       "en": "This program was meant to print the third color but it crashes with an IndexError. Fix the index.",
+       "kk": "Бұл бағдарлама үшінші түсті шығаруы керек еді, бірақ IndexError-мен құлайды. Индексті түзетіңіз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print:\n\n```text\nblue\n```",
+       "kk": "Шығарыңыз:\n\n```text\nblue\n```"
+      }
+     },
+     "starter": "colors = [\"red\", \"green\", \"blue\"]\nprint(colors[3])\n",
+     "cases": [
+      {
+       "input": "",
+       "output": "blue"
+      }
+     ],
+     "solution": "colors = [\"red\", \"green\", \"blue\"]\nprint(colors[2])\n"
+    },
+    {
+     "id": "pcc-ch03-index-errors-3",
+     "title": {
+      "en": "Length and last index",
+      "kk": "Ұзындық пен соңғы индекс"
+     },
+     "statement": {
+      "legend": {
+       "en": "The list `planets` holds Mercury, Venus, Earth and Mars. Print its length, then the last valid index (calculated from the length), then the item at that index.",
+       "kk": "`planets` тізімінде Mercury, Venus, Earth және Mars бар. Оның ұзындығын, содан кейін соңғы жарамды индексті (ұзындықтан есептеп), содан кейін сол индекстегі элементті шығарыңыз."
+      },
+      "input": {
+       "en": "The program reads no input.",
+       "kk": "Бағдарлама ешқандай деректі оқымайды."
+      },
+      "output": {
+       "en": "Print 3 lines:\n\n```text\n4\n3\nMars\n```",
+       "kk": "3 жол шығарыңыз:\n\n```text\n4\n3\nMars\n```"
+      }
+     },
+     "starter": "",
+     "cases": [
+      {
+       "input": "",
+       "output": "4\n3\nMars"
+      }
+     ],
+     "solution": "planets = [\"Mercury\", \"Venus\", \"Earth\", \"Mars\"]\nprint(len(planets))\nprint(len(planets) - 1)\nprint(planets[len(planets) - 1])\n"
+    }
+   ]
+  }
+ ]
+}
