@@ -197,7 +197,7 @@ async function markMatchPlayer(tx, matchId, userId, data) {
 }
 
 async function withSerializableRetry(prisma, work) {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     try {
       // Battle settlement updates the match, reservations, season rating and
       // both player rows atomically. On a pooled production database that can
@@ -210,7 +210,11 @@ async function withSerializableRetry(prisma, work) {
         timeout: 15_000
       });
     } catch (error) {
-      if (!retryableConflict(error) || attempt === 2) throw error;
+      if (!retryableConflict(error) || attempt === 4) throw error;
+      // Let the transaction that currently owns the match row finish before
+      // retrying. This is especially important when both players submit as
+      // the time limit expires and both paths try to settle a draw.
+      await new Promise(resolve => setTimeout(resolve, 40 * (attempt + 1)));
     }
   }
   return undefined;
@@ -791,7 +795,15 @@ export async function submitBattleSolution(prisma, { matchId, userId, sourceCode
   if (!player) throw new AppError(404, 'ACTIVE_MATCH_NOT_FOUND', 'Active battle not found');
   if (player.submittedAt) throw new AppError(409, 'ALREADY_SOLVED', 'You have already submitted an accepted solution');
   if (isMatchExpired(match)) {
-    await settleExpiredMatch(prisma, matchId);
+    // Expiry settlement is best-effort here; a concurrent submit or sweeper
+    // may already hold the serializable match lock. Either way this request is
+    // no longer eligible for judging and must return the domain-level expiry
+    // response instead of leaking a Prisma 500.
+    try {
+      await settleExpiredMatch(prisma, matchId);
+    } catch (error) {
+      if (!retryableConflict(error)) throw error;
+    }
     throw new AppError(409, 'MATCH_EXPIRED', `The ${MATCH_RULES.timeLimitMinutes}-minute match limit has ended; this submission was not accepted`);
   }
   await touchMatchActivity(prisma, { matchId, userId });
