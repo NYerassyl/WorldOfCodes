@@ -199,7 +199,16 @@ async function markMatchPlayer(tx, matchId, userId, data) {
 async function withSerializableRetry(prisma, work) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      return await prisma.$transaction(work, { isolationLevel: 'Serializable' });
+      // Battle settlement updates the match, reservations, season rating and
+      // both player rows atomically. On a pooled production database that can
+      // exceed Prisma's 5s interactive-transaction default, especially when
+      // another submit is committing at the same time. Keep the atomicity but
+      // give the bounded settlement enough time to finish.
+      return await prisma.$transaction(work, {
+        isolationLevel: 'Serializable',
+        maxWait: 10_000,
+        timeout: 15_000
+      });
     } catch (error) {
       if (!retryableConflict(error) || attempt === 2) throw error;
     }
