@@ -539,7 +539,21 @@ export class BattleSession {
       const match = this.state.match;
       if (!match || terminal(match))
         throw new Error(t("This match has already been settled."));
-      const result = await this.api.forfeitBattleMatch(match.id, this.abort.signal);
+      let result;
+      try {
+        result = await this.api.forfeitBattleMatch(match.id, this.abort.signal);
+      } catch (error) {
+        // Another submit, the expiry sweep, or the opponent may have settled
+        // the match between the last poll and this click. The server is the
+        // authority; clear the stale local ACTIVE view instead of showing a
+        // generic error and trapping the player in the arena.
+        if (error instanceof ApiError && error.code === "MATCH_ALREADY_SETTLED") {
+          this.dropMatch();
+          this.update({ notice: t("This match was already settled. Returning to the arena.") });
+          return;
+        }
+        throw error;
+      }
       if (!this.active) return;
       await this.applyMatch(result.match);
       this.update({
