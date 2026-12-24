@@ -340,7 +340,8 @@ export async function attachBattleSocket(server, prisma, {
   if (sweepIntervalMs > 0 && typeof queue.sweep === 'function') {
     let sweeping = false;
     sweepTimer = setInterval(async () => {
-      if (sweeping) return;
+      // Idle queries would keep the database awake and use up its free compute hours.
+      if (sweeping || io.engine?.clientsCount === 0) return;
       sweeping = true;
       try {
         const swept = await queue.sweep();
